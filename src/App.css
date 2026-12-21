@@ -5016,3 +5016,108 @@ body.is-resizing {
     display: none;
   }
 }
+
+/* Traffic, cost and review */
+.tc {
+  display: grid;
+  gap: 12px;
+}
+
+.tc-total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--page);
+}
+
+.tc-total strong {
+  font-size: 24px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.tc-comp {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.tc-comp-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tc-swap {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.tc-swap select,
+.tc-type input {
+  min-height: 36px;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+.tc-lines {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tc-lines li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 8px;
+  font-size: 13px;
+}
+
+.tc-line-usd {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.tc-src,
+.tc-type {
+  grid-column: 1 / -1;
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.tc-type {
+  display: grid;
+  gap: 4px;
+}
+
+.tc-review {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding-left: 20px;
+  font-size: 14px;
+}
+
+.tc-why {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.tc-review-title {
+  margin: 8px 0 0;
+}

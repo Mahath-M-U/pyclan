@@ -3,17 +3,20 @@ import type { DragEvent, KeyboardEvent, PointerEvent } from 'react'
 import { formatMs, outageZones, runSimulation, storageClassOf, zoneOf } from './engine'
 import type { Continent, RunResult, Step } from './engine'
 import { KindIcon } from './KindIcon'
+import { TrafficCost } from './TrafficCost'
+import type { Traffic } from './pricing'
 import { nodeMaker, usePlatform } from './platform'
 import type { Platform, SettingKey } from './platform'
 import type { ActionId, Graph, Kind, NodeConfig, PrincipalId, RoleId, SimNode, StorageClass } from './types'
 
-type PanelTab = 'config' | 'io' | 'logs' | 'trace' | 'cost'
+type PanelTab = 'config' | 'io' | 'logs' | 'trace' | 'cost' | 'traffic'
 const PANEL_TABS: { id: PanelTab; label: string }[] = [
   { id: 'config', label: 'Configure' },
   { id: 'io', label: 'Input & output' },
   { id: 'logs', label: 'Logs' },
   { id: 'trace', label: 'Trace' },
-  { id: 'cost', label: 'Cost' },
+  { id: 'cost', label: 'This request' },
+  { id: 'traffic', label: 'Traffic, cost & review' },
 ]
 
 const W = 156
@@ -102,6 +105,7 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
   const [runInput, setRunInput] = useState('')
   const [shown, setShown] = useState(0)
   const [tab, setTab] = useState<PanelTab>('config')
+  const [traffic, setTraffic] = useState<Traffic>({ requests: 1_000_000 })
   const drag = useRef<{ id: string; dx: number; dy: number; moved: boolean } | null>(null)
 
   const nodes = graph.nodes
@@ -501,7 +505,8 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
               </button>
             ))}
           </div>
-          {tab !== 'config' && !result && (
+          {tab === 'traffic' && <TrafficCost platform={p} graph={graph} traffic={traffic} onTraffic={setTraffic} />}
+          {tab !== 'config' && tab !== 'traffic' && !result && (
             <p className="sim-note">Press Run to send a request through the design. Its input, output, logs, trace and cost appear here.</p>
           )}
           {tab === 'io' && result && (
