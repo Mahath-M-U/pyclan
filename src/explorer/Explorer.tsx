@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { clearPattern, peekPattern } from '../lib/handoff'
 import { AiNotice } from '../components/AiNotice'
 import { Challenges } from './Challenges'
 import { Learn } from './Learn'
@@ -24,9 +25,12 @@ function tabFromHash(): Tab {
 /** One platform's explorer: Learn, Simulator and Challenges. */
 export function Explorer({ platform }: { platform: Platform }) {
   const scenarios = scenariosFor(platform)
+  // A blueprint can hand over a starting design to open in the simulator.
+  const [start] = useState<Scenario>(() => scenarios.find((x) => x.id === `design:${peekPattern()}`) ?? scenarios[0])
+  useEffect(() => clearPattern(), [])
   const [tab, setTab] = useState<Tab>(tabFromHash)
-  const [scenario, setScenario] = useState<Scenario>(scenarios[0])
-  const [graph, setGraph] = useState<Graph>(() => scenarios[0].graph())
+  const [scenario, setScenario] = useState<Scenario>(start)
+  const [graph, setGraph] = useState<Graph>(() => start.graph())
   const [picking, setPicking] = useState(false)
 
   useEffect(() => {
@@ -50,6 +54,7 @@ export function Explorer({ platform }: { platform: Platform }) {
     const s = scenarios.find((x) => x.id === `design:${id}`)
     if (s) openScenario(s)
   }
+
 
   return (
     <PlatformContext.Provider value={platform}>

@@ -26,6 +26,7 @@ const GitPage = lazy(() => import('./git/GitPage').then((m) => ({ default: m.Git
 const AuthPage = lazy(() => import('./auth/AuthPage').then((m) => ({ default: m.AuthPage })))
 const SapPage = lazy(() => import('./sap/SapPage').then((m) => ({ default: m.SapPage })))
 const IntegrationPage = lazy(() => import('./integration/IntegrationPage').then((m) => ({ default: m.IntegrationPage })))
+const BlueprintsPage = lazy(() => import('./blueprints/BlueprintsPage').then((m) => ({ default: m.BlueprintsPage })))
 const InforPage = lazy(() => import('./infor/InforPage').then((m) => ({ default: m.InforPage })))
 const AzurePage = lazy(() => import('./platforms/azure/Page').then((m) => ({ default: m.AzurePage })))
 
@@ -45,6 +46,7 @@ const TITLES: Record<Route, string> = {
   sap: 'SAP explorer',
   infor: 'Infor LN explorer',
   integration: 'Integration',
+  blueprints: 'Blueprints',
   privacy: 'Privacy policy',
   cookies: 'Cookies and storage',
   terms: 'Terms of use',
@@ -177,6 +179,12 @@ function App() {
     page = (
       <Suspense fallback={<p className="gcp-loading">Loading Integration…</p>}>
         <IntegrationPage key="integration" />
+      </Suspense>
+    )
+  else if (route === 'blueprints')
+    page = (
+      <Suspense fallback={<p className="gcp-loading">Loading Blueprints…</p>}>
+        <BlueprintsPage key="blueprints" />
       </Suspense>
     )
   else if (route === 'infor')

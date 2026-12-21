@@ -4166,12 +4166,74 @@
   padding-left: 18px;
 }
 
-.integration-soon {
-  display: inline-flex;
+/* ---------------------------------------------------------------- Blueprints */
+.bp-why p {
+  margin: 0 0 8px;
+}
+.bp-clouds {
+  margin: 16px 0 4px;
+}
+.bp-flow {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0;
+}
+.bp-stage {
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  gap: 12px;
+  position: relative;
+  padding-bottom: 16px;
+}
+.bp-stage:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 15px;
+  top: 30px;
+  bottom: 2px;
+  width: 1px;
+  background: var(--line-strong);
+}
+.bp-step {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  display: grid;
+  place-items: center;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  background: var(--surface);
+}
+.bp-stage p {
+  margin: 0 0 4px;
+}
+.bp-stage-name {
+  font-weight: 600;
+}
+.bp-parts {
+  color: var(--coral-text);
+  font-size: 0.9rem;
+}
+.bp-actions {
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
-  align-items: center;
-  cursor: not-allowed;
-  opacity: 0.75;
+  margin: 8px 0;
+}
+.bp-decisions {
+  margin: 0;
+  display: grid;
+  gap: 12px;
+}
+.bp-decisions dt {
+  font-weight: 600;
+}
+.bp-decisions dd {
+  margin: 2px 0 0;
+  color: var(--ink-soft);
 }
 
 /* ---------------------------------------------------------------- Git practice */
