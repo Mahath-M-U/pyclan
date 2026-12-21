@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { AiNotice } from '../components/AiNotice'
+import { CountChip, ItemLayout } from '../layout/ItemLayout'
+import type { LayoutGroup } from '../layout/items'
 import type { DocLink } from '../explorer/types'
 import { SAP_CHALLENGES } from './challenges'
 import type { CaseChallenge, QuestionChallenge, SapChallenge } from './challenges'
@@ -268,72 +270,112 @@ const IDEAS: { title: string; body: string; doc: DocLink }[] = [
   { title: 'Releasing blocked invoices', body: 'Automatic release deletes blocking reasons that are no longer valid, such as after a later delivery, a credit memo or a PO price change. A manual header block always needs a separate release.', doc: SAP_DOCS.release },
 ]
 
+const CHAIN = {
+  title: 'A process is a chain of documents',
+  body: 'In SAP S/4HANA a business process is a chain of documents. Each step creates a document that refers to the one before it, so you can follow an order or a purchase from start to finish. Some steps also post to accounting, and that is where operations and finance meet.',
+}
+
 function Learn({ onTry }: { onTry: () => void }) {
+  const groups: LayoutGroup[] = [
+    {
+      id: 'ideas',
+      label: 'Key ideas',
+      items: [{ id: 'chain', label: CHAIN.title }, ...IDEAS.map((i, n) => ({ id: `idea-${n}`, label: i.title }))],
+    },
+    {
+      id: 'processes',
+      label: 'Processes',
+      items: [
+        { id: 'o2c', label: 'Order to cash', meta: `${O2C_ROWS.length} steps` },
+        { id: 'p2p', label: 'Procure to pay', meta: `${P2P_ROWS.length} steps` },
+      ],
+    },
+    { id: 'ai', label: 'AI', items: [{ id: 'ai', label: 'Where SAP Business AI fits' }] },
+  ]
+  const [selected, setSelected] = useState('chain')
+  const idea = selected.startsWith('idea-') ? IDEAS[Number(selected.slice(5))] : undefined
+  const count = groups.reduce((n, g) => n + g.items.length, 0)
+
   return (
     <div className="sap-learn">
-      <section aria-labelledby="sap-ideas">
-        <h2 id="sap-ideas" className="gcp-h2">
-          The ideas that make SAP processes make sense
-        </h2>
-        <p className="gcp-section-lede">
-          In SAP S/4HANA a business process is a chain of documents. Each step creates a document that refers to the one before it, so you can follow an order or a purchase from start to finish. Some steps also post to accounting, and that is where operations and finance meet.
-        </p>
-        <div className="sap-ideas">
-          {IDEAS.map((i) => (
-            <article key={i.title} className="gcp-pattern">
-              <h3>{i.title}</h3>
-              <p>{i.body}</p>
-              <DocLinkView doc={i.doc} />
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section aria-labelledby="sap-o2c">
-        <h2 id="sap-o2c" className="gcp-h2">
-          Order to cash
-        </h2>
-        <p className="gcp-section-lede">From a customer’s order to the money in the bank. For a service there is no shipping, and billing starts from the order.</p>
-        <ProcessTable rows={O2C_ROWS} caption="Order to cash steps" />
-      </section>
-
-      <section aria-labelledby="sap-p2p">
-        <h2 id="sap-p2p" className="gcp-h2">
-          Procure to pay
-        </h2>
-        <p className="gcp-section-lede">From a department’s request to paying the supplier. The invoice is paid by the payment program only if nothing blocks it.</p>
-        <ProcessTable rows={P2P_ROWS} caption="Procure to pay steps" />
-        <p className="sim-note">
-          Transaction codes are the classic SAP GUI ones. MRBR is named by SAP Learning; the others are long-established codes that were not checked against SAP documentation for this page. In SAP Fiori the same steps have apps, such as Manage Documented Credit Decisions and Release Blocked Invoices.
-        </p>
-        <button type="button" className="button button-accent" onClick={onTry}>
-          Run a process in the simulator
-        </button>
-      </section>
-
-      <section aria-labelledby="sap-ai">
-        <h2 id="sap-ai" className="gcp-h2">
-          Where SAP Business AI fits
-        </h2>
-        <p className="gcp-section-lede">SAP Learning describes Joule as SAP’s AI copilot, built into SAP applications. It names these features for the two processes:</p>
-        <ul className="sap-list">
-          <li>
-            <strong>Sales:</strong> streamlined sales order completion with recommendations (suggests values for missing fields in incomplete orders), AI-assisted smart summarization of Fiori object pages, and Joule for checking sales order status and handling billing posting issues. <DocLinkView doc={SAP_DOCS.aiSales} />
-          </li>
-          <li>
-            <strong>Procurement:</strong> guided buying, sourcing item and supply prediction, material group recommendations and invoice object recommendations. <DocLinkView doc={SAP_DOCS.aiProcurement} />
-          </li>
-        </ul>
-        <h3 className="sap-h3">If you build your own agents on these processes</h3>
-        <p className="sim-note">pyclan’s suggestions, not SAP guidance:</p>
-        <ul className="sap-list">
-          <li>Start with agents that read and explain: why an order is blocked, why GR/IR has a balance, which invoices wait on a goods receipt.</li>
-          <li>Let agents propose, and leave decisions that move money or accept a variance (credit release, invoice release, payment) to an authorised person.</li>
-          <li>Give the agent’s technical user only the authorizations its tools need; SAP controls who may delete invoice blocking reasons with authorization objects.</li>
-          <li>Test against practice data; never paste real company, customer or supplier data into an outside AI tool without approval.</li>
-        </ul>
-      </section>
+      <h2 className="gcp-h2">
+        Learn <CountChip count={count} noun="topics" />
+      </h2>
+      <ItemLayout listLabel="Topics" groups={groups} selected={selected} onSelect={setSelected}>
+        <article className="gcp-detail comp-detail">
+          {selected === 'chain' && (
+            <>
+              <p className="sim-inspect-cat">Key idea</p>
+              <h3>{CHAIN.title}</h3>
+              <p className="comp-overview">{CHAIN.body}</p>
+            </>
+          )}
+          {idea && (
+            <>
+              <p className="sim-inspect-cat">Key idea</p>
+              <h3>{idea.title}</h3>
+              <p className="comp-overview">{idea.body}</p>
+              <DocLinkView doc={idea.doc} />
+            </>
+          )}
+          {selected === 'o2c' && (
+            <>
+              <p className="sim-inspect-cat">Process</p>
+              <h3>Order to cash</h3>
+              <p className="comp-overview">From a customer’s order to the money in the bank. For a service there is no shipping, and billing starts from the order.</p>
+              <ProcessTable rows={O2C_ROWS} caption="Order to cash steps" />
+              <TcodeNote />
+              <button type="button" className="button button-accent" onClick={onTry}>
+                Run a process in the simulator
+              </button>
+            </>
+          )}
+          {selected === 'p2p' && (
+            <>
+              <p className="sim-inspect-cat">Process</p>
+              <h3>Procure to pay</h3>
+              <p className="comp-overview">From a department’s request to paying the supplier. The invoice is paid by the payment program only if nothing blocks it.</p>
+              <ProcessTable rows={P2P_ROWS} caption="Procure to pay steps" />
+              <TcodeNote />
+              <button type="button" className="button button-accent" onClick={onTry}>
+                Run a process in the simulator
+              </button>
+            </>
+          )}
+          {selected === 'ai' && (
+            <>
+              <p className="sim-inspect-cat">AI</p>
+              <h3>Where SAP Business AI fits</h3>
+              <p className="comp-overview">SAP Learning describes Joule as SAP’s AI copilot, built into SAP applications. It names these features for the two processes:</p>
+          <ul className="sap-list">
+              <li>
+                <strong>Sales:</strong> streamlined sales order completion with recommendations (suggests values for missing fields in incomplete orders), AI-assisted smart summarization of Fiori object pages, and Joule for checking sales order status and handling billing posting issues. <DocLinkView doc={SAP_DOCS.aiSales} />
+              </li>
+              <li>
+                <strong>Procurement:</strong> guided buying, sourcing item and supply prediction, material group recommendations and invoice object recommendations. <DocLinkView doc={SAP_DOCS.aiProcurement} />
+              </li>
+            </ul>
+            <h3 className="sap-h3">If you build your own agents on these processes</h3>
+            <p className="sim-note">pyclan’s suggestions, not SAP guidance:</p>
+            <ul className="sap-list">
+              <li>Start with agents that read and explain: why an order is blocked, why GR/IR has a balance, which invoices wait on a goods receipt.</li>
+              <li>Let agents propose, and leave decisions that move money or accept a variance (credit release, invoice release, payment) to an authorised person.</li>
+              <li>Give the agent’s technical user only the authorizations its tools need; SAP controls who may delete invoice blocking reasons with authorization objects.</li>
+              <li>Test against practice data; never paste real company, customer or supplier data into an outside AI tool without approval.</li>
+            </ul>
+            </>
+          )}
+        </article>
+      </ItemLayout>
     </div>
+  )
+}
+
+function TcodeNote() {
+  return (
+    <p className="sim-note">
+      Transaction codes are the classic SAP GUI ones. MRBR is named by SAP Learning; the others are long-established codes that were not checked against SAP documentation for this page. In SAP Fiori the same steps have apps, such as Manage Documented Credit Decisions and Release Blocked Invoices.
+    </p>
   )
 }
 
@@ -559,9 +601,6 @@ export function SapPage() {
         <div>
           <p className="eyebrow">SAP explorer</p>
           <h1 id="sap-title">Follow SAP business processes</h1>
-          <p className="page-lede">
-            See how an order becomes cash and a purchase becomes a payment in SAP S/4HANA: who does each step, which document it creates, what it posts to accounting and what blocks it. Then fix blocked cases yourself.
-          </p>
         </div>
       </header>
 

@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { AiNotice } from '../components/AiNotice'
+import { CountChip, ItemLayout } from '../layout/ItemLayout'
+import type { LayoutGroup } from '../layout/items'
 import type { DocLink } from '../explorer/types'
 import { AUTH_CHALLENGES, runCase } from './challenges'
 import type { AuthCase, AuthQuestion } from './challenges'
@@ -146,71 +148,108 @@ function Fields({ method, settings, onChange, fixed = [] }: { method: AuthMethod
 
 // ---------------------------------------------------------------- tabs
 
+const BASICS =
+  'Authentication answers “who is this?”: a password, a passkey, a certificate or a login at an identity provider. Authorization answers “what may they do?”: scopes on a token, roles, or checks in your code. Most systems combine one of each, for example social login to sign in and OAuth scopes to call APIs.'
+
 function Learn({ onTry }: { onTry: (id: string) => void }) {
+  const groups: LayoutGroup[] = [
+    {
+      id: 'start',
+      label: 'Start here',
+      items: [
+        { id: 'basics', label: 'Authentication and authorization' },
+        { id: 'choose', label: 'Which method when' },
+      ],
+    },
+    { id: 'methods', label: 'Methods', items: METHODS.map((m) => ({ id: m.id, label: m.name, meta: m.kind })) },
+  ]
+  const [selected, setSelected] = useState('basics')
+  const m = METHODS.find((x) => x.id === selected)
+
   return (
     <div className="sap-learn">
-      <section aria-labelledby="auth-basics">
-        <h2 id="auth-basics" className="gcp-h2">
-          Authentication and authorization
-        </h2>
-        <p className="gcp-section-lede">
-          Authentication answers “who is this?”: a password, a passkey, a certificate or a login at an identity provider. Authorization answers “what may they do?”: scopes on a token, roles, or checks in your code. Most systems combine one of each, for example social login to sign in and OAuth scopes to call APIs.
-        </p>
-      </section>
-
-      <section aria-labelledby="auth-choose">
-        <h2 id="auth-choose" className="gcp-h2">
-          Which method when
-        </h2>
-        <div className="gcp-table-wrap">
-          <table className="gcp-table">
-            <thead>
-              <tr>
-                <th scope="col">Method</th>
-                <th scope="col">Answers</th>
-                <th scope="col">Use it for</th>
-                <th scope="col">Avoid it for</th>
-              </tr>
-            </thead>
-            <tbody>
-              {METHODS.map((m) => (
-                <tr key={m.id}>
-                  <th scope="row">{m.name}</th>
-                  <td>{m.kind === 'Both' ? 'Who and what' : m.kind === 'Authentication' ? 'Who' : 'What'}</td>
-                  <td>{m.useFor.join('; ')}</td>
-                  <td>{m.avoidFor.join('; ')}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <section aria-labelledby="auth-methods">
-        <h2 id="auth-methods" className="gcp-h2">
-          The methods
-        </h2>
-        <div className="sap-ideas">
-          {METHODS.map((m) => (
-            <article key={m.id} className="gcp-pattern">
+      <h2 className="gcp-h2">
+        Learn <CountChip count={METHODS.length} noun="methods" />
+      </h2>
+      <ItemLayout listLabel="Topics" groups={groups} selected={selected} onSelect={setSelected}>
+        <article className="gcp-detail comp-detail">
+          {selected === 'basics' && (
+            <>
+              <p className="sim-inspect-cat">Start here</p>
+              <h3>Authentication and authorization</h3>
+              <p className="comp-overview">{BASICS}</p>
+            </>
+          )}
+          {selected === 'choose' && (
+            <>
+              <p className="sim-inspect-cat">Start here</p>
+              <h3>Which method when</h3>
+            <div className="gcp-table-wrap">
+              <table className="gcp-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Method</th>
+                    <th scope="col">Answers</th>
+                    <th scope="col">Use it for</th>
+                    <th scope="col">Avoid it for</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {METHODS.map((m) => (
+                    <tr key={m.id}>
+                      <th scope="row">{m.name}</th>
+                      <td>{m.kind === 'Both' ? 'Who and what' : m.kind === 'Authentication' ? 'Who' : 'What'}</td>
+                      <td>{m.useFor.join('; ')}</td>
+                      <td>{m.avoidFor.join('; ')}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            </>
+          )}
+          {m && (
+            <>
               <p className="sim-inspect-cat">{m.kind}</p>
               <h3>{m.name}</h3>
-              <p>{m.summary}</p>
-              <ul className="sap-list">
+              <p className="comp-overview">{m.summary}</p>
+              <div className="comp-cols">
+                <div>
+                  <h4>Use it for</h4>
+                  <ul>
+                    {m.useFor.map((x) => (
+                      <li key={x}>{x}</li>
+                    ))}
+                  </ul>
+                </div>
+                <div>
+                  <h4>Choose something else for</h4>
+                  <ul>
+                    {m.avoidFor.map((x) => (
+                      <li key={x}>{x}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+              <h4>Watch out for</h4>
+              <ul>
                 {m.watchFor.map((w) => (
                   <li key={w}>{w}</li>
                 ))}
               </ul>
+              <h4>Official documentation</h4>
               {m.docs.map((d) => (
                 <Doc key={d.url} doc={d} />
               ))}
-              <button type="button" className="button button-outline" onClick={() => onTry(m.id)}>
-                Simulate it
-              </button>
-            </article>
-          ))}
-        </div>
-      </section>
+              <p>
+                <button type="button" className="button button-accent" onClick={() => onTry(m.id)}>
+                  Simulate it
+                </button>
+              </p>
+            </>
+          )}
+        </article>
+      </ItemLayout>
     </div>
   )
 }
@@ -441,9 +480,6 @@ export function AuthPage() {
         <div>
           <p className="eyebrow">Auth explorer</p>
           <h1 id="auth-title">How login and access really work</h1>
-          <p className="page-lede">
-            Basic auth, API keys, session cookies, JWTs, OAuth 2.0 scopes, social login, mutual TLS and passkeys: see the messages each one sends, try the attacks they are meant to stop, and learn when to use which.
-          </p>
         </div>
       </header>
       <AiNotice topic="This explorer" />
