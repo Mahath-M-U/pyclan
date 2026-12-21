@@ -2382,6 +2382,24 @@
   padding: 4px 12px;
   font-size: 0.9rem;
 }
+.sim-zoom {
+  position: relative;
+  transform-origin: 0 0;
+}
+.sim-zoom-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.sim-zoom-level {
+  min-width: 3.5em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.sim-canvas:focus-visible {
+  outline: 2px solid var(--coral);
+  outline-offset: 2px;
+}
 .sim-snap {
   display: inline-flex;
   align-items: center;
@@ -5299,4 +5317,92 @@ body.is-resizing {
 
 .int-facts {
   margin-bottom: 8px;
+}
+
+/* ---------------------------------------------------------------- Keyboard shortcuts */
+.kbd-icon {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (hover: none) and (pointer: coarse) {
+  .kbd-toggle {
+    display: none;
+  }
+}
+.kbd-dialog {
+  width: min(640px, calc(100vw - 32px));
+  max-height: calc(100vh - 64px);
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+}
+.kbd-dialog::backdrop {
+  background: rgb(0 0 0 / 45%);
+}
+.kbd-body {
+  padding: 20px 24px 24px;
+}
+.kbd-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.kbd-head h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+.kbd-group h3 {
+  margin: 20px 0 4px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.kbd-group .sim-note {
+  margin: 0 0 8px;
+}
+.kbd-group dl {
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+.kbd-go {
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+}
+.kbd-row {
+  display: grid;
+  grid-template-columns: minmax(120px, auto) 1fr;
+  gap: 12px;
+  align-items: baseline;
+}
+.kbd-go .kbd-row {
+  grid-template-columns: 32px 1fr;
+}
+.kbd-row dt {
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+.kbd-row dd {
+  margin: 0;
+}
+.kbd-row kbd {
+  display: inline-block;
+  min-width: 24px;
+  padding: 1px 6px;
+  margin-right: 4px;
+  border: 1px solid var(--line-strong);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 0.85rem;
+  text-align: center;
+  color: var(--ink);
+  background: var(--page);
 }

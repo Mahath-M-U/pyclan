@@ -122,6 +122,7 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
   const [hiddenOn, setHiddenOn] = useState<Set<PlatformKey>>(new Set())
   const [layersOpen, setLayersOpen] = useState(false)
   const [snap, setSnap] = useState(true)
+  const [zoom, setZoom] = useState(1)
   // Undo and redo. Any new graph pushes the one before it, including a reset
   // or a new scenario chosen outside; a drag counts as one step.
   const [hist, setHist] = useState<{ past: Graph[]; future: Graph[]; seen: Graph }>({ past: [], future: [], seen: graph })
@@ -241,7 +242,7 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
   const onNodePointerDown = (e: PointerEvent<HTMLDivElement>, n: SimNode) => {
     if ((e.target as HTMLElement).closest('button.sim-handle')) return
     const rect = e.currentTarget.getBoundingClientRect()
-    drag.current = { id: n.id, dx: e.clientX - rect.left, dy: e.clientY - rect.top, moved: false }
+    drag.current = { id: n.id, dx: (e.clientX - rect.left) / zoom, dy: (e.clientY - rect.top) / zoom, moved: false }
     e.currentTarget.setPointerCapture(e.pointerId)
   }
 
@@ -250,8 +251,8 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
     const canvas = canvasRef.current
     if (!d || !canvas) return
     const box = canvas.getBoundingClientRect()
-    const rawX = Math.round(e.clientX - box.left + canvas.scrollLeft - d.dx)
-    const rawY = Math.round(e.clientY - box.top + canvas.scrollTop - d.dy)
+    const rawX = Math.round((e.clientX - box.left + canvas.scrollLeft) / zoom - d.dx)
+    const rawY = Math.round((e.clientY - box.top + canvas.scrollTop) / zoom - d.dy)
     const n = byId.get(d.id)
     if (!n || (!d.moved && Math.abs(n.x - rawX) < 3 && Math.abs(n.y - rawY) < 3)) return
     const x = Math.max(0, snapped(rawX))
@@ -303,11 +304,60 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
     if (!kind || !CATALOG[kind] || !canvas) return
     e.preventDefault()
     const box = canvas.getBoundingClientRect()
-    addNode(kind, Math.round(e.clientX - box.left + canvas.scrollLeft - W / 2), Math.round(e.clientY - box.top + canvas.scrollTop - H / 2))
+    addNode(kind, Math.round((e.clientX - box.left + canvas.scrollLeft) / zoom - W / 2), Math.round((e.clientY - box.top + canvas.scrollTop) / zoom - H / 2))
   }
 
   const width = Math.max(960, ...nodes.map((n) => n.x + W + 40))
   const height = Math.max(480, ...nodes.map((n) => n.y + H + 40))
+
+  const setZoomTo = (z: number) => setZoom(Math.min(1.5, Math.max(0.4, Math.round(z * 10) / 10)))
+  /** Fit every shown component into the visible canvas. */
+  const fit = () => {
+    const canvas = canvasRef.current
+    if (!canvas || !nodes.length) return setZoomTo(1)
+    const right = Math.max(...nodes.map((n) => n.x + W)) + 20
+    const bottom = Math.max(...nodes.map((n) => n.y + H)) + 20
+    setZoom(Math.min(1.5, Math.max(0.4, Math.min(canvas.clientWidth / right, canvas.clientHeight / bottom))))
+    canvas.scrollTo({ left: 0, top: 0 })
+  }
+
+  const duplicate = (id: string) => {
+    const n = byId.get(id)
+    if (!n) return
+    const copy = makeNode(newId(n.kind, graph), n.kind, n.x + GRID * 2, n.y + GRID * 2)
+    change({ ...graph, nodes: [...graph.nodes, { ...copy, config: { ...n.config, bindings: n.config.bindings?.map((b) => ({ ...b })) } }] })
+    setSelectedId(copy.id)
+  }
+
+  // Keyboard shortcuts while focus is anywhere in this simulator.
+  const onSimKeyDown = (e: KeyboardEvent<HTMLElement>) => {
+    const t = e.target as HTMLElement
+    if (t.closest('input, textarea, select, [contenteditable="true"]')) return
+    const mod = e.ctrlKey || e.metaKey
+    const key = e.key.toLowerCase()
+    let handled = true
+    if (mod && key === 'z' && !e.shiftKey) undo()
+    else if (mod && ((key === 'z' && e.shiftKey) || key === 'y')) redo()
+    else if (mod && key === 'd' && selected) duplicate(selected.id)
+    else if (mod || e.altKey) handled = false
+    else if ((key === 'delete' || key === 'backspace') && selected) removeNode(selected.id)
+    else if (key === 'escape') {
+      if (connectFrom) setConnectFrom(null)
+      else setSelectedId(null)
+    } else if (key === 'c' && selected && selected.kind !== 'iam') setConnectFrom(selected.id)
+    else if (key === 'f') fit()
+    else if (key === '+' || key === '=') setZoomTo(zoom + 0.1)
+    else if (key === '-' || key === '_') setZoomTo(zoom - 0.1)
+    else if (key === '0') setZoomTo(1)
+    else if (key === 'g') setSnap((v) => !v)
+    else if (key === 'l') setLayersOpen((v) => !v)
+    else if (key === 'r') run()
+    else handled = false
+    if (handled) {
+      e.preventDefault()
+      e.stopPropagation()
+    }
+  }
 
   const activeNode = playing || current ? current?.nodeId : undefined
   const activeEdge = current?.fromId ? `${current.fromId}->${current.nodeId}` : undefined
@@ -320,7 +370,7 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
   })
 
   return (
-    <section className="sim" aria-label={title ?? 'Simulator'}>
+    <section className="sim" aria-label={title ?? 'Simulator'} onKeyDown={onSimKeyDown}>
       <div className="sim-layout">
         {/* ---------------------------------------------------- palette */}
         <aside className="sim-palette" aria-label="Components">
@@ -398,24 +448,42 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
                   <input type="checkbox" checked={snap} onChange={(e) => setSnap(e.target.checked)} />
                   Snap to grid
                 </label>
+                <span className="sim-zoom-tools" role="group" aria-label="Zoom">
+                  <button type="button" className="button button-outline sim-tool" onClick={() => setZoomTo(zoom - 0.1)} aria-label="Zoom out" disabled={zoom <= 0.4}>
+                    −
+                  </button>
+                  <button type="button" className="text-button sim-zoom-level" onClick={() => setZoomTo(1)} title="Reset zoom to 100%">
+                    {Math.round(zoom * 100)}%
+                  </button>
+                  <button type="button" className="button button-outline sim-tool" onClick={() => setZoomTo(zoom + 0.1)} aria-label="Zoom in" disabled={zoom >= 1.5}>
+                    +
+                  </button>
+                  <button type="button" className="button button-outline sim-tool" onClick={fit}>
+                    Fit
+                  </button>
+                </span>
               </>
             }
           />
           <div
             ref={canvasRef}
+            tabIndex={0}
+            aria-label="Canvas. Press ? for keyboard shortcuts."
             className={`sim-canvas${connectFrom ? ' is-connecting' : ''}`}
             onDragOver={(e) => {
               if (e.dataTransfer.types.includes('application/x-pyclan-kind')) e.preventDefault()
             }}
             onDrop={onCanvasDrop}
             onClick={(e) => {
-              if (e.target === e.currentTarget || (e.target as HTMLElement).classList.contains('sim-plane')) {
+              const cls = (e.target as HTMLElement).classList
+              if (e.target === e.currentTarget || cls.contains('sim-plane') || cls.contains('sim-zoom')) {
                 setSelectedId(null)
                 setConnectFrom(null)
               }
             }}
           >
-            <div className="sim-plane" style={{ width, height }}>
+            <div className="sim-plane" style={{ width: width * zoom, height: height * zoom }}>
+            <div className="sim-zoom" style={{ width, height, transform: zoom === 1 ? undefined : `scale(${zoom})` }}>
               <svg className="sim-edges" width={width} height={height} aria-hidden="true">
                 <defs>
                   <marker id="sim-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -494,6 +562,7 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
               {graph.nodes.length === 0 && (
                 <p className="sim-empty">Drag a component here, or press + in the list. Start with Users.</p>
               )}
+            </div>
             </div>
           </div>
 
