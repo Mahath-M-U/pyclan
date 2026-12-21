@@ -1999,6 +1999,15 @@
   line-height: 1.5;
 }
 
+.gcp-loading {
+  color: var(--ink-soft);
+}
+
+.sim-help-below {
+  display: none;
+  font-weight: 600;
+}
+
 .gcp-wide-note {
   display: none;
   color: var(--ink-soft);
@@ -2867,7 +2876,7 @@
   color: var(--coral-text);
 }
 
-@media (max-width: 1279px) {
+@media (max-width: 1499px) {
   .sim-layout {
     grid-template-columns: 190px minmax(0, 1fr);
   }
@@ -2908,6 +2917,81 @@
 
   .sim-span {
     grid-template-columns: 110px minmax(0, 1fr) 60px;
+  }
+}
+
+@media (max-width: 1499px) {
+  .sim-help-below {
+    display: inline;
+  }
+}
+
+@media (max-width: 1023px) {
+  .gcp-ch-list {
+    max-height: 280px;
+    overflow-y: auto;
+  }
+}
+
+@media (max-width: 720px) {
+  .gcp-tabs {
+    overflow-x: auto;
+  }
+
+  .sim-canvas {
+    height: 400px;
+  }
+
+  .sim-runbar .sim-field {
+    flex: 1 1 140px;
+  }
+
+  .sim-run-actions {
+    flex: 1 1 100%;
+  }
+
+  .sim-run-actions .button {
+    flex: 1;
+  }
+
+  .gcp-facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .gcp-detail,
+  .gcp-ch-brief,
+  .sim-results,
+  .sim-inspector {
+    padding: 14px;
+  }
+
+  .sim-step-time,
+  .sim-step-tag {
+    display: inline-block;
+    margin: 2px 6px 0 0;
+  }
+}
+
+/* Bigger targets for fingers. */
+@media (pointer: coarse) {
+  .sim-handle {
+    right: -14px;
+    width: 28px;
+    height: 28px;
+  }
+
+  .sim-add {
+    width: 36px;
+    height: 36px;
+  }
+
+  .sim-node {
+    padding-right: 26px;
+  }
+
+  .gcp-comp,
+  .gcp-ch-item {
+    padding: 10px;
   }
 }
 

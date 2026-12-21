@@ -277,7 +277,8 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
           <p className="sim-help" aria-live="polite">
             {connectFrom
               ? `Connecting from ${CATALOG[byId.get(connectFrom)?.kind ?? 'client'].name}: select the service it calls, or press Escape.`
-              : 'Drag components in, move them, and use the ● handle to connect a caller to the service it calls. Select a component to configure it.'}
+              : 'Add components with + (or drag them in), move them, and use the ● handle to connect a caller to the service it calls. Select a component to configure it.'}
+            {selected && !connectFrom && <span className="sim-help-below"> Settings for {CATALOG[selected.kind].name} are below.</span>}
           </p>
           <div
             ref={canvasRef}
