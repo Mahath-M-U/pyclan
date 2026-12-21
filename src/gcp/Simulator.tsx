@@ -1,10 +1,21 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { DragEvent, KeyboardEvent, PointerEvent } from 'react'
+import { ACTIONS } from './actions'
 import { CATALOG, CATEGORY_ORDER, DOCS, PRINCIPALS, REGIONS, ROLES, STORAGE_CLASS_INFO } from './catalog'
 import { formatMs, outageZones, runSimulation, zoneOf } from './engine'
 import type { Continent, RunResult, Step } from './engine'
+import { KindIcon } from './KindIcon'
 import { makeNode } from './patterns'
-import type { Graph, Kind, NodeConfig, PrincipalId, RoleId, SimNode, StorageClass } from './types'
+import type { ActionId, Graph, Kind, NodeConfig, PrincipalId, RoleId, SimNode, StorageClass } from './types'
+
+type PanelTab = 'config' | 'io' | 'logs' | 'trace' | 'cost'
+const PANEL_TABS: { id: PanelTab; label: string }[] = [
+  { id: 'config', label: 'Configure' },
+  { id: 'io', label: 'Input & output' },
+  { id: 'logs', label: 'Logs' },
+  { id: 'trace', label: 'Trace' },
+  { id: 'cost', label: 'Cost' },
+]
 
 const W = 156
 const H = 62
@@ -78,8 +89,9 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
   const [question, setQuestion] = useState('How long do I have to return an item?')
   const [startChoice, setStartChoice] = useState('')
   const [result, setResult] = useState<RunResult | null>(null)
+  const [runInput, setRunInput] = useState('')
   const [shown, setShown] = useState(0)
-  const [tab, setTab] = useState<'steps' | 'logs' | 'trace' | 'cost'>('steps')
+  const [tab, setTab] = useState<PanelTab>('config')
   const drag = useRef<{ id: string; dx: number; dy: number; moved: boolean } | null>(null)
 
   const nodes = graph.nodes
@@ -87,6 +99,10 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
   const starts = nodes.filter((n) => n.kind === 'client' || n.kind === 'storage')
   const startId = starts.some((n) => n.id === startChoice) ? startChoice : (starts[0]?.id ?? '')
   const zones = outageZones(graph)
+  const startNode = byId.get(startId)
+  const startAction: ActionId = startNode?.config.action ?? 'ask'
+  const startTargets = new Set(graph.edges.filter((e) => e.from === startId).map((e) => byId.get(e.to)?.kind))
+  const availableActions = Object.values(ACTIONS).filter((a) => startTargets.has(a.kind))
   const selected = selectedId ? byId.get(selectedId) : undefined
 
   // Playback: reveal steps one by one at the stepped scale, never in real time.
@@ -145,8 +161,16 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
       question: question.trim() || 'How long do I have to return an item?',
     })
     setResult(res)
+    const act = byId.get(startId)?.config.action ?? 'ask'
+    const what =
+      byId.get(startId)?.kind === 'storage'
+        ? 'Upload of handbook.pdf'
+        : act === 'ask'
+          ? `“${question.trim() || 'How long do I have to return an item?'}”`
+          : `${CATALOG[ACTIONS[act as Exclude<ActionId, 'ask'>].kind].name}: ${ACTIONS[act as Exclude<ActionId, 'ask'>].title}`
+    setRunInput(`${what} · ${PRINCIPALS.find((p) => p.id === runAs)?.label}, users in ${continent}${outage ? ` · ${outage} down` : ''}`)
     setShown(reduced ? res.steps.length : 0)
-    setTab('steps')
+    setTab('io')
   }
 
   // ---- canvas interactions
@@ -181,6 +205,7 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
       return
     }
     setSelectedId(n.id)
+    setTab('config')
   }
 
   const onNodeKeyDown = (e: KeyboardEvent<HTMLDivElement>, n: SimNode) => {
@@ -243,8 +268,10 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
             const kinds = paletteKinds.filter((k) => CATALOG[k].category === cat)
             if (!kinds.length) return null
             return (
-              <div key={cat} className="sim-palette-group">
-                <p className="sim-palette-title">{cat}</p>
+              <details key={cat} className="sim-palette-group" open={!!needle || cat === 'Agentic AI' || cat === 'Compute' || cat === 'Storage and databases'}>
+                <summary className="sim-palette-title">
+                  {cat} <span className="sim-count">{kinds.length}</span>
+                </summary>
                 <ul>
                   {kinds.map((k) => (
                     <li
@@ -257,9 +284,7 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
                       className="sim-palette-item"
                       data-cat={CATALOG[k].category}
                     >
-                      <span className="sim-glyph" aria-hidden="true">
-                        {CATALOG[k].glyph}
-                      </span>
+                      <KindIcon kind={k} size={16} />
                       <span className="sim-palette-name">{CATALOG[k].name}</span>
                       <button type="button" className="sim-add" onClick={() => addNode(k)} aria-label={`Add ${CATALOG[k].name}`}>
                         +
@@ -267,7 +292,7 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
                     </li>
                   ))}
                 </ul>
-              </div>
+              </details>
             )
           })}
         </aside>
@@ -345,9 +370,7 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
                     onPointerUp={() => onNodePointerUp(n)}
                     onKeyDown={(e) => onNodeKeyDown(e, n)}
                   >
-                    <span className="sim-glyph" aria-hidden="true">
-                      {info.glyph}
-                    </span>
+                    <KindIcon kind={n.kind} size={20} />
                     <span className="sim-node-text">
                       <span className="sim-node-name">{info.name}</span>
                       <span className="sim-node-sub">{nodeSubtitle(n)}</span>
@@ -386,6 +409,19 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
                 ))}
               </select>
             </label>
+            {startNode?.kind === 'client' && (
+              <label className="sim-field">
+                <span>Action</span>
+                <select value={startAction} onChange={(e) => updateNode(startNode.id, { action: e.target.value as ActionId })}>
+                  <option value="ask">Ask the app a question</option>
+                  {availableActions.map((a) => (
+                    <option key={a.id} value={a.id}>
+                      {CATALOG[a.kind].name}: {a.title}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
             <label className="sim-field">
               <span>Run as</span>
               <select value={runAs} onChange={(e) => setRunAs(e.target.value as PrincipalId)}>
@@ -415,7 +451,7 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
                 ))}
               </select>
             </label>
-            {byId.get(startId)?.kind === 'client' && (
+            {startNode?.kind === 'client' && startAction === 'ask' && (
               <label className="sim-field sim-field-wide">
                 <span>Question</span>
                 <input value={question} onChange={(e) => setQuestion(e.target.value)} maxLength={120} />
@@ -440,33 +476,34 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
         </div>
 
         {/* ---------------------------------------------------- inspector */}
-        <aside className="sim-inspector" aria-label="Configure component">
-          {selected ? (
-            <Inspector
-              key={selected.id}
-              node={selected}
-              graph={graph}
-              onConfig={(c) => updateNode(selected.id, c)}
-              onRemove={() => removeNode(selected.id)}
-              onRemoveEdge={removeEdge}
-              onConnect={() => setConnectFrom(selected.id)}
-            />
-          ) : (
-            <div className="sim-inspector-empty">
-              <h3>Nothing selected</h3>
-              <p>Select a component on the canvas to change its settings, grant access on IAM, or switch on a failure.</p>
-              <p className="sim-note">
-                Times are illustrative and play back on a stepped scale, so nothing waits in real time. Steps link to
-                the Google Cloud page they are based on.
-              </p>
-            </div>
+        <aside className="sim-inspector" aria-label="Details">
+          <div className="sim-tabs" role="tablist" aria-label="Details">
+            {PANEL_TABS.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                role="tab"
+                aria-selected={tab === t.id}
+                className="sim-tab"
+                onClick={() => setTab(t.id)}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+          {tab !== 'config' && !result && (
+            <p className="sim-note">Press Run to send a request through the design. Its input, output, logs, trace and cost appear here.</p>
           )}
-        </aside>
-      </div>
-
-      {/* ---------------------------------------------------- results */}
-      {result && (
-        <div className="sim-results">
+          {tab === 'io' && result && (
+            <dl className="sim-io">
+              <div>
+                <dt>Input</dt>
+                <dd>{runInput}</dd>
+              </div>
+            </dl>
+          )}
+          {tab === 'io' && result && (
+            <>
           <div className={`sim-summary is-${result.outcome}`} role="status">
             <p className="sim-summary-title">{playing ? 'Running…' : result.summary}</p>
             {!playing && (
@@ -483,15 +520,9 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
             )}
           </div>
 
-          <div className="sim-tabs" role="tablist" aria-label="Run details">
-            {(['steps', 'logs', 'trace', 'cost'] as const).map((t) => (
-              <button key={t} type="button" role="tab" aria-selected={tab === t} className="sim-tab" onClick={() => setTab(t)}>
-                {{ steps: 'Steps', logs: 'Logs', trace: 'Trace', cost: 'Cost' }[t]}
-              </button>
-            ))}
-          </div>
-
-          {tab === 'steps' && (
+            </>
+          )}
+          {tab === 'io' && result && (
             <ol className="sim-steps">
               {result.steps.slice(0, shown).map((s) => (
                 <li key={s.id} className={`sim-step is-${s.status}${s.async ? ' is-async' : ''}`}>
@@ -518,7 +549,7 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
             </ol>
           )}
 
-          {tab === 'logs' && (
+          {tab === 'logs' && result && (
             <div className="sim-logs" role="log">
               <p className="sim-note">Simulated entries, shaped like Cloud Logging. Times are from the start of the request.</p>
               <table>
@@ -546,7 +577,7 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
             </div>
           )}
 
-          {tab === 'trace' && (
+          {tab === 'trace' && result && (
             <div className="sim-trace">
               <p className="sim-note">
                 A waterfall like Cloud Trace: each bar is one call, placed by when it started and sized by how long it
@@ -574,7 +605,7 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
             </div>
           )}
 
-          {tab === 'cost' && (
+          {tab === 'cost' && result && (
             <div className="sim-cost">
               <p className="sim-note">
                 Units compare relative cost for this one request. They are not prices. See the{' '}
@@ -613,8 +644,30 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
               )}
             </div>
           )}
-        </div>
-      )}
+          {tab === 'config' &&
+            (selected ? (
+            <Inspector
+              key={selected.id}
+              node={selected}
+              graph={graph}
+              onConfig={(c) => updateNode(selected.id, c)}
+              onRemove={() => removeNode(selected.id)}
+              onRemoveEdge={removeEdge}
+              onConnect={() => setConnectFrom(selected.id)}
+            />
+          ) : (
+            <div className="sim-inspector-empty">
+              <h3>Nothing selected</h3>
+              <p>Select a component on the canvas to change its settings, grant access on IAM, or switch on a failure.</p>
+              <p className="sim-note">
+                Times are illustrative and play back on a stepped scale, so nothing waits in real time. Steps link to
+                the Google Cloud page they are based on.
+              </p>
+            </div>
+            ))}
+        </aside>
+      </div>
+
     </section>
   )
 }

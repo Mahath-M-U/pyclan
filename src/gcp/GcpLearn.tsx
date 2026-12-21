@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { CATALOG, CATEGORY_ORDER, DOCS, STORAGE_CLASS_INFO } from './catalog'
+import { KindIcon } from './KindIcon'
 import { PATTERNS } from './patterns'
 import type { Kind, StorageClass } from './types'
 
@@ -15,14 +16,23 @@ export function GcpLearn({ onOpenPattern }: GcpLearnProps) {
     <div className="gcp-learn">
       <section aria-labelledby="gcp-patterns-title">
         <h2 id="gcp-patterns-title" className="gcp-h2">
-          Start with a pattern
+          Common system designs and best practices
         </h2>
+        <p className="gcp-section-lede">
+          Designs that combine several services, the way real systems do. Each lists practices that hold beyond the
+          example; open one to run it.
+        </p>
         <ul className="gcp-patterns">
           {PATTERNS.map((p) => (
             <li key={p.id} className="gcp-pattern">
-              <p className="gcp-pattern-tag">{p.agentic ? 'Agentic AI' : 'Core cloud'}</p>
+              <p className="gcp-pattern-tag">{p.agentic ? 'Agentic AI' : 'Core architecture'}</p>
               <h3>{p.title}</h3>
               <p>{p.summary}</p>
+              <ul className="gcp-bp">
+                {p.bestPractices.map((b) => (
+                  <li key={b}>{b}</li>
+                ))}
+              </ul>
               <button type="button" className="button button-outline" onClick={() => onOpenPattern(p.id)}>
                 Open in simulator
               </button>
@@ -52,9 +62,7 @@ export function GcpLearn({ onOpenPattern }: GcpLearnProps) {
                           data-cat={cat}
                           onClick={() => setSelected(k)}
                         >
-                          <span className="sim-glyph" aria-hidden="true">
-                            {CATALOG[k].glyph}
-                          </span>
+                          <KindIcon kind={k} size={16} />
                           {CATALOG[k].name}
                         </button>
                       </li>

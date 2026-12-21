@@ -3,7 +3,9 @@ import { AiNotice } from '../components/AiNotice'
 import { GcpChallenges } from './GcpChallenges'
 import { GcpLearn } from './GcpLearn'
 import { Simulator } from './Simulator'
-import { clonePattern, PATTERNS } from './patterns'
+import { ScenarioPicker } from './ScenarioPicker'
+import { SCENARIOS } from './scenarios'
+import type { Scenario } from './scenarios'
 import type { Graph } from './types'
 
 type Tab = 'learn' | 'simulator' | 'challenges'
@@ -20,8 +22,9 @@ function tabFromHash(): Tab {
 
 export function GcpExplorer() {
   const [tab, setTab] = useState<Tab>(tabFromHash)
-  const [graph, setGraph] = useState<Graph>(() => clonePattern('rag-chatbot'))
-  const [patternId, setPatternId] = useState('rag-chatbot')
+  const [scenario, setScenario] = useState<Scenario>(SCENARIOS[0])
+  const [graph, setGraph] = useState<Graph>(() => SCENARIOS[0].graph())
+  const [picking, setPicking] = useState(false)
 
   useEffect(() => {
     const onHash = () => setTab(tabFromHash())
@@ -33,13 +36,17 @@ export function GcpExplorer() {
     window.location.hash = `#/gcp/${next}`
   }
 
-  const openPattern = (id: string) => {
-    setPatternId(id)
-    setGraph(clonePattern(id))
+  const openScenario = (s: Scenario) => {
+    setScenario(s)
+    setGraph(s.graph())
+    setPicking(false)
     go('simulator')
   }
 
-  const pattern = PATTERNS.find((p) => p.id === patternId)
+  const openPattern = (id: string) => {
+    const s = SCENARIOS.find((x) => x.id === `design:${id}`)
+    if (s) openScenario(s)
+  }
 
   return (
     <article className="gcp" aria-labelledby="gcp-title">
@@ -72,30 +79,24 @@ export function GcpExplorer() {
 
       {tab === 'simulator' && (
         <div className="gcp-sim-wrap">
-          <div className="gcp-pattern-bar">
-            <label className="sim-field">
-              <span>Start from a pattern</span>
-              <select value={patternId} onChange={(e) => openPattern(e.target.value)}>
-                {PATTERNS.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.title}
-                    {p.agentic ? ' (agentic)' : ''}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <button type="button" className="button button-outline" onClick={() => setGraph(clonePattern(patternId))}>
+          <div className="gcp-pick-current">
+            <button type="button" className="button button-accent" onClick={() => setPicking(true)}>
+              Choose a scenario
+            </button>
+            <button type="button" className="button button-outline" onClick={() => setGraph(scenario.graph())}>
               Reset
             </button>
             <button type="button" className="button button-outline" onClick={() => setGraph({ nodes: [], edges: [] })}>
               Empty canvas
             </button>
-            {pattern && (
-              <p className="gcp-pattern-try">
-                <strong>Try this:</strong> {pattern.tryThis}
-              </p>
-            )}
+            <p>
+              <strong>
+                {scenario.group}: {scenario.title}.
+              </strong>{' '}
+              {scenario.tryThis && <>Try this: {scenario.tryThis}</>}
+            </p>
           </div>
+          <ScenarioPicker open={picking} onClose={() => setPicking(false)} onPick={openScenario} />
           <Simulator graph={graph} onChange={setGraph} title="Simulator" />
           <p className="gcp-wide-note">The simulator works best on a wide screen. On a phone, scroll the canvas sideways.</p>
         </div>

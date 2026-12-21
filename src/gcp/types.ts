@@ -39,6 +39,16 @@ export type RoleId =
   | 'roles/run.invoker'
   | 'roles/storage.objectViewer'
   | 'roles/storage.objectAdmin'
+  | 'roles/storage.objectCreator'
+  | 'roles/storage.admin'
+  | 'roles/run.developer'
+  | 'roles/iam.serviceAccountUser'
+  | 'roles/iam.serviceAccountTokenCreator'
+  | 'roles/artifactregistry.reader'
+  | 'roles/secretmanager.secretVersionAdder'
+  | 'roles/bigquery.dataEditor'
+  | 'roles/pubsub.subscriber'
+  | 'roles/datastore.viewer'
   | 'roles/cloudsql.client'
   | 'roles/datastore.user'
   | 'roles/bigquery.jobUser'
@@ -54,6 +64,44 @@ export interface Binding {
   principal: PrincipalId
   role: RoleId
 }
+
+export type ActionId =
+  | 'ask'
+  | 'storage.upload'
+  | 'storage.download'
+  | 'storage.list'
+  | 'storage.delete'
+  | 'storage.signedUrl'
+  | 'storage.lifecycle'
+  | 'run.invoke'
+  | 'run.post'
+  | 'run.put'
+  | 'run.delete'
+  | 'run.deploy'
+  | 'secret.access'
+  | 'secret.addVersion'
+  | 'bq.query'
+  | 'bq.insert'
+  | 'bq.update'
+  | 'bq.delete'
+  | 'ps.publish'
+  | 'ps.pull'
+  | 'fs.read'
+  | 'fs.write'
+  | 'fs.update'
+  | 'fs.delete'
+  | 'sql.connect'
+  | 'sql.insert'
+  | 'sql.update'
+  | 'sql.delete'
+  | 'redis.get'
+  | 'gemini.generate'
+  | 'emb.embed'
+  | 'vs.query'
+  | 'tasks.enqueue'
+  | 'wf.execute'
+  | 'docai.process'
+  | 'agent.query'
 
 export type StorageClass = 'STANDARD' | 'NEARLINE' | 'COLDLINE' | 'ARCHIVE'
 
@@ -71,6 +119,8 @@ export interface NodeConfig {
   model?: 'flash' | 'pro'
   bindings?: Binding[]
   retry?: 'immediate' | 'backoff'
+  /** On Users: what the user does. Omitted means asking the app a question. */
+  action?: ActionId
   fail?: boolean
 }
 

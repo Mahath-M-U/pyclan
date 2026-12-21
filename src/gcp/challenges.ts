@@ -1,6 +1,8 @@
-import { DOCS } from './catalog'
+import { ACTIONS, minimalRoles } from './actions'
+import { CATALOG, DOCS } from './catalog'
 import type { Continent, RunResult } from './engine'
 import { clonePattern, grant, makeNode } from './patterns'
+import { taskGraph } from './scenarios'
 import type { DocLink, Graph, Kind, PrincipalId, RoleId } from './types'
 
 /**
@@ -33,6 +35,8 @@ export interface ChallengeCheck {
 export interface Challenge {
   id: string
   track: 'Agentic AI' | 'Core cloud'
+  /** A component name for single-component tasks, or a design group. */
+  group?: string
   level: 'Beginner' | 'Intermediate' | 'Advanced'
   title: string
   brief: string
@@ -83,7 +87,7 @@ function ungroundedChat(): Graph {
 
 // ---------------------------------------------------------------- challenges
 
-export const CHALLENGES: Challenge[] = [
+const DESIGN_CHALLENGES: Challenge[] = [
   {
     id: 'first-chatbot',
     track: 'Agentic AI',
@@ -249,6 +253,7 @@ export const CHALLENGES: Challenge[] = [
   },
   {
     id: 'least-privilege',
+    group: 'Cloud Run',
     track: 'Core cloud',
     level: 'Beginner',
     title: 'Private app, least privilege',
@@ -274,6 +279,7 @@ export const CHALLENGES: Challenge[] = [
   },
   {
     id: 'archive-backups',
+    group: 'Cloud Storage',
     track: 'Core cloud',
     level: 'Beginner',
     title: 'Cheapest class for yearly backups',
@@ -288,6 +294,7 @@ export const CHALLENGES: Challenge[] = [
   },
   {
     id: 'zone-outage',
+    group: 'Cloud SQL',
     track: 'Core cloud',
     level: 'Intermediate',
     title: 'Survive a zone outage',
@@ -303,6 +310,7 @@ export const CHALLENGES: Challenge[] = [
   },
   {
     id: 'cold-start',
+    group: 'Cloud Run',
     track: 'Core cloud',
     level: 'Intermediate',
     title: 'Remove the cold start',
@@ -333,3 +341,301 @@ export const CHALLENGES: Challenge[] = [
     learn: [DOCS.regionsZones],
   },
 ]
+
+// ---------------------------------------------------------------- per-component tasks
+
+const lc = (t: string) => t[0].toLowerCase() + t.slice(1)
+const AI_KINDS: Kind[] = ['gemini', 'embeddings', 'vectorsearch', 'agent', 'docai']
+
+const rolesOf = (g: Graph, p: PrincipalId) => bindings(g).filter((b) => b.principal === p).map((b) => b.role).sort()
+const sameSet = (a: RoleId[], b: RoleId[]) => a.length === b.length && [...a].sort().every((r, i) => r === [...b].sort()[i])
+
+const TASK_CHALLENGES: Challenge[] = Object.values(ACTIONS)
+  .filter((a) => a.roles)
+  .map((a) => {
+    const app = a.rolesFor === 'app'
+    const need = minimalRoles(a)
+    const names = need.map((r) => r.replace('roles/', '')).join(' and ')
+    const checks: ChallengeCheck[] = [
+      {
+        label: `Asha can ${lc(a.title)}`,
+        hint: app ? 'Grant the app service account what it needs to sign and to read the object.' : 'On IAM, grant Asha the role this task needs. Read the denied step for its name.',
+        test: (c) => c.runs.asha.facts.actionOk,
+      },
+    ]
+    if (app) {
+      checks.push(
+        { label: 'Ben, with no roles, can also use the link', hint: 'Anyone with a signed URL can use it until it expires.', test: (c) => c.runs.ben.facts.actionOk },
+        { label: 'The app holds only the roles signing needs', hint: `Grant the app service account exactly: ${names}.`, test: (c) => sameSet(rolesOf(c.graph, 'sa:app'), need) },
+        { label: 'No person holds a role on the bucket', hint: 'Signed URLs mean people need no IAM roles.', test: (c) => bindings(c.graph).every((b) => !b.principal.startsWith('user:')) },
+      )
+    } else {
+      checks.push(
+        { label: 'Ben is refused', hint: 'Do not grant Ben anything.', test: (c) => !c.runs.ben.facts.actionOk && c.runs.ben.denied.some((d) => d.principal === 'user:ben') },
+        { label: 'Asha has only the narrowest role', hint: `Least privilege: grant exactly ${names}, nothing broader.`, test: (c) => sameSet(rolesOf(c.graph, 'user:asha'), need) },
+      )
+    }
+    return {
+      id: `task-${a.id.replace('.', '-')}`,
+      track: AI_KINDS.includes(a.kind) ? 'Agentic AI' : 'Core cloud',
+      group: CATALOG[a.kind].name,
+      level: 'Beginner',
+      title: a.title,
+      brief: app
+        ? 'Ben needs one file but has no Google Cloud access, and should not get any. Let the app hand him a signed URL instead of a role.'
+        : `Asha needs to ${lc(a.title)} with ${CATALOG[a.kind].name}. Ben must not be able to. Grant only what the task needs.`,
+      starter: () => taskGraph(a, false),
+      runs: [
+        { key: 'asha', label: `Asha tries to ${lc(a.title)}`, runAs: 'user:asha', userContinent: 'Americas', zoneOutage: null },
+        { key: 'ben', label: `Ben tries to ${lc(a.title)}`, runAs: 'user:ben', userContinent: 'Americas', zoneOutage: null },
+      ],
+      checks,
+      learn: [a.doc],
+    } satisfies Challenge
+  })
+
+// ---------------------------------------------------------------- component settings
+
+const SETTINGS_CHALLENGES: Challenge[] = [
+  {
+    id: 'pubsub-backoff',
+    track: 'Core cloud',
+    group: 'Pub/Sub',
+    level: 'Intermediate',
+    title: 'Stop hammering a failing subscriber',
+    brief:
+      'The subscriber is failing, and Pub/Sub redelivers each message immediately, which keeps the struggling service busy. Space the retries out without switching the failure off.',
+    starter: () => {
+      const g = clonePattern('fan-out')
+      g.nodes.find((n) => n.kind === 'pubsub')!.config.retry = 'immediate'
+      g.nodes.find((n) => n.id === 'reporter')!.config.fail = true
+      return g
+    },
+    runs: [asha()],
+    checks: [
+      { label: 'The subscriber still fails', hint: 'Keep failure switched on for the reporting function.', test: (c) => c.graph.nodes.some((n) => n.config.fail) },
+      { label: 'Redeliveries wait longer each time', hint: 'Set the topic’s retry policy to exponential backoff.', test: (c) => c.runs.asha.steps.some((s) => s.title.startsWith('Redelivery') && s.realMs >= 10_000) },
+      { label: 'Asha’s order is still accepted', hint: 'The API returns once the message is published.', test: (c) => c.runs.asha.responseOk },
+    ],
+    learn: [DOCS.pubsubRetry],
+  },
+  {
+    id: 'redis-zone',
+    track: 'Core cloud',
+    group: 'Memorystore for Redis',
+    level: 'Intermediate',
+    title: 'Keep the cache up in a zone outage',
+    brief: 'The cache’s zone goes down. Choose the tier that keeps a replica in another zone, so the cache fails over instead of disappearing.',
+    starter: () => clonePattern('cached-api'),
+    runs: [asha('outage', { label: 'Asha calls the API during the outage', zoneOutage: 'us-central1-a' })],
+    checks: [
+      { label: 'The cache fails over', hint: 'Select the Redis node and choose the Standard tier.', test: (c) => c.runs.outage.facts.failedOver && c.graph.nodes.some((n) => n.kind === 'memorystore' && n.config.tier === 'standard') },
+      { label: 'Asha gets a response', hint: 'Check the database too: is it in the failed zone?', test: (c) => ok(c, 'outage') },
+    ],
+    learn: [DOCS.redisTiers, DOCS.sqlHa],
+  },
+  {
+    id: 'gke-regional',
+    track: 'Core cloud',
+    group: 'Google Kubernetes Engine',
+    level: 'Intermediate',
+    title: 'Survive a zone outage on GKE',
+    brief: 'This app runs on a zonal cluster, and its zone is about to go down. Change the cluster so it keeps serving.',
+    starter: () => {
+      const g = clonePattern('gke-ha')
+      const c = g.nodes.find((n) => n.kind === 'gke')!
+      c.config.clusterType = 'zonal'
+      c.config.zone = 'us-central1-a'
+      return g
+    },
+    runs: [asha('outage', { label: 'Asha uses the app during the outage', zoneOutage: 'us-central1-a' })],
+    checks: [
+      { label: 'The cluster is regional', hint: 'Select the cluster and choose Regional.', test: (c) => c.graph.nodes.filter((n) => n.kind === 'gke').every((n) => n.config.clusterType === 'regional') },
+      { label: 'Asha gets a response', hint: 'Run it with the outage and read the failed step.', test: (c) => ok(c, 'outage') },
+    ],
+    learn: [DOCS.gkeRegional],
+  },
+  {
+    id: 'vector-needs-embedding',
+    track: 'Agentic AI',
+    group: 'Vector Search',
+    level: 'Beginner',
+    title: 'Search needs a vector',
+    brief: 'The chat service sends the question text straight to Vector Search, which fails. Fix the order so the question becomes a vector first.',
+    starter: () => {
+      const g = clonePattern('rag-chatbot')
+      g.edges = g.edges.filter((e) => e.to !== 'emb')
+      g.nodes = g.nodes.filter((n) => n.id !== 'emb')
+      return g
+    },
+    runs: [asha()],
+    checks: [
+      { label: 'The question is embedded before the search', hint: 'Connect Text embeddings to the chat service.', test: (c) => visitedKind(c, 'asha', 'embeddings') && c.runs.asha.facts.retrieved > 0 },
+      { label: 'Asha gets a grounded answer', hint: 'Run it and read the steps in order.', test: (c) => ok(c, 'asha') && c.runs.asha.facts.grounded },
+    ],
+    learn: [DOCS.vectorSearch, DOCS.embeddings],
+  },
+  {
+    id: 'agent-needs-model',
+    track: 'Agentic AI',
+    group: 'Agent Runtime',
+    level: 'Beginner',
+    title: 'An agent needs a model',
+    brief: 'The agent has a BigQuery tool but nothing to decide when to use it. Give it a model.',
+    starter: () => {
+      const g = clonePattern('agent-tools')
+      g.edges = g.edges.filter((e) => e.to !== 'model')
+      g.nodes = g.nodes.filter((n) => n.id !== 'model')
+      return g
+    },
+    runs: [asha()],
+    checks: [
+      { label: 'The agent plans with a model', hint: 'Connect a Gemini model to the agent.', test: (c) => c.runs.asha.steps.some((s) => s.title === 'Model decides which tools to call') },
+      { label: 'Asha gets an answer from the data', hint: 'The app service account needs Agent Platform User.', test: (c) => ok(c, 'asha') && c.runs.asha.facts.usedBigQuery },
+    ],
+    learn: [DOCS.agents, DOCS.functionCalling],
+  },
+  {
+    id: 'agent-read-only',
+    track: 'Agentic AI',
+    group: 'Agent Runtime',
+    level: 'Intermediate',
+    title: 'Read-only tools for an agent',
+    brief:
+      'This reporting agent only reads sales data, but its service account can change tables. An agent can be tricked by what it reads, so take away write access and keep the agent working.',
+    starter: () => {
+      const g = clonePattern('agent-tools')
+      const iam = g.nodes.find((n) => n.kind === 'iam')!
+      iam.config.bindings = [
+        ...grant('user:asha', 'roles/run.invoker'),
+        ...grant('sa:app', 'roles/aiplatform.user', 'roles/bigquery.jobUser', 'roles/bigquery.dataEditor'),
+      ]
+      return g
+    },
+    runs: [asha()],
+    checks: [
+      { label: 'The app can no longer change tables', hint: 'Revoke BigQuery Data Editor from the app service account.', test: (c) => !granted(c.graph, 'sa:app', 'roles/bigquery.dataEditor') },
+      { label: 'The agent can still read the data', hint: 'Grant BigQuery Data Viewer instead.', test: (c) => ok(c, 'asha') && c.runs.asha.facts.usedBigQuery },
+    ],
+    learn: [DOCS.bigqueryAccess, DOCS.agents],
+  },
+]
+
+// ---------------------------------------------------------------- agentic cross-integrations
+
+/** An API with an agent that has a model and no tools yet. */
+function agentStarter(): Graph {
+  return {
+    nodes: [
+      makeNode('users', 'client', 30, 200),
+      makeNode('api', 'run', 210, 200, { minInstances: 1 }),
+      makeNode('agent', 'agent', 410, 200),
+      makeNode('model', 'gemini', 640, 60),
+      makeNode('iam', 'iam', 210, 400, {
+        bindings: [...grant('user:asha', 'roles/run.invoker'), ...grant('sa:app', 'roles/aiplatform.user')],
+      }),
+    ],
+    edges: [
+      { id: 'users->api', from: 'users', to: 'api' },
+      { id: 'api->agent', from: 'api', to: 'agent' },
+      { id: 'agent->model', from: 'agent', to: 'model' },
+    ],
+  }
+}
+
+const agentTool = (kind: Kind) => (c: CheckContext) =>
+  c.graph.edges.some((e) => c.graph.nodes.find((n) => n.id === e.from)?.kind === 'agent' && c.graph.nodes.find((n) => n.id === e.to)?.kind === kind) &&
+  visitedKind(c, 'asha', kind)
+
+const CROSS_CHALLENGES: Challenge[] = [
+  {
+    id: 'agent-sql-tool',
+    track: 'Agentic AI',
+    level: 'Intermediate',
+    title: 'Agent that reads orders from Cloud SQL',
+    brief: 'Support staff ask “where is order 1042?”. Give the agent a Cloud SQL tool, with the app able to connect and nothing more.',
+    starter: agentStarter,
+    runs: [asha()],
+    checks: [
+      { label: 'Cloud SQL is one of the agent’s tools', hint: 'Connect Cloud SQL to the agent.', test: agentTool('sql') },
+      { label: 'The app may connect to the database', hint: 'Grant the app service account Cloud SQL Client.', test: (c) => granted(c.graph, 'sa:app', 'roles/cloudsql.client') },
+      { label: 'Asha gets an answer from the rows', hint: 'Run it and read any denied step.', test: (c) => ok(c, 'asha') && c.runs.asha.facts.grounded },
+    ],
+    learn: [DOCS.agents, DOCS.sqlHa],
+  },
+  {
+    id: 'agent-storage-tool',
+    track: 'Agentic AI',
+    level: 'Intermediate',
+    title: 'Agent that reads files from Cloud Storage',
+    brief: 'The agent should be able to open policy files in a bucket, but must not be able to change or delete them.',
+    starter: agentStarter,
+    runs: [asha()],
+    checks: [
+      { label: 'Cloud Storage is one of the agent’s tools', hint: 'Connect Cloud Storage to the agent.', test: agentTool('storage') },
+      { label: 'The app can read but not change objects', hint: 'Grant Storage Object Viewer, not Object Admin.', test: (c) => granted(c.graph, 'sa:app', 'roles/storage.objectViewer') && !granted(c.graph, 'sa:app', 'roles/storage.objectAdmin') && !granted(c.graph, 'sa:app', 'roles/storage.admin') },
+      { label: 'Asha gets an answer', hint: 'Run it and read any denied step.', test: (c) => ok(c, 'asha') },
+    ],
+    learn: [DOCS.storageRoles, DOCS.agents],
+  },
+  {
+    id: 'agent-vector-tool',
+    track: 'Agentic AI',
+    level: 'Intermediate',
+    title: 'Agent with a retrieval tool',
+    brief: 'Give the agent a way to search the handbook: embed the question, then find the nearest passages, so its answer is grounded.',
+    starter: agentStarter,
+    runs: [asha()],
+    checks: [
+      { label: 'The agent embeds the question', hint: 'Connect Text embeddings to the agent.', test: agentTool('embeddings') },
+      { label: 'The agent searches Vector Search', hint: 'Connect Vector Search to the agent too.', test: agentTool('vectorsearch') },
+      { label: 'The answer is grounded with citations', hint: 'Embeddings must run before the search.', test: (c) => ok(c, 'asha') && c.runs.asha.facts.retrieved > 0 && c.runs.asha.facts.grounded },
+    ],
+    learn: [DOCS.vectorSearch, DOCS.agents],
+  },
+  {
+    id: 'agent-memory-firestore',
+    track: 'Agentic AI',
+    level: 'Intermediate',
+    title: 'Agent that remembers the session',
+    brief: 'The agent forgets what the user said a minute ago. Store session history in Firestore and let the agent read and write it.',
+    starter: agentStarter,
+    runs: [asha()],
+    checks: [
+      { label: 'Firestore is one of the agent’s tools', hint: 'Connect Firestore to the agent.', test: agentTool('firestore') },
+      { label: 'The app can read and write Firestore', hint: 'Grant the app service account Cloud Datastore User.', test: (c) => granted(c.graph, 'sa:app', 'roles/datastore.user') },
+      { label: 'Asha gets an answer that uses earlier turns', hint: 'Run it and look for “Loads the conversation history”.', test: (c) => ok(c, 'asha') && c.runs.asha.facts.usedMemory },
+    ],
+    learn: [DOCS.firestoreIam, DOCS.agents],
+  },
+  {
+    id: 'workflow-vs-agent',
+    track: 'Agentic AI',
+    level: 'Advanced',
+    title: 'Fixed steps: a workflow instead of an agent',
+    brief:
+      'Every question goes through the same three steps: embed, search, answer. Build it with Workflows instead of an agent, so no model decides the order. Asha starts the workflow.',
+    starter: () => ({
+      nodes: [
+        makeNode('users', 'client', 40, 200, { action: 'wf.execute' }),
+        makeNode('flow', 'workflows', 250, 200),
+        makeNode('iam', 'iam', 250, 400, { bindings: grant('user:asha', 'roles/workflows.invoker') }),
+      ],
+      edges: [{ id: 'users->flow', from: 'users', to: 'flow' }],
+    }),
+    runs: [asha()],
+    checks: [
+      { label: 'The workflow embeds, searches and generates', hint: 'Connect Text embeddings, Vector Search and a Gemini model to the workflow.', test: (c) => ['embeddings', 'vectorsearch', 'gemini'].every((k) => visitedKind(c, 'asha', k as Kind)) },
+      { label: 'No agent is involved', hint: 'The order is fixed, so a model does not need to plan it.', test: (c) => !has(c.graph, 'agent') },
+      { label: 'The answer is grounded', hint: 'The workflow runs as the app service account: grant it Agent Platform User.', test: (c) => ok(c, 'asha') && c.runs.asha.facts.grounded },
+    ],
+    learn: [DOCS.workflows, DOCS.vectorSearch],
+  },
+]
+
+const designGroup = (c: Challenge) => c.group ?? (c.track === 'Agentic AI' ? 'Cross-integrations: agentic AI' : 'Cross-integrations: core architecture')
+
+export const CHALLENGES: Challenge[] = [...DESIGN_CHALLENGES, ...CROSS_CHALLENGES, ...SETTINGS_CHALLENGES, ...TASK_CHALLENGES].map((c) => ({
+  ...c,
+  group: designGroup(c),
+}))

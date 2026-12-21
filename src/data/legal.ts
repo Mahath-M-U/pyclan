@@ -199,7 +199,7 @@ export const legalPages: Record<LegalPageId, LegalPage> = {
         heading: 'Why these names appear',
         paragraphs: [
           'PyClan names products and platforms only to teach how they work. Explorers and simulations describe publicly documented behaviour and use invented sample data. They are not official training material from any of these companies.',
-          'Products are shown by name and plain text labels. PyClan does not use the SAP logo or Google Cloud product icons.',
+          'Products are shown by name with generic open-source icons from Lucide (ISC License). PyClan does not use the SAP logo or official Google Cloud product icons: Google offers its icons for architecture diagrams but publishes no licence terms for them, so PyClan uses open icons instead.',
           'New platforms added to PyClan will be listed on this page.',
         ],
       },
@@ -237,6 +237,7 @@ export const legalPages: Record<LegalPageId, LegalPage> = {
         list: [
           'IBM Plex Sans and IBM Plex Mono fonts, licensed under the SIL Open Font License 1.1, bundled via Fontsource.',
           'React and Vite, under the MIT License.',
+          'Lucide icons, under the ISC License, used for the Google Cloud explorer’s component icons.',
         ],
       },
       {

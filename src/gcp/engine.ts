@@ -1,5 +1,7 @@
+import { ACTIONS } from './actions'
+import type { ActionInfo } from './actions'
 import { CATALOG, COMPUTE_KINDS, DOCS, PRINCIPALS, REGIONS, STORAGE_CLASS_INFO } from './catalog'
-import type { DocLink, Graph, Kind, PrincipalId, RoleId, SimNode } from './types'
+import type { ActionId, DocLink, Graph, Kind, PrincipalId, RoleId, SimNode } from './types'
 
 /**
  * Simulation engine. Pure and synchronous: it works out every step, log
@@ -84,6 +86,9 @@ export interface RunFacts {
   cacheHit: boolean
   ingested: number
   failedOver: boolean
+  /** The direct action the user took, if not asking a question. */
+  action?: ActionId
+  actionOk: boolean
 }
 
 export interface RunResult {
@@ -177,8 +182,8 @@ function requiredRoles(node: SimNode, upload: boolean): RoleId[][] | null {
       return node.config.auth === 'public' ? null : [['roles/run.invoker']]
     case 'storage':
       return upload
-        ? [['roles/storage.objectAdmin']]
-        : [['roles/storage.objectViewer', 'roles/storage.objectAdmin']]
+        ? [['roles/storage.objectCreator', 'roles/storage.objectAdmin', 'roles/storage.admin']]
+        : [['roles/storage.objectViewer', 'roles/storage.objectAdmin', 'roles/storage.admin']]
     case 'sql':
       return [['roles/cloudsql.client']]
     case 'firestore':
@@ -307,6 +312,7 @@ class Runner {
     cacheHit: false,
     ingested: 0,
     failedOver: false,
+    actionOk: false,
   }
   private nodes: Map<string, SimNode>
   private bindings: { principal: PrincipalId; role: RoleId }[]
@@ -394,6 +400,72 @@ class Runner {
     return { ms: 0, note: '' }
   }
 
+  /** Checks roles for a principal and records a denied step if any group is missing. */
+  iamOk(n: SimNode, caller: Caller, roles: RoleId[][], t: number, ctx: Ctx): boolean {
+    if (caller === 'service-agent' || caller === 'network') return true
+    const missing = roles.filter((group) => !group.some((r) => this.has(caller, r)))
+    if (!missing.length) return true
+    const needed = missing.map((g) => g[0])
+    const who = principalLabel(caller)
+    const perm = PERMISSION[needed[0]]
+    const why = this.hasIam
+      ? `IAM found no binding that gives ${who} ${needed.map(roleTitle).join(' and ')} (${needed.join(', ')}). Grant it on the IAM component to allow this call. Least privilege means granting only this role, not Owner or Editor.`
+      : `There is no IAM component on the canvas, so nobody has been granted anything. Add IAM and grant ${who} ${needed.map(roleTitle).join(' and ')}.`
+    this.step({ nodeId: n.id, fromId: ctx.parentId, status: 'denied', t, realMs: 30, title: `Permission denied for ${shortWho(caller)}`, why, doc: IAM_DOC[n.kind] ?? DOCS.iamOverview, async: ctx.async })
+    if (perm) this.log(t, 'ERROR', n.id, `PERMISSION_DENIED: Permission '${perm}' denied for ${who}`)
+    this.denied.push({ nodeId: n.id, principal: caller as PrincipalId, roles: needed })
+    return false
+  }
+
+  /** A single direct operation on one component, such as a download or a query. */
+  op(target: SimNode, action: ActionInfo, ctx: Ctx): Res {
+    this.visited.add(target.id)
+    const start = ctx.t
+    let t = ctx.t
+    const spanId = this.span(action.permission ?? action.title, target.id, start, ctx)
+    const finish = (res: Res): Res => {
+      const span = this.spans[spanId]
+      span.duration = Math.max(res.ms, 1)
+      if (!res.ok) span.status = 'error'
+      return res
+    }
+    const hop = this.hop(ctx.parentId, target)
+    t += hop.ms
+    if (action.roles) {
+      const principal: Caller = action.rolesFor === 'app' ? 'sa:app' : ctx.caller
+      if (action.rolesFor === 'app')
+        this.step({ nodeId: target.id, fromId: ctx.parentId, status: 'info', t, realMs: 0, realLabel: 'no delay', title: 'The app signs the URL as its service account', why: 'The URL carries the signer’s access, so IAM checks the app service account, not the person who opens the link.', doc: DOCS.saPermissions, async: ctx.async })
+      if (!this.iamOk(target, principal, action.roles, t, ctx)) {
+        this.failed.push(target.id)
+        return finish({ ok: false, ms: t - start + 30 })
+      }
+    }
+    const out = this.outage(target, t)
+    if (out && !out.ok) {
+      this.failed.push(target.id)
+      return finish({ ok: false, ms: t - start })
+    }
+    if (out) t += out.ms
+    if (target.config.fail) {
+      this.step({ nodeId: target.id, fromId: ctx.parentId, status: 'failed', t, realMs: 50, title: '503 UNAVAILABLE: the service returned an error', why: 'You switched on failure for this component, so the operation fails.', async: ctx.async })
+      this.failed.push(target.id)
+      return finish({ ok: false, ms: t - start + 50 })
+    }
+    let why = action.why + hop.note
+    let status: StepStatus = 'ok'
+    if (target.kind === 'storage' && (action.id === 'storage.download' || action.id === 'storage.signedUrl')) {
+      const cls = STORAGE_CLASS_INFO[target.config.storageClass ?? 'STANDARD']
+      if (cls.retrievalFee) {
+        status = 'warning'
+        why += ` This object is in ${cls.label}, so the download adds a retrieval fee.`
+      }
+    }
+    this.step({ nodeId: target.id, fromId: ctx.parentId, status, t, realMs: action.realMs, realLabel: action.realLabel, title: action.done, why, doc: action.doc, simplified: action.simplified, async: ctx.async })
+    if (action.permission) this.log(t, 'INFO', target.id, `${action.permission} allowed for ${principalLabel(action.rolesFor === 'app' ? 'sa:app' : ctx.caller)}`)
+    this.addCost(target.id, 0.1, action.title)
+    return finish({ ok: true, ms: t - start + action.realMs })
+  }
+
   // -------------------------------------------------- zone outage
 
   /** Returns null if the node is unaffected, or the outcome of the outage. */
@@ -477,21 +549,7 @@ class Runner {
 
     // IAM check for the caller.
     const roles = requiredRoles(n, mode === 'upload')
-    if (roles && ctx.caller !== 'service-agent' && ctx.caller !== 'network') {
-      const missing = roles.filter((group) => !group.some((r) => this.has(ctx.caller, r)))
-      if (missing.length) {
-        const needed = missing.map((g) => g[0])
-        const who = principalLabel(ctx.caller)
-        const perm = PERMISSION[needed[0]]
-        const why = this.hasIam
-          ? `IAM found no binding that gives ${who} ${needed.map(roleTitle).join(' and ')} (${needed.join(', ')}). Grant it on the IAM component to allow this call. Least privilege means granting only this role, not Owner or Editor.`
-          : `There is no IAM component on the canvas, so nobody has been granted anything. Add IAM and grant ${who} ${needed.map(roleTitle).join(' and ')}.`
-        this.step({ nodeId: id, fromId: ctx.parentId, status: 'denied', t, realMs: 30, title: `Permission denied for ${shortWho(ctx.caller)}`, why, doc: IAM_DOC[n.kind] ?? DOCS.iamOverview, async: ctx.async })
-        if (perm) this.log(t, 'ERROR', id, `PERMISSION_DENIED: Permission '${perm}' denied for ${who}`)
-        this.denied.push({ nodeId: id, principal: ctx.caller as PrincipalId, roles: needed })
-        return finish({ ok: false, ms: hop.ms + 30 })
-      }
-    }
+    if (roles && !this.iamOk(n, ctx.caller, roles, t, ctx)) return finish({ ok: false, ms: hop.ms + 30 })
 
     // Zone outage.
     const out = this.outage(n, t)
@@ -549,6 +607,8 @@ class Runner {
     const kids = this.children(id)
     switch (n.kind) {
       case 'client': {
+        const actionId = n.config.action ?? 'ask'
+        if (actionId !== 'ask') return this.clientAction(n, ctx, kids, ACTIONS[actionId])
         this.step({ nodeId: id, status: 'info', t: ctx.t, realMs: 0, realLabel: 'start', title: `${shortWho(this.opts.runAs)} asks: “${this.opts.question}”`, why: `The request runs as ${principalLabel(this.opts.runAs)}. Services check this identity against IAM.` })
         if (!kids.length) {
           this.step({ nodeId: id, status: 'warning', t: ctx.t, realMs: 0, title: 'Users are not connected to anything', why: 'Connect Users to an entry point such as a load balancer or a Cloud Run service.' })
@@ -718,6 +778,23 @@ class Runner {
       default:
         return { ok: true, ms: 0 }
     }
+  }
+
+  clientAction(n: SimNode, ctx: Ctx, kids: SimNode[], action: ActionInfo): Res {
+    this.facts.action = action.id
+    const who = shortWho(this.opts.runAs)
+    this.step({ nodeId: n.id, status: 'info', t: ctx.t, realMs: 0, realLabel: 'start', title: `${who} wants to: ${action.title[0].toLowerCase()}${action.title.slice(1)}`, why: `This runs as ${principalLabel(this.opts.runAs)}.${action.mode === 'op' ? '' : ' ' + action.why}`, doc: action.mode === 'op' ? undefined : action.doc })
+    const target = kids.find((k) => k.kind === action.kind)
+    if (!target) {
+      this.step({ nodeId: n.id, status: 'warning', t: ctx.t, realMs: 0, title: `Connect Users to ${CATALOG[action.kind].name}`, why: `To ${action.title.toLowerCase()}, Users must be connected to a ${CATALOG[action.kind].name} component.` })
+      return { ok: false, ms: 0 }
+    }
+    const sub: Ctx = { ...ctx, parentId: n.id, depth: 1, path: [n.id] }
+    let res: Res
+    if (action.mode === 'op') res = this.op(target, action, sub)
+    else res = this.visit(target.id, sub, action.mode === 'upload' ? 'upload' : 'default')
+    this.facts.actionOk = res.ok
+    return res
   }
 
   addMs(ms: number, res: Res): Res {
@@ -929,6 +1006,10 @@ export function runSimulation(graph: Graph, opts: RunOptions): RunResult {
         : outcome === 'success'
           ? 'The upload finished, but nothing indexed it for search.'
           : 'The upload finished, but the background processing did not.'
+  } else if (r.facts.action) {
+    const raw = ACTIONS[r.facts.action as Exclude<ActionId, 'ask'>].title
+    const title = raw[0].toLowerCase() + raw.slice(1)
+    summary = res.ok ? `${who} could ${title}.` : r.denied.length ? `${who} was refused: ${title}.` : `${who} could not ${title}.`
   } else if (!res.ok) {
     summary = r.denied.length
       ? `${who}'s request was refused by IAM at ${r.denied.map((d) => CATALOG[graph.nodes.find((n) => n.id === d.nodeId)!.kind].name).join(', ')}.`
