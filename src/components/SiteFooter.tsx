@@ -12,7 +12,7 @@ const COLUMNS: { title: string; links: { label: string; href: string; external?:
         g.items.map((i) => ({ label: i.badge ? `${i.label} (${i.badge.toLowerCase()})` : i.label, href: `#/${i.route}` })),
       ),
       { label: 'All courses', href: '#/courses' },
-      { label: 'Python developer skills', href: '#/skills' },
+      { label: 'Agent skills', href: '#/skills' },
       { label: 'Compare platforms', href: '#/compare' },
       ...(FEATURES.savedCourses ? [{ label: 'Saved courses', href: '#/saved' }] : []),
     ],

@@ -39,7 +39,7 @@ const TITLES: Record<Route, string> = {
   compare: 'Compare cloud services',
   git: 'Git practice',
   auth: 'Auth explorer',
-  skills: 'Python developer skills',
+  skills: 'Agent skills',
   gcp: 'Google Cloud explorer',
   aws: 'AWS explorer',
   azure: 'Azure explorer',
