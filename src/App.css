@@ -60,11 +60,9 @@
 
 .eyebrow {
   margin: 0 0 8px;
-  color: var(--coral-text);
+  color: var(--ink-soft);
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .page-head {
@@ -90,7 +88,7 @@
 .page-head h1 {
   margin: 0;
   font-size: clamp(26px, 3vw, 34px);
-  font-weight: 700;
+  font-weight: 500;
   line-height: 1.15;
   letter-spacing: -0.02em;
 }
@@ -162,13 +160,11 @@
   transition: transform 260ms var(--ease-out);
 }
 
-.brand:hover .brand-logo {
-  transform: rotate(-4deg) scale(1.06);
-}
+
 
 .brand-word {
   font-size: 20px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.02em;
 }
 
@@ -448,8 +444,6 @@
   color: var(--ink-soft);
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .sidenav-list {
@@ -525,10 +519,8 @@
   border-radius: 999px;
   background: var(--coral-wash);
   color: var(--coral-text);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .eyebrow .sidenav-badge {
@@ -882,14 +874,12 @@
   color: var(--coral-text);
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .start-here h2 {
   margin: 0 0 6px;
   font-size: 22px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.015em;
 }
 
@@ -912,7 +902,7 @@
 .catalogue-head h1 {
   margin: 0;
   font-size: 28px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.02em;
 }
@@ -1112,8 +1102,6 @@
   color: var(--accent);
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 .card-new {
@@ -1122,7 +1110,7 @@
   background: var(--coral);
   color: #ffffff;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.02em;
 }
 
@@ -1181,10 +1169,8 @@
 .card-facts dt {
   margin-bottom: 2px;
   color: var(--ink-soft);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
 }
 
 .card-facts dd {
@@ -1365,10 +1351,8 @@
 .cheat-group {
   margin: 0 0 4px;
   color: var(--coral-text);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .cheat-card h2 {
@@ -1535,7 +1519,6 @@
   font-size: 14px;
   font-weight: 500;
   white-space: nowrap;
-  animation: node-pulse 2.4s ease-in-out infinite;
 }
 
 /* Dashed connector with a dot travelling along it, like a request. */
@@ -1698,7 +1681,7 @@
   margin: 4px 0 6px;
   color: var(--on-bar);
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .footer-brand p:not(.footer-name) {
@@ -1724,8 +1707,6 @@
   color: var(--on-bar);
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .footer-col ul {
@@ -1930,8 +1911,6 @@
   color: var(--coral-text);
   font-size: 12px;
   font-weight: 650;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 .gcp-library-grid {
@@ -2325,8 +2304,8 @@
 }
 
 .sim-node.is-active {
-  transform: scale(1.04);
-  box-shadow: 0 0 0 4px var(--coral-wash), 0 6px 16px rgb(0 0 0 / 22%);
+  border-color: var(--coral);
+  box-shadow: 0 0 0 3px var(--coral-wash);
 }
 
 .sim-node.is-ok {
@@ -2664,7 +2643,7 @@
   background: var(--page);
   color: var(--ink-soft);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .sim-step.is-ok .sim-step-icon {
@@ -2795,7 +2774,7 @@
 
 .sim-cost-total th,
 .sim-cost-total td {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .sim-cost h4 {
@@ -2841,8 +2820,6 @@
   color: var(--ink-soft);
   font-size: 12px;
   font-weight: 650;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 .gcp-ch-list ul {
@@ -2933,7 +2910,7 @@
 
 .gcp-ch-mark {
   color: var(--ink-soft);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .gcp-ch-checks .is-pass .gcp-ch-mark {
@@ -3553,7 +3530,7 @@
 
 .lesson-score {
   margin: 0;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .lesson-pager {
@@ -4100,8 +4077,6 @@
 .cmp-col h4 {
   margin: 10px 0 0;
   font-size: 13px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   color: var(--ink-soft);
 }
 
@@ -4379,7 +4354,7 @@
 }
 
 .git-ref.is-head {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .git-remote ul {
@@ -4565,9 +4540,7 @@
 .skill-sub {
   margin: 4px 0 0;
   font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-weight: 600;
   color: var(--ink-soft);
 }
 
@@ -4662,8 +4635,6 @@
   color: var(--ink-soft);
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   cursor: pointer;
 }
 
