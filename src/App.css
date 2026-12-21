@@ -160,6 +160,65 @@
   letter-spacing: -0.02em;
 }
 
+.masthead-nav {
+  display: flex;
+  align-items: stretch;
+  align-self: stretch;
+  gap: 4px;
+  margin-left: 12px;
+}
+
+.masthead-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  color: var(--on-bar-soft);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 150ms ease;
+}
+
+.masthead-link:hover,
+.masthead-link[aria-current='page'] {
+  color: var(--on-bar);
+}
+
+/* Coral rule that grows in under the current page. */
+.masthead-link::after {
+  content: '';
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 0;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--coral);
+  transform: scaleX(0);
+  transition: transform 220ms var(--ease-out);
+}
+
+.masthead-link[aria-current='page']::after {
+  transform: scaleX(1);
+}
+
+.masthead-count {
+  min-width: 22px;
+  height: 20px;
+  padding: 0 6px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--bar-raised);
+  color: var(--on-bar);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  animation: pop 320ms var(--ease-out);
+}
+
 .search,
 .search-spacer {
   position: relative;
@@ -1753,6 +1812,14 @@
     height: auto;
     gap: 10px 12px;
     padding: 10px 16px;
+  }
+
+  .masthead-nav {
+    margin-left: 4px;
+  }
+
+  .masthead-link {
+    min-height: 40px;
   }
 
   .masthead-cta {

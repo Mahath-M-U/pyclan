@@ -7,7 +7,6 @@ import { LegalPage } from './components/LegalPage'
 import { SideNav } from './components/SideNav'
 import { SiteFooter } from './components/SiteFooter'
 import { SiteHeader } from './components/SiteHeader'
-import { courses } from './data/courses'
 import { useTheme } from './lib/theme'
 import { useHashRoute } from './lib/useHashRoute'
 import type { Route } from './lib/useHashRoute'
@@ -105,6 +104,8 @@ function App() {
       </a>
 
       <SiteHeader
+        route={route}
+        savedCount={saved.size}
         query={query}
         onQueryChange={setQuery}
         searchPlaceholder={searchPlaceholder(route)}
@@ -113,7 +114,7 @@ function App() {
       />
 
       <div className="shell">
-        <SideNav route={route} courseCount={courses.length} savedCount={saved.size} />
+        <SideNav route={route} />
         <main className="main" id="main" tabIndex={-1}>
           {page}
         </main>
