@@ -25,6 +25,7 @@ const ComparePage = lazy(() => import('./components/ComparePage').then((m) => ({
 const GitPage = lazy(() => import('./git/GitPage').then((m) => ({ default: m.GitPage })))
 const AuthPage = lazy(() => import('./auth/AuthPage').then((m) => ({ default: m.AuthPage })))
 const SapPage = lazy(() => import('./sap/SapPage').then((m) => ({ default: m.SapPage })))
+const InforPage = lazy(() => import('./infor/InforPage').then((m) => ({ default: m.InforPage })))
 const AzurePage = lazy(() => import('./platforms/azure/Page').then((m) => ({ default: m.AzurePage })))
 
 const TITLES: Record<Route, string> = {
@@ -41,6 +42,7 @@ const TITLES: Record<Route, string> = {
   aws: 'AWS explorer',
   azure: 'Azure explorer',
   sap: 'SAP explorer',
+  infor: 'Infor LN explorer',
   privacy: 'Privacy policy',
   cookies: 'Cookies and storage',
   terms: 'Terms of use',
@@ -167,6 +169,12 @@ function App() {
     page = (
       <Suspense fallback={<p className="gcp-loading">Loading the SAP explorer…</p>}>
         <SapPage key="sap" />
+      </Suspense>
+    )
+  else if (route === 'infor')
+    page = (
+      <Suspense fallback={<p className="gcp-loading">Loading the Infor LN explorer…</p>}>
+        <InforPage key="infor" />
       </Suspense>
     )
   else page = <LegalPage id={route} />
