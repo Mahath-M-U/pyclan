@@ -54,6 +54,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { route: 'gcp', label: 'Google Cloud', icon: Cloud },
       { route: 'aws', label: 'AWS', icon: Cloud },
+      { route: 'azure', label: 'Azure', icon: Cloud },
     ],
   },
   {

@@ -410,7 +410,7 @@ class Runner {
   /** Archive tiers that must be restored before a read: adds the wait and returns it. */
   restore(n: SimNode, cls: StorageClassInfo, t: number, ctx: Ctx): number {
     const r = cls.restore!
-    this.step({ nodeId: n.id, fromId: ctx.parentId, status: 'warning', t, realMs: r.ms, realLabel: r.label, title: `Restores the object from ${cls.label} first`, why: r.why, doc: r.doc, simplified: 'The simulator restores and reads in one go. In reality a read before the restore finishes is refused, and the app has to start the restore, wait, then read.', async: ctx.async })
+    this.step({ nodeId: n.id, fromId: ctx.parentId, status: 'warning', t, realMs: r.ms, realLabel: r.label, key: 'restore', vars: { cls: cls.label }, title: `Restores the object from ${cls.label} first`, why: r.why, doc: r.doc, simplified: 'The simulator restores and reads in one go. In reality a read before the restore finishes is refused, and the app has to start the restore, wait, then read.', async: ctx.async })
     this.addCost(n.id, cls.retrievalUnits, `${cls.label} restore (relative)`)
     return r.ms
   }

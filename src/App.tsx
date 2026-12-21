@@ -19,6 +19,7 @@ const SAVED_KEY = 'pyclan:saved'
 // The explorer is the heaviest page, so it loads only when someone opens it.
 const GcpPage = lazy(() => import('./platforms/gcp/Page').then((m) => ({ default: m.GcpPage })))
 const AwsPage = lazy(() => import('./platforms/aws/Page').then((m) => ({ default: m.AwsPage })))
+const AzurePage = lazy(() => import('./platforms/azure/Page').then((m) => ({ default: m.AzurePage })))
 
 const TITLES: Record<Route, string> = {
   cheatsheet: 'Python cheat sheet',
@@ -28,6 +29,7 @@ const TITLES: Record<Route, string> = {
   saved: 'Saved courses',
   gcp: 'Google Cloud explorer',
   aws: 'AWS explorer',
+  azure: 'Azure explorer',
   sap: 'SAP',
   privacy: 'Privacy policy',
   cookies: 'Cookies and storage',
@@ -122,6 +124,12 @@ function App() {
     page = (
       <Suspense fallback={<p className="gcp-loading">Loading the AWS explorer…</p>}>
         <AwsPage key="aws" />
+      </Suspense>
+    )
+  else if (route === 'azure')
+    page = (
+      <Suspense fallback={<p className="gcp-loading">Loading the Azure explorer…</p>}>
+        <AzurePage key="azure" />
       </Suspense>
     )
   else if (route === 'sap') page = <ComingSoon area={route} />
