@@ -1,3 +1,4 @@
+import { ItemLayout } from '../layout/ItemLayout'
 import { useMemo, useState } from 'react'
 import { categories, courses } from '../data/courses'
 import type { CategoryId, Course } from '../data/courses'
@@ -104,25 +105,25 @@ export function CoursesView({ savedOnly, query, onClearQuery, saved, onToggleSav
         </div>
       </header>
 
-      <div className="chip-row" role="group" aria-label="Filter by topic">
-        <button type="button" className="chip" aria-pressed={category === 'all'} onClick={() => setCategory('all')}>
-          All topics <span className="chip-count">{courses.length}</span>
-        </button>
-        {categories.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            className="chip"
-            data-category={item.id}
-            aria-pressed={category === item.id}
-            onClick={() => setCategory(item.id)}
-          >
-            <i className="chip-swatch" aria-hidden="true" />
-            {item.label} <span className="chip-count">{categoryCounts.get(item.id) ?? 0}</span>
-          </button>
-        ))}
-      </div>
-
+      <ItemLayout
+        listLabel="Topics"
+        groups={[
+          {
+            id: 'topics',
+            label: 'Topics',
+            items: [
+              { id: 'all', label: 'All topics', meta: `${courses.length} courses` },
+              ...categories.map((item) => ({
+                id: item.id,
+                label: item.label,
+                meta: `${categoryCounts.get(item.id) ?? 0} courses`,
+              })),
+            ],
+          },
+        ]}
+        selected={category}
+        onSelect={(id) => setCategory(id as typeof category)}
+      >
       <div className="toolbar">
         <label className="select">
           <span>Level</span>
@@ -195,6 +196,7 @@ export function CoursesView({ savedOnly, query, onClearQuery, saved, onToggleSav
           )}
         </div>
       )}
+      </ItemLayout>
     </div>
   )
 }
