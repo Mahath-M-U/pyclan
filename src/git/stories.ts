@@ -1,176 +1,19 @@
-import { clone, currentBranch, headCommit, isAncestor, isClean, makeCommit, mergePR, newRepo, openPR, prBlocker, prFor, remoteCommit, run } from './model'
-import type { Files, Repo } from './model'
+import { clone, currentBranch, headCommit, isAncestor, isClean, makeCommit, remoteCommit, run } from './model'
+import type { Repo } from './model'
+import { APP, PRICES, README, TOPIC_ORDER, approve, base, edit, finishSteps, mergeAction, mine, onNewBranch, prAction, prMerged, prOpen, pushedWithUpstream, ran, committedFile } from './storyKit'
+import type { Story } from './storyKit'
 
-/**
- * Practice stories. Each is one whole piece of work, from picking up a
- * ticket to cleaning up after the merge, done with real Git commands.
- * A step is done when the repository reaches the state it describes, so
- * any correct command works, not only the one in the hint.
- */
-
-export interface StoryAction {
-  label: string
-  /** Changes made outside the terminal: editing code, or acting on GitHub. */
-  apply: (r: Repo) => Repo
-  /** Shown instead of applying when the action cannot run yet. */
-  blocked?: (r: Repo) => string | null
-}
-
-export interface StoryStep {
-  title: string
-  detail: string
-  /** A command that completes the step. */
-  hint: string
-  done: (r: Repo) => boolean
-  action?: StoryAction
-  /** Lets the learner edit this file in place, for code and conflicts. */
-  edit?: string
-  /** Something that happens once the step is done, such as a review. */
-  after?: { note: string; apply: (r: Repo) => Repo }
-}
-
-export interface Story {
-  id: string
-  title: string
-  level: 'Beginner' | 'Intermediate' | 'Advanced'
-  ticket: { key: string; title: string; body: string }
-  /** Branches that exist before the story starts. */
-  preset: string[]
-  setup: () => Repo
-  steps: StoryStep[]
-  skills: string[]
-}
-
-const README = `# Shop
-A small online shop API.
-Run it with: python app.py`
-
-const APP = `from prices import total
-
-def checkout(cart):
-    return total(cart)
-
-print("Welcome to the shop")`
-
-const PRICES = `def total(cart):
-    return sum(item["price"] for item in cart)
-
-TAX_RATE = 0.18`
-
-function base(change: Files = {}): Repo {
-  return newRepo({}, [
-    { message: 'Initial commit', change: { 'README.md': README }, author: 'Priya' },
-    { message: 'Add price totals', change: { 'prices.py': PRICES }, author: 'Priya' },
-    { message: 'Add checkout', change: { 'app.py': APP, ...change }, author: 'Dev' },
-  ])
-}
-
-// ---------------------------------------------------------------- predicates
-
-const ran = (r: Repo, re: RegExp) => r.history.some((h) => re.test(h))
-
-/** The branch the learner is working on: the current one if it is new, else the newest new one. */
-function mine(r: Repo, preset: string[]): string | null {
-  const fresh = Object.keys(r.branches).filter((b) => b !== 'main' && !preset.includes(b))
-  const cur = currentBranch(r)
-  if (cur && fresh.includes(cur)) return cur
-  if (fresh.length) return fresh.sort((a, b) => r.commits[r.branches[b]].seq - r.commits[r.branches[a]].seq)[0]
-  const pr = r.prs.find((p) => !preset.includes(p.branch))
-  return pr?.branch ?? null
-}
-
-const onNewBranch = (preset: string[]) => (r: Repo) => {
-  const b = currentBranch(r)
-  return !!b && b !== 'main' && !preset.includes(b)
-}
-
-const committedFile = (preset: string[], file: string, has: string) => (r: Repo) => {
-  const b = mine(r, preset)
-  if (!b) return false
-  const tip = r.branches[b]
-  return tip !== r.remote.main && (r.commits[tip].tree[file] ?? '').includes(has) && !isAncestor(r, tip, r.remote.main)
-}
-
-const pushedWithUpstream = (preset: string[]) => (r: Repo) => {
-  const b = mine(r, preset)
-  return !!b && r.remote[b] === r.branches[b] && !!r.upstream[b]
-}
-
-const prOpen = (preset: string[]) => (r: Repo) => {
-  const b = mine(r, preset)
-  return !!b && !!prFor(r, b)
-}
-
-const prMerged = (r: Repo) => r.prs.some((p) => p.state === 'merged')
-
-const mainUpdated = (r: Repo) => currentBranch(r) === 'main' && r.branches.main === r.remote.main && prMerged(r)
-
-const branchCleaned = (preset: string[]) => (r: Repo) => {
-  const merged = r.prs.find((p) => p.state === 'merged' && !preset.includes(p.branch))
-  return !!merged && !(merged.branch in r.branches)
-}
-
-function edit(file: string, from: string, to: string) {
-  return (r: Repo): Repo => {
-    const out = clone(r)
-    out.work[file] = (out.work[file] ?? '').replace(from, to)
-    return out
-  }
-}
-
-function approve(r: Repo): Repo {
-  const out = clone(r)
-  out.prs = out.prs.map((p) => (p.state === 'open' ? { ...p, approved: true, changesRequested: false } : p))
-  return out
-}
-
-function prAction(preset: string[], title: string): StoryAction {
-  return {
-    label: 'Open a pull request on GitHub',
-    blocked: (r) => {
-      const b = mine(r, preset)
-      return b && r.remote[b] ? null : 'Push your branch first: GitHub can only open a pull request for a branch it has.'
-    },
-    apply: (r) => openPR(r, mine(r, preset)!, title),
-  }
-}
-
-function mergeAction(preset: string[], upToDate = false): StoryAction {
-  return {
-    label: 'Merge the pull request on GitHub',
-    blocked: (r) => {
-      const pr = prFor(r, mine(r, preset) ?? '')
-      if (!pr) return 'There is no pull request yet.'
-      return prBlocker(r, pr, upToDate)
-    },
-    apply: (r) => mergePR(r, prFor(r, mine(r, preset)!)!),
-  }
-}
-
-function finishSteps(preset: string[]): StoryStep[] {
-  return [
-    {
-      title: 'Update your local main',
-      detail: 'The merge happened on GitHub, so your main is behind. Switch to it and bring it up to date.',
-      hint: 'git switch main && git pull',
-      done: mainUpdated,
-    },
-    {
-      title: 'Delete the finished branch',
-      detail: 'The work is merged, so the local branch is no longer needed. Git refuses -d if the branch has unmerged work, which makes it a safe habit.',
-      hint: 'git branch -d <your-branch>',
-      done: branchCleaned(preset),
-    },
-  ]
-}
+export type { Story, StoryAction, StoryStep, StoryTopic } from './storyKit'
+export { TOPIC_ORDER } from './storyKit'
 
 // ---------------------------------------------------------------- stories
 
 const P: string[] = []
 
-export const STORIES: Story[] = [
+const CORE_STORIES: Story[] = [
   {
     id: 'readme-typo',
+    topic: 'Everyday flow',
     title: 'Your first fix, start to finish',
     level: 'Beginner',
     ticket: { key: 'SHOP-101', title: 'Typo in the README', body: 'The README tells people to run "pyhton app.py". It should say "python app.py".' },
@@ -200,6 +43,7 @@ export const STORIES: Story[] = [
   },
   {
     id: 'review-feedback',
+    topic: 'Work with a team',
     title: 'Answer review feedback',
     level: 'Beginner',
     ticket: { key: 'SHOP-102', title: 'Show tax at checkout', body: 'checkout() should return the total including tax, using TAX_RATE from prices.py.' },
@@ -251,6 +95,7 @@ export const STORIES: Story[] = [
   },
   {
     id: 'main-moved',
+    topic: 'Work with a team',
     title: 'Main moved while you worked',
     level: 'Intermediate',
     ticket: { key: 'SHOP-103', title: 'Add a discount helper', body: 'Add discount(total, percent) to prices.py. The repository requires branches to be up to date with main before merging.' },
@@ -304,6 +149,7 @@ export const STORIES: Story[] = [
   },
   {
     id: 'conflict',
+    topic: 'Work with a team',
     title: 'Resolve a merge conflict',
     level: 'Intermediate',
     ticket: { key: 'SHOP-104', title: 'New welcome message', body: 'Marketing wants the welcome line to read "Welcome to Shop, prices include tax".' },
@@ -350,6 +196,7 @@ export const STORIES: Story[] = [
   },
   {
     id: 'wrong-branch',
+    topic: 'Undo and fix',
     title: 'Committed to main by mistake',
     level: 'Intermediate',
     ticket: { key: 'SHOP-105', title: 'Free shipping over 999', body: 'You already wrote and committed this, but on your local main instead of a branch. main is protected, so it cannot be pushed. Move the commit to a branch.' },
@@ -383,6 +230,7 @@ export const STORIES: Story[] = [
   },
   {
     id: 'hotfix',
+    topic: 'Everyday flow',
     title: 'Urgent fix in the middle of a feature',
     level: 'Advanced',
     ticket: { key: 'SHOP-106', title: 'URGENT: tax is charged at 180%', body: 'TAX_RATE in prices.py is 1.8 instead of 0.18. You are halfway through feat/search with uncommitted changes; do not commit them yet.' },
@@ -419,6 +267,7 @@ export const STORIES: Story[] = [
   },
   {
     id: 'revert',
+    topic: 'History and releases',
     title: 'Undo a bad release safely',
     level: 'Advanced',
     ticket: { key: 'SHOP-107', title: 'Prices are 10% too high in production', body: 'Commit "Raise tax rate to 28%" was merged to main by mistake. Undo it without rewriting main’s history: other people have already pulled it.' },
@@ -452,6 +301,15 @@ export const STORIES: Story[] = [
     ],
   },
 ]
+
+import { MORE_STORIES } from './moreStories'
+
+const LEVEL_RANK: Record<Story['level'], number> = { Beginner: 0, Intermediate: 1, Advanced: 2 }
+
+/** Every story, grouped by topic and ordered by level inside each topic. */
+export const STORIES: Story[] = TOPIC_ORDER.flatMap((t) =>
+  [...CORE_STORIES, ...MORE_STORIES].filter((st) => (st.topic ?? 'Everyday flow') === t).sort((x, y) => LEVEL_RANK[x.level] - LEVEL_RANK[y.level]),
+)
 
 /** Runs a line of input, which may chain commands with &&. */
 export function runLine(r: Repo, line: string): { repo: Repo; output: string[] } {

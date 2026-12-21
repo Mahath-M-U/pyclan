@@ -4839,3 +4839,129 @@
 .cmp-job-title {
   margin-top: 0;
 }
+
+@media (max-width: 1499px) {
+  .il-wide {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .il-wide .il-list {
+    position: static;
+    max-height: none;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .il-wide .il-select {
+    display: grid;
+    gap: 4px;
+    max-width: 560px;
+  }
+
+  .il-wide .il-select-label {
+    color: var(--ink-soft);
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .il-wide .il-select select {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+  }
+
+  .il-wide .il-groups {
+    display: none;
+  }
+}
+
+/* Git practice: repository state */
+.git-state {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.git-state-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px 16px;
+  margin: 0 0 12px;
+}
+
+.git-state-facts dt {
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.git-state-facts dd {
+  margin: 2px 0 0;
+  font-size: 14px;
+}
+
+.git-files {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.git-files th,
+.git-files td {
+  padding: 6px 8px;
+  border-top: 1px solid var(--line);
+  text-align: left;
+  font-weight: 400;
+}
+
+.git-file-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--line-strong);
+  vertical-align: middle;
+}
+
+.git-files .is-modified .git-file-dot,
+.git-files .is-untracked .git-file-dot {
+  background: var(--cat-functions);
+}
+
+.git-files .is-staged .git-file-dot,
+.git-files .is-new .git-file-dot,
+.git-files .is-both .git-file-dot {
+  background: var(--green);
+}
+
+.git-files .is-conflict .git-file-dot,
+.git-files .is-deleted .git-file-dot {
+  background: var(--coral);
+}
+
+.git-files .is-conflict td {
+  color: var(--coral-text);
+}
+
+.gitp .il-main .gitp-layout {
+  grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+}
+
+@media (max-width: 1199px) {
+  .gitp .il-main .gitp-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .gitp .git-story {
+    position: static;
+    max-height: none;
+  }
+}
