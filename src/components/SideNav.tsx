@@ -1,43 +1,8 @@
-import { useState } from 'react'
 import { NAV_GROUPS } from '../config/sections'
-import type { NavItem } from '../config/sections'
 import type { Route } from '../lib/useHashRoute'
 
 interface SideNavProps {
   route: Route
-}
-
-/** Long "On this page" lists get a filter so they stay usable. */
-function Toc({ item }: { item: NavItem }) {
-  const [filter, setFilter] = useState('')
-  const toc = item.toc ?? []
-  const needle = filter.trim().toLowerCase()
-  const shown = toc.filter((t) => !needle || t.label.toLowerCase().includes(needle))
-  return (
-    <details className="sidenav-toc-wrap" open>
-      <summary className="sidenav-toc-title">
-        On this page <span className="sim-count">{toc.length}</span>
-      </summary>
-      {toc.length > 10 && (
-        <input
-          className="sidenav-toc-filter"
-          type="search"
-          value={filter}
-          onChange={(e) => setFilter(e.target.value)}
-          placeholder="Filter topics"
-          aria-label={`Filter topics on ${item.label}`}
-        />
-      )}
-      <ol className="sidenav-toc" aria-label="On this page">
-        {shown.map((t) => (
-          <li key={t.id}>
-            <a href={`#${t.id}`}>{t.label}</a>
-          </li>
-        ))}
-        {shown.length === 0 && <li className="sidenav-toc-empty">No topic matches.</li>}
-      </ol>
-    </details>
-  )
 }
 
 export function SideNav({ route }: SideNavProps) {
@@ -85,7 +50,6 @@ export function SideNav({ route }: SideNavProps) {
                       {item.label}
                       {item.badge && <span className="sidenav-badge">{item.badge}</span>}
                     </a>
-                    {active && item.toc && <Toc item={item} />}
                   </li>
                 )
               })}

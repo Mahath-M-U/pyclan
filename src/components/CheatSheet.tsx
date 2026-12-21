@@ -1,10 +1,12 @@
-import type { CSSProperties } from 'react'
 import { cheatSections } from '../data/cheatsheet'
 import type { CheatSection } from '../data/cheatsheet'
 import { AiNotice } from './AiNotice'
 import { CodeBlock } from './CodeBlock'
 import { PageActions } from './PageActions'
 import { cheatSheetMarkdown } from '../lib/markdown'
+import { useSubRoute } from '../lib/useSubRoute'
+import { CountChip, ItemLayout } from '../layout/ItemLayout'
+import { groupBy, pickSelected } from '../layout/items'
 
 interface CheatSheetProps {
   query: string
@@ -28,17 +30,19 @@ function matches(section: CheatSection, needle: string) {
 export function CheatSheet({ query, onClearQuery }: CheatSheetProps) {
   const needle = query.trim().toLowerCase()
   const visible = cheatSections.filter((section) => matches(section, needle))
+  const [wanted, select] = useSubRoute('cheatsheet')
+  const groups = groupBy(visible, (s) => s.group, (s) => ({ id: s.id, label: s.title }))
+  const selectedId = pickSelected(groups, wanted)
+  const section = visible.find((s) => s.id === selectedId)
 
   return (
     <article className="cheatsheet" aria-labelledby="cheatsheet-title">
       <header className="page-head">
         <div>
           <p className="eyebrow">Reference</p>
-          <h1 id="cheatsheet-title">Python cheat sheet</h1>
-          <p className="page-lede">
-            The everyday Python a beginner reaches for, on one page: {cheatSections.length} topics with
-            short examples you can copy and run.
-          </p>
+          <h1 id="cheatsheet-title">
+            Python cheat sheet <CountChip count={cheatSections.length} noun="topics" />
+          </h1>
         </div>
         <PageActions markdownName="python-cheat-sheet.md" toMarkdown={cheatSheetMarkdown} />
       </header>
@@ -51,47 +55,44 @@ export function CheatSheet({ query, onClearQuery }: CheatSheetProps) {
         </p>
       )}
 
-      {visible.length > 0 ? (
-        <div className="cheat-columns">
-          {visible.map((section, index) => (
-            <section
-              key={section.id}
-              id={`cs-${section.id}`}
-              className="cheat-card"
-              aria-labelledby={`cs-${section.id}-title`}
-              style={{ '--i': Math.min(index, 10) } as CSSProperties}
-            >
-              <p className="cheat-group">{section.group}</p>
-              <h2 id={`cs-${section.id}-title`}>{section.title}</h2>
-              <p className="cheat-intro">{section.intro}</p>
+      {section ? (
+        <ItemLayout listLabel="Topics" groups={groups} selected={selectedId} onSelect={select}>
+          <section
+            key={section.id}
+            id={`cs-${section.id}`}
+            className="cheat-card"
+            aria-labelledby={`cs-${section.id}-title`}
+          >
+            <p className="cheat-group">{section.group}</p>
+            <h2 id={`cs-${section.id}-title`}>{section.title}</h2>
+            <p className="cheat-intro">{section.intro}</p>
 
-              {section.blocks.map((block, blockIndex) => (
-                <CodeBlock key={blockIndex} code={block.code} label={block.label} shell={block.shell} />
-              ))}
+            {section.blocks.map((block, blockIndex) => (
+              <CodeBlock key={blockIndex} code={block.code} label={block.label} shell={block.shell} />
+            ))}
 
-              {section.table && (
-                <table className="cheat-table">
-                  <tbody>
-                    {section.table.map(([syntax, meaning]) => (
-                      <tr key={syntax}>
-                        <th scope="row">
-                          <code>{syntax}</code>
-                        </th>
-                        <td>{meaning}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              )}
+            {section.table && (
+              <table className="cheat-table">
+                <tbody>
+                  {section.table.map(([syntax, meaning]) => (
+                    <tr key={syntax}>
+                      <th scope="row">
+                        <code>{syntax}</code>
+                      </th>
+                      <td>{meaning}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
 
-              {section.tip && (
-                <p className="cheat-tip">
-                  <strong>Tip</strong> {section.tip}
-                </p>
-              )}
-            </section>
-          ))}
-        </div>
+            {section.tip && (
+              <p className="cheat-tip">
+                <strong>Tip</strong> {section.tip}
+              </p>
+            )}
+          </section>
+        </ItemLayout>
       ) : (
         <div className="empty-state">
           <h2>Nothing on the cheat sheet matches “{query.trim()}”</h2>

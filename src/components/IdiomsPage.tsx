@@ -1,10 +1,12 @@
-import type { CSSProperties } from 'react'
 import { idioms } from '../data/idioms'
 import type { Idiom } from '../data/idioms'
 import { AiNotice } from './AiNotice'
 import { CodeBlock } from './CodeBlock'
 import { PageActions } from './PageActions'
 import { idiomsMarkdown } from '../lib/markdown'
+import { useSubRoute } from '../lib/useSubRoute'
+import { CountChip, ItemLayout } from '../layout/ItemLayout'
+import { groupBy, pickSelected } from '../layout/items'
 
 interface IdiomsPageProps {
   query: string
@@ -22,18 +24,19 @@ function matches(idiom: Idiom, needle: string) {
 export function IdiomsPage({ query, onClearQuery }: IdiomsPageProps) {
   const needle = query.trim().toLowerCase()
   const visible = idioms.filter((idiom) => matches(idiom, needle))
+  const [wanted, select] = useSubRoute('idioms')
+  const groups = groupBy(visible, (i) => i.group, (i) => ({ id: i.id, label: i.title }))
+  const selectedId = pickSelected(groups, wanted)
+  const idiom = visible.find((i) => i.id === selectedId)
 
   return (
     <article className="cheatsheet" aria-labelledby="idioms-title">
       <header className="page-head">
         <div>
           <p className="eyebrow">Reference</p>
-          <h1 id="idioms-title">Idiomatic Python</h1>
-          <p className="page-lede">
-            The cheat sheet shows what Python can do. This page shows how experienced Python
-            developers write it: {idioms.length} everyday patterns, each with the common version, the
-            Pythonic version and the official page that backs it.
-          </p>
+          <h1 id="idioms-title">
+            Idiomatic Python <CountChip count={idioms.length} noun="patterns" />
+          </h1>
         </div>
         <PageActions markdownName="idiomatic-python.md" toMarkdown={idiomsMarkdown} />
       </header>
@@ -46,37 +49,34 @@ export function IdiomsPage({ query, onClearQuery }: IdiomsPageProps) {
         </p>
       )}
 
-      {visible.length > 0 ? (
-        <div className="cheat-columns">
-          {visible.map((idiom, index) => (
-            <section
-              key={idiom.id}
-              id={`id-${idiom.id}`}
-              className="cheat-card idiom-card"
-              aria-labelledby={`id-${idiom.id}-title`}
-              style={{ '--i': Math.min(index, 10) } as CSSProperties}
-            >
-              <p className="cheat-group">{idiom.group}</p>
-              <h2 id={`id-${idiom.id}-title`}>{idiom.title}</h2>
-              <p className="cheat-intro">{idiom.why}</p>
-              <div className="idiom-pair">
-                <div className="idiom-before">
-                  <CodeBlock code={idiom.before} label="Instead of" />
-                </div>
-                <div className="idiom-after">
-                  <CodeBlock code={idiom.after} label="Pythonic" />
-                </div>
+      {idiom ? (
+        <ItemLayout listLabel="Patterns" groups={groups} selected={selectedId} onSelect={select}>
+          <section
+            key={idiom.id}
+            id={`id-${idiom.id}`}
+            className="cheat-card idiom-card"
+            aria-labelledby={`id-${idiom.id}-title`}
+          >
+            <p className="cheat-group">{idiom.group}</p>
+            <h2 id={`id-${idiom.id}-title`}>{idiom.title}</h2>
+            <p className="cheat-intro">{idiom.why}</p>
+            <div className="idiom-pair">
+              <div className="idiom-before">
+                <CodeBlock code={idiom.before} label="Instead of" />
               </div>
-              <p className="idiom-source">
-                Source:{' '}
-                <a href={idiom.source.url} target="_blank" rel="noreferrer">
-                  {idiom.source.label}
-                  <span className="visually-hidden"> (opens in a new tab)</span>
-                </a>
-              </p>
-            </section>
-          ))}
-        </div>
+              <div className="idiom-after">
+                <CodeBlock code={idiom.after} label="Pythonic" />
+              </div>
+            </div>
+            <p className="idiom-source">
+              Source:{' '}
+              <a href={idiom.source.url} target="_blank" rel="noreferrer">
+                {idiom.source.label}
+                <span className="visually-hidden"> (opens in a new tab)</span>
+              </a>
+            </p>
+          </section>
+        </ItemLayout>
       ) : (
         <div className="empty-state">
           <h2>No idiom matches “{query.trim()}”</h2>
