@@ -1,4 +1,4 @@
-import { Building2, Cloud, FileText, Sparkles } from 'lucide-react'
+import { Building2, Cloud, FileText, GitCompareArrows, Sparkles } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { cheatSections } from '../data/cheatsheet'
 import { idioms } from '../data/idioms'
@@ -55,6 +55,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { route: 'gcp', label: 'Google Cloud', icon: Cloud },
       { route: 'aws', label: 'AWS', icon: Cloud },
       { route: 'azure', label: 'Azure', icon: Cloud },
+      { route: 'compare', label: 'Compare platforms', icon: GitCompareArrows },
     ],
   },
   {
