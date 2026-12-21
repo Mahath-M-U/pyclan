@@ -1,5 +1,5 @@
 import { DOCS } from './catalog'
-import type { ActionId, DocLink, Kind, RoleId } from './types'
+import type { ActionInfo } from '../../explorer/platform'
 
 /**
  * Things a user does directly with one component, such as uploading an
@@ -8,28 +8,7 @@ import type { ActionId, DocLink, Kind, RoleId } from './types'
  * each list is the narrowest one that works (used to check least privilege).
  */
 
-export interface ActionInfo {
-  id: ActionId
-  kind: Kind
-  /** Verb phrase: "Upload an object". */
-  title: string
-  roles: RoleId[][] | null
-  /** How the engine runs it: the normal request flow, an upload with events, or a single operation. */
-  mode: 'visit' | 'upload' | 'op'
-  /** Step title when it succeeds. */
-  done: string
-  why: string
-  realMs: number
-  realLabel?: string
-  doc: DocLink
-  permission?: string
-  /** Who needs the roles: the person acting (default) or the app's service account. */
-  rolesFor?: 'caller' | 'app'
-  /** What the simulator leaves out for this action. */
-  simplified?: string
-}
-
-export const ACTIONS: Record<Exclude<ActionId, 'ask'>, ActionInfo> = {
+export const ACTIONS: Record<string, ActionInfo> = {
   'storage.upload': {
     id: 'storage.upload',
     kind: 'storage',
@@ -448,13 +427,4 @@ export const ACTIONS: Record<Exclude<ActionId, 'ask'>, ActionInfo> = {
     realMs: 30,
     doc: DOCS.agents,
   },
-}
-
-export function actionsFor(kind: Kind): ActionInfo[] {
-  return Object.values(ACTIONS).filter((a) => a.kind === kind)
-}
-
-/** The narrowest set of roles that allows an action: the first role of each group. */
-export function minimalRoles(action: ActionInfo): RoleId[] {
-  return (action.roles ?? []).map((group) => group[0])
 }

@@ -1,14 +1,15 @@
 import { useState } from 'react'
-import { CATALOG, CATEGORY_ORDER, DOCS, STORAGE_CLASS_INFO } from './catalog'
 import { KindIcon } from './KindIcon'
-import { PATTERNS } from './patterns'
-import type { Kind, StorageClass } from './types'
+import { usePlatform } from './platform'
+import type { Kind } from './types'
 
-interface GcpLearnProps {
+interface LearnProps {
   onOpenPattern: (id: string) => void
 }
 
-export function GcpLearn({ onOpenPattern }: GcpLearnProps) {
+export function Learn({ onOpenPattern }: LearnProps) {
+  const p = usePlatform()
+  const { catalog: CATALOG, categoryOrder: CATEGORY_ORDER, docs: DOCS, patterns: PATTERNS } = p
   const [selected, setSelected] = useState<Kind>('vectorsearch')
   const info = CATALOG[selected]
 
@@ -146,12 +147,9 @@ export function GcpLearn({ onOpenPattern }: GcpLearnProps) {
 
       <section aria-labelledby="gcp-classes-title">
         <h2 id="gcp-classes-title" className="gcp-h2">
-          Cloud Storage classes at a glance
+          {CATALOG.storage.name} classes at a glance
         </h2>
-        <p className="gcp-section-lede">
-          All four classes return data in milliseconds. They differ in how much storage and reading cost, and in how long
-          you pay for each object at minimum.
-        </p>
+        <p className="gcp-section-lede">{p.ui.storageLede}</p>
         <div className="gcp-table-wrap">
           <table className="gcp-table">
             <thead>
@@ -159,18 +157,19 @@ export function GcpLearn({ onOpenPattern }: GcpLearnProps) {
                 <th scope="col">Class</th>
                 <th scope="col">Minimum storage duration</th>
                 <th scope="col">Retrieval fee</th>
-                <th scope="col">Storage cost vs Standard</th>
+                <th scope="col">Storage cost vs {p.storageClasses[0].label}</th>
+                <th scope="col">Before reading</th>
               </tr>
             </thead>
             <tbody>
-              {(Object.keys(STORAGE_CLASS_INFO) as StorageClass[]).map((k) => {
-                const s = STORAGE_CLASS_INFO[k]
+              {p.storageClasses.map((s) => {
                 return (
-                  <tr key={k}>
+                  <tr key={s.id}>
                     <th scope="row">{s.label}</th>
                     <td>{s.minDays ? `${s.minDays} days` : 'None'}</td>
                     <td>{s.retrievalFee ? 'Yes' : 'No'}</td>
                     <td>{s.relativeAtRest}</td>
+                    <td>{s.restore ? `Restore first (${s.restore.label})` : 'Read at once'}</td>
                   </tr>
                 )
               })}
@@ -178,13 +177,13 @@ export function GcpLearn({ onOpenPattern }: GcpLearnProps) {
           </table>
         </div>
         <p className="sim-note">
-          Relative costs are rounded from us-central1 list prices (December 2026); retrieval fees rise in the same order. Prices change over time. Check{' '}
+          {p.ui.storagePriceNote} Check{' '}
           <a href={DOCS.storageClasses.url} target="_blank" rel="noreferrer">
             Storage classes
           </a>{' '}
           and{' '}
           <a href={DOCS.storagePricing.url} target="_blank" rel="noreferrer">
-            Cloud Storage pricing
+            {DOCS.storagePricing.label}
           </a>
           .
         </p>

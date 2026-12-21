@@ -1,0 +1,93 @@
+export type Kind =
+  | 'client'
+  | 'iam'
+  | 'lb'
+  | 'cdn'
+  | 'apigw'
+  | 'run'
+  | 'functions'
+  | 'gke'
+  | 'gce'
+  | 'storage'
+  | 'sql'
+  | 'firestore'
+  | 'memorystore'
+  | 'bigquery'
+  | 'pubsub'
+  | 'tasks'
+  | 'workflows'
+  | 'secret'
+  | 'gemini'
+  | 'embeddings'
+  | 'vectorsearch'
+  | 'agent'
+  | 'docai'
+
+export type Category =
+  | 'Agentic AI'
+  | 'Compute'
+  | 'Storage and databases'
+  | 'Networking'
+  | 'Integration'
+  | 'Security'
+  | 'Data and analytics'
+  | 'Your users'
+
+export type PrincipalId = 'user:asha' | 'user:ben' | 'user:chen' | 'sa:app'
+
+/** A grantable permission set: a Google Cloud role, an AWS IAM action, an Azure role. */
+export type RoleId = string
+
+export interface Binding {
+  principal: PrincipalId
+  role: RoleId
+}
+
+/** 'ask' means asking the app a question; anything else names a platform action. */
+export type ActionId = string
+
+/** A platform's storage class or access tier id, such as STANDARD or GLACIER. */
+export type StorageClass = string
+
+export interface NodeConfig {
+  region?: string
+  zone?: string
+  storageClass?: StorageClass
+  locationType?: 'region' | 'dual-region' | 'multi-region'
+  auth?: 'iam' | 'public'
+  minInstances?: 0 | 1
+  ha?: boolean
+  tier?: 'basic' | 'standard'
+  clusterType?: 'zonal' | 'regional'
+  cache?: 'hit' | 'miss'
+  model?: 'flash' | 'pro'
+  bindings?: Binding[]
+  retry?: 'immediate' | 'backoff'
+  /** On Users: what the user does. Omitted means asking the app a question. */
+  action?: ActionId
+  fail?: boolean
+}
+
+export interface SimNode {
+  id: string
+  kind: Kind
+  x: number
+  y: number
+  config: NodeConfig
+}
+
+export interface SimEdge {
+  id: string
+  from: string
+  to: string
+}
+
+export interface Graph {
+  nodes: SimNode[]
+  edges: SimEdge[]
+}
+
+export interface DocLink {
+  label: string
+  url: string
+}
