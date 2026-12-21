@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
+import { FEATURES } from '../config/features'
 
 export type Route =
   | 'cheatsheet'
+  | 'idioms'
   | 'courses'
   | 'saved'
   | 'gcp'
@@ -10,9 +12,10 @@ export type Route =
   | 'cookies'
   | 'terms'
   | 'copyright'
+  | 'trademarks'
   | 'accessibility'
 
-const ROUTES: Route[] = ['cheatsheet', 'courses', 'saved', 'gcp', 'sap', 'privacy', 'cookies', 'terms', 'copyright', 'accessibility']
+const ROUTES: Route[] = ['cheatsheet', 'idioms', 'courses', 'saved', 'gcp', 'sap', 'privacy', 'cookies', 'terms', 'copyright', 'trademarks', 'accessibility']
 const DEFAULT_ROUTE: Route = 'cheatsheet'
 
 /**
@@ -26,6 +29,8 @@ function parse(hash: string, current: Route): Route {
   if (!hash.startsWith('#/')) return current
   const segment = hash.slice(2).split('/')[0]
   if (segment === 'learn') return 'courses'
+  // While saving is switched off, old #/saved links land on the catalogue.
+  if (segment === 'saved' && !FEATURES.savedCourses) return 'courses'
   return (ROUTES as string[]).includes(segment) ? (segment as Route) : DEFAULT_ROUTE
 }
 

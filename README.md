@@ -1,32 +1,29 @@
-# React + TypeScript + Vite
+# PyClan
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A free, open-source place to learn Python, with a Python cheat sheet, an
+Idiomatic Python guide, short courses and a Google Cloud explorer. There is
+no account, no tracking and no backend.
 
-Currently, two official plugins are available:
+Most of the content was generated with AI and may contain mistakes. Check the
+official documentation before relying on it.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Run it locally
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm ci
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+`npm run build` type-checks and builds the site into `dist/`, and `npx oxlint`
+runs the linter.
+
+## Licences
+
+- **Source code:** [MIT License](LICENSE).
+- **Lessons and content** (cheat sheet, Idiomatic Python guide, course text,
+  explorer explanations and challenges, and their code examples):
+  [CC0 1.0 Universal](LICENSE-CONTENT). You can reuse them for any purpose
+  without asking or giving credit.
+- **Not covered by either licence:** the PyClan name and crest, the Python
+  logo (Python Software Foundation), other product names such as Google Cloud
+  and SAP, and third-party fonts and libraries, which keep their own licences.

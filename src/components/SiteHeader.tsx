@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import type { Theme } from '../lib/theme'
 import type { Route } from '../lib/useHashRoute'
+import { FEATURES } from '../config/features'
 import { BrandMark } from './BrandMark'
 
 interface SiteHeaderProps {
@@ -56,12 +57,14 @@ export function SiteHeader({
         <a className="masthead-link" href="#/courses" aria-current={route === 'courses' ? 'page' : undefined}>
           Courses
         </a>
-        <a className="masthead-link" href="#/saved" aria-current={route === 'saved' ? 'page' : undefined}>
-          Saved
-          <span className="masthead-count" key={savedCount}>
-            {savedCount}
-          </span>
-        </a>
+        {FEATURES.savedCourses && (
+          <a className="masthead-link" href="#/saved" aria-current={route === 'saved' ? 'page' : undefined}>
+            Saved
+            <span className="masthead-count" key={savedCount}>
+              {savedCount}
+            </span>
+          </a>
+        )}
       </nav>
 
       {searchPlaceholder ? (

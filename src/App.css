@@ -1190,6 +1190,37 @@
   color: var(--ink-soft);
 }
 
+/* AI-generated content notice */
+.ai-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 0 20px;
+  padding: 10px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.ai-notice svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  margin-top: 1px;
+  fill: none;
+  stroke: var(--coral-text);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ai-notice a {
+  color: var(--coral-text);
+}
+
 /* ==================================================================
    Cheat sheet
    ================================================================== */
@@ -1536,7 +1567,7 @@
 
 .footer-main {
   display: grid;
-  grid-template-columns: minmax(300px, 2fr) repeat(3, minmax(150px, 1fr));
+  grid-template-columns: minmax(300px, 2fr) repeat(2, minmax(180px, 1fr));
   gap: 40px;
   padding: 48px 24px 40px;
 }
@@ -1638,8 +1669,47 @@
   margin: 0;
 }
 
-.footer-bar p:last-child {
-  max-width: 80ch;
+.footer-bar-link {
+  color: var(--on-bar);
+  text-decoration: underline;
+  text-decoration-color: var(--coral);
+  text-underline-offset: 3px;
+  transition: color 150ms ease;
+}
+
+.footer-bar-link:hover {
+  color: var(--coral-text);
+}
+
+.idiom-pair .codeblock {
+  border-left-width: 3px;
+}
+
+.idiom-before .codeblock {
+  border-left-color: #ff8a78;
+}
+
+.idiom-after .codeblock {
+  border-left-color: #b8e08c;
+}
+
+.idiom-before .codeblock-bar {
+  color: #ffb3a8;
+}
+
+.idiom-after .codeblock-bar {
+  color: #b8e08c;
+}
+
+.idiom-source {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.idiom-source a {
+  color: var(--coral-text);
+  text-underline-offset: 3px;
 }
 
 /* ==================================================================
@@ -1798,7 +1868,7 @@
   }
 
   .footer-main {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .footer-brand {

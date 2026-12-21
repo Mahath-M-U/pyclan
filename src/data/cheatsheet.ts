@@ -1,7 +1,7 @@
 /**
- * PyClan's Python cheat sheet. Written for PyClan: the topic list follows
- * what the common beginner cheat sheets cover, but every explanation and
- * example here is original.
+ * PyClan's Python cheat sheet, generated with AI. The topic list follows
+ * what common beginner cheat sheets cover; no text or code was copied
+ * from them.
  */
 
 export interface CheatBlock {

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import './App.css'
 import { CheatSheet } from './components/CheatSheet'
 import { ComingSoon } from './components/ComingSoon'
+import { IdiomsPage } from './components/IdiomsPage'
 import { CoursesView } from './components/CoursesView'
 import { LegalPage } from './components/LegalPage'
 import { SideNav } from './components/SideNav'
@@ -9,12 +10,14 @@ import { SiteFooter } from './components/SiteFooter'
 import { SiteHeader } from './components/SiteHeader'
 import { useTheme } from './lib/theme'
 import { useHashRoute } from './lib/useHashRoute'
+import { FEATURES } from './config/features'
 import type { Route } from './lib/useHashRoute'
 
 const SAVED_KEY = 'pyclan:saved'
 
 const TITLES: Record<Route, string> = {
   cheatsheet: 'Python cheat sheet',
+  idioms: 'Idiomatic Python',
   courses: 'Courses',
   saved: 'Saved courses',
   gcp: 'Google Cloud',
@@ -22,17 +25,22 @@ const TITLES: Record<Route, string> = {
   privacy: 'Privacy policy',
   cookies: 'Cookies and storage',
   terms: 'Terms of use',
-  copyright: 'Copyright and trademarks',
+  copyright: 'Copyright',
+  trademarks: 'Trademarks and affiliations',
   accessibility: 'Accessibility',
 }
 
 function searchPlaceholder(route: Route): string | null {
   if (route === 'cheatsheet') return 'Search the cheat sheet'
+  if (route === 'idioms') return 'Search idioms'
   if (route === 'courses' || route === 'saved') return 'Search courses, topics or code'
   return null
 }
 
 function readSaved(): Set<string> {
+  // While saving is switched off, PyClan neither reads nor writes this key,
+  // so the privacy and cookies pages stay accurate.
+  if (!FEATURES.savedCourses) return new Set()
   try {
     const raw = window.localStorage.getItem(SAVED_KEY)
     const parsed: unknown = raw ? JSON.parse(raw) : []
@@ -52,6 +60,7 @@ function App() {
   const [saved, setSaved] = useState<Set<string>>(readSaved)
 
   useEffect(() => {
+    if (!FEATURES.savedCourses) return
     try {
       window.localStorage.setItem(SAVED_KEY, JSON.stringify([...saved]))
     } catch {
@@ -84,6 +93,7 @@ function App() {
 
   let page
   if (route === 'cheatsheet') page = <CheatSheet query={query} onClearQuery={clearQuery} />
+  else if (route === 'idioms') page = <IdiomsPage query={query} onClearQuery={clearQuery} />
   else if (route === 'courses' || route === 'saved')
     page = (
       <CoursesView

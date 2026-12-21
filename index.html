@@ -15,6 +15,8 @@
     <title>PyClan · Learn Python</title>
     <script>
       // Set the theme before first paint to avoid a flash of the wrong colours.
+      // The CSP in vercel.json allows this script by its sha256 hash; the build
+      // fails until the hash there is updated (scripts/check-csp.mjs).
       // Same rule as src/lib/theme.ts: a saved choice, else the device setting.
       ;(function () {
         var theme = 'dark'

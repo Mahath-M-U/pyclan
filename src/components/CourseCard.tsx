@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 import type { Course } from '../data/courses'
+import { FEATURES } from '../config/features'
 import { CodeLine } from './CodeLine'
 
 interface CourseCardProps {
@@ -94,17 +95,19 @@ export function CourseCard({
         </dl>
       </div>
 
-      <button
-        type="button"
-        className={`save-button${isSaved ? ' is-saved' : ''}`}
-        aria-pressed={isSaved}
-        aria-label={isSaved ? `Remove ${course.title} from saved` : `Save ${course.title}`}
-        onClick={() => onToggleSave(course.slug)}
-      >
-        <svg viewBox="0 0 20 20" aria-hidden="true">
-          <path d="M5.5 3.5h9a1 1 0 0 1 1 1v12l-5.5-3.6-5.5 3.6v-12a1 1 0 0 1 1-1Z" />
-        </svg>
-      </button>
+      {FEATURES.savedCourses && (
+        <button
+          type="button"
+          className={`save-button${isSaved ? ' is-saved' : ''}`}
+          aria-pressed={isSaved}
+          aria-label={isSaved ? `Remove ${course.title} from saved` : `Save ${course.title}`}
+          onClick={() => onToggleSave(course.slug)}
+        >
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M5.5 3.5h9a1 1 0 0 1 1 1v12l-5.5-3.6-5.5 3.6v-12a1 1 0 0 1 1-1Z" />
+          </svg>
+        </button>
+      )}
     </article>
   )
 }
