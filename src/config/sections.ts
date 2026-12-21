@@ -1,4 +1,4 @@
-import { Bot, Building2, LayoutTemplate, Cloud, Factory, Workflow, FileText, GitBranch, KeyRound, Sparkles } from 'lucide-react'
+import { Bot, BrainCircuit, Building2, LayoutTemplate, Cloud, Factory, Workflow, FileText, GitBranch, KeyRound, Sparkles } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { Route } from '../lib/useHashRoute'
 
@@ -65,7 +65,10 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     id: 'ai',
     label: 'AI engineering',
-    items: [{ route: 'agentic', label: 'Agentic AI', icon: Bot }],
+    items: [
+      { route: 'agentic', label: 'Agentic AI', icon: BrainCircuit },
+      { route: 'agents', label: 'Agents', icon: Bot },
+    ],
   },
   {
     id: 'enterprise',

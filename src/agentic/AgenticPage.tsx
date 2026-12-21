@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { BookMarked, Boxes, CircleCheck, CircleX, Info, ListChecks, ShieldAlert, SlidersHorizontal, Sparkles, TriangleAlert } from 'lucide-react'
+import { BookMarked, Bot, Boxes, CircleCheck, CircleX, Info, ListChecks, ShieldAlert, SlidersHorizontal, Sparkles, TriangleAlert } from 'lucide-react'
 import { AiNotice } from '../components/AiNotice'
 import { CodeBlock } from '../components/CodeBlock'
 import { CountChip, ItemLayout } from '../layout/ItemLayout'
@@ -400,6 +400,12 @@ export function AgenticPage({ query }: { query: string }) {
           <h1 id="ag-title">
             Agents, models and methods <CountChip count={TOPICS.length} noun="topics" />
           </h1>
+        </div>
+        <div className="page-actions">
+          <a className="button button-outline" href="#/agents">
+            <Bot aria-hidden="true" />
+            Common agents
+          </a>
         </div>
       </header>
       <AiNotice topic="This section" />
