@@ -3,6 +3,7 @@ import { CHALLENGES } from './challenges'
 import type { Challenge, CheckContext } from './challenges'
 import { runSimulation } from './engine'
 import type { RunResult } from './engine'
+import { groupRank } from './scenarios'
 import { Simulator } from './Simulator'
 import type { Graph } from './types'
 
@@ -80,7 +81,7 @@ export function GcpChallenges() {
     })
   }
 
-  const tracks = ['Agentic AI', 'Core cloud'] as const
+  const groups = [...new Set(CHALLENGES.map((c) => c.group ?? ''))].sort((a, b) => groupRank(a) - groupRank(b))
 
   return (
     <div className="gcp-challenges">
@@ -88,35 +89,49 @@ export function GcpChallenges() {
         <p className="gcp-ch-progress">
           {solved.size} of {CHALLENGES.length} solved
         </p>
-        {tracks.map((track) => (
-          <div key={track}>
-            <h2 className="gcp-ch-track">{track}</h2>
-            <ul>
-              {CHALLENGES.filter((c) => c.track === track).map((c) => (
-                <li key={c.id}>
-                  <button
-                    type="button"
-                    className="gcp-ch-item"
-                    aria-pressed={c.id === ch.id}
-                    onClick={() => setActiveId(c.id)}
-                  >
-                    <span className="gcp-ch-title">{c.title}</span>
-                    <span className="gcp-ch-meta">
-                      {c.level}
-                      {solved.has(c.id) && <span className="gcp-ch-done"> · Solved</span>}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
+        <p className="gcp-ch-intro">
+          Cross-integrations first, then every component’s common tasks. Useful practice for topics in Google Cloud’s
+          Professional Cloud Architect and Professional Machine Learning Engineer certifications, and for agentic
+          architecture; not official exam material.
+        </p>
+        {groups.map((group) => {
+          const items = CHALLENGES.filter((c) => c.group === group)
+          const done = items.filter((c) => solved.has(c.id)).length
+          return (
+            <details key={group} className="gcp-ch-group" open={items.some((c) => c.id === ch.id)}>
+              <summary>
+                <span>{group}</span>
+                <span className="sim-count">
+                  {done}/{items.length}
+                </span>
+              </summary>
+              <ul>
+                {items.map((c) => (
+                  <li key={c.id}>
+                    <button
+                      type="button"
+                      className="gcp-ch-item"
+                      aria-pressed={c.id === ch.id}
+                      onClick={() => setActiveId(c.id)}
+                    >
+                      <span className="gcp-ch-title">{c.title}</span>
+                      <span className="gcp-ch-meta">
+                        {c.level}
+                        {solved.has(c.id) && <span className="gcp-ch-done"> · Solved</span>}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )
+        })}
       </nav>
 
       <div className="gcp-ch-main">
         <section className="gcp-ch-brief" aria-labelledby="gcp-ch-title">
           <p className="sim-inspect-cat">
-            {ch.track} · {ch.level}
+            {ch.group} · {ch.level}
           </p>
           <h2 id="gcp-ch-title">{ch.title}</h2>
           <p>{ch.brief}</p>
