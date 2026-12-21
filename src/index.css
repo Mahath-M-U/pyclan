@@ -1,16 +1,25 @@
 /*
- * Design tokens. Dark charcoal base with a warm coral accent, taken
- * from the Spec Composer palette; the crest's snake green is kept for
- * the "start here" output and the Basics topic.
- * Every text/background pair used on the page meets WCAG 2.2 AA (4.5:1).
+ * Design tokens for two themes. Dark is a charcoal base with a coral
+ * accent (from the Spec Composer palette); light is a warm paper base
+ * with the same coral. Code panels stay dark in both themes, like most
+ * code editors, so syntax colours read the same everywhere.
+ * Every text/background pair meets WCAG 2.2 AA (4.5:1) in both themes.
  */
-:root {
+:root,
+:root[data-theme='dark'] {
   color-scheme: dark;
 
   --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
 
-  /* Masthead, footer and code editors: the darkest layer. */
+  /* Masthead and footer. */
+  --bar: #0c0c0e;
+  --bar-raised: #18181b;
+  --bar-line: #26262b;
+  --on-bar: #f2efe9;
+  --on-bar-soft: #a8a4a0;
+
+  /* Code panels: always dark. */
   --chrome: #0c0c0e;
   --chrome-raised: #18181b;
   --chrome-line: #26262b;
@@ -20,20 +29,77 @@
   /* Page and cards. */
   --page: #121214;
   --surface: #1a1a1d;
+  --surface-hover: #202024;
   --ink: #f2efe9;
   --ink-soft: #a8a4a0;
   --line: #29292e;
   --line-strong: #3a3a40;
 
-  /* Coral: fills (buttons, badges) and a lighter tint for text on dark. */
+  /* Coral: fills (buttons, badges) and a tint for coral text. */
   --coral: #c9412f;
+  --coral-hover: #b03826;
   --coral-text: #ff8a78;
+  --coral-wash: rgb(201 65 47 / 16%);
   --green: #8cc152;
+
+  /* Topic colours, used as text on cards. */
+  --cat-basics: #8cc152;
+  --cat-data: #6fb3e0;
+  --cat-functions: #e6b450;
+  --cat-files: #f0906a;
+  --cat-oop: #b99cf0;
+  --cat-projects: #5ccfc0;
+
+  /* "Start here" banner. */
+  --band-border: #3b2427;
+  --band-bg:
+    radial-gradient(120% 140% at 100% 0%, rgb(201 65 47 / 22%) 0%, transparent 55%),
+    linear-gradient(105deg, #18161a 0%, #2a191d 55%, #3d1d23 100%);
 
   --radius: 12px;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --shadow-lift: 0 18px 36px -20px rgb(0 0 0 / 80%), 0 2px 8px rgb(0 0 0 / 35%);
+}
 
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --bar: #ffffff;
+  --bar-raised: #f3f1ec;
+  --bar-line: #e6e1d8;
+  --on-bar: #1c1b1f;
+  --on-bar-soft: #5b5752;
+
+  --page: #f6f4ef;
+  --surface: #ffffff;
+  --surface-hover: #fbfaf7;
+  --ink: #1c1b1f;
+  --ink-soft: #57534e;
+  --line: #e4dfd5;
+  --line-strong: #cdc5b7;
+
+  --coral: #c9412f;
+  --coral-hover: #b03826;
+  --coral-text: #b23524;
+  --coral-wash: rgb(201 65 47 / 9%);
+  --green: #3a7520;
+
+  --cat-basics: #3a7520;
+  --cat-data: #1d6a8a;
+  --cat-functions: #8a5a00;
+  --cat-files: #a3472f;
+  --cat-oop: #6a4c93;
+  --cat-projects: #0f6b6b;
+
+  --band-border: #efd3cb;
+  --band-bg:
+    radial-gradient(120% 140% at 100% 0%, rgb(201 65 47 / 12%) 0%, transparent 55%),
+    linear-gradient(105deg, #ffffff 0%, #fdf1ed 55%, #f9e1da 100%);
+
+  --shadow-lift: 0 16px 32px -20px rgb(60 40 30 / 35%), 0 2px 6px rgb(60 40 30 / 8%);
+}
+
+:root {
   font-family: var(--font-sans);
   color: var(--ink);
   background: var(--page);
