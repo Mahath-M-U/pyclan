@@ -8,6 +8,7 @@ import { CASES } from './challenges'
 import type { IntegrationCase } from './challenges'
 import { DEFAULT_FLOW, runFlow } from './engine'
 import type { FlowResult, FlowSettings } from './engine'
+import { TabIcon } from '../layout/TabIcon'
 
 type Tab = 'explore' | 'styles' | 'simulator' | 'challenges'
 const TABS: { id: Tab; label: string }[] = [
@@ -443,6 +444,7 @@ export function IntegrationPage() {
       <nav className="gcp-tabs" aria-label="Integration sections">
         {TABS.map((t) => (
           <a key={t.id} aria-current={tab === t.id ? 'page' : undefined} className="gcp-tab" href={`#/integration/${t.id}`}>
+            <TabIcon id={t.id} />
             {t.label}
           </a>
         ))}

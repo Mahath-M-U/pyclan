@@ -8,6 +8,7 @@ import type { CaseChallenge, QuestionChallenge, SapChallenge } from './challenge
 import { SAP_DOCS } from './docs'
 import { DEFAULT_O2C, DEFAULT_P2P, runO2C, runP2P } from './engine'
 import type { Account, O2CSettings, P2PSettings, ProcessId, ProcessResult, StepStatus } from './engine'
+import { TabIcon } from '../layout/TabIcon'
 
 type Tab = 'learn' | 'simulator' | 'challenges'
 const TABS: { id: Tab; label: string }[] = [
@@ -612,6 +613,7 @@ export function SapPage() {
       <nav className="gcp-tabs" aria-label="Explorer sections">
         {TABS.map((t) => (
           <a key={t.id} aria-current={tab === t.id ? 'page' : undefined} className="gcp-tab" href={`#/sap/${t.id}`}>
+            <TabIcon id={t.id} />
             {t.label}
           </a>
         ))}

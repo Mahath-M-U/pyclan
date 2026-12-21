@@ -89,7 +89,7 @@ export function CoursesView({ savedOnly, query, onClearQuery, saved, onToggleSav
               your first program in the first one.
             </p>
           </div>
-          <a className="button button-primary" href={`#/learn/${firstCourse.slug}`}>
+          <a className="button button-accent" href={`#/learn/${firstCourse.slug}`}>
             Start the course
           </a>
         </section>

@@ -7,6 +7,7 @@ import { cheatSheetMarkdown } from '../lib/markdown'
 import { useSubRoute } from '../lib/useSubRoute'
 import { CountChip, ItemLayout } from '../layout/ItemLayout'
 import { groupBy, pickSelected } from '../layout/items'
+import { Lightbulb } from 'lucide-react'
 
 interface CheatSheetProps {
   query: string
@@ -88,7 +89,10 @@ export function CheatSheet({ query, onClearQuery }: CheatSheetProps) {
 
             {section.tip && (
               <p className="cheat-tip">
-                <strong>Tip</strong> {section.tip}
+                <Lightbulb aria-hidden="true" />
+                <span>
+                  <strong>Tip</strong> {section.tip}
+                </span>
               </p>
             )}
           </section>

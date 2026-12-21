@@ -9,6 +9,8 @@ import { Simulator } from './Simulator'
 import { ScenarioPicker } from './ScenarioPicker'
 import { scenariosFor } from './scenarios'
 import type { Graph } from './types'
+import { TabIcon } from '../layout/TabIcon'
+import { Eraser, LayoutGrid, RotateCcw, Workflow } from 'lucide-react'
 
 type Tab = 'learn' | 'simulator' | 'challenges'
 const TABS: { id: Tab; label: string }[] = [
@@ -72,6 +74,7 @@ export function Explorer({ platform }: { platform: Platform }) {
       <nav className="gcp-tabs" aria-label="Explorer sections">
         {TABS.map((t) => (
           <a key={t.id} aria-current={tab === t.id ? 'page' : undefined} className="gcp-tab" href={`#/${platform.route}/${t.id}`}>
+            <TabIcon id={t.id} />
             {t.label}
           </a>
         ))}
@@ -83,15 +86,19 @@ export function Explorer({ platform }: { platform: Platform }) {
         <div className="gcp-sim-wrap">
           <div className="gcp-pick-current">
             <button type="button" className="button button-accent" onClick={() => setPicking(true)}>
+              <LayoutGrid aria-hidden="true" />
               Choose a scenario
             </button>
             <button type="button" className="button button-outline" onClick={() => setGraph(scenario.graph())}>
+              <RotateCcw aria-hidden="true" />
               Reset
             </button>
             <button type="button" className="button button-outline" onClick={() => setGraph({ nodes: [], edges: [] })}>
+              <Eraser aria-hidden="true" />
               Empty canvas
             </button>
             <a className="button button-outline" href="#/integration">
+              <Workflow aria-hidden="true" />
               Cross-platform integration
             </a>
             <p>

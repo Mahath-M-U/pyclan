@@ -8,6 +8,7 @@ import type { CaseChallenge, LnChallenge, QuestionChallenge } from './challenges
 import { LN_DOCS } from './docs'
 import { DEFAULT_O2C, DEFAULT_P2P, run } from './engine'
 import type { O2CSettings, P2PSettings, ProcessId, ProcessResult, StepStatus } from './engine'
+import { TabIcon } from '../layout/TabIcon'
 
 type Tab = 'learn' | 'simulator' | 'challenges'
 const TABS: { id: Tab; label: string }[] = [
@@ -545,6 +546,7 @@ export function InforPage() {
       <nav className="gcp-tabs" aria-label="Explorer sections">
         {TABS.map((t) => (
           <a key={t.id} aria-current={tab === t.id ? 'page' : undefined} className="gcp-tab" href={`#/infor/${t.id}`}>
+            <TabIcon id={t.id} />
             {t.label}
           </a>
         ))}

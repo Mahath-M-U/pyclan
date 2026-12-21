@@ -3,6 +3,7 @@ import type { DragEvent, KeyboardEvent, PointerEvent, ReactNode } from 'react'
 import { formatMs, outageZones, runSimulation, storageClassOf, zoneOf } from './engine'
 import type { Continent, RunResult, Step } from './engine'
 import { KindIcon } from './KindIcon'
+import { Layers as LayersIcon, Maximize, Redo2, Undo2, ZoomIn, ZoomOut } from 'lucide-react'
 import { TrafficCost } from './TrafficCost'
 import type { PlatformKey, Traffic } from './pricing'
 import { CATALOG as AWS_CATALOG } from '../platforms/aws/catalog'
@@ -439,9 +440,11 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
             tools={
               <>
                 <button type="button" className="button button-outline sim-tool" onClick={undo} disabled={!hist.past.length}>
+                  <Undo2 aria-hidden="true" />
                   Undo
                 </button>
                 <button type="button" className="button button-outline sim-tool" onClick={redo} disabled={!hist.future.length}>
+                  <Redo2 aria-hidden="true" />
                   Redo
                 </button>
                 <label className="sim-snap">
@@ -450,15 +453,16 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
                 </label>
                 <span className="sim-zoom-tools" role="group" aria-label="Zoom">
                   <button type="button" className="button button-outline sim-tool" onClick={() => setZoomTo(zoom - 0.1)} aria-label="Zoom out" disabled={zoom <= 0.4}>
-                    −
+                    <ZoomOut aria-hidden="true" />
                   </button>
                   <button type="button" className="text-button sim-zoom-level" onClick={() => setZoomTo(1)} title="Reset zoom to 100%">
                     {Math.round(zoom * 100)}%
                   </button>
                   <button type="button" className="button button-outline sim-tool" onClick={() => setZoomTo(zoom + 0.1)} aria-label="Zoom in" disabled={zoom >= 1.5}>
-                    +
+                    <ZoomIn aria-hidden="true" />
                   </button>
                   <button type="button" className="button button-outline sim-tool" onClick={fit}>
+                    <Maximize aria-hidden="true" />
                     Fit
                   </button>
                 </span>
@@ -888,6 +892,7 @@ function Layers({ open, onToggle, graph, home, categoryOf, categoryOrder, hidden
       <div className="sim-toolbar" role="toolbar" aria-label="Canvas tools">
         {tools}
         <button type="button" className="button button-outline sim-tool" aria-expanded={open} aria-controls="sim-layers-panel" onClick={onToggle}>
+          <LayersIcon aria-hidden="true" />
           Layers{hiddenCount > 0 ? ` · ${hiddenCount} hidden` : ''}
         </button>
         {hiddenCount > 0 && (

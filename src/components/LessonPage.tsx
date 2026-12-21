@@ -5,6 +5,7 @@ import { lessonMarkdown } from '../lib/markdown'
 import { AiNotice } from './AiNotice'
 import { CodeBlock } from './CodeBlock'
 import { PageActions } from './PageActions'
+import { TabIcon } from '../layout/TabIcon'
 
 type Tab = 'model' | 'walkthrough' | 'mistakes' | 'practice' | 'check'
 const TABS: { id: Tab; label: string }[] = [
@@ -81,6 +82,7 @@ export function LessonPage() {
       <nav className="lesson-tabs" aria-label="Course parts">
         {TABS.map((t) => (
           <button key={t.id} type="button" className="lesson-tab" aria-pressed={tab === t.id} onClick={() => setTab(t.id)}>
+            <TabIcon id={t.id} />
             {t.label}
           </button>
         ))}

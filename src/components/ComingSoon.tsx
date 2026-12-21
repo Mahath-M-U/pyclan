@@ -64,7 +64,7 @@ export function ComingSoon({ area }: ComingSoonProps) {
         ))}
       </ul>
 
-      <a className="button button-primary" href="#/cheatsheet">
+      <a className="button button-accent" href="#/cheatsheet">
         Back to the Python cheat sheet
       </a>
     </article>

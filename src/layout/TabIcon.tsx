@@ -1,0 +1,22 @@
+import { BookOpen, Brain, CircleCheck, Compass, Dumbbell, FlaskConical, Footprints, Layers, MessagesSquare, Target, TriangleAlert } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
+
+const ICONS: Record<string, LucideIcon> = {
+  learn: BookOpen,
+  simulator: FlaskConical,
+  challenges: Target,
+  explore: Compass,
+  styles: Layers,
+  stories: MessagesSquare,
+  model: Brain,
+  walkthrough: Footprints,
+  mistakes: TriangleAlert,
+  practice: Dumbbell,
+  check: CircleCheck,
+}
+
+/** The icon beside a section tab, by the tab's id; nothing for an unknown id. */
+export function TabIcon({ id }: { id: string }) {
+  const Icon = ICONS[id]
+  return Icon ? <Icon size={16} aria-hidden="true" /> : null
+}
