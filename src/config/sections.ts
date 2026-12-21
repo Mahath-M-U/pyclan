@@ -1,4 +1,4 @@
-import { Building2, Cloud, FileText, GitCompareArrows, Sparkles } from 'lucide-react'
+import { Building2, Cloud, FileText, GitBranch, GitCompareArrows, Sparkles } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { cheatSections } from '../data/cheatsheet'
 import { idioms } from '../data/idioms'
@@ -47,6 +47,11 @@ export const NAV_GROUPS: NavGroup[] = [
         toc: idioms.map((i) => ({ id: `id-${i.id}`, label: i.title })),
       },
     ],
+  },
+  {
+    id: 'practice',
+    label: 'Developer practice',
+    items: [{ route: 'git', label: 'Git practice', icon: GitBranch }],
   },
   {
     id: 'cloud',

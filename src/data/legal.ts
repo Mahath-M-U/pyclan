@@ -187,7 +187,7 @@ export const legalPages: Record<LegalPageId, LegalPage> = {
           'Amazon Web Services, AWS and the names of AWS services are trademarks of Amazon.com, Inc. or its affiliates.',
           'Microsoft, Azure and the names of Azure services are trademarks of the Microsoft group of companies.',
           'SAP is a trademark or registered trademark of SAP SE in Germany and other countries.',
-          'GitHub is a trademark of GitHub, Inc. Vercel is a trademark of Vercel Inc.',
+          'Git is a trademark of Software Freedom Conservancy. GitHub is a trademark of GitHub, Inc. Vercel is a trademark of Vercel Inc.',
           'All other names are the property of their respective owners.',
         ],
       },

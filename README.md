@@ -2,7 +2,8 @@
 
 A free, open-source place to learn Python, with a Python cheat sheet, an
 Idiomatic Python guide, short courses, cloud explorers for Google Cloud, AWS and Azure,
-and an SAP business-process explorer. There is no account, no tracking and no backend.
+an SAP business-process explorer, a cloud comparison page and Git practice.
+There is no account, no tracking and no backend.
 
 Most of the content was generated with AI and may contain mistakes. Check the
 official documentation before relying on it.
