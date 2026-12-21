@@ -64,7 +64,6 @@ export function SideNav({ route }: SideNavProps) {
             <a className="sidenav-link" href="#/gcp" aria-current={current('gcp')}>
               <NavIcon name="cloud" />
               Google Cloud
-              <span className="sidenav-badge">Soon</span>
             </a>
           </li>
           <li>

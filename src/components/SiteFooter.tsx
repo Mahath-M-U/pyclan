@@ -11,7 +11,7 @@ const COLUMNS: { title: string; links: { label: string; href: string; external?:
       { label: 'Idiomatic Python', href: '#/idioms' },
       { label: 'All courses', href: '#/courses' },
       ...(FEATURES.savedCourses ? [{ label: 'Saved courses', href: '#/saved' }] : []),
-      { label: 'Google Cloud (soon)', href: '#/gcp' },
+      { label: 'Google Cloud explorer', href: '#/gcp' },
       { label: 'SAP (soon)', href: '#/sap' },
     ],
   },

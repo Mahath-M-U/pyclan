@@ -3,6 +3,7 @@ import './App.css'
 import { CheatSheet } from './components/CheatSheet'
 import { ComingSoon } from './components/ComingSoon'
 import { IdiomsPage } from './components/IdiomsPage'
+import { GcpExplorer } from './gcp/GcpExplorer'
 import { CoursesView } from './components/CoursesView'
 import { LegalPage } from './components/LegalPage'
 import { SideNav } from './components/SideNav'
@@ -20,7 +21,7 @@ const TITLES: Record<Route, string> = {
   idioms: 'Idiomatic Python',
   courses: 'Courses',
   saved: 'Saved courses',
-  gcp: 'Google Cloud',
+  gcp: 'Google Cloud explorer',
   sap: 'SAP',
   privacy: 'Privacy policy',
   cookies: 'Cookies and storage',
@@ -104,7 +105,8 @@ function App() {
         onToggleSave={toggleSave}
       />
     )
-  else if (route === 'gcp' || route === 'sap') page = <ComingSoon area={route} />
+  else if (route === 'gcp') page = <GcpExplorer />
+  else if (route === 'sap') page = <ComingSoon area={route} />
   else page = <LegalPage id={route} />
 
   return (
