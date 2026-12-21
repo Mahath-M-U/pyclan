@@ -7,7 +7,7 @@ import { cheatSheetMarkdown } from '../lib/markdown'
 import { useSubRoute } from '../lib/useSubRoute'
 import { CountChip, ItemLayout } from '../layout/ItemLayout'
 import { groupBy, pickSelected } from '../layout/items'
-import { Lightbulb } from 'lucide-react'
+import { BookMarked, Briefcase, Lightbulb, TriangleAlert } from 'lucide-react'
 
 interface CheatSheetProps {
   query: string
@@ -20,6 +20,9 @@ function matches(section: CheatSection, needle: string) {
     section.title,
     section.intro,
     section.tip ?? '',
+    section.inPractice ?? '',
+    ...(section.mistakes ?? []),
+    ...(section.terms ?? []).flat(),
     ...section.blocks.flatMap((block) => [block.label ?? '', ...block.code]),
     ...(section.table ?? []).flat(),
   ]
@@ -93,6 +96,56 @@ export function CheatSheet({ query, onClearQuery }: CheatSheetProps) {
                 <span>
                   <strong>Tip</strong> {section.tip}
                 </span>
+              </p>
+            )}
+
+            {(section.terms || section.mistakes || section.inPractice) && (
+              <div className="cheat-extra">
+                {section.terms && (
+                  <section className="cheat-panel" aria-label="Terms explained">
+                    <h3>
+                      <BookMarked aria-hidden="true" /> Terms explained
+                    </h3>
+                    <dl className="cheat-terms">
+                      {section.terms.map(([term, meaning]) => (
+                        <div key={term}>
+                          <dt>{term}</dt>
+                          <dd>{meaning}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </section>
+                )}
+                {section.mistakes && (
+                  <section className="cheat-panel" aria-label="Common mistakes">
+                    <h3>
+                      <TriangleAlert aria-hidden="true" /> Common mistakes
+                    </h3>
+                    <ul>
+                      {section.mistakes.map((m) => (
+                        <li key={m}>{m}</li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
+                {section.inPractice && (
+                  <section className="cheat-panel" aria-label="In real projects">
+                    <h3>
+                      <Briefcase aria-hidden="true" /> In real projects
+                    </h3>
+                    <p>{section.inPractice}</p>
+                  </section>
+                )}
+              </div>
+            )}
+
+            {section.docs && (
+              <p className="cheat-docs">
+                Read next:{' '}
+                <a href={section.docs.url} target="_blank" rel="noreferrer">
+                  {section.docs.label}
+                  <span className="visually-hidden"> (opens in a new tab)</span>
+                </a>
               </p>
             )}
           </section>
