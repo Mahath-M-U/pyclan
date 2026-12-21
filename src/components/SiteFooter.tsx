@@ -8,6 +8,7 @@ const COLUMNS: { title: string; links: { label: string; href: string; external?:
     title: 'Learn',
     links: [
       { label: 'Python cheat sheet', href: '#/cheatsheet' },
+      { label: 'Idiomatic Python', href: '#/idioms' },
       { label: 'All courses', href: '#/courses' },
       ...(FEATURES.savedCourses ? [{ label: 'Saved courses', href: '#/saved' }] : []),
       { label: 'Google Cloud (soon)', href: '#/gcp' },
@@ -79,6 +80,12 @@ export function SiteFooter() {
           documentation.{' '}
           <a className="footer-bar-link" href="#/terms">
             About AI content
+          </a>
+        </p>
+        <p>
+          Code is under the MIT License and content is under CC0 1.0.{' '}
+          <a className="footer-bar-link" href="#/copyright">
+            Copyright and licence
           </a>
         </p>
         <p>
