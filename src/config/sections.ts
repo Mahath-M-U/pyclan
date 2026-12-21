@@ -1,7 +1,5 @@
 import { Building2, Cloud, FileText, GitBranch, GitCompareArrows, KeyRound, ListChecks, Sparkles } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { cheatSections } from '../data/cheatsheet'
-import { idioms } from '../data/idioms'
 import type { Route } from '../lib/useHashRoute'
 
 /**
@@ -9,18 +7,11 @@ import type { Route } from '../lib/useHashRoute'
  * sidebar, the mobile section menu and the footer stay in step.
  */
 
-export interface NavTocEntry {
-  id: string
-  label: string
-}
-
 export interface NavItem {
   route: Route
   label: string
   icon: LucideIcon
   badge?: string
-  /** "On this page" anchors, shown under the item while it is open. */
-  toc?: NavTocEntry[]
 }
 
 export interface NavGroup {
@@ -38,13 +29,11 @@ export const NAV_GROUPS: NavGroup[] = [
         route: 'cheatsheet',
         label: 'Python cheat sheet',
         icon: FileText,
-        toc: cheatSections.map((s) => ({ id: `cs-${s.id}`, label: s.title })),
       },
       {
         route: 'idioms',
         label: 'Idiomatic Python',
         icon: Sparkles,
-        toc: idioms.map((i) => ({ id: `id-${i.id}`, label: i.title })),
       },
     ],
   },

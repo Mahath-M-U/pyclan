@@ -1,0 +1,142 @@
+import { useEffect, useRef } from 'react'
+import type { ReactNode } from 'react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
+import type { LayoutGroup } from './items'
+
+interface ItemLayoutProps {
+  /** What the list holds, for screen readers and the phone menu: "Topics". */
+  listLabel: string
+  groups: LayoutGroup[]
+  selected: string
+  onSelect: (id: string) => void
+  children: ReactNode
+}
+
+/**
+ * The page's second sidebar: the items of the open section, grouped, with
+ * only the chosen item shown beside it. On phones the list becomes one menu
+ * above the item, and Previous / Next buttons step through the items.
+ */
+export function ItemLayout({ listLabel, groups, selected, onSelect, children }: ItemLayoutProps) {
+  const shown = groups.filter((g) => g.items.length > 0)
+  const flat = shown.flatMap((g) => g.items)
+  const index = flat.findIndex((i) => i.id === selected)
+  const prev = index > 0 ? flat[index - 1] : undefined
+  const next = index >= 0 && index < flat.length - 1 ? flat[index + 1] : undefined
+  const mainRef = useRef<HTMLDivElement>(null)
+  const first = useRef(true)
+
+  // A new item starts at its top, but the first render keeps the page scroll.
+  useEffect(() => {
+    if (first.current) {
+      first.current = false
+      return
+    }
+    const el = mainRef.current
+    if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: 'start' })
+  }, [selected])
+
+  const grouped = shown.length > 1
+
+  return (
+    <div className="il">
+      <nav className="il-list" aria-label={listLabel}>
+        <label className="il-select">
+          <span className="il-select-label">
+            {listLabel} <span className="sim-count">{flat.length}</span>
+          </span>
+          <select value={index >= 0 ? selected : ''} onChange={(e) => e.target.value && onSelect(e.target.value)}>
+            {index < 0 && <option value="">Choose one</option>}
+            {grouped
+              ? shown.map((g) => (
+                  <optgroup key={g.id} label={g.label}>
+                    {g.items.map((i) => (
+                      <option key={i.id} value={i.id}>
+                        {i.label}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))
+              : flat.map((i) => (
+                  <option key={i.id} value={i.id}>
+                    {i.label}
+                  </option>
+                ))}
+          </select>
+        </label>
+
+        <div className="il-groups">
+          {shown.map((g) => {
+            const list = (
+              <ul>
+                {g.items.map((i) => (
+                  <li key={i.id}>
+                    <button
+                      type="button"
+                      className="il-item"
+                      aria-current={i.id === selected ? 'true' : undefined}
+                      onClick={() => onSelect(i.id)}
+                    >
+                      <span className="il-item-label">{i.label}</span>
+                      {i.meta && <span className="il-item-meta">{i.meta}</span>}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )
+            return grouped ? (
+              <details key={g.id} className="il-group" open>
+                <summary>
+                  <span>{g.label}</span>
+                  <span className="sim-count">{g.items.length}</span>
+                </summary>
+                {list}
+              </details>
+            ) : (
+              <div key={g.id} className="il-group">
+                {list}
+              </div>
+            )
+          })}
+        </div>
+      </nav>
+
+      <div className="il-main" ref={mainRef}>
+        {children}
+        {(prev || next) && (
+          <div className="il-pager">
+            {prev ? (
+              <button type="button" className="il-pager-btn" onClick={() => onSelect(prev.id)}>
+                <ChevronLeft size={16} aria-hidden="true" />
+                <span>
+                  <small>Previous</small>
+                  {prev.label}
+                </span>
+              </button>
+            ) : (
+              <span />
+            )}
+            {next && (
+              <button type="button" className="il-pager-btn il-pager-next" onClick={() => onSelect(next.id)}>
+                <span>
+                  <small>Next</small>
+                  {next.label}
+                </span>
+                <ChevronRight size={16} aria-hidden="true" />
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+/** The page title with a count chip in place of a descriptive line. */
+export function CountChip({ count, noun }: { count: number; noun: string }) {
+  return (
+    <span className="count-chip">
+      {count} {noun}
+    </span>
+  )
+}
