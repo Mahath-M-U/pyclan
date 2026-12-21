@@ -66,6 +66,8 @@ export interface NodeConfig {
   /** On Users: what the user does. Omitted means asking the app a question. */
   action?: ActionId
   fail?: boolean
+  /** The platform this component is planned on, when it is not the simulator’s own. Changes its price and its layer. */
+  on?: 'gcp' | 'aws' | 'azure'
 }
 
 export interface SimNode {

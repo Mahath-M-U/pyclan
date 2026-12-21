@@ -4,10 +4,13 @@ import { formatMs, outageZones, runSimulation, storageClassOf, zoneOf } from './
 import type { Continent, RunResult, Step } from './engine'
 import { KindIcon } from './KindIcon'
 import { TrafficCost } from './TrafficCost'
-import type { Traffic } from './pricing'
+import type { PlatformKey, Traffic } from './pricing'
+import { CATALOG as AWS_CATALOG } from '../platforms/aws/catalog'
+import { CATALOG as AZURE_CATALOG } from '../platforms/azure/catalog'
+import { CATALOG as GCP_CATALOG } from '../platforms/gcp/catalog'
 import { nodeMaker, usePlatform } from './platform'
 import type { Platform, SettingKey } from './platform'
-import type { ActionId, Graph, Kind, NodeConfig, PrincipalId, RoleId, SimNode, StorageClass } from './types'
+import type { ActionId, Category, Graph, Kind, NodeConfig, PrincipalId, RoleId, SimNode, StorageClass } from './types'
 
 type PanelTab = 'config' | 'io' | 'logs' | 'trace' | 'cost' | 'traffic'
 const PANEL_TABS: { id: PanelTab; label: string }[] = [
@@ -18,6 +21,12 @@ const PANEL_TABS: { id: PanelTab; label: string }[] = [
   { id: 'cost', label: 'This request' },
   { id: 'traffic', label: 'Traffic, cost & review' },
 ]
+
+const PLATFORM_NAMES: Record<PlatformKey, { label: string; catalog: typeof GCP_CATALOG }> = {
+  gcp: { label: 'Google Cloud', catalog: GCP_CATALOG },
+  aws: { label: 'AWS', catalog: AWS_CATALOG },
+  azure: { label: 'Azure', catalog: AZURE_CATALOG },
+}
 
 const W = 156
 const H = 62
@@ -106,11 +115,19 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
   const [shown, setShown] = useState(0)
   const [tab, setTab] = useState<PanelTab>('config')
   const [traffic, setTraffic] = useState<Traffic>({ requests: 1_000_000 })
+  const [hiddenCats, setHiddenCats] = useState<Set<Category>>(new Set())
+  const [hiddenOn, setHiddenOn] = useState<Set<PlatformKey>>(new Set())
+  const [layersOpen, setLayersOpen] = useState(false)
   const drag = useRef<{ id: string; dx: number; dy: number; moved: boolean } | null>(null)
 
-  const nodes = graph.nodes
-  const byId = useMemo(() => new Map(nodes.map((n) => [n.id, n])), [nodes])
-  const starts = nodes.filter((n) => n.kind === 'client' || n.kind === 'storage')
+  const home = p.id as PlatformKey
+  const onOf = (n: SimNode): PlatformKey => n.config.on ?? home
+  const visible = (n: SimNode) => !hiddenCats.has(CATALOG[n.kind].category) && !hiddenOn.has(onOf(n))
+  const nodes = graph.nodes.filter(visible)
+  const hiddenCount = graph.nodes.length - nodes.length
+  const byId = useMemo(() => new Map(graph.nodes.map((n) => [n.id, n])), [graph.nodes])
+  const shownIds = new Set(nodes.map((n) => n.id))
+  const starts = graph.nodes.filter((n) => n.kind === 'client' || n.kind === 'storage')
   const startId = starts.some((n) => n.id === startChoice) ? startChoice : (starts[0]?.id ?? '')
   const zones = outageZones(p, graph)
   const startNode = byId.get(startId)
@@ -319,6 +336,19 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
               : 'Add components with + (or drag them in), move them, and use the ● handle to connect a caller to the service it calls. Select a component to configure it.'}
             {selected && !connectFrom && <span className="sim-help-below"> Settings for {CATALOG[selected.kind].name} are below.</span>}
           </p>
+          <Layers
+            open={layersOpen}
+            onToggle={() => setLayersOpen((o) => !o)}
+            graph={graph}
+            home={home}
+            categoryOf={(k) => CATALOG[k].category}
+            categoryOrder={CATEGORY_ORDER}
+            hiddenCats={hiddenCats}
+            hiddenOn={hiddenOn}
+            onCats={setHiddenCats}
+            onOn={setHiddenOn}
+            hiddenCount={hiddenCount}
+          />
           <div
             ref={canvasRef}
             className={`sim-canvas${connectFrom ? ' is-connecting' : ''}`}
@@ -346,7 +376,7 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
                 {graph.edges.map((e) => {
                   const a = byId.get(e.from)
                   const b = byId.get(e.to)
-                  if (!a || !b) return null
+                  if (!a || !b || !shownIds.has(a.id) || !shownIds.has(b.id)) return null
                   const x1 = a.x + W
                   const y1 = a.y + H / 2
                   const x2 = b.x
@@ -390,6 +420,11 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
                       <span className="sim-node-sub">{nodeSubtitle(p, n)}</span>
                     </span>
                     {n.config.fail && <span className="sim-fail-badge">fails</span>}
+                    {n.config.on && n.config.on !== home && (
+                      <span className="sim-on-badge" title={`Planned on ${PLATFORM_NAMES[n.config.on].label}: ${PLATFORM_NAMES[n.config.on].catalog[n.kind].name}`}>
+                        {PLATFORM_NAMES[n.config.on].label}
+                      </span>
+                    )}
                     {n.kind !== 'iam' && (
                       <button
                         type="button"
@@ -404,7 +439,7 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
                   </div>
                 )
               })}
-              {nodes.length === 0 && (
+              {graph.nodes.length === 0 && (
                 <p className="sim-empty">Drag a component here, or press + in the list. Start with Users.</p>
               )}
             </div>
@@ -505,7 +540,7 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
               </button>
             ))}
           </div>
-          {tab === 'traffic' && <TrafficCost platform={p} graph={graph} traffic={traffic} onTraffic={setTraffic} />}
+          {tab === 'traffic' && <TrafficCost platform={p} graph={graph} traffic={traffic} onTraffic={setTraffic} onConfig={updateNode} />}
           {tab !== 'config' && tab !== 'traffic' && !result && (
             <p className="sim-note">Press Run to send a request through the design. Its input, output, logs, trace and cost appear here.</p>
           )}
@@ -693,6 +728,77 @@ interface InspectorProps {
   onRemove: () => void
   onRemoveEdge: (id: string) => void
   onConnect: () => void
+}
+
+interface LayersProps {
+  open: boolean
+  onToggle: () => void
+  graph: Graph
+  home: PlatformKey
+  categoryOf: (k: Kind) => Category
+  categoryOrder: Category[]
+  hiddenCats: Set<Category>
+  hiddenOn: Set<PlatformKey>
+  onCats: (s: Set<Category>) => void
+  onOn: (s: Set<PlatformKey>) => void
+  hiddenCount: number
+}
+
+/**
+ * Layers: show or hide groups of components on the canvas, by the
+ * platform each is planned on and by the kind of service. Hiding only
+ * changes the view; runs and costs still use the whole design.
+ */
+function Layers({ open, onToggle, graph, home, categoryOf, categoryOrder, hiddenCats, hiddenOn, onCats, onOn, hiddenCount }: LayersProps) {
+  const count = <T,>(key: (n: SimNode) => T, v: T) => graph.nodes.filter((n) => key(n) === v).length
+  const onOf = (n: SimNode) => n.config.on ?? home
+  const platforms = (Object.keys(PLATFORM_NAMES) as PlatformKey[]).filter((k) => k === home || count(onOf, k) > 0)
+  const cats = categoryOrder.filter((c) => count((n) => categoryOf(n.kind), c) > 0)
+  const flip = <T,>(set: Set<T>, v: T, apply: (s: Set<T>) => void) => {
+    const next = new Set(set)
+    if (next.has(v)) next.delete(v)
+    else next.add(v)
+    apply(next)
+  }
+  return (
+    <div className="sim-layers">
+      <div className="sim-toolbar">
+        <button type="button" className="button button-outline sim-tool" aria-expanded={open} aria-controls="sim-layers-panel" onClick={onToggle}>
+          Layers{hiddenCount > 0 ? ` · ${hiddenCount} hidden` : ''}
+        </button>
+        {hiddenCount > 0 && (
+          <button type="button" className="text-button" onClick={() => { onCats(new Set()); onOn(new Set()) }}>
+            Show all
+          </button>
+        )}
+      </div>
+      {open && (
+        <div id="sim-layers-panel" className="sim-layers-panel">
+          <fieldset>
+            <legend>Platform</legend>
+            {platforms.map((k) => (
+              <label key={k} className="sim-layer">
+                <input type="checkbox" checked={!hiddenOn.has(k)} onChange={() => flip(hiddenOn, k, onOn)} />
+                {PLATFORM_NAMES[k].label}
+                {k === home && ' (this simulator)'} <span className="sim-count">{count(onOf, k)}</span>
+              </label>
+            ))}
+            {platforms.length === 1 && <p className="sim-note">To plan a component on another platform, use Plan on in the Traffic, cost and review tab.</p>}
+          </fieldset>
+          <fieldset>
+            <legend>Kind of service</legend>
+            {cats.map((c) => (
+              <label key={c} className="sim-layer">
+                <input type="checkbox" checked={!hiddenCats.has(c)} onChange={() => flip(hiddenCats, c, onCats)} />
+                {c} <span className="sim-count">{count((n) => categoryOf(n.kind), c)}</span>
+              </label>
+            ))}
+          </fieldset>
+          <p className="sim-note">Hiding only changes what you see. Runs, costs and the review still use the whole design.</p>
+        </div>
+      )}
+    </div>
+  )
 }
 
 function Inspector({ node, graph, onConfig, onRemove, onRemoveEdge, onConnect }: InspectorProps) {
