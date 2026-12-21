@@ -40,6 +40,14 @@ export function cheatSheetMarkdown(): string {
       out.push('')
     }
     if (section.tip) out.push(`> **Tip:** ${section.tip}`, '')
+    if (section.terms) {
+      out.push('**Terms explained**', '')
+      for (const [term, meaning] of section.terms) out.push(`- **${term}:** ${meaning}`)
+      out.push('')
+    }
+    if (section.mistakes) out.push('**Common mistakes**', '', ...section.mistakes.map((m) => `- ${m}`), '')
+    if (section.inPractice) out.push(`**In real projects:** ${section.inPractice}`, '')
+    if (section.docs) out.push(`Read next: [${section.docs.label}](${section.docs.url})`, '')
   }
   return [...out, ...FOOTER].join('\n')
 }

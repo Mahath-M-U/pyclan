@@ -5520,3 +5520,79 @@ body.is-resizing {
 .bp-clouds {
   margin: 24px 0 8px;
 }
+
+/* Cheat sheet: terms, mistakes, practice notes and the next read. */
+.cheat-extra {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.cheat-panel {
+  padding: 20px 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--page);
+}
+
+.cheat-panel h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.cheat-panel h3 svg {
+  width: 17px;
+  height: 17px;
+  color: var(--coral-text);
+}
+
+.cheat-panel ul {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--ink-soft);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.cheat-panel li + li {
+  margin-top: 8px;
+}
+
+.cheat-panel p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.cheat-terms {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.cheat-terms dt {
+  font-weight: 500;
+}
+
+.cheat-terms dd {
+  margin: 2px 0 0;
+  color: var(--ink-soft);
+}
+
+.cheat-docs {
+  margin: 24px 0 0;
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+
+.cheat-docs a {
+  color: var(--coral-text);
+}
