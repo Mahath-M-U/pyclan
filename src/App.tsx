@@ -25,6 +25,7 @@ const ComparePage = lazy(() => import('./components/ComparePage').then((m) => ({
 const GitPage = lazy(() => import('./git/GitPage').then((m) => ({ default: m.GitPage })))
 const AuthPage = lazy(() => import('./auth/AuthPage').then((m) => ({ default: m.AuthPage })))
 const SapPage = lazy(() => import('./sap/SapPage').then((m) => ({ default: m.SapPage })))
+const IntegrationPage = lazy(() => import('./integration/IntegrationPage').then((m) => ({ default: m.IntegrationPage })))
 const InforPage = lazy(() => import('./infor/InforPage').then((m) => ({ default: m.InforPage })))
 const AzurePage = lazy(() => import('./platforms/azure/Page').then((m) => ({ default: m.AzurePage })))
 
@@ -43,6 +44,7 @@ const TITLES: Record<Route, string> = {
   azure: 'Azure explorer',
   sap: 'SAP explorer',
   infor: 'Infor LN explorer',
+  integration: 'Integration',
   privacy: 'Privacy policy',
   cookies: 'Cookies and storage',
   terms: 'Terms of use',
@@ -169,6 +171,12 @@ function App() {
     page = (
       <Suspense fallback={<p className="gcp-loading">Loading the SAP explorer…</p>}>
         <SapPage key="sap" />
+      </Suspense>
+    )
+  else if (route === 'integration')
+    page = (
+      <Suspense fallback={<p className="gcp-loading">Loading Integration…</p>}>
+        <IntegrationPage key="integration" />
       </Suspense>
     )
   else if (route === 'infor')

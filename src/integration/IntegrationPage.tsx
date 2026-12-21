@@ -1,0 +1,453 @@
+import { useEffect, useState } from 'react'
+import { AiNotice } from '../components/AiNotice'
+import { CountChip, ItemLayout } from '../layout/ItemLayout'
+import { APPROACHES, GCP_PRACTICES, STYLES, SYSTEMS, approachesFor, styleOf, systemName } from './data'
+import type { Approach, SystemId } from './data'
+import { CASES } from './challenges'
+import type { IntegrationCase } from './challenges'
+import { DEFAULT_FLOW, runFlow } from './engine'
+import type { FlowResult, FlowSettings } from './engine'
+
+type Tab = 'explore' | 'styles' | 'simulator' | 'challenges'
+const TABS: { id: Tab; label: string }[] = [
+  { id: 'explore', label: 'Explore pairs' },
+  { id: 'styles', label: 'Integration styles' },
+  { id: 'simulator', label: 'Simulator' },
+  { id: 'challenges', label: 'Stories and fixes' },
+]
+
+function tabFromHash(): Tab {
+  const part = window.location.hash.split('/')[2]
+  return TABS.some((t) => t.id === part) ? (part as Tab) : 'explore'
+}
+
+function Source({ a }: { a: { label: string; url: string } }) {
+  return (
+    <a className="sim-doc" href={a.url} target="_blank" rel="noreferrer">
+      {a.label}
+      <span className="visually-hidden"> (opens in a new tab)</span>
+    </a>
+  )
+}
+
+function ApproachCard({ a }: { a: Approach }) {
+  const style = styleOf(a.style)
+  return (
+    <article className="gcp-pattern int-card">
+      <p className="gcp-pattern-tag">
+        {style.name}
+        {a.suggestion && ' · pyclan’s suggestion'}
+      </p>
+      <h3>{a.name}</h3>
+      <p className="int-direction">{a.direction}</p>
+      <p>{a.what}</p>
+      <ul className="gcp-bp">
+        {a.points.map((p) => (
+          <li key={p}>{p}</li>
+        ))}
+      </ul>
+      <p className="int-cost">
+        <strong>Cost:</strong> {a.cost}
+      </p>
+      <Source a={a.source} />
+    </article>
+  )
+}
+
+function SystemPicker({ label, value, onChange, exclude }: { label: string; value: SystemId; onChange: (v: SystemId) => void; exclude?: SystemId }) {
+  return (
+    <fieldset className="int-picker">
+      <legend>{label}</legend>
+      <div className="chip-row">
+        {SYSTEMS.map((s) => (
+          <button key={s.id} type="button" className="chip" aria-pressed={value === s.id} disabled={s.id === exclude} onClick={() => onChange(s.id)}>
+            {s.name}
+          </button>
+        ))}
+      </div>
+    </fieldset>
+  )
+}
+
+function Explore() {
+  const [a, setA] = useState<SystemId>('sap')
+  const [b, setB] = useState<SystemId>('gcp')
+  const list = approachesFor(a, b)
+  const partners = SYSTEMS.filter((s) => s.id !== a).map((s) => ({ s, n: approachesFor(a, s.id).length }))
+  return (
+    <div>
+      <div className="int-pickers">
+        <SystemPicker label="Connect" value={a} onChange={(v) => { setA(v); if (v === b) setB(SYSTEMS.find((s) => s.id !== v)!.id) }} />
+        <button type="button" className="button button-outline int-swap" onClick={() => { setA(b); setB(a) }} aria-label="Swap the two systems">
+          Swap
+        </button>
+        <SystemPicker label="With" value={b} onChange={setB} exclude={a} />
+      </div>
+
+      <h2 className="gcp-h2">
+        {systemName(a)} and {systemName(b)} <CountChip count={list.length} noun="approaches" />
+      </h2>
+      {list.length === 0 ? (
+        <p className="sim-note">No documented approach is listed for this pair yet.</p>
+      ) : (
+        <div className="sap-ideas">
+          {list.map((x) => (
+            <ApproachCard key={x.id} a={x} />
+          ))}
+        </div>
+      )}
+
+      <section aria-labelledby="int-partners">
+        <h2 id="int-partners" className="gcp-h2">
+          Other systems {systemName(a)} connects to
+        </h2>
+        <ul className="int-partners">
+          {partners.map(({ s, n }) => (
+            <li key={s.id}>
+              <button type="button" className="text-button" onClick={() => setB(s.id)} aria-pressed={b === s.id}>
+                {s.name}
+              </button>{' '}
+              <span className="sim-count">{n}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {(a === 'gcp' || b === 'gcp') && (
+        <section aria-labelledby="int-gcp">
+          <h2 id="int-gcp" className="gcp-h2">
+            Google Cloud practices for any integration <CountChip count={GCP_PRACTICES.length} noun="practices" />
+          </h2>
+          <ul className="int-practices">
+            {GCP_PRACTICES.map((p) => (
+              <li key={p.title}>
+                <strong>{p.title}:</strong> {p.detail} <Source a={p.source} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  )
+}
+
+function Styles() {
+  const [sel, setSel] = useState(STYLES[0].id)
+  const s = STYLES.find((x) => x.id === sel)!
+  const examples = APPROACHES.filter((x) => x.style === s.id)
+  return (
+    <div>
+      <h2 className="gcp-h2">
+        Integration styles <CountChip count={STYLES.length} noun="styles" />
+      </h2>
+      <ItemLayout listLabel="Styles" groups={[{ id: 'styles', label: 'Styles', items: STYLES.map((x) => ({ id: x.id, label: x.name })) }]} selected={sel} onSelect={(id) => setSel(id as typeof sel)}>
+        <article className="gcp-detail comp-detail">
+          <p className="sim-inspect-cat">Integration style</p>
+          <h3>{s.name}</h3>
+          <p className="gcp-detail-summary">{s.oneLine}</p>
+          <p className="comp-overview">{s.how}</p>
+          <dl className="gcp-facts">
+            <div>
+              <dt>How fresh the data is</dt>
+              <dd>{s.freshness}</dd>
+            </div>
+            <div>
+              <dt>How tightly systems depend on each other</dt>
+              <dd>{s.coupling}</dd>
+            </div>
+          </dl>
+          <h4>When something fails</h4>
+          <p>{s.failure}</p>
+          <div className="comp-cols">
+            <div>
+              <h4>Use it when</h4>
+              <ul>
+                {s.useWhen.map((x) => (
+                  <li key={x}>{x}</li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h4>Choose something else when</h4>
+              <ul>
+                {s.avoidWhen.map((x) => (
+                  <li key={x}>{x}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+          <h4>What drives the cost</h4>
+          <ul>
+            {s.costDrivers.map((x) => (
+              <li key={x}>{x}</li>
+            ))}
+          </ul>
+          {examples.length > 0 && (
+            <>
+              <h4>Vendor services that use this style</h4>
+              <ul>
+                {examples.map((x) => (
+                  <li key={x.id}>
+                    {x.name} ({x.direction}) <Source a={x.source} />
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </article>
+      </ItemLayout>
+    </div>
+  )
+}
+
+type Field = { key: keyof FlowSettings; label: string; options: [string, string][] }
+const FIELDS: Field[] = [
+  { key: 'from', label: 'From', options: SYSTEMS.map((s) => [s.id, s.name]) },
+  { key: 'to', label: 'To', options: SYSTEMS.map((s) => [s.id, s.name]) },
+  { key: 'style', label: 'Style', options: [['api', 'Synchronous API calls'], ['events', 'Events and messaging'], ['cdc', 'Change data capture'], ['batch', 'Scheduled batch and files']] },
+  { key: 'schedule', label: 'Batch schedule', options: [['hourly', 'Hourly'], ['daily', 'Daily']] },
+  { key: 'volume', label: 'Records a day', options: [['10000', '10 thousand'], ['1000000', '1 million'], ['50000000', '50 million']] },
+  { key: 'buffer', label: 'Queue between the systems (for API calls)', options: [['false', 'No'], ['true', 'Yes']] },
+  { key: 'retries', label: 'Retries with backoff', options: [['false', 'No'], ['true', 'Yes']] },
+  { key: 'idempotent', label: 'Receiver is idempotent', options: [['false', 'No'], ['true', 'Yes: repeats are harmless']] },
+  { key: 'deadLetter', label: 'Dead-letter queue', options: [['false', 'No'], ['true', 'Yes']] },
+  { key: 'auth', label: 'Identity', options: [['keys', 'Stored keys'], ['federated', 'Federated, short-lived credentials']] },
+  { key: 'network', label: 'Network', options: [['internet', 'Public internet'], ['private', 'Private link or VPN']] },
+  { key: 'outage', label: 'Target outage', options: [['false', 'None'], ['true', 'Down for one hour']] },
+]
+
+function parse(raw: string, current: unknown): unknown {
+  if (typeof current === 'boolean') return raw === 'true'
+  if (typeof current === 'number') return Number(raw)
+  return raw
+}
+
+function FlowForm({ s, onChange, editable }: { s: FlowSettings; onChange: (s: FlowSettings) => void; editable?: (keyof FlowSettings)[] }) {
+  const v = s as unknown as Record<string, unknown>
+  return (
+    <div className="sap-form">
+      {FIELDS.filter((f) => f.key !== 'schedule' || s.style === 'batch').map((f) => {
+        const locked = editable ? !editable.includes(f.key) : false
+        return (
+          <label key={f.key} className="sim-field">
+            <span>
+              {f.label}
+              {locked && <span className="sap-fixed"> · fixed by the case</span>}
+            </span>
+            <select value={String(v[f.key])} disabled={locked} onChange={(e) => onChange({ ...s, [f.key]: parse(e.target.value, v[f.key]) } as FlowSettings)}>
+              {f.options
+                .filter(([id]) => !(f.key === 'to' && id === s.from) && !(f.key === 'from' && id === s.to))
+                .map(([id, label]) => (
+                  <option key={id} value={id}>
+                    {label}
+                  </option>
+                ))}
+            </select>
+          </label>
+        )
+      })}
+    </div>
+  )
+}
+
+const LEVEL_ICON = { good: '✓', warn: '!', bad: '✕' }
+const LEVEL_CLASS = { good: 'ok', warn: 'warning', bad: 'failed' }
+
+function FlowView({ r }: { r: FlowResult }) {
+  return (
+    <section className="sim-results" aria-label="Flow result">
+      <dl className="git-state-facts int-facts" aria-live="polite">
+        <div>
+          <dt>Freshness</dt>
+          <dd>{r.freshness}</dd>
+        </div>
+        <div>
+          <dt>Lost in the outage</dt>
+          <dd>{r.lost.toLocaleString('en-US')} records</dd>
+        </div>
+        <div>
+          <dt>Could arrive twice</dt>
+          <dd>{r.duplicates.toLocaleString('en-US')} records</dd>
+        </div>
+        <div>
+          <dt>Data moved a month</dt>
+          <dd>{r.monthlyGiB < 1 ? '< 1' : Math.round(r.monthlyGiB).toLocaleString('en-US')} GiB, at 2 KB a record</dd>
+        </div>
+      </dl>
+      <h4>What happens</h4>
+      <ol className="int-steps">
+        {r.steps.map((s) => (
+          <li key={s}>{s}</li>
+        ))}
+      </ol>
+      <h4>Review</h4>
+      <ol className="sim-steps">
+        {r.findings.map((f) => (
+          <li key={f.title} className={`sim-step is-${LEVEL_CLASS[f.level]}`}>
+            <span className="sim-step-icon" aria-hidden="true">
+              {LEVEL_ICON[f.level]}
+            </span>
+            <div>
+              <p className="sim-step-title">{f.title}</p>
+              <p className="sim-step-why">{f.detail}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <p className="sim-note">Rules of thumb for teaching, not a vendor’s behaviour. Message volumes feed the cost: for example, Pub/Sub delivery is priced per TiB on Google’s pricing page.</p>
+    </section>
+  )
+}
+
+function Simulator() {
+  const [s, setS] = useState<FlowSettings>(DEFAULT_FLOW)
+  return (
+    <div className="sap-sim">
+      <div className="sap-sim-controls">
+        <FlowForm s={s} onChange={setS} />
+        <button type="button" className="button button-outline" onClick={() => setS(DEFAULT_FLOW)}>
+          Reset
+        </button>
+      </div>
+      <FlowView r={runFlow(s)} />
+    </div>
+  )
+}
+
+function CaseView({ c, onSolved, solved }: { c: IntegrationCase; onSolved: () => void; solved: boolean }) {
+  const [s, setS] = useState<FlowSettings>(c.start)
+  const [checked, setChecked] = useState<boolean[] | null>(null)
+  const r = runFlow(s)
+  return (
+    <>
+      <section className="gcp-ch-brief" aria-labelledby="int-case-title">
+        <p className="sim-inspect-cat">
+          {c.tab} · {c.level}
+          {solved && ' · Solved'}
+        </p>
+        <h2 id="int-case-title">{c.title}</h2>
+        <p>{c.brief}</p>
+        <ol className="gcp-ch-checks">
+          {c.checks.map((k, i) => {
+            const state = checked ? (checked[i] ? 'pass' : 'fail') : 'todo'
+            return (
+              <li key={k.label} className={`is-${state}`}>
+                <span className="gcp-ch-mark" aria-hidden="true">
+                  {state === 'pass' ? '✓' : state === 'fail' ? '✕' : '○'}
+                </span>
+                <span>
+                  {k.label}
+                  {state === 'fail' && <span className="gcp-ch-hint">Hint: {k.hint}</span>}
+                </span>
+              </li>
+            )
+          })}
+        </ol>
+        <FlowForm
+          s={s}
+          editable={c.editable}
+          onChange={(n) => {
+            setS(n)
+            setChecked(null)
+          }}
+        />
+        <div className="gcp-ch-actions">
+          <button
+            type="button"
+            className="button button-accent"
+            onClick={() => {
+              const res = c.checks.map((k) => k.test(r, s))
+              setChecked(res)
+              if (res.every(Boolean)) onSolved()
+            }}
+          >
+            Check
+          </button>
+          <button type="button" className="button button-outline" onClick={() => { setS(c.start); setChecked(null) }}>
+            Start over
+          </button>
+        </div>
+        <div aria-live="polite">{checked && (checked.every(Boolean) ? <p className="gcp-ch-result is-pass">Solved. Every check passes.</p> : <p className="gcp-ch-result is-fail">{checked.filter(Boolean).length} of {checked.length} checks pass.</p>)}</div>
+      </section>
+      <FlowView r={r} />
+    </>
+  )
+}
+
+function Challenges() {
+  const [group, setGroup] = useState<IntegrationCase['tab']>('Stories')
+  const [open, setOpen] = useState<string | null>(null)
+  const [solved, setSolved] = useState<Set<string>>(new Set())
+  const c = CASES.find((x) => x.id === open)
+  if (c)
+    return (
+      <div>
+        <button type="button" className="text-button" onClick={() => setOpen(null)}>
+          Back to all cases
+        </button>
+        <CaseView key={c.id} c={c} solved={solved.has(c.id)} onSolved={() => setSolved((x) => new Set(x).add(c.id))} />
+      </div>
+    )
+  return (
+    <div>
+      <nav className="gcp-tabs" aria-label="Case types">
+        {(['Stories', 'Fix it'] as const).map((t) => (
+          <button key={t} type="button" className="gcp-tab cmp-tab" aria-pressed={group === t} onClick={() => setGroup(t)}>
+            {t} <span className="sim-count">{CASES.filter((x) => x.tab === t).length}</span>
+          </button>
+        ))}
+      </nav>
+      <div className="sap-ideas">
+        {CASES.filter((x) => x.tab === group).map((x) => (
+          <article key={x.id} className="gcp-pattern">
+            <p className="gcp-pattern-tag">
+              {x.level}
+              {solved.has(x.id) && ' · Solved'}
+            </p>
+            <h3>{x.title}</h3>
+            <p>{x.brief}</p>
+            <button type="button" className="button button-outline" onClick={() => setOpen(x.id)}>
+              Open the case
+            </button>
+          </article>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+export function IntegrationPage() {
+  const [tab, setTab] = useState<Tab>(tabFromHash)
+  useEffect(() => {
+    const onHash = () => setTab(tabFromHash())
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
+  return (
+    <article className="gcp sap" aria-labelledby="int-title">
+      <header className="page-head">
+        <div>
+          <p className="eyebrow">Integration</p>
+          <h1 id="int-title">
+            Connect clouds and ERP systems <CountChip count={APPROACHES.length} noun="documented approaches" />
+          </h1>
+        </div>
+      </header>
+      <AiNotice topic="This section" />
+      <p className="gcp-disclaimer">
+        Each approach links to the vendor page it comes from; prices are given only where a vendor page states them, with the date it was read. The simulator uses rules of thumb to teach trade-offs, not any vendor’s exact behaviour. Product names are trademarks of their owners; pyclan is not affiliated with them.
+      </p>
+      <nav className="gcp-tabs" aria-label="Integration sections">
+        {TABS.map((t) => (
+          <a key={t.id} aria-current={tab === t.id ? 'page' : undefined} className="gcp-tab" href={`#/integration/${t.id}`}>
+            {t.label}
+          </a>
+        ))}
+      </nav>
+      {tab === 'explore' && <Explore />}
+      {tab === 'styles' && <Styles />}
+      {tab === 'simulator' && <Simulator />}
+      {tab === 'challenges' && <Challenges />}
+    </article>
+  )
+}

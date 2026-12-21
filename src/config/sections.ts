@@ -1,4 +1,4 @@
-import { Building2, Cloud, Factory, FileText, GitBranch, KeyRound, Sparkles } from 'lucide-react'
+import { Building2, Cloud, Factory, Workflow, FileText, GitBranch, KeyRound, Sparkles } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { Route } from '../lib/useHashRoute'
 
@@ -53,6 +53,11 @@ export const NAV_GROUPS: NavGroup[] = [
       { route: 'aws', label: 'AWS', icon: Cloud },
       { route: 'azure', label: 'Azure', icon: Cloud },
     ],
+  },
+  {
+    id: 'design',
+    label: 'Design across systems',
+    items: [{ route: 'integration', label: 'Integration', icon: Workflow }],
   },
   {
     id: 'enterprise',
