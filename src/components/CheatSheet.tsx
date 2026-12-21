@@ -3,6 +3,8 @@ import { cheatSections } from '../data/cheatsheet'
 import type { CheatSection } from '../data/cheatsheet'
 import { AiNotice } from './AiNotice'
 import { CodeBlock } from './CodeBlock'
+import { PageActions } from './PageActions'
+import { cheatSheetMarkdown } from '../lib/markdown'
 
 interface CheatSheetProps {
   query: string
@@ -38,12 +40,7 @@ export function CheatSheet({ query, onClearQuery }: CheatSheetProps) {
             short examples you can copy and run.
           </p>
         </div>
-        <button type="button" className="button button-outline" onClick={() => window.print()}>
-          <svg viewBox="0 0 20 20" aria-hidden="true">
-            <path d="M5.5 7.5V3h9v4.5M5.5 14.5h-2v-7h13v7h-2M5.5 11.5h9V17h-9z" />
-          </svg>
-          Print or save as PDF
-        </button>
+        <PageActions markdownName="python-cheat-sheet.md" toMarkdown={cheatSheetMarkdown} />
       </header>
 
       <AiNotice topic="This cheat sheet" />

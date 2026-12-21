@@ -50,6 +50,7 @@ export const legalPages: Record<LegalPageId, LegalPage> = {
         heading: 'Known gaps',
         paragraphs: [
           'Code samples on course cards are decorative previews and are hidden from screen readers; the course title and summary carry the same information. The cheat sheet code blocks are readable text.',
+          'The Google Cloud simulator’s canvas is visual. Every action on it also works without a mouse: add components with their + buttons, move a selected component with the arrow keys, connect with “Connect to…”, and read each run as a text list of steps, logs and costs.',
         ],
       },
       {

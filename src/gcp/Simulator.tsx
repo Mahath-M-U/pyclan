@@ -1,0 +1,808 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import type { DragEvent, KeyboardEvent, PointerEvent } from 'react'
+import { CATALOG, CATEGORY_ORDER, DOCS, PRINCIPALS, REGIONS, ROLES, STORAGE_CLASS_INFO } from './catalog'
+import { formatMs, outageZones, runSimulation, zoneOf } from './engine'
+import type { Continent, RunResult, Step } from './engine'
+import { makeNode } from './patterns'
+import type { Graph, Kind, NodeConfig, PrincipalId, RoleId, SimNode, StorageClass } from './types'
+
+const W = 156
+const H = 62
+
+interface SimulatorProps {
+  graph: Graph
+  onChange: (graph: Graph) => void
+  /** Optional heading shown above the canvas. */
+  title?: string
+}
+
+function useReducedMotion(): boolean {
+  const [reduced, setReduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  useEffect(() => {
+    const query = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const onChange = () => setReduced(query.matches)
+    query.addEventListener('change', onChange)
+    return () => query.removeEventListener('change', onChange)
+  }, [])
+  return reduced
+}
+
+function newId(kind: Kind, graph: Graph): string {
+  let i = graph.nodes.filter((n) => n.kind === kind).length + 1
+  while (graph.nodes.some((n) => n.id === `${kind}-${i}`)) i += 1
+  return `${kind}-${i}`
+}
+
+function nodeSubtitle(n: SimNode): string {
+  const c = n.config
+  const parts: string[] = []
+  if (n.kind === 'storage') parts.push(STORAGE_CLASS_INFO[c.storageClass ?? 'STANDARD'].label)
+  if (n.kind === 'run' || n.kind === 'functions') parts.push(c.auth === 'public' ? 'public' : 'IAM', `min ${c.minInstances ?? 0}`)
+  if (n.kind === 'sql') parts.push(c.ha ? 'HA' : 'single zone')
+  if (n.kind === 'memorystore') parts.push(c.tier === 'standard' ? 'Standard' : 'Basic', c.cache === 'hit' ? 'hit' : 'miss')
+  if (n.kind === 'cdn') parts.push(c.cache === 'hit' ? 'hit' : 'miss')
+  if (n.kind === 'gke') parts.push(c.clusterType === 'regional' ? 'regional' : 'zonal')
+  if (n.kind === 'gemini') parts.push(c.model === 'pro' ? 'Pro' : 'Flash')
+  if (n.kind === 'pubsub') parts.push(c.retry === 'backoff' ? 'backoff' : 'retry now')
+  if (n.kind === 'iam') parts.push(`${c.bindings?.length ?? 0} grants`)
+  const zone = zoneOf(n)
+  if (zone) parts.push(zone)
+  else if (c.region) parts.push(c.region)
+  return parts.join(' · ')
+}
+
+function stepIcon(status: Step['status']): string {
+  switch (status) {
+    case 'ok':
+      return '✓'
+    case 'denied':
+      return '⛔'
+    case 'failed':
+      return '✕'
+    case 'warning':
+      return '!'
+    default:
+      return 'i'
+  }
+}
+
+export function Simulator({ graph, onChange, title }: SimulatorProps) {
+  const reduced = useReducedMotion()
+  const canvasRef = useRef<HTMLDivElement>(null)
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [connectFrom, setConnectFrom] = useState<string | null>(null)
+  const [paletteQuery, setPaletteQuery] = useState('')
+  const [runAs, setRunAs] = useState<PrincipalId>('user:asha')
+  const [continent, setContinent] = useState<Continent>('Americas')
+  const [outage, setOutage] = useState('')
+  const [question, setQuestion] = useState('How long do I have to return an item?')
+  const [startChoice, setStartChoice] = useState('')
+  const [result, setResult] = useState<RunResult | null>(null)
+  const [shown, setShown] = useState(0)
+  const [tab, setTab] = useState<'steps' | 'logs' | 'trace' | 'cost'>('steps')
+  const drag = useRef<{ id: string; dx: number; dy: number; moved: boolean } | null>(null)
+
+  const nodes = graph.nodes
+  const byId = useMemo(() => new Map(nodes.map((n) => [n.id, n])), [nodes])
+  const starts = nodes.filter((n) => n.kind === 'client' || n.kind === 'storage')
+  const startId = starts.some((n) => n.id === startChoice) ? startChoice : (starts[0]?.id ?? '')
+  const zones = outageZones(graph)
+  const selected = selectedId ? byId.get(selectedId) : undefined
+
+  // Playback: reveal steps one by one at the stepped scale, never in real time.
+  useEffect(() => {
+    if (!result || shown >= result.steps.length) return
+    const delay = reduced ? 0 : result.steps[shown].animMs
+    const timer = window.setTimeout(() => setShown((s) => s + 1), delay)
+    return () => window.clearTimeout(timer)
+  }, [result, shown, reduced])
+
+  const playing = !!result && shown < result.steps.length
+  const current = result && shown > 0 ? result.steps[Math.min(shown, result.steps.length) - 1] : undefined
+
+  const change = (next: Graph) => {
+    onChange(next)
+    setResult(null)
+  }
+
+  const updateNode = (id: string, config: Partial<NodeConfig>) => {
+    change({
+      ...graph,
+      nodes: graph.nodes.map((n) => (n.id === id ? { ...n, config: { ...n.config, ...config } } : n)),
+    })
+  }
+
+  const addNode = (kind: Kind, x?: number, y?: number) => {
+    const id = newId(kind, graph)
+    const count = graph.nodes.length
+    const px = x ?? 40 + ((count * 190) % 760)
+    const py = y ?? 40 + Math.floor((count * 190) / 760) * 110
+    change({ ...graph, nodes: [...graph.nodes, makeNode(id, kind, Math.max(0, px), Math.max(0, py))] })
+    setSelectedId(id)
+  }
+
+  const removeNode = (id: string) => {
+    change({ nodes: graph.nodes.filter((n) => n.id !== id), edges: graph.edges.filter((e) => e.from !== id && e.to !== id) })
+    setSelectedId(null)
+  }
+
+  const connect = (from: string, to: string) => {
+    if (from === to || graph.edges.some((e) => e.from === from && e.to === to)) return
+    const target = byId.get(to)
+    if (target?.kind === 'iam' || target?.kind === 'client') return
+    change({ ...graph, edges: [...graph.edges, { id: `${from}->${to}`, from, to }] })
+  }
+
+  const removeEdge = (id: string) => change({ ...graph, edges: graph.edges.filter((e) => e.id !== id) })
+
+  const run = () => {
+    if (!startId) return
+    const res = runSimulation(graph, {
+      startId,
+      runAs,
+      userContinent: continent,
+      zoneOutage: outage || null,
+      question: question.trim() || 'How long do I have to return an item?',
+    })
+    setResult(res)
+    setShown(reduced ? res.steps.length : 0)
+    setTab('steps')
+  }
+
+  // ---- canvas interactions
+
+  const onNodePointerDown = (e: PointerEvent<HTMLDivElement>, n: SimNode) => {
+    if ((e.target as HTMLElement).closest('button.sim-handle')) return
+    const rect = e.currentTarget.getBoundingClientRect()
+    drag.current = { id: n.id, dx: e.clientX - rect.left, dy: e.clientY - rect.top, moved: false }
+    e.currentTarget.setPointerCapture(e.pointerId)
+  }
+
+  const onNodePointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    const d = drag.current
+    const canvas = canvasRef.current
+    if (!d || !canvas) return
+    const box = canvas.getBoundingClientRect()
+    const x = Math.max(0, Math.round(e.clientX - box.left + canvas.scrollLeft - d.dx))
+    const y = Math.max(0, Math.round(e.clientY - box.top + canvas.scrollTop - d.dy))
+    const n = byId.get(d.id)
+    if (!n || (Math.abs(n.x - x) < 3 && Math.abs(n.y - y) < 3 && !d.moved)) return
+    d.moved = true
+    onChange({ ...graph, nodes: graph.nodes.map((m) => (m.id === d.id ? { ...m, x, y } : m)) })
+  }
+
+  const onNodePointerUp = (n: SimNode) => {
+    const d = drag.current
+    drag.current = null
+    if (d?.moved) return
+    if (connectFrom && connectFrom !== n.id) {
+      connect(connectFrom, n.id)
+      setConnectFrom(null)
+      return
+    }
+    setSelectedId(n.id)
+  }
+
+  const onNodeKeyDown = (e: KeyboardEvent<HTMLDivElement>, n: SimNode) => {
+    const step = e.shiftKey ? 40 : 10
+    const moves: Record<string, [number, number]> = {
+      ArrowLeft: [-step, 0],
+      ArrowRight: [step, 0],
+      ArrowUp: [0, -step],
+      ArrowDown: [0, step],
+    }
+    if (moves[e.key]) {
+      e.preventDefault()
+      const [dx, dy] = moves[e.key]
+      onChange({ ...graph, nodes: graph.nodes.map((m) => (m.id === n.id ? { ...m, x: Math.max(0, m.x + dx), y: Math.max(0, m.y + dy) } : m)) })
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault()
+      onNodePointerUp(n)
+    } else if (e.key === 'Escape') {
+      setConnectFrom(null)
+    }
+  }
+
+  const onCanvasDrop = (e: DragEvent<HTMLDivElement>) => {
+    const kind = e.dataTransfer.getData('application/x-pyclan-kind') as Kind
+    const canvas = canvasRef.current
+    if (!kind || !CATALOG[kind] || !canvas) return
+    e.preventDefault()
+    const box = canvas.getBoundingClientRect()
+    addNode(kind, Math.round(e.clientX - box.left + canvas.scrollLeft - W / 2), Math.round(e.clientY - box.top + canvas.scrollTop - H / 2))
+  }
+
+  const width = Math.max(960, ...nodes.map((n) => n.x + W + 40))
+  const height = Math.max(480, ...nodes.map((n) => n.y + H + 40))
+
+  const activeNode = playing || current ? current?.nodeId : undefined
+  const activeEdge = current?.fromId ? `${current.fromId}->${current.nodeId}` : undefined
+  const reachedNodes = new Set(result ? result.steps.slice(0, shown).map((s) => s.nodeId) : [])
+
+  const needle = paletteQuery.trim().toLowerCase()
+  const paletteKinds = (Object.keys(CATALOG) as Kind[]).filter((k) => {
+    const info = CATALOG[k]
+    return !needle || `${info.name} ${info.summary} ${info.category}`.toLowerCase().includes(needle)
+  })
+
+  return (
+    <section className="sim" aria-label={title ?? 'Simulator'}>
+      <div className="sim-layout">
+        {/* ---------------------------------------------------- palette */}
+        <aside className="sim-palette" aria-label="Components">
+          <label className="sim-field">
+            <span>Find a component</span>
+            <input
+              type="search"
+              value={paletteQuery}
+              onChange={(e) => setPaletteQuery(e.target.value)}
+              placeholder="Vector Search, IAM…"
+            />
+          </label>
+          {CATEGORY_ORDER.map((cat) => {
+            const kinds = paletteKinds.filter((k) => CATALOG[k].category === cat)
+            if (!kinds.length) return null
+            return (
+              <div key={cat} className="sim-palette-group">
+                <p className="sim-palette-title">{cat}</p>
+                <ul>
+                  {kinds.map((k) => (
+                    <li
+                      key={k}
+                      draggable
+                      onDragStart={(e) => {
+                        e.dataTransfer.setData('application/x-pyclan-kind', k)
+                        e.dataTransfer.effectAllowed = 'copy'
+                      }}
+                      className="sim-palette-item"
+                      data-cat={CATALOG[k].category}
+                    >
+                      <span className="sim-glyph" aria-hidden="true">
+                        {CATALOG[k].glyph}
+                      </span>
+                      <span className="sim-palette-name">{CATALOG[k].name}</span>
+                      <button type="button" className="sim-add" onClick={() => addNode(k)} aria-label={`Add ${CATALOG[k].name}`}>
+                        +
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )
+          })}
+        </aside>
+
+        {/* ---------------------------------------------------- canvas */}
+        <div className="sim-centre">
+          <p className="sim-help" aria-live="polite">
+            {connectFrom
+              ? `Connecting from ${CATALOG[byId.get(connectFrom)?.kind ?? 'client'].name}: select the service it calls, or press Escape.`
+              : 'Add components with + (or drag them in), move them, and use the ● handle to connect a caller to the service it calls. Select a component to configure it.'}
+            {selected && !connectFrom && <span className="sim-help-below"> Settings for {CATALOG[selected.kind].name} are below.</span>}
+          </p>
+          <div
+            ref={canvasRef}
+            className={`sim-canvas${connectFrom ? ' is-connecting' : ''}`}
+            onDragOver={(e) => {
+              if (e.dataTransfer.types.includes('application/x-pyclan-kind')) e.preventDefault()
+            }}
+            onDrop={onCanvasDrop}
+            onClick={(e) => {
+              if (e.target === e.currentTarget || (e.target as HTMLElement).classList.contains('sim-plane')) {
+                setSelectedId(null)
+                setConnectFrom(null)
+              }
+            }}
+          >
+            <div className="sim-plane" style={{ width, height }}>
+              <svg className="sim-edges" width={width} height={height} aria-hidden="true">
+                <defs>
+                  <marker id="sim-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M0 0L10 5L0 10z" className="sim-arrow-head" />
+                  </marker>
+                  <marker id="sim-arrow-active" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M0 0L10 5L0 10z" className="sim-arrow-head is-active" />
+                  </marker>
+                </defs>
+                {graph.edges.map((e) => {
+                  const a = byId.get(e.from)
+                  const b = byId.get(e.to)
+                  if (!a || !b) return null
+                  const x1 = a.x + W
+                  const y1 = a.y + H / 2
+                  const x2 = b.x
+                  const y2 = b.y + H / 2
+                  const bend = Math.max(40, Math.abs(x2 - x1) / 2)
+                  const d = `M${x1} ${y1} C${x1 + bend} ${y1}, ${x2 - bend} ${y2}, ${x2} ${y2}`
+                  const active = activeEdge === e.id
+                  return <path key={e.id} d={d} className={`sim-edge${active ? ' is-active' : ''}`} markerEnd={active ? 'url(#sim-arrow-active)' : 'url(#sim-arrow)'} />
+                })}
+              </svg>
+              {nodes.map((n) => {
+                const info = CATALOG[n.kind]
+                const status = result ? result.steps.slice(0, shown).filter((s) => s.nodeId === n.id).at(-1)?.status : undefined
+                return (
+                  <div
+                    key={n.id}
+                    role="button"
+                    tabIndex={0}
+                    aria-pressed={selectedId === n.id}
+                    aria-label={`${info.name}, ${nodeSubtitle(n)}${status ? `, ${status}` : ''}`}
+                    className={[
+                      'sim-node',
+                      selectedId === n.id && 'is-selected',
+                      activeNode === n.id && 'is-active',
+                      reachedNodes.has(n.id) && 'is-reached',
+                      status && `is-${status}`,
+                      n.config.fail && 'is-failing',
+                    ]
+                      .filter(Boolean)
+                      .join(' ')}
+                    data-cat={info.category}
+                    style={{ left: n.x, top: n.y, width: W, height: H }}
+                    onPointerDown={(e) => onNodePointerDown(e, n)}
+                    onPointerMove={onNodePointerMove}
+                    onPointerUp={() => onNodePointerUp(n)}
+                    onKeyDown={(e) => onNodeKeyDown(e, n)}
+                  >
+                    <span className="sim-glyph" aria-hidden="true">
+                      {info.glyph}
+                    </span>
+                    <span className="sim-node-text">
+                      <span className="sim-node-name">{info.name}</span>
+                      <span className="sim-node-sub">{nodeSubtitle(n)}</span>
+                    </span>
+                    {n.config.fail && <span className="sim-fail-badge">fails</span>}
+                    {n.kind !== 'iam' && (
+                      <button
+                        type="button"
+                        className={`sim-handle${connectFrom === n.id ? ' is-on' : ''}`}
+                        aria-label={`Connect ${info.name} to a service it calls`}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          setConnectFrom(connectFrom === n.id ? null : n.id)
+                        }}
+                      />
+                    )}
+                  </div>
+                )
+              })}
+              {nodes.length === 0 && (
+                <p className="sim-empty">Drag a component here, or press + in the list. Start with Users.</p>
+              )}
+            </div>
+          </div>
+
+          {/* ---------------------------------------------------- run bar */}
+          <div className="sim-runbar">
+            <label className="sim-field">
+              <span>Start from</span>
+              <select value={startId} onChange={(e) => setStartChoice(e.target.value)} disabled={!starts.length}>
+                {starts.length === 0 && <option value="">Add Users or a bucket</option>}
+                {starts.map((n) => (
+                  <option key={n.id} value={n.id}>
+                    {n.kind === 'client' ? 'Users send a question' : `Upload to ${n.id}`}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="sim-field">
+              <span>Run as</span>
+              <select value={runAs} onChange={(e) => setRunAs(e.target.value as PrincipalId)}>
+                {PRINCIPALS.filter((p) => p.kind === 'user').map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="sim-field">
+              <span>Users are in</span>
+              <select value={continent} onChange={(e) => setContinent(e.target.value as Continent)}>
+                <option>Americas</option>
+                <option>Europe</option>
+                <option>Asia</option>
+              </select>
+            </label>
+            <label className="sim-field">
+              <span>Zone outage</span>
+              <select value={zones.includes(outage) ? outage : ''} onChange={(e) => setOutage(e.target.value)}>
+                <option value="">None</option>
+                {zones.map((z) => (
+                  <option key={z} value={z}>
+                    {z} down
+                  </option>
+                ))}
+              </select>
+            </label>
+            {byId.get(startId)?.kind === 'client' && (
+              <label className="sim-field sim-field-wide">
+                <span>Question</span>
+                <input value={question} onChange={(e) => setQuestion(e.target.value)} maxLength={120} />
+              </label>
+            )}
+            <div className="sim-run-actions">
+              <button type="button" className="button button-accent" onClick={run} disabled={!startId}>
+                Run
+              </button>
+              {playing && (
+                <button type="button" className="button button-outline" onClick={() => setShown(result!.steps.length)}>
+                  Skip to end
+                </button>
+              )}
+              {result && !playing && (
+                <button type="button" className="button button-outline" onClick={() => setShown(0)}>
+                  Replay
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* ---------------------------------------------------- inspector */}
+        <aside className="sim-inspector" aria-label="Configure component">
+          {selected ? (
+            <Inspector
+              key={selected.id}
+              node={selected}
+              graph={graph}
+              onConfig={(c) => updateNode(selected.id, c)}
+              onRemove={() => removeNode(selected.id)}
+              onRemoveEdge={removeEdge}
+              onConnect={() => setConnectFrom(selected.id)}
+            />
+          ) : (
+            <div className="sim-inspector-empty">
+              <h3>Nothing selected</h3>
+              <p>Select a component on the canvas to change its settings, grant access on IAM, or switch on a failure.</p>
+              <p className="sim-note">
+                Times are illustrative and play back on a stepped scale, so nothing waits in real time. Steps link to
+                the Google Cloud page they are based on.
+              </p>
+            </div>
+          )}
+        </aside>
+      </div>
+
+      {/* ---------------------------------------------------- results */}
+      {result && (
+        <div className="sim-results">
+          <div className={`sim-summary is-${result.outcome}`} role="status">
+            <p className="sim-summary-title">{playing ? 'Running…' : result.summary}</p>
+            {!playing && (
+              <p className="sim-summary-meta">
+                Response in {formatMs(result.responseMs)}
+                {result.totalMs > result.responseMs && ` · background work finishes at ${formatMs(result.totalMs)}`}
+                {result.answer && (
+                  <>
+                    <br />
+                    <span className="sim-answer">Answer: {result.answer}</span>
+                  </>
+                )}
+              </p>
+            )}
+          </div>
+
+          <div className="sim-tabs" role="tablist" aria-label="Run details">
+            {(['steps', 'logs', 'trace', 'cost'] as const).map((t) => (
+              <button key={t} type="button" role="tab" aria-selected={tab === t} className="sim-tab" onClick={() => setTab(t)}>
+                {{ steps: 'Steps', logs: 'Logs', trace: 'Trace', cost: 'Cost' }[t]}
+              </button>
+            ))}
+          </div>
+
+          {tab === 'steps' && (
+            <ol className="sim-steps">
+              {result.steps.slice(0, shown).map((s) => (
+                <li key={s.id} className={`sim-step is-${s.status}${s.async ? ' is-async' : ''}`}>
+                  <span className="sim-step-icon" aria-hidden="true">
+                    {stepIcon(s.status)}
+                  </span>
+                  <div>
+                    <p className="sim-step-title">
+                      <strong>{CATALOG[byId.get(s.nodeId)?.kind ?? 'client'].name}:</strong> {s.title}
+                      <span className="sim-step-time">{s.realLabel}</span>
+                      {s.async && <span className="sim-step-tag">background</span>}
+                    </p>
+                    <p className="sim-step-why">{s.why}</p>
+                    {s.simplified && <p className="sim-step-simplified">Simplified: {s.simplified}</p>}
+                    {s.doc && (
+                      <a className="sim-doc" href={s.doc.url} target="_blank" rel="noreferrer">
+                        {s.doc.label}
+                        <span className="visually-hidden"> (opens in a new tab)</span>
+                      </a>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ol>
+          )}
+
+          {tab === 'logs' && (
+            <div className="sim-logs" role="log">
+              <p className="sim-note">Simulated entries, shaped like Cloud Logging. Times are from the start of the request.</p>
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Time</th>
+                    <th scope="col">Severity</th>
+                    <th scope="col">Resource</th>
+                    <th scope="col">Message</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {result.logs.map((l, i) => (
+                    <tr key={i} className={`sev-${l.severity.toLowerCase()}`}>
+                      <td>+{formatMs(l.t)}</td>
+                      <td>{l.severity}</td>
+                      <td>
+                        <code>{l.resource}</code>
+                      </td>
+                      <td>{l.message}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {tab === 'trace' && (
+            <div className="sim-trace">
+              <p className="sim-note">
+                A waterfall like Cloud Trace: each bar is one call, placed by when it started and sized by how long it
+                took. Background work is striped.
+              </p>
+              <ul>
+                {result.spans.map((s) => {
+                  const total = Math.max(result.totalMs, 1)
+                  return (
+                    <li key={s.id} className={`sim-span${s.status === 'error' ? ' is-error' : ''}${s.async ? ' is-async' : ''}`}>
+                      <span className="sim-span-name" style={{ paddingLeft: s.depth * 12 }}>
+                        {s.name}
+                      </span>
+                      <span className="sim-span-track">
+                        <span
+                          className="sim-span-bar"
+                          style={{ left: `${(s.start / total) * 100}%`, width: `${Math.max((s.duration / total) * 100, 0.6)}%` }}
+                        />
+                      </span>
+                      <span className="sim-span-time">{formatMs(s.duration)}</span>
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
+          )}
+
+          {tab === 'cost' && (
+            <div className="sim-cost">
+              <p className="sim-note">
+                Units compare relative cost for this one request. They are not prices. See the{' '}
+                <a href={DOCS.storagePricing.url} target="_blank" rel="noreferrer">
+                  Google Cloud pricing pages
+                </a>{' '}
+                for real figures.
+              </p>
+              <table>
+                <tbody>
+                  {result.cost.map((c, i) => (
+                    <tr key={i}>
+                      <th scope="row">{c.label}</th>
+                      <td>{c.note}</td>
+                      <td className="num">{c.units.toFixed(2)}</td>
+                    </tr>
+                  ))}
+                  <tr className="sim-cost-total">
+                    <th scope="row">This request</th>
+                    <td />
+                    <td className="num">{result.cost.reduce((a, c) => a + c.units, 0).toFixed(2)}</td>
+                  </tr>
+                </tbody>
+              </table>
+              {result.standing.length > 0 && (
+                <>
+                  <h4>Billed even with no requests</h4>
+                  <ul className="sim-standing">
+                    {result.standing.map((s, i) => (
+                      <li key={i}>
+                        <strong>{s.label}:</strong> {s.note}
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+    </section>
+  )
+}
+
+// ---------------------------------------------------------------- inspector
+
+interface InspectorProps {
+  node: SimNode
+  graph: Graph
+  onConfig: (c: Partial<NodeConfig>) => void
+  onRemove: () => void
+  onRemoveEdge: (id: string) => void
+  onConnect: () => void
+}
+
+function Inspector({ node, graph, onConfig, onRemove, onRemoveEdge, onConnect }: InspectorProps) {
+  const info = CATALOG[node.kind]
+  const c = node.config
+  const [principal, setPrincipal] = useState<PrincipalId>('user:asha')
+  const [role, setRole] = useState<RoleId>('roles/run.invoker')
+  const out = graph.edges.filter((e) => e.from === node.id)
+  const name = (id: string) => CATALOG[graph.nodes.find((n) => n.id === id)?.kind ?? 'client'].name
+
+  const select = <T extends string>(label: string, value: T, options: [T, string][], set: (v: T) => void) => (
+    <label className="sim-field">
+      <span>{label}</span>
+      <select value={value} onChange={(e) => set(e.target.value as T)}>
+        {options.map(([v, l]) => (
+          <option key={v} value={v}>
+            {l}
+          </option>
+        ))}
+      </select>
+    </label>
+  )
+
+  return (
+    <div className="sim-inspect">
+      <p className="sim-inspect-cat">{info.category}</p>
+      <h3>{info.name}</h3>
+      <p className="sim-inspect-summary">{info.summary}</p>
+
+      <div className="sim-inspect-fields">
+        {c.region !== undefined &&
+          select('Region', c.region, REGIONS.map((r) => [r.id, r.label]), (region) =>
+            onConfig({ region, ...(c.zone ? { zone: `${region}-a` } : {}) }),
+          )}
+        {c.zone !== undefined &&
+          select('Zone', c.zone, ['a', 'b', 'c'].map((z) => [`${c.region}-${z}`, `${c.region}-${z}`]), (zone) => onConfig({ zone }))}
+        {node.kind === 'storage' && (
+          <>
+            {select<StorageClass>(
+              'Storage class',
+              c.storageClass ?? 'STANDARD',
+              (Object.keys(STORAGE_CLASS_INFO) as StorageClass[]).map((k) => [
+                k,
+                `${STORAGE_CLASS_INFO[k].label} (min ${STORAGE_CLASS_INFO[k].minDays} days)`,
+              ]),
+              (storageClass) => onConfig({ storageClass }),
+            )}
+            {select('Location type', c.locationType ?? 'region', [['region', 'Region'], ['dual-region', 'Dual-region'], ['multi-region', 'Multi-region']], (locationType) => onConfig({ locationType }))}
+          </>
+        )}
+        {(node.kind === 'run' || node.kind === 'functions') && (
+          <>
+            {select('Authentication', c.auth ?? 'iam', [['iam', 'Require IAM (Run Invoker)'], ['public', 'Public: no IAM check']], (auth) => onConfig({ auth }))}
+            {select('Minimum instances', String(c.minInstances ?? 0), [['0', '0: scale to zero'], ['1', '1: keep one warm']], (v) => onConfig({ minInstances: v === '1' ? 1 : 0 }))}
+          </>
+        )}
+        {node.kind === 'sql' && select('High availability', c.ha ? 'on' : 'off', [['off', 'Off: one zone'], ['on', 'On: standby in a second zone']], (v) => onConfig({ ha: v === 'on' }))}
+        {node.kind === 'memorystore' && (
+          <>
+            {select('Tier', c.tier ?? 'basic', [['basic', 'Basic: one node'], ['standard', 'Standard: replica in another zone']], (tier) => onConfig({ tier }))}
+            {select('This request', c.cache ?? 'miss', [['miss', 'Cache miss'], ['hit', 'Cache hit (repeat question)']], (cache) => onConfig({ cache }))}
+          </>
+        )}
+        {node.kind === 'cdn' && select('This request', c.cache ?? 'miss', [['miss', 'Cache miss'], ['hit', 'Cache hit']], (cache) => onConfig({ cache }))}
+        {node.kind === 'gke' && select('Cluster type', c.clusterType ?? 'zonal', [['zonal', 'Zonal'], ['regional', 'Regional']], (clusterType) => onConfig({ clusterType, ...(clusterType === 'regional' ? {} : { zone: c.zone ?? `${c.region}-a` }) }))}
+        {node.kind === 'gemini' && select('Model size', c.model ?? 'flash', [['flash', 'Flash: faster, cheaper'], ['pro', 'Pro: stronger reasoning, slower']], (model) => onConfig({ model }))}
+        {node.kind === 'pubsub' && select('Retry policy', c.retry ?? 'immediate', [['immediate', 'Immediate redelivery (default)'], ['backoff', 'Exponential backoff']], (retry) => onConfig({ retry }))}
+        {!['client', 'iam'].includes(node.kind) && (
+          <label className="sim-check">
+            <input type="checkbox" checked={!!c.fail} onChange={(e) => onConfig({ fail: e.target.checked })} />
+            <span>Make this component fail{node.kind === 'gemini' || node.kind === 'embeddings' ? ' (429 rate limit)' : ' (503)'}</span>
+          </label>
+        )}
+      </div>
+
+      {node.kind === 'iam' && (
+        <div className="sim-iam">
+          <h4>Grants</h4>
+          <p className="sim-note">Each grant gives one principal one role on this project. Study users are fictional.</p>
+          <div className="sim-iam-form">
+            {select('Principal', principal, PRINCIPALS.map((p) => [p.id, p.label]), setPrincipal)}
+            {select('Role', role, ROLES.map((r) => [r.id, r.title]), setRole)}
+            <button
+              type="button"
+              className="button button-outline"
+              onClick={() => {
+                const bindings = c.bindings ?? []
+                if (!bindings.some((b) => b.principal === principal && b.role === role))
+                  onConfig({ bindings: [...bindings, { principal, role }] })
+              }}
+            >
+              Grant
+            </button>
+          </div>
+          <p className="sim-note">{ROLES.find((r) => r.id === role)?.grants}.</p>
+          {(c.bindings ?? []).length === 0 ? (
+            <p className="sim-note">No grants yet, so every IAM check is denied.</p>
+          ) : (
+            <ul className="sim-bindings">
+              {(c.bindings ?? []).map((b) => (
+                <li key={`${b.principal}|${b.role}`}>
+                  <span>
+                    <strong>{PRINCIPALS.find((p) => p.id === b.principal)?.label}</strong>
+                    <code>{b.role}</code>
+                  </span>
+                  <button
+                    type="button"
+                    className="sim-link-button"
+                    onClick={() => onConfig({ bindings: (c.bindings ?? []).filter((x) => x !== b) })}
+                  >
+                    Revoke
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+
+      {node.kind !== 'iam' && (
+        <div className="sim-calls">
+          <h4>Calls</h4>
+          {out.length === 0 ? (
+            <p className="sim-note">Not connected to anything yet.</p>
+          ) : (
+            <ul>
+              {out.map((e) => (
+                <li key={e.id}>
+                  <span>→ {name(e.to)}</span>
+                  <button type="button" className="sim-link-button" onClick={() => onRemoveEdge(e.id)}>
+                    Remove
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <button type="button" className="button button-outline" onClick={onConnect}>
+            Connect to…
+          </button>
+        </div>
+      )}
+
+      <details className="sim-more">
+        <summary>When to use it</summary>
+        <ul>
+          {info.bestFor.map((b) => (
+            <li key={b}>{b}</li>
+          ))}
+        </ul>
+        {info.gotchas.length > 0 && (
+          <>
+            <p className="sim-more-title">Watch out for</p>
+            <ul>
+              {info.gotchas.map((g) => (
+                <li key={g}>{g}</li>
+              ))}
+            </ul>
+          </>
+        )}
+      </details>
+
+      <ul className="sim-docs">
+        {info.docs.map((d) => (
+          <li key={d.url}>
+            <a href={d.url} target="_blank" rel="noreferrer">
+              {d.label}
+              <span className="visually-hidden"> (opens in a new tab)</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      <button type="button" className="sim-remove" onClick={onRemove}>
+        Remove {info.name}
+      </button>
+    </div>
+  )
+}

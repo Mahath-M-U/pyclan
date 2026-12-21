@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import './App.css'
 import { CheatSheet } from './components/CheatSheet'
 import { ComingSoon } from './components/ComingSoon'
@@ -15,12 +15,15 @@ import type { Route } from './lib/useHashRoute'
 
 const SAVED_KEY = 'pyclan:saved'
 
+// The explorer is the heaviest page, so it loads only when someone opens it.
+const GcpExplorer = lazy(() => import('./gcp/GcpExplorer').then((m) => ({ default: m.GcpExplorer })))
+
 const TITLES: Record<Route, string> = {
   cheatsheet: 'Python cheat sheet',
   idioms: 'Idiomatic Python',
   courses: 'Courses',
   saved: 'Saved courses',
-  gcp: 'Google Cloud',
+  gcp: 'Google Cloud explorer',
   sap: 'SAP',
   privacy: 'Privacy policy',
   cookies: 'Cookies and storage',
@@ -104,7 +107,13 @@ function App() {
         onToggleSave={toggleSave}
       />
     )
-  else if (route === 'gcp' || route === 'sap') page = <ComingSoon area={route} />
+  else if (route === 'gcp')
+    page = (
+      <Suspense fallback={<p className="gcp-loading">Loading the Google Cloud explorer…</p>}>
+        <GcpExplorer />
+      </Suspense>
+    )
+  else if (route === 'sap') page = <ComingSoon area={route} />
   else page = <LegalPage id={route} />
 
   return (
