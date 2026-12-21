@@ -5,9 +5,11 @@ interface CodeBlockProps {
   code: string[]
   label?: string
   shell?: boolean
+  /** Plain text with no highlighting or prompt, for Markdown and config files. */
+  plain?: boolean
 }
 
-export function CodeBlock({ code, label, shell = false }: CodeBlockProps) {
+export function CodeBlock({ code, label, shell = false, plain = false }: CodeBlockProps) {
   const [copied, setCopied] = useState(false)
 
   useEffect(() => {
@@ -26,7 +28,7 @@ export function CodeBlock({ code, label, shell = false }: CodeBlockProps) {
   }
 
   return (
-    <figure className="codeblock">
+    <figure className={plain ? 'codeblock codeblock-plain' : 'codeblock'}>
       <figcaption className="codeblock-bar">
         <span>{label ?? (shell ? 'Terminal' : 'Python')}</span>
         <button type="button" className={`copy-button${copied ? ' is-copied' : ''}`} onClick={copy}>
@@ -36,7 +38,9 @@ export function CodeBlock({ code, label, shell = false }: CodeBlockProps) {
       </figcaption>
       <pre className="codeblock-code">
         {code.map((line, index) =>
-          shell ? (
+          plain ? (
+            <code key={index}>{line}</code>
+          ) : shell ? (
             <code key={index}>
               <span className="tok-comment">$ </span>
               {line}

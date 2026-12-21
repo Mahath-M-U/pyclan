@@ -4740,18 +4740,6 @@
 
 /* ---------------------------------------------------------------- Skills */
 
-.skills-bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 20px;
-  align-items: center;
-  margin: 16px 0 8px;
-}
-
-.skills-bar .sim-note {
-  margin: 0;
-}
-
 .skill-card h3 {
   margin: 0;
 }
@@ -4783,15 +4771,6 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 13px;
-}
-
-.skill-confident {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  margin-top: auto;
-  padding-top: 6px;
   font-size: 13px;
 }
 
@@ -5595,4 +5574,59 @@ body.is-resizing {
 
 .cheat-docs a {
   color: var(--coral-text);
+}
+
+/* Agent skills */
+.skill-facts {
+  display: grid;
+  gap: 16px;
+  margin: 8px 0 20px;
+}
+
+.skill-facts dt {
+  margin-bottom: 4px;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.skill-facts dd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  line-height: 1.55;
+}
+
+.skill-facts code {
+  font-family: var(--mono);
+  font-size: 14px;
+}
+
+.skill-fact-icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--ink-soft);
+}
+
+.skill-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.page-actions .button svg {
+  width: 16px;
+  height: 16px;
+}
+
+.gcp-disclaimer code {
+  font-family: var(--mono);
+  font-size: 0.92em;
+}
+
+.codeblock-plain .codeblock-code code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
