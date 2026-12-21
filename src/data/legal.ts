@@ -28,16 +28,22 @@ export const legalPages: Record<LegalPageId, LegalPage> = {
   accessibility: {
     id: 'accessibility',
     title: 'Accessibility',
-    summary: 'PyClan aims to meet WCAG 2.2 level AA, so everyone can learn here.',
+    summary: 'PyClan aims to meet WCAG 2.1 level AA, so everyone can learn here. It has not been independently audited.',
     sections: [
       {
-        heading: 'What we do',
+        heading: 'Our goal',
+        paragraphs: [
+          'PyClan aims to meet the Web Content Accessibility Guidelines (WCAG) 2.1 at level AA. This is a goal, not a claim of conformance: the site has not had an independent accessibility audit, and some parts may fall short.',
+        ],
+      },
+      {
+        heading: 'What we design for',
         list: [
-          'Text and controls meet the WCAG 2.2 AA contrast minimum of 4.5:1, in both the light and dark theme.',
-          'Everything works with a keyboard, with a visible focus outline and a "Skip to content" link.',
-          'Pages use headings, landmarks and labels that screen readers can navigate.',
+          'Text colours are chosen to meet the WCAG AA contrast minimum of 4.5:1 in both the light and dark theme.',
+          'Pages are built to work with a keyboard, with a visible focus outline and a "Skip to content" link.',
+          'Pages use headings, landmarks and labels so screen readers can navigate them.',
           'Animations switch off when your device asks for reduced motion.',
-          'Layouts reflow from wide screens down to 320 pixel phones without sideways scrolling.',
+          'Layouts are designed to reflow down to 320 pixel wide screens without sideways scrolling.',
         ],
       },
       {
@@ -74,9 +80,8 @@ export const legalPages: Record<LegalPageId, LegalPage> = {
       {
         heading: 'Data kept in your own browser',
         paragraphs: [
-          'When you bookmark a course, its name is saved in your browser’s local storage under the key "pyclan:saved", so it is still there next time. It never leaves your device, and we cannot see it.',
-          'If you switch between the light and dark theme, that choice is saved under "pyclan:theme" in the same way.',
-          'To remove either, clear this site’s data in your browser settings.',
+          'If you switch between the light and dark theme, that choice is saved in your browser’s local storage under the key "pyclan:theme", so it is still there next time. It never leaves your device, and we cannot see it.',
+          'To remove it, clear this site’s data in your browser settings.',
         ],
       },
       {
@@ -107,7 +112,7 @@ export const legalPages: Record<LegalPageId, LegalPage> = {
   cookies: {
     id: 'cookies',
     title: 'Cookies and storage',
-    summary: 'PyClan sets no cookies. It uses one local storage entry for your saved courses.',
+    summary: 'PyClan sets no cookies. It uses one local storage entry, only to remember your theme.',
     sections: [
       {
         heading: 'Cookies',
@@ -116,9 +121,8 @@ export const legalPages: Record<LegalPageId, LegalPage> = {
       {
         heading: 'Local storage',
         list: [
-          '"pyclan:saved": the list of courses you bookmarked.',
           '"pyclan:theme": "light" or "dark", only if you used the theme switch. Without it, PyClan follows your device setting.',
-          'Both are strictly functional, kept only on your device and never sent anywhere.',
+          'It is strictly functional, kept only on your device and never sent anywhere.',
         ],
       },
       {
@@ -177,7 +181,7 @@ export const legalPages: Record<LegalPageId, LegalPage> = {
       {
         heading: 'Trademarks',
         list: [
-          '"Python" and the Python logos are trademarks or registered trademarks of the Python Software Foundation, used here in line with the PSF Trademark Usage Policy.',
+          '"Python" and the Python logos are trademarks or registered trademarks of the Python Software Foundation.',
           'Google Cloud and GCP are trademarks of Google LLC.',
           'SAP is a trademark or registered trademark of SAP SE in Germany and other countries.',
           'GitHub is a trademark of GitHub, Inc. Vercel is a trademark of Vercel Inc.',
@@ -194,6 +198,7 @@ export const legalPages: Record<LegalPageId, LegalPage> = {
         heading: 'Why these names appear',
         paragraphs: [
           'PyClan names products and platforms only to teach how they work. Explorers and simulations describe publicly documented behaviour and use invented sample data. They are not official training material from any of these companies.',
+          'Products are shown by name and plain text labels. PyClan does not use the SAP logo or Google Cloud product icons.',
           'New platforms added to PyClan will be listed on this page.',
         ],
       },

@@ -10,6 +10,7 @@ import { SiteFooter } from './components/SiteFooter'
 import { SiteHeader } from './components/SiteHeader'
 import { useTheme } from './lib/theme'
 import { useHashRoute } from './lib/useHashRoute'
+import { FEATURES } from './config/features'
 import type { Route } from './lib/useHashRoute'
 
 const SAVED_KEY = 'pyclan:saved'
@@ -37,6 +38,9 @@ function searchPlaceholder(route: Route): string | null {
 }
 
 function readSaved(): Set<string> {
+  // While saving is switched off, PyClan neither reads nor writes this key,
+  // so the privacy and cookies pages stay accurate.
+  if (!FEATURES.savedCourses) return new Set()
   try {
     const raw = window.localStorage.getItem(SAVED_KEY)
     const parsed: unknown = raw ? JSON.parse(raw) : []
@@ -56,6 +60,7 @@ function App() {
   const [saved, setSaved] = useState<Set<string>>(readSaved)
 
   useEffect(() => {
+    if (!FEATURES.savedCourses) return
     try {
       window.localStorage.setItem(SAVED_KEY, JSON.stringify([...saved]))
     } catch {
