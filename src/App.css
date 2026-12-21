@@ -4814,3 +4814,24 @@
 .comp-detail ul {
   line-height: 1.55;
 }
+
+/* Skills detail */
+.skill-detail {
+  padding: 24px;
+}
+
+.skill-detail .skill-title {
+  margin: 4px 0 8px;
+  font-size: 22px;
+  font-weight: 500;
+}
+
+.skill-area-summary {
+  margin: 0 0 12px;
+  color: var(--ink-soft);
+}
+
+.skill-detail .skill-sub {
+  margin: 16px 0 6px;
+  font-size: 13px;
+}
