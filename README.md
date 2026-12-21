@@ -2,7 +2,7 @@
 
 A free, open-source place to learn Python, with a Python cheat sheet, an
 Idiomatic Python guide, short courses, cloud explorers for Google Cloud, AWS and Azure,
-an SAP business-process explorer, a cloud comparison page, Git practice and an Auth explorer.
+an SAP business-process explorer, an Infor LN order-procedure explorer, a cloud comparison page, Git practice and an Auth explorer.
 There is no account, no tracking and no backend.
 
 Most of the content was generated with AI and may contain mistakes. Check the
@@ -27,4 +27,4 @@ runs the linter.
   without asking or giving credit.
 - **Not covered by either licence:** the PyClan name and crest, the Python
   logo (Python Software Foundation), other product names such as Google Cloud,
-  AWS, Azure and SAP, and third-party fonts and libraries, which keep their own licences.
+  AWS, Azure, SAP and Infor, and third-party fonts and libraries, which keep their own licences.
