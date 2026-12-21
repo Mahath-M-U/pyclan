@@ -1,33 +1,38 @@
 /*
- * Design tokens. The palette is taken from the PyClan crest: its navy
- * background, cream banner, snake green and the Python blue and yellow.
+ * Design tokens. Dark charcoal base with a warm coral accent, taken
+ * from the Spec Composer palette; the crest's snake green is kept for
+ * the "start here" output and the Basics topic.
  * Every text/background pair used on the page meets WCAG 2.2 AA (4.5:1).
  */
 :root {
+  color-scheme: dark;
+
   --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
 
-  --navy: #031122;
-  --navy-raised: #0b1d33;
-  --navy-line: #1d3049;
-  --on-navy: #f3ead6;
-  --on-navy-soft: #b4bfcd;
+  /* Masthead, footer and code editors: the darkest layer. */
+  --chrome: #0c0c0e;
+  --chrome-raised: #18181b;
+  --chrome-line: #26262b;
+  --on-chrome: #f2efe9;
+  --on-chrome-soft: #a8a4a0;
 
-  --page: #f7f2e6;
-  --cream: #f8ecd2;
-  --surface: #fffdf8;
-  --ink: #0f1a28;
-  --ink-soft: #4c5667;
-  --line: #e4dcc8;
-  --line-strong: #cbbf9f;
+  /* Page and cards. */
+  --page: #121214;
+  --surface: #1a1a1d;
+  --ink: #f2efe9;
+  --ink-soft: #a8a4a0;
+  --line: #29292e;
+  --line-strong: #3a3a40;
 
-  --py-blue: #2872a3;
-  --py-yellow: #fcc524;
-  --snake: #36701c;
+  /* Coral: fills (buttons, badges) and a lighter tint for text on dark. */
+  --coral: #c9412f;
+  --coral-text: #ff8a78;
+  --green: #8cc152;
 
-  --radius: 10px;
+  --radius: 12px;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --shadow-lift: 0 14px 28px -18px rgb(3 17 34 / 45%), 0 2px 6px rgb(3 17 34 / 8%);
+  --shadow-lift: 0 18px 36px -20px rgb(0 0 0 / 80%), 0 2px 8px rgb(0 0 0 / 35%);
 
   font-family: var(--font-sans);
   color: var(--ink);
@@ -68,11 +73,11 @@ a:focus-visible,
 button:focus-visible,
 input:focus-visible,
 select:focus-visible {
-  outline: 3px solid var(--py-blue);
+  outline: 3px solid var(--coral-text);
   outline-offset: 3px;
 }
 
 ::selection {
-  background: var(--py-yellow);
-  color: var(--navy);
+  background: var(--coral);
+  color: #ffffff;
 }
