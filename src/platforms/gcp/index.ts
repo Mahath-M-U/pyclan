@@ -6,6 +6,7 @@ import { CATALOG, CATEGORY_ORDER, COMPUTE_KINDS, DOCS, PRINCIPALS, REGIONS, ROLE
 import { GCP_CHALLENGES } from './challenges'
 import { GCP_DEMOS } from './demos'
 import { PATTERNS } from './patterns'
+import { GCP_DETAILS } from './details'
 
 /** Google Cloud: the platform the explorer was first built for. */
 
@@ -106,6 +107,7 @@ const base: Omit<Platform, 'challenges'> = {
   disclaimer:
     'A teaching simulation, not Google Cloud itself. It follows Google’s documentation and links every step to its source, but times and costs are illustrative and some behaviour is simplified (each simplification is labelled).',
   catalog: CATALOG,
+  details: GCP_DETAILS,
   categoryOrder: CATEGORY_ORDER,
   regions: REGIONS,
   zoneId: (region, i) => `${region}-${'abc'[i]}`,

@@ -6,6 +6,7 @@ import { CATALOG, CATEGORY_ORDER, COMPUTE_KINDS, DOCS, ENTRA, PRINCIPALS, REGION
 import { AZURE_CHALLENGES } from './challenges'
 import { AZURE_DEMOS } from './demos'
 import { PATTERNS } from './patterns'
+import { AZURE_DETAILS } from './details'
 
 /**
  * Microsoft Azure. Same engine and component kinds as Google Cloud and AWS;
@@ -305,6 +306,7 @@ const base: Omit<Platform, 'challenges'> = {
   disclaimer:
     'A teaching simulation, not Azure itself. It follows Microsoft Learn and links every step to its source, but times and costs are illustrative and some behaviour is simplified (each simplification is labelled). Microsoft, Azure and their service names are trademarks of the Microsoft group of companies; pyclan is not affiliated with or endorsed by Microsoft.',
   catalog: CATALOG,
+  details: AZURE_DETAILS,
   categoryOrder: CATEGORY_ORDER,
   regions: REGIONS,
   zoneId: (region, i) => `${region}-${i + 1}`,

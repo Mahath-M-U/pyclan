@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { KindIcon } from './KindIcon'
 import { usePlatform } from './platform'
 import type { Kind } from './types'
+import { CountChip, ItemLayout } from '../layout/ItemLayout'
+import type { LayoutGroup } from '../layout/items'
 
 interface LearnProps {
   onOpenPattern: (id: string) => void
@@ -9,75 +11,37 @@ interface LearnProps {
 
 export function Learn({ onOpenPattern }: LearnProps) {
   const p = usePlatform()
-  const { catalog: CATALOG, categoryOrder: CATEGORY_ORDER, docs: DOCS, patterns: PATTERNS } = p
-  const [selected, setSelected] = useState<Kind>('vectorsearch')
+  const { catalog: CATALOG, categoryOrder: CATEGORY_ORDER, docs: DOCS, patterns: PATTERNS, details: DETAILS } = p
+  const kinds = (Object.keys(CATALOG) as Kind[]).filter((k) => k !== 'client')
+  const groups: LayoutGroup[] = CATEGORY_ORDER.map((cat) => ({
+    id: cat,
+    label: cat,
+    items: kinds.filter((k) => CATALOG[k].category === cat).map((k) => ({ id: k, label: CATALOG[k].name })),
+  })).filter((g) => g.items.length > 0)
+  const [selected, setSelected] = useState<Kind>(groups[0]?.items[0]?.id as Kind)
   const info = CATALOG[selected]
+  const detail = DETAILS[selected]
+  const useCases = [...info.bestFor, ...(detail?.useCases ?? [])]
 
   return (
     <div className="gcp-learn">
-      <section aria-labelledby="gcp-patterns-title">
-        <h2 id="gcp-patterns-title" className="gcp-h2">
-          Common system designs and best practices
-        </h2>
-        <p className="gcp-section-lede">
-          Designs that combine several services, the way real systems do. Each lists practices that hold beyond the
-          example; open one to run it.
-        </p>
-        <ul className="gcp-patterns">
-          {PATTERNS.map((p) => (
-            <li key={p.id} className="gcp-pattern">
-              <p className="gcp-pattern-tag">{p.agentic ? 'Agentic AI' : 'Core architecture'}</p>
-              <h3>{p.title}</h3>
-              <p>{p.summary}</p>
-              <ul className="gcp-bp">
-                {p.bestPractices.map((b) => (
-                  <li key={b}>{b}</li>
-                ))}
-              </ul>
-              <button type="button" className="button button-outline" onClick={() => onOpenPattern(p.id)}>
-                Open in simulator
-              </button>
-            </li>
-          ))}
-        </ul>
-      </section>
-
       <section aria-labelledby="gcp-library-title" className="gcp-library">
         <h2 id="gcp-library-title" className="gcp-h2">
-          Component library
+          Component library <CountChip count={kinds.length} noun="components" />
         </h2>
-        <div className="gcp-library-grid">
-          <div className="gcp-catalog">
-            {CATEGORY_ORDER.map((cat) => {
-              const kinds = (Object.keys(CATALOG) as Kind[]).filter((k) => CATALOG[k].category === cat)
-              return (
-                <div key={cat} className="gcp-cat">
-                  <h3>{cat}</h3>
-                  <ul>
-                    {kinds.map((k) => (
-                      <li key={k}>
-                        <button
-                          type="button"
-                          className="gcp-comp"
-                          aria-pressed={selected === k}
-                          data-cat={cat}
-                          onClick={() => setSelected(k)}
-                        >
-                          <KindIcon kind={k} size={16} />
-                          {CATALOG[k].name}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )
-            })}
-          </div>
-
-          <article className="gcp-detail" aria-live="polite" aria-labelledby="gcp-detail-title">
-            <p className="sim-inspect-cat">{info.category}</p>
-            <h3 id="gcp-detail-title">{info.name}</h3>
+        <ItemLayout listLabel="Components" groups={groups} selected={selected} onSelect={(id) => setSelected(id as Kind)}>
+          <article className="gcp-detail comp-detail" aria-labelledby="gcp-detail-title">
+            <div className="comp-head">
+              <span className="comp-icon" aria-hidden="true">
+                <KindIcon kind={selected} size={20} />
+              </span>
+              <div>
+                <p className="sim-inspect-cat">{info.category}</p>
+                <h3 id="gcp-detail-title">{info.name}</h3>
+              </div>
+            </div>
             <p className="gcp-detail-summary">{info.summary}</p>
+            {detail && <p className="comp-overview">{detail.overview}</p>}
             <dl className="gcp-facts">
               <div>
                 <dt>Where it runs</dt>
@@ -88,34 +52,46 @@ export function Learn({ onOpenPattern }: LearnProps) {
                 <dd>{info.pricingModel}</dd>
               </div>
             </dl>
-            {info.bestFor.length > 0 && (
-              <>
-                <h4>Good for</h4>
-                <ul>
-                  {info.bestFor.map((x) => (
-                    <li key={x}>{x}</li>
-                  ))}
-                </ul>
-              </>
-            )}
-            {info.avoidWhen.length > 0 && (
-              <>
-                <h4>Not the best fit</h4>
-                <ul>
-                  {info.avoidWhen.map((x) => (
-                    <li key={x}>{x}</li>
-                  ))}
-                </ul>
-              </>
-            )}
+            <div className="comp-cols">
+              {useCases.length > 0 && (
+                <div>
+                  <h4>Use cases</h4>
+                  <ul>
+                    {useCases.map((x) => (
+                      <li key={x}>{x}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {info.avoidWhen.length > 0 && (
+                <div>
+                  <h4>Choose something else when</h4>
+                  <ul>
+                    {info.avoidWhen.map((x) => (
+                      <li key={x}>{x}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
             {info.keyChoices.length > 0 && (
               <>
-                <h4>Choices you make</h4>
+                <h4>Decisions you make</h4>
                 <ul>
                   {info.keyChoices.map((x) => (
                     <li key={x.name}>
                       <strong>{x.name}:</strong> {x.detail}
                     </li>
+                  ))}
+                </ul>
+              </>
+            )}
+            {detail && detail.examAngle.length > 0 && (
+              <>
+                <h4>For design reviews and certification exams</h4>
+                <ul>
+                  {detail.examAngle.map((x) => (
+                    <li key={x}>{x}</li>
                   ))}
                 </ul>
               </>
@@ -142,7 +118,30 @@ export function Learn({ onOpenPattern }: LearnProps) {
               ))}
             </ul>
           </article>
-        </div>
+        </ItemLayout>
+      </section>
+
+      <section aria-labelledby="gcp-patterns-title">
+        <h2 id="gcp-patterns-title" className="gcp-h2">
+          Starter designs <CountChip count={PATTERNS.length} noun="designs" />
+        </h2>
+        <ul className="gcp-patterns">
+          {PATTERNS.map((p) => (
+            <li key={p.id} className="gcp-pattern">
+              <p className="gcp-pattern-tag">{p.agentic ? 'Agentic AI' : 'Core architecture'}</p>
+              <h3>{p.title}</h3>
+              <p>{p.summary}</p>
+              <ul className="gcp-bp">
+                {p.bestPractices.map((b) => (
+                  <li key={b}>{b}</li>
+                ))}
+              </ul>
+              <button type="button" className="button button-outline" onClick={() => onOpenPattern(p.id)}>
+                Open in simulator
+              </button>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section aria-labelledby="gcp-classes-title">
