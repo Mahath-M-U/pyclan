@@ -8,6 +8,7 @@ import { LegalPage } from './components/LegalPage'
 import { SideNav } from './components/SideNav'
 import { SiteFooter } from './components/SiteFooter'
 import { SiteHeader } from './components/SiteHeader'
+import { SkillsPage } from './components/SkillsPage'
 import { useTheme } from './lib/theme'
 import { useHashRoute } from './lib/useHashRoute'
 import { FEATURES } from './config/features'
@@ -33,6 +34,7 @@ const TITLES: Record<Route, string> = {
   compare: 'Compare cloud services',
   git: 'Git practice',
   auth: 'Auth explorer',
+  skills: 'Python developer skills',
   gcp: 'Google Cloud explorer',
   aws: 'AWS explorer',
   azure: 'Azure explorer',
@@ -48,6 +50,7 @@ const TITLES: Record<Route, string> = {
 function searchPlaceholder(route: Route): string | null {
   if (route === 'cheatsheet') return 'Search the cheat sheet'
   if (route === 'idioms') return 'Search idioms'
+  if (route === 'skills') return 'Search skills'
   if (route === 'courses' || route === 'saved') return 'Search courses, topics or code'
   return null
 }
@@ -109,6 +112,7 @@ function App() {
   let page
   if (route === 'cheatsheet') page = <CheatSheet query={query} onClearQuery={clearQuery} />
   else if (route === 'idioms') page = <IdiomsPage query={query} onClearQuery={clearQuery} />
+  else if (route === 'skills') page = <SkillsPage query={query} />
   else if (route === 'lesson') page = <LessonPage />
   else if (route === 'courses' || route === 'saved')
     page = (

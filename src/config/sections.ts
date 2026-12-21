@@ -1,4 +1,4 @@
-import { Building2, Cloud, FileText, GitBranch, GitCompareArrows, KeyRound, Sparkles } from 'lucide-react'
+import { Building2, Cloud, FileText, GitBranch, GitCompareArrows, KeyRound, ListChecks, Sparkles } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { cheatSections } from '../data/cheatsheet'
 import { idioms } from '../data/idioms'
@@ -52,6 +52,7 @@ export const NAV_GROUPS: NavGroup[] = [
     id: 'practice',
     label: 'Developer practice',
     items: [
+      { route: 'skills', label: 'Python developer skills', icon: ListChecks },
       { route: 'git', label: 'Git practice', icon: GitBranch },
       { route: 'auth', label: 'Auth explorer', icon: KeyRound },
     ],
