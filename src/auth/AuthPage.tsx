@@ -7,6 +7,7 @@ import { AUTH_CHALLENGES, runCase } from './challenges'
 import type { AuthCase, AuthQuestion } from './challenges'
 import { ACTOR_LABEL, AUTH_DOCS, METHODS, methodById } from './methods'
 import type { AuthMethod, Flow, Settings } from './methods'
+import { TabIcon } from '../layout/TabIcon'
 
 type Tab = 'learn' | 'simulator' | 'challenges'
 const TABS: { id: Tab; label: string }[] = [
@@ -489,6 +490,7 @@ export function AuthPage() {
       <nav className="gcp-tabs" aria-label="Explorer sections">
         {TABS.map((t) => (
           <a key={t.id} aria-current={tab === t.id ? 'page' : undefined} className="gcp-tab" href={`#/auth/${t.id}`}>
+            <TabIcon id={t.id} />
             {t.label}
           </a>
         ))}

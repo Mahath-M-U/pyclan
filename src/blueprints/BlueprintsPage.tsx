@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { FlaskConical, Workflow } from 'lucide-react'
 import { AiNotice } from '../components/AiNotice'
 import type { ComponentInfo } from '../explorer/platform'
 import type { Kind } from '../explorer/types'
@@ -70,7 +71,7 @@ export function BlueprintsPage() {
           </h1>
         </div>
       </header>
-      <AiNotice topic="These designs" />
+      <AiNotice topic="This section" />
       <p className="gcp-disclaimer">
         Each blueprint is a starting point written by pyclan for learning, built from the services and vendor-documented integration routes linked on the cloud and Integration pages. Before using one at work, have your architects, security team and, where money or personal data is involved, compliance and legal review it. The idea of task-focused reference designs comes from{' '}
         <a href="https://build.nvidia.com/blueprints" target="_blank" rel="noreferrer">
@@ -127,11 +128,13 @@ export function BlueprintsPage() {
             <div className="bp-actions">
               {b.pattern && (
                 <button type="button" className="button" onClick={openCloud}>
+                  <FlaskConical aria-hidden="true" />
                   Simulate the cloud part on {platform.name}
                 </button>
               )}
               {b.flow && (
                 <button type="button" className="button button-outline" onClick={openFlow}>
+                  <Workflow aria-hidden="true" />
                   Simulate the ERP connection
                 </button>
               )}
