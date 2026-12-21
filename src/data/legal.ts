@@ -185,6 +185,7 @@ export const legalPages: Record<LegalPageId, LegalPage> = {
           '"Python" and the Python logos are trademarks or registered trademarks of the Python Software Foundation.',
           'Google Cloud and GCP are trademarks of Google LLC.',
           'Amazon Web Services, AWS and the names of AWS services are trademarks of Amazon.com, Inc. or its affiliates.',
+          'Microsoft, Azure and the names of Azure services are trademarks of the Microsoft group of companies.',
           'SAP is a trademark or registered trademark of SAP SE in Germany and other countries.',
           'GitHub is a trademark of GitHub, Inc. Vercel is a trademark of Vercel Inc.',
           'All other names are the property of their respective owners.',
@@ -193,14 +194,14 @@ export const legalPages: Record<LegalPageId, LegalPage> = {
       {
         heading: 'No affiliation',
         paragraphs: [
-          'PyClan is an independent learning project. It is not affiliated with, sponsored by or endorsed by the Python Software Foundation, Google LLC, Amazon.com, Inc. or its affiliates, SAP SE or any other company named on this site.',
+          'PyClan is an independent learning project. It is not affiliated with, sponsored by or endorsed by the Python Software Foundation, Google LLC, Amazon.com, Inc. or its affiliates, Microsoft Corporation, SAP SE or any other company named on this site.',
         ],
       },
       {
         heading: 'Why these names appear',
         paragraphs: [
           'PyClan names products and platforms only to teach how they work. Explorers and simulations describe publicly documented behaviour and use invented sample data. They are not official training material from any of these companies.',
-          'Products are shown by name with generic open-source icons from Lucide (ISC License). PyClan does not use the SAP logo or official cloud product icons. Google offers its icons for architecture diagrams but publishes no licence terms for them. AWS allows its Architecture Icons in architecture diagrams, whitepapers, presentations, data sheets and posters, but does not mention websites. So PyClan uses open icons instead.',
+          'Products are shown by name with generic open-source icons from Lucide (ISC License). PyClan does not use the SAP logo or official cloud product icons. Google offers its icons for architecture diagrams but publishes no licence terms for them. AWS allows its Architecture Icons in architecture diagrams, whitepapers, presentations, data sheets and posters, but does not mention websites. Microsoft permits its Azure architecture icons in architectural diagrams, training materials and documentation, but its icon download could not be reached when the Azure explorer was built. So PyClan uses open icons for every platform for now.',
           'New platforms added to PyClan will be listed on this page.',
         ],
       },
@@ -229,7 +230,7 @@ export const legalPages: Record<LegalPageId, LegalPage> = {
         heading: 'What the licences do not cover',
         list: [
           'The PyClan name and crest, which identify the project.',
-          'The Python logo inside the crest, which belongs to the Python Software Foundation, and other product names such as Google Cloud, AWS and SAP (see the Trademarks and affiliations page).',
+          'The Python logo inside the crest, which belongs to the Python Software Foundation, and other product names such as Google Cloud, AWS, Azure and SAP (see the Trademarks and affiliations page).',
           'Third-party fonts and libraries, which keep their own licences (listed below).',
         ],
       },
