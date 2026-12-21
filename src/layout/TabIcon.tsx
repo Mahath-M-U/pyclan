@@ -1,4 +1,4 @@
-import { BookOpen, Brain, Cpu, SlidersHorizontal, CircleCheck, Compass, Dumbbell, FlaskConical, Footprints, Layers, MessagesSquare, Target, TriangleAlert } from 'lucide-react'
+import { BookOpen, Bot, Brain, Cpu, SlidersHorizontal, CircleCheck, Compass, Dumbbell, FlaskConical, Footprints, Layers, MessagesSquare, Target, TriangleAlert } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
 const ICONS: Record<string, LucideIcon> = {
@@ -14,6 +14,7 @@ const ICONS: Record<string, LucideIcon> = {
   practice: Dumbbell,
   check: CircleCheck,
   models: Cpu,
+  agents: Bot,
   chooser: SlidersHorizontal,
   scenarios: MessagesSquare,
 }
