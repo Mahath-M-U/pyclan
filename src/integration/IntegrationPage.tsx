@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { AiNotice } from '../components/AiNotice'
+import { clearFlow, peekFlow } from '../lib/handoff'
 import { CountChip, ItemLayout } from '../layout/ItemLayout'
 import { APPROACHES, GCP_PRACTICES, STYLES, SYSTEMS, approachesFor, styleOf, systemName } from './data'
 import type { Approach, SystemId } from './data'
@@ -30,7 +31,7 @@ function Source({ a }: { a: { label: string; url: string } }) {
   )
 }
 
-function ApproachCard({ a }: { a: Approach }) {
+export function ApproachCard({ a }: { a: Approach }) {
   const style = styleOf(a.style)
   return (
     <article className="gcp-pattern int-card">
@@ -300,7 +301,9 @@ function FlowView({ r }: { r: FlowResult }) {
 }
 
 function Simulator() {
-  const [s, setS] = useState<FlowSettings>(DEFAULT_FLOW)
+  // A blueprint can hand over its ERP flow as the starting settings.
+  const [s, setS] = useState<FlowSettings>(() => ({ ...DEFAULT_FLOW, ...((peekFlow() ?? {}) as Partial<FlowSettings>) }))
+  useEffect(() => clearFlow(), [])
   return (
     <div className="sap-sim">
       <div className="sap-sim-controls">
