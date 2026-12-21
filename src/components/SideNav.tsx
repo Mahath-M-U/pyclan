@@ -1,81 +1,98 @@
+import { useState } from 'react'
+import { NAV_GROUPS } from '../config/sections'
+import type { NavItem } from '../config/sections'
 import type { Route } from '../lib/useHashRoute'
-import { cheatSections } from '../data/cheatsheet'
-import { idioms } from '../data/idioms'
 
 interface SideNavProps {
   route: Route
 }
 
-function NavIcon({ name }: { name: 'sheet' | 'spark' | 'cloud' | 'blocks' }) {
-  const paths = {
-    sheet: <path d="M5 2.5h7l3.5 3.5v11.5h-10.5zM12 2.5V6h3.5M7.5 10h5M7.5 13h5" />,
-    spark: <path d="M10 2.5v4M10 13.5v4M2.5 10h4M13.5 10h4M5 5l2.5 2.5M12.5 12.5L15 15M15 5l-2.5 2.5M7.5 12.5L5 15" />,
-    cloud: <path d="M6 15.5a3.5 3.5 0 0 1-.4-7 4.5 4.5 0 0 1 8.7-.8 3.4 3.4 0 0 1 .2 7.8z" />,
-    blocks: <path d="M3 3h6v6H3zM11 3h6v6h-6zM3 11h6v6H3zM14 11v6M11 14h6" />,
-  }
+/** Long "On this page" lists get a filter so they stay usable. */
+function Toc({ item }: { item: NavItem }) {
+  const [filter, setFilter] = useState('')
+  const toc = item.toc ?? []
+  const needle = filter.trim().toLowerCase()
+  const shown = toc.filter((t) => !needle || t.label.toLowerCase().includes(needle))
   return (
-    <svg className="sidenav-icon" viewBox="0 0 20 20" aria-hidden="true">
-      {paths[name]}
-    </svg>
+    <details className="sidenav-toc-wrap" open>
+      <summary className="sidenav-toc-title">
+        On this page <span className="sim-count">{toc.length}</span>
+      </summary>
+      {toc.length > 10 && (
+        <input
+          className="sidenav-toc-filter"
+          type="search"
+          value={filter}
+          onChange={(e) => setFilter(e.target.value)}
+          placeholder="Filter topics"
+          aria-label={`Filter topics on ${item.label}`}
+        />
+      )}
+      <ol className="sidenav-toc" aria-label="On this page">
+        {shown.map((t) => (
+          <li key={t.id}>
+            <a href={`#${t.id}`}>{t.label}</a>
+          </li>
+        ))}
+        {shown.length === 0 && <li className="sidenav-toc-empty">No topic matches.</li>}
+      </ol>
+    </details>
   )
 }
 
 export function SideNav({ route }: SideNavProps) {
-  const current = (target: Route) => (route === target ? 'page' : undefined)
+  const all = NAV_GROUPS.flatMap((g) => g.items)
 
   return (
     <aside className="sidenav" aria-label="Sections">
-      <nav aria-labelledby="sidenav-learn">
-        <p className="sidenav-label" id="sidenav-learn">
-          Learn
-        </p>
-        <ul className="sidenav-list">
-          <li>
-            <a className="sidenav-link" href="#/cheatsheet" aria-current={current('cheatsheet')}>
-              <NavIcon name="sheet" />
-              Python cheat sheet
-            </a>
-            {route === 'cheatsheet' && (
-              <ol className="sidenav-toc" aria-label="On this page">
-                {cheatSections.map((section) => (
-                  <li key={section.id}>
-                    <a href={`#cs-${section.id}`}>{section.title}</a>
-                  </li>
-                ))}
-              </ol>
-            )}
-          </li>
-          <li>
-            <a className="sidenav-link" href="#/idioms" aria-current={current('idioms')}>
-              <NavIcon name="spark" />
-              Idiomatic Python
-            </a>
-            {route === 'idioms' && (
-              <ol className="sidenav-toc" aria-label="On this page">
-                {idioms.map((idiom) => (
-                  <li key={idiom.id}>
-                    <a href={`#id-${idiom.id}`}>{idiom.title}</a>
-                  </li>
-                ))}
-              </ol>
-            )}
-          </li>
-          <li>
-            <a className="sidenav-link" href="#/gcp" aria-current={current('gcp')}>
-              <NavIcon name="cloud" />
-              Google Cloud
-            </a>
-          </li>
-          <li>
-            <a className="sidenav-link" href="#/sap" aria-current={current('sap')}>
-              <NavIcon name="blocks" />
-              SAP
-              <span className="sidenav-badge">Soon</span>
-            </a>
-          </li>
-        </ul>
-      </nav>
+      {/* Phones and tablets: one compact menu instead of a long row of chips. */}
+      <label className="sidenav-select">
+        <span className="visually-hidden">Go to section</span>
+        <select
+          value={all.some((i) => i.route === route) ? route : ''}
+          onChange={(e) => {
+            if (e.target.value) window.location.hash = `#/${e.target.value}`
+          }}
+        >
+          {!all.some((i) => i.route === route) && <option value="">Choose a section</option>}
+          {NAV_GROUPS.map((g) => (
+            <optgroup key={g.id} label={g.label}>
+              {g.items.map((i) => (
+                <option key={i.route} value={i.route}>
+                  {i.label}
+                  {i.badge ? ` (${i.badge.toLowerCase()})` : ''}
+                </option>
+              ))}
+            </optgroup>
+          ))}
+        </select>
+      </label>
 
+      {NAV_GROUPS.map((g) => (
+        <nav key={g.id} className="sidenav-group" aria-labelledby={`sidenav-${g.id}`}>
+          <details open>
+            <summary className="sidenav-label" id={`sidenav-${g.id}`}>
+              {g.label}
+            </summary>
+            <ul className="sidenav-list">
+              {g.items.map((item) => {
+                const Icon = item.icon
+                const active = route === item.route
+                return (
+                  <li key={item.route}>
+                    <a className="sidenav-link" href={`#/${item.route}`} aria-current={active ? 'page' : undefined}>
+                      <Icon className="sidenav-icon" aria-hidden="true" />
+                      {item.label}
+                      {item.badge && <span className="sidenav-badge">{item.badge}</span>}
+                    </a>
+                    {active && item.toc && <Toc item={item} />}
+                  </li>
+                )
+              })}
+            </ul>
+          </details>
+        </nav>
+      ))}
     </aside>
   )
 }
