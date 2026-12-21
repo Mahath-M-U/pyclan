@@ -1,0 +1,49 @@
+import { useEffect, useState } from 'react'
+
+export type Route =
+  | 'cheatsheet'
+  | 'courses'
+  | 'saved'
+  | 'gcp'
+  | 'sap'
+  | 'privacy'
+  | 'cookies'
+  | 'terms'
+  | 'copyright'
+  | 'accessibility'
+
+const ROUTES: Route[] = ['cheatsheet', 'courses', 'saved', 'gcp', 'sap', 'privacy', 'cookies', 'terms', 'copyright', 'accessibility']
+const DEFAULT_ROUTE: Route = 'cheatsheet'
+
+/**
+ * A minimal hash router. Only hashes that start with "#/" are routes, so
+ * in-page anchors such as "#cs-strings" or "#catalogue" still scroll
+ * normally without changing the view. "#/learn/<slug>" belongs to the
+ * course catalogue until the lesson view exists.
+ */
+function parse(hash: string, current: Route): Route {
+  if (hash === '' || hash === '#' || hash === '#/') return DEFAULT_ROUTE
+  if (!hash.startsWith('#/')) return current
+  const segment = hash.slice(2).split('/')[0]
+  if (segment === 'learn') return 'courses'
+  return (ROUTES as string[]).includes(segment) ? (segment as Route) : DEFAULT_ROUTE
+}
+
+export function useHashRoute(): Route {
+  const [route, setRoute] = useState<Route>(() => parse(window.location.hash, DEFAULT_ROUTE))
+
+  useEffect(() => {
+    const onHashChange = () => {
+      setRoute((current) => {
+        const next = parse(window.location.hash, current)
+        // A new page starts at the top; an in-page anchor keeps its scroll.
+        if (next !== current) window.scrollTo({ top: 0 })
+        return next
+      })
+    }
+    window.addEventListener('hashchange', onHashChange)
+    return () => window.removeEventListener('hashchange', onHashChange)
+  }, [])
+
+  return route
+}

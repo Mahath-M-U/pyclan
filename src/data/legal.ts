@@ -1,0 +1,208 @@
+/**
+ * Starter legal pages for a static, open-source learning site with no
+ * backend and no data collection. They describe what the code actually
+ * does. They are templates, not legal advice: have them reviewed if
+ * PyClan ever collects personal data, adds accounts or charges money.
+ */
+
+export type LegalPageId = 'privacy' | 'cookies' | 'terms' | 'copyright' | 'accessibility'
+
+export interface LegalSection {
+  heading: string
+  paragraphs?: string[]
+  list?: string[]
+}
+
+export interface LegalPage {
+  id: LegalPageId
+  title: string
+  summary: string
+  sections: LegalSection[]
+}
+
+export const LAST_UPDATED = '21 December 2026'
+export const REPO_URL = 'https://github.com/Mahath-M-U/pyclan'
+export const ISSUES_URL = `${REPO_URL}/issues`
+
+export const legalPages: Record<LegalPageId, LegalPage> = {
+  accessibility: {
+    id: 'accessibility',
+    title: 'Accessibility',
+    summary: 'PyClan aims to meet WCAG 2.2 level AA, so everyone can learn here.',
+    sections: [
+      {
+        heading: 'What we do',
+        list: [
+          'Text and controls meet the WCAG 2.2 AA contrast minimum of 4.5:1, in both the light and dark theme.',
+          'Everything works with a keyboard, with a visible focus outline and a "Skip to content" link.',
+          'Pages use headings, landmarks and labels that screen readers can navigate.',
+          'Animations switch off when your device asks for reduced motion.',
+          'Layouts reflow from wide screens down to 320 pixel phones without sideways scrolling.',
+        ],
+      },
+      {
+        heading: 'Known gaps',
+        paragraphs: [
+          'Code samples on course cards are decorative previews and are hidden from screen readers; the course title and summary carry the same information. The cheat sheet code blocks are readable text.',
+        ],
+      },
+      {
+        heading: 'Tell us about a barrier',
+        paragraphs: [
+          'If something on PyClan is hard to use with your setup, please open an issue on the GitHub repository and describe the page and what happened.',
+        ],
+      },
+    ],
+  },
+  privacy: {
+    id: 'privacy',
+    title: 'Privacy policy',
+    summary: 'PyClan does not collect, store or sell any personal data.',
+    sections: [
+      {
+        heading: 'What PyClan is',
+        paragraphs: [
+          'PyClan is a free, open-source website for learning Python. It is a static front end: there is no PyClan server, database, user account or sign-in.',
+        ],
+      },
+      {
+        heading: 'Data we collect',
+        paragraphs: [
+          'None. PyClan has no forms, no analytics, no advertising and no tracking scripts, and it sends nothing about you to us or to anyone else.',
+        ],
+      },
+      {
+        heading: 'Data kept in your own browser',
+        paragraphs: [
+          'When you bookmark a course, its name is saved in your browser’s local storage under the key "pyclan:saved", so it is still there next time. It never leaves your device, and we cannot see it.',
+          'If you switch between the light and dark theme, that choice is saved under "pyclan:theme" in the same way.',
+          'To remove either, clear this site’s data in your browser settings.',
+        ],
+      },
+      {
+        heading: 'Hosting',
+        paragraphs: [
+          'The site is hosted by Vercel. Like any web host, Vercel may keep standard server access logs, such as IP address, browser type and the time of a request, to deliver the site and keep it secure. PyClan does not access or use these logs. See Vercel’s own privacy policy for details.',
+          'Fonts are bundled with the site, so no request is made to a third-party font service.',
+        ],
+      },
+      {
+        heading: 'Links to other sites',
+        paragraphs: [
+          'Some pages link to other websites, such as GitHub. Their own privacy policies apply once you leave PyClan.',
+        ],
+      },
+      {
+        heading: 'Children',
+        paragraphs: ['PyClan collects no data from anyone, including children.'],
+      },
+      {
+        heading: 'Changes and contact',
+        paragraphs: [
+          'If this policy changes, the new version will be posted here with a new date. Questions can be raised as an issue on the PyClan GitHub repository.',
+        ],
+      },
+    ],
+  },
+  cookies: {
+    id: 'cookies',
+    title: 'Cookies and storage',
+    summary: 'PyClan sets no cookies. It uses one local storage entry for your saved courses.',
+    sections: [
+      {
+        heading: 'Cookies',
+        paragraphs: ['PyClan does not set any cookies, first-party or third-party, so there is no cookie banner.'],
+      },
+      {
+        heading: 'Local storage',
+        list: [
+          '"pyclan:saved": the list of courses you bookmarked.',
+          '"pyclan:theme": "light" or "dark", only if you used the theme switch. Without it, PyClan follows your device setting.',
+          'Both are strictly functional, kept only on your device and never sent anywhere.',
+        ],
+      },
+      {
+        heading: 'How to clear it',
+        paragraphs: ['Clear this site’s data in your browser’s settings. PyClan works the same without it.'],
+      },
+    ],
+  },
+  terms: {
+    id: 'terms',
+    title: 'Terms of use',
+    summary: 'PyClan is free to use for learning. Content is provided as is.',
+    sections: [
+      {
+        heading: 'Using PyClan',
+        paragraphs: [
+          'PyClan is free and needs no account. You may read, copy and run the code examples to learn and in your own projects.',
+        ],
+      },
+      {
+        heading: 'Educational content, provided as is',
+        paragraphs: [
+          'Lessons, cheat sheets and examples are for learning. We work to keep them accurate, but they are provided "as is", without warranty of any kind. Check anything important against the official documentation before relying on it in production.',
+        ],
+      },
+      {
+        heading: 'Simulations and sample data',
+        paragraphs: [
+          'Interactive explorers, such as the planned Google Cloud and SAP pages, use invented sample data and simplified behaviour. They are not connected to any real cloud account or business system, and they do not reflect official pricing, limits or guarantees.',
+        ],
+      },
+      {
+        heading: 'Limitation of liability',
+        paragraphs: [
+          'To the extent the law allows, PyClan and its contributors are not liable for any loss arising from use of the site or its content.',
+        ],
+      },
+      {
+        heading: 'Changes',
+        paragraphs: ['These terms may be updated; the date at the top shows the latest version.'],
+      },
+    ],
+  },
+  copyright: {
+    id: 'copyright',
+    title: 'Copyright and trademarks',
+    summary: 'Original content, credited sources and the trademarks PyClan mentions.',
+    sections: [
+      {
+        heading: 'Copyright',
+        paragraphs: [
+          'The text, examples and design of PyClan are original work by the PyClan project. Topic lists were informed by common beginner references, but no text or code was copied from them.',
+          'The source code is published on GitHub. A licence file has not been added to the repository yet; until one is, the default rule applies and all rights are reserved by the author.',
+        ],
+      },
+      {
+        heading: 'Trademarks',
+        list: [
+          '"Python" and the Python logos are trademarks or registered trademarks of the Python Software Foundation, used here in line with the PSF Trademark Usage Policy.',
+          'Google Cloud and GCP are trademarks of Google LLC.',
+          'SAP is a trademark or registered trademark of SAP SE in Germany and other countries.',
+          'GitHub is a trademark of GitHub, Inc. Vercel is a trademark of Vercel Inc.',
+          'All other names are the property of their respective owners.',
+        ],
+      },
+      {
+        heading: 'No affiliation',
+        paragraphs: [
+          'PyClan is an independent learning project. It is not affiliated with, sponsored by or endorsed by the Python Software Foundation, Google LLC, SAP SE or any other company named on this site.',
+        ],
+      },
+      {
+        heading: 'Third-party assets',
+        list: [
+          'IBM Plex Sans and IBM Plex Mono fonts, licensed under the SIL Open Font License 1.1, bundled via Fontsource.',
+          'React and Vite, under the MIT License.',
+        ],
+      },
+      {
+        heading: 'Reporting a concern',
+        paragraphs: [
+          'If you believe something on PyClan infringes your rights, please open an issue on the GitHub repository with the details, and it will be reviewed and removed if needed.',
+        ],
+      },
+    ],
+  },
+}

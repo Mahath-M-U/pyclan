@@ -1,20 +1,22 @@
 import { useEffect, useRef } from 'react'
+import type { Theme } from '../lib/theme'
 import { BrandMark } from './BrandMark'
 
 interface SiteHeaderProps {
   query: string
   onQueryChange: (value: string) => void
-  savedOnly: boolean
-  onSavedOnlyChange: (value: boolean) => void
-  savedCount: number
+  /** Search is hidden on pages with nothing to search, such as legal pages. */
+  searchPlaceholder: string | null
+  theme: Theme
+  onToggleTheme: () => void
 }
 
 export function SiteHeader({
   query,
   onQueryChange,
-  savedOnly,
-  onSavedOnlyChange,
-  savedCount,
+  searchPlaceholder,
+  theme,
+  onToggleTheme,
 }: SiteHeaderProps) {
   const searchRef = useRef<HTMLInputElement>(null)
 
@@ -36,61 +38,61 @@ export function SiteHeader({
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [])
 
+  const nextTheme = theme === 'dark' ? 'light' : 'dark'
+
   return (
     <header className="masthead">
-      <a className="brand" href="#" aria-label="PyClan home">
-        <BrandMark />
-        <span className="brand-word">pyclan</span>
+      <a className="brand" href="#/" aria-label="PyClan home">
+        <BrandMark size={40} />
+        <span className="brand-word">PyClan</span>
       </a>
 
-      <nav className="masthead-nav" aria-label="Main navigation">
-        <button
-          type="button"
-          className="masthead-link"
-          aria-current={!savedOnly ? 'page' : undefined}
-          onClick={() => onSavedOnlyChange(false)}
-        >
-          Courses
-        </button>
-        <button
-          type="button"
-          className="masthead-link"
-          aria-current={savedOnly ? 'page' : undefined}
-          onClick={() => onSavedOnlyChange(true)}
-        >
-          Saved
-          <span className="masthead-count" key={savedCount}>
-            {savedCount}
-          </span>
-        </button>
-      </nav>
-
-      <div className="search">
-        <svg className="search-icon" viewBox="0 0 20 20" aria-hidden="true">
-          <circle cx="9" cy="9" r="5.5" />
-          <path d="m13.2 13.2 3.3 3.3" />
-        </svg>
-        <label className="visually-hidden" htmlFor="course-search">
-          Search courses
-        </label>
-        <input
-          ref={searchRef}
-          id="course-search"
-          type="search"
-          placeholder="Search courses, topics or code"
-          autoComplete="off"
-          spellCheck={false}
-          value={query}
-          onChange={(event) => onQueryChange(event.target.value)}
-        />
-        <kbd className="search-kbd" aria-hidden="true">
-          /
-        </kbd>
-      </div>
+      {searchPlaceholder ? (
+        <div className="search">
+          <svg className="search-icon" viewBox="0 0 20 20" aria-hidden="true">
+            <circle cx="9" cy="9" r="5.5" />
+            <path d="m13.2 13.2 3.3 3.3" />
+          </svg>
+          <label className="visually-hidden" htmlFor="site-search">
+            {searchPlaceholder}
+          </label>
+          <input
+            ref={searchRef}
+            id="site-search"
+            type="search"
+            placeholder={searchPlaceholder}
+            autoComplete="off"
+            spellCheck={false}
+            value={query}
+            onChange={(event) => onQueryChange(event.target.value)}
+          />
+          <kbd className="search-kbd" aria-hidden="true">
+            /
+          </kbd>
+        </div>
+      ) : (
+        <span className="search-spacer" />
+      )}
 
       <a className="masthead-cta" href="#/learn/hello-python">
         Start learning
       </a>
+
+      <button
+        type="button"
+        className="theme-toggle"
+        onClick={onToggleTheme}
+        aria-label={`Switch to ${nextTheme} theme`}
+        title={`Switch to ${nextTheme} theme`}
+      >
+        <svg className="theme-icon theme-icon-sun" viewBox="0 0 20 20" aria-hidden="true">
+          <circle cx="10" cy="10" r="3.5" />
+          <path d="M10 1.8v2.4M10 15.8v2.4M1.8 10h2.4M15.8 10h2.4M4.2 4.2l1.7 1.7M14.1 14.1l1.7 1.7M4.2 15.8l1.7-1.7M14.1 5.9l1.7-1.7" />
+        </svg>
+        <svg className="theme-icon theme-icon-moon" viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M16.5 12.3A6.8 6.8 0 0 1 7.7 3.5a6.8 6.8 0 1 0 8.8 8.8Z" />
+        </svg>
+      </button>
     </header>
   )
 }
