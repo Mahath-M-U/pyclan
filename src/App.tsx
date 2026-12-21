@@ -22,7 +22,8 @@ const TITLES: Record<Route, string> = {
   privacy: 'Privacy policy',
   cookies: 'Cookies and storage',
   terms: 'Terms of use',
-  copyright: 'Copyright and trademarks',
+  copyright: 'Copyright',
+  trademarks: 'Trademarks and affiliations',
   accessibility: 'Accessibility',
 }
 

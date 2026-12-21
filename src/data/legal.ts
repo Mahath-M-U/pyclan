@@ -5,7 +5,7 @@
  * PyClan ever collects personal data, adds accounts or charges money.
  */
 
-export type LegalPageId = 'privacy' | 'cookies' | 'terms' | 'copyright' | 'accessibility'
+export type LegalPageId = 'privacy' | 'cookies' | 'terms' | 'copyright' | 'trademarks' | 'accessibility'
 
 export interface LegalSection {
   heading: string
@@ -162,19 +162,11 @@ export const legalPages: Record<LegalPageId, LegalPage> = {
       },
     ],
   },
-  copyright: {
-    id: 'copyright',
-    title: 'Copyright and trademarks',
-    summary: 'Original content, credited sources and the trademarks PyClan mentions.',
+  trademarks: {
+    id: 'trademarks',
+    title: 'Trademarks and affiliations',
+    summary: 'Names and logos of other companies and projects belong to their owners. PyClan is not affiliated with them.',
     sections: [
-      {
-        heading: 'Copyright',
-        paragraphs: [
-          'The text, examples and design of PyClan are original work by the PyClan project. Topic lists were informed by common beginner references, but no text or code was copied from them.',
-          'PyClan’s source code and content are released under the MIT License, so you may use, copy, change and share them, including in your own projects, as long as the copyright and licence notice stay with any copies. The full licence is in the LICENSE file on GitHub.',
-          'The licence does not cover the PyClan name and crest, which identify the project, or the Python logo inside the crest, which belongs to the Python Software Foundation (see Trademarks below).',
-        ],
-      },
       {
         heading: 'Trademarks',
         list: [
@@ -189,6 +181,28 @@ export const legalPages: Record<LegalPageId, LegalPage> = {
         heading: 'No affiliation',
         paragraphs: [
           'PyClan is an independent learning project. It is not affiliated with, sponsored by or endorsed by the Python Software Foundation, Google LLC, SAP SE or any other company named on this site.',
+        ],
+      },
+      {
+        heading: 'Why these names appear',
+        paragraphs: [
+          'PyClan names products and platforms only to teach how they work. Explorers and simulations describe publicly documented behaviour and use invented sample data. They are not official training material from any of these companies.',
+          'New platforms added to PyClan will be listed on this page.',
+        ],
+      },
+    ],
+  },
+  copyright: {
+    id: 'copyright',
+    title: 'Copyright',
+    summary: 'Original content, the MIT licence and credited third-party assets.',
+    sections: [
+      {
+        heading: 'Copyright',
+        paragraphs: [
+          'The text, examples and design of PyClan are original work by the PyClan project. Topic lists were informed by common beginner references, but no text or code was copied from them.',
+          'PyClan’s source code and content are released under the MIT License, so you may use, copy, change and share them, including in your own projects, as long as the copyright and licence notice stay with any copies. The full licence is in the LICENSE file on GitHub.',
+          'The licence does not cover the PyClan name and crest, which identify the project, or the Python logo inside the crest, which belongs to the Python Software Foundation (see the Trademarks and affiliations page).',
         ],
       },
       {

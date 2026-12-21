@@ -1,7 +1,7 @@
 import { ISSUES_URL, LAST_UPDATED, legalPages } from '../data/legal'
 import type { LegalPageId } from '../data/legal'
 
-const ORDER: LegalPageId[] = ['privacy', 'cookies', 'terms', 'copyright', 'accessibility']
+const ORDER: LegalPageId[] = ['privacy', 'cookies', 'terms', 'copyright', 'trademarks', 'accessibility']
 
 export function LegalPage({ id }: { id: LegalPageId }) {
   const page = legalPages[id]

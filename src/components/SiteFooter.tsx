@@ -1,6 +1,5 @@
 import { BrandMark } from './BrandMark'
 import { FEATURES } from '../config/features'
-import { ISSUES_URL, REPO_URL } from '../data/legal'
 
 const YEAR = new Date().getFullYear()
 
@@ -16,20 +15,13 @@ const COLUMNS: { title: string; links: { label: string; href: string; external?:
     ],
   },
   {
-    title: 'Community',
-    links: [
-      { label: 'Source code on GitHub', href: REPO_URL, external: true },
-      { label: 'Report a problem', href: ISSUES_URL, external: true },
-      { label: 'Suggest a topic', href: ISSUES_URL, external: true },
-    ],
-  },
-  {
     title: 'Legal',
     links: [
       { label: 'Privacy policy', href: '#/privacy' },
       { label: 'Cookies and storage', href: '#/cookies' },
       { label: 'Terms of use', href: '#/terms' },
-      { label: 'Copyright and trademarks', href: '#/copyright' },
+      { label: 'Copyright and licence', href: '#/copyright' },
+      { label: 'Trademarks and affiliations', href: '#/trademarks' },
       { label: 'Accessibility', href: '#/accessibility' },
     ],
   },
@@ -84,8 +76,10 @@ export function SiteFooter() {
       <div className="footer-bar">
         <p>© {YEAR} PyClan. Original lessons and examples.</p>
         <p>
-          Python and the Python logos are trademarks of the Python Software Foundation. PyClan is an
-          independent project, not affiliated with the PSF, Google or SAP.
+          Product names and logos belong to their owners, and PyClan is not affiliated with them.{' '}
+          <a className="footer-bar-link" href="#/trademarks">
+            Trademarks and affiliations
+          </a>
         </p>
       </div>
     </footer>
