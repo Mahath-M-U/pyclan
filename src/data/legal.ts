@@ -135,7 +135,7 @@ export const legalPages: Record<LegalPageId, LegalPage> = {
       {
         heading: 'Using PyClan',
         paragraphs: [
-          'PyClan is free and needs no account. You may read, copy and run the code examples to learn and in your own projects.',
+          'PyClan is free and needs no account. Its code and content are open source under the MIT License, so you may read, copy, change and run them, in your own projects too.',
         ],
       },
       {
@@ -171,7 +171,8 @@ export const legalPages: Record<LegalPageId, LegalPage> = {
         heading: 'Copyright',
         paragraphs: [
           'The text, examples and design of PyClan are original work by the PyClan project. Topic lists were informed by common beginner references, but no text or code was copied from them.',
-          'The source code is published on GitHub. A licence file has not been added to the repository yet; until one is, the default rule applies and all rights are reserved by the author.',
+          'PyClan’s source code and content are released under the MIT License, so you may use, copy, change and share them, including in your own projects, as long as the copyright and licence notice stay with any copies. The full licence is in the LICENSE file on GitHub.',
+          'The licence does not cover the PyClan name and crest, which identify the project, or the Python logo inside the crest, which belongs to the Python Software Foundation (see Trademarks below).',
         ],
       },
       {
