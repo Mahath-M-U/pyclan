@@ -40,6 +40,20 @@ export function ItemLayout({ listLabel, groups, selected, onSelect, children, wi
     if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: 'start' })
   }, [selected])
 
+  // "[" and "]" step through the items, unless focus is in a field.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || t?.closest('input, textarea, select, [contenteditable="true"]')) return
+      const to = e.key === '[' ? prev : e.key === ']' ? next : undefined
+      if (!to) return
+      e.preventDefault()
+      onSelect(to.id)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [prev, next, onSelect])
+
   const grouped = shown.length > 1
 
   return (

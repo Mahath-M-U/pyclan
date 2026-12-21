@@ -3,6 +3,7 @@ import type { Theme } from '../lib/theme'
 import type { Route } from '../lib/useHashRoute'
 import { FEATURES } from '../config/features'
 import { BrandMark } from './BrandMark'
+import { ShortcutsHelp } from './ShortcutsHelp'
 
 interface SiteHeaderProps {
   route: Route
@@ -103,6 +104,8 @@ export function SiteHeader({
       <a className="masthead-cta" href="#/learn/hello-python">
         Start learning
       </a>
+
+      <ShortcutsHelp onToggleTheme={onToggleTheme} />
 
       <button
         type="button"
