@@ -4458,3 +4458,88 @@
     max-height: none;
   }
 }
+
+/* ---------------------------------------------------------------- Auth explorer */
+
+.auth-results {
+  display: grid;
+  gap: 12px;
+}
+
+.auth-seq-scroll {
+  overflow-x: auto;
+  padding: 4px 0;
+}
+
+.auth-actor {
+  fill: var(--page);
+  stroke: var(--line-strong);
+}
+
+.auth-actor-label {
+  fill: var(--ink);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.auth-life {
+  stroke: var(--line);
+  stroke-dasharray: 4 4;
+}
+
+.auth-arrow {
+  fill: none;
+  stroke: var(--ink-soft);
+  stroke-width: 1.6;
+}
+
+.auth-head {
+  fill: var(--ink-soft);
+}
+
+.auth-msg-label {
+  fill: var(--ink);
+  font-family: var(--mono);
+  font-size: 10.5px;
+}
+
+.auth-msg.is-fail .auth-arrow,
+.auth-msg.is-attack .auth-arrow {
+  stroke: var(--coral);
+}
+
+.auth-msg.is-fail .auth-head,
+.auth-msg.is-attack .auth-head {
+  fill: var(--coral);
+}
+
+.auth-msg.is-attack .auth-arrow {
+  stroke-dasharray: 5 3;
+}
+
+.auth-msg.is-warn .auth-arrow {
+  stroke: var(--cat-functions);
+}
+
+.auth-msg.is-warn .auth-head {
+  fill: var(--cat-functions);
+}
+
+.auth-warnings {
+  margin: 0;
+  padding: 10px 12px 10px 28px;
+  border-left: 3px solid var(--cat-functions);
+  border-radius: 8px;
+  background: var(--page);
+  font-size: 14px;
+}
+
+.auth-detail {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  word-break: break-word;
+}
+
+.auth-detail code {
+  font-family: var(--mono);
+}
