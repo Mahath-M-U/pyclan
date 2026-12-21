@@ -26,6 +26,7 @@ const GitPage = lazy(() => import('./git/GitPage').then((m) => ({ default: m.Git
 const AuthPage = lazy(() => import('./auth/AuthPage').then((m) => ({ default: m.AuthPage })))
 const SapPage = lazy(() => import('./sap/SapPage').then((m) => ({ default: m.SapPage })))
 const IntegrationPage = lazy(() => import('./integration/IntegrationPage').then((m) => ({ default: m.IntegrationPage })))
+const AgenticPage = lazy(() => import('./agentic/AgenticPage').then((m) => ({ default: m.AgenticPage })))
 const BlueprintsPage = lazy(() => import('./blueprints/BlueprintsPage').then((m) => ({ default: m.BlueprintsPage })))
 const InforPage = lazy(() => import('./infor/InforPage').then((m) => ({ default: m.InforPage })))
 const AzurePage = lazy(() => import('./platforms/azure/Page').then((m) => ({ default: m.AzurePage })))
@@ -47,6 +48,7 @@ const TITLES: Record<Route, string> = {
   infor: 'Infor LN explorer',
   integration: 'Integration',
   blueprints: 'Blueprints',
+  agentic: 'Agentic AI',
   privacy: 'Privacy policy',
   cookies: 'Cookies and storage',
   terms: 'Terms of use',
@@ -59,6 +61,7 @@ function searchPlaceholder(route: Route): string | null {
   if (route === 'cheatsheet') return 'Search the cheat sheet'
   if (route === 'idioms') return 'Search idioms'
   if (route === 'skills') return 'Search skills'
+  if (route === 'agentic') return 'Search agentic AI topics'
   if (route === 'courses' || route === 'saved') return 'Search courses, topics or code'
   return null
 }
@@ -185,6 +188,12 @@ function App() {
     page = (
       <Suspense fallback={<p className="gcp-loading">Loading Blueprints…</p>}>
         <BlueprintsPage key="blueprints" />
+      </Suspense>
+    )
+  else if (route === 'agentic')
+    page = (
+      <Suspense fallback={<p className="gcp-loading">Loading Agentic AI…</p>}>
+        <AgenticPage key="agentic" query={query} />
       </Suspense>
     )
   else if (route === 'infor')
