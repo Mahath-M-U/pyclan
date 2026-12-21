@@ -6,7 +6,7 @@ import { ASSUMPTIONS, CALCULATORS, TRAFFIC_LEVELS, billable, driversFor, estimat
 import type { PlatformKey, Traffic } from './pricing'
 import { reviewDesign } from './review'
 import type { Platform } from './platform'
-import type { Graph } from './types'
+import type { Graph, NodeConfig } from './types'
 
 const NAMES: Record<PlatformKey, { label: string; catalog: typeof GCP }> = {
   gcp: { label: 'Google Cloud', catalog: GCP },
@@ -27,13 +27,12 @@ const qty = (v: number) => (v >= 1000 ? Math.round(v).toLocaleString('en-US') : 
  * estimate and the review questions; each component can be priced as its
  * equivalent on another platform, to see how the cost moves.
  */
-export function TrafficCost({ platform, graph, traffic, onTraffic }: { platform: Platform; graph: Graph; traffic: Traffic; onTraffic: (t: Traffic) => void }) {
-  const [pricedAs, setPricedAs] = useState<Record<string, PlatformKey>>({})
+export function TrafficCost({ platform, graph, traffic, onTraffic, onConfig }: { platform: Platform; graph: Graph; traffic: Traffic; onTraffic: (t: Traffic) => void; onConfig: (id: string, config: Partial<NodeConfig>) => void }) {
   const [typed, setTyped] = useState<Record<string, number | undefined>>({})
   const nodes = billable(graph)
 
   const rows = nodes.map((n) => {
-    const as = pricedAs[n.id] ?? platform.id
+    const as: PlatformKey = n.config.on ?? (platform.id as PlatformKey)
     const drivers = driversFor(as, n.kind)
     const key = `${n.id}:${as}`
     const scaled: Record<string, number | undefined> = {}
@@ -80,8 +79,8 @@ export function TrafficCost({ platform, graph, traffic, onTraffic }: { platform:
               <span>{lines.some((l) => l.usd !== null) ? usd(sub) : 'No price'}</span>
             </div>
             <label className="tc-swap">
-              <span>Price as</span>
-              <select value={as} onChange={(e) => setPricedAs((m) => ({ ...m, [n.id]: e.target.value as PlatformKey }))}>
+              <span>Plan on</span>
+              <select value={as} onChange={(e) => onConfig(n.id, { on: e.target.value === platform.id ? undefined : (e.target.value as PlatformKey) })}>
                 {(Object.keys(NAMES) as PlatformKey[]).map((k) => (
                   <option key={k} value={k}>
                     {NAMES[k].label}: {NAMES[k].catalog[n.kind].name}
@@ -141,6 +140,7 @@ export function TrafficCost({ platform, graph, traffic, onTraffic }: { platform:
           {ASSUMPTIONS.map((a) => (
             <li key={a}>{a}</li>
           ))}
+          <li>Plan on moves one component to another platform’s equivalent for its price and its layer; the run still follows this platform’s behaviour.</li>
           <li>Prices you type are kept only while this page is open.</li>
         </ul>
       </details>
