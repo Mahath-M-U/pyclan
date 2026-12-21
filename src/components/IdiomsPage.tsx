@@ -3,6 +3,8 @@ import { idioms } from '../data/idioms'
 import type { Idiom } from '../data/idioms'
 import { AiNotice } from './AiNotice'
 import { CodeBlock } from './CodeBlock'
+import { PageActions } from './PageActions'
+import { idiomsMarkdown } from '../lib/markdown'
 
 interface IdiomsPageProps {
   query: string
@@ -33,12 +35,7 @@ export function IdiomsPage({ query, onClearQuery }: IdiomsPageProps) {
             Pythonic version and the official page that backs it.
           </p>
         </div>
-        <button type="button" className="button button-outline" onClick={() => window.print()}>
-          <svg viewBox="0 0 20 20" aria-hidden="true">
-            <path d="M5.5 7.5V3h9v4.5M5.5 14.5h-2v-7h13v7h-2M5.5 11.5h9V17h-9z" />
-          </svg>
-          Print or save as PDF
-        </button>
+        <PageActions markdownName="idiomatic-python.md" toMarkdown={idiomsMarkdown} />
       </header>
 
       <AiNotice topic="This guide" />

@@ -75,6 +75,18 @@
   margin-bottom: 20px;
 }
 
+.page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media print {
+  .page-actions {
+    display: none;
+  }
+}
+
 .page-head h1 {
   margin: 0;
   font-size: clamp(26px, 3vw, 34px);
