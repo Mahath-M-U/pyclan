@@ -1,8 +1,11 @@
 import { useEffect, useRef } from 'react'
 import type { Theme } from '../lib/theme'
+import type { Route } from '../lib/useHashRoute'
 import { BrandMark } from './BrandMark'
 
 interface SiteHeaderProps {
+  route: Route
+  savedCount: number
   query: string
   onQueryChange: (value: string) => void
   /** Search is hidden on pages with nothing to search, such as legal pages. */
@@ -12,6 +15,8 @@ interface SiteHeaderProps {
 }
 
 export function SiteHeader({
+  route,
+  savedCount,
   query,
   onQueryChange,
   searchPlaceholder,
@@ -46,6 +51,18 @@ export function SiteHeader({
         <BrandMark size={40} />
         <span className="brand-word">PyClan</span>
       </a>
+
+      <nav className="masthead-nav" aria-label="Courses">
+        <a className="masthead-link" href="#/courses" aria-current={route === 'courses' ? 'page' : undefined}>
+          Courses
+        </a>
+        <a className="masthead-link" href="#/saved" aria-current={route === 'saved' ? 'page' : undefined}>
+          Saved
+          <span className="masthead-count" key={savedCount}>
+            {savedCount}
+          </span>
+        </a>
+      </nav>
 
       {searchPlaceholder ? (
         <div className="search">
