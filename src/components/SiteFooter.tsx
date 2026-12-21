@@ -1,4 +1,5 @@
 import { BrandMark } from './BrandMark'
+import { FEATURES } from '../config/features'
 import { ISSUES_URL, REPO_URL } from '../data/legal'
 
 const YEAR = new Date().getFullYear()
@@ -9,7 +10,7 @@ const COLUMNS: { title: string; links: { label: string; href: string; external?:
     links: [
       { label: 'Python cheat sheet', href: '#/cheatsheet' },
       { label: 'All courses', href: '#/courses' },
-      { label: 'Saved courses', href: '#/saved' },
+      ...(FEATURES.savedCourses ? [{ label: 'Saved courses', href: '#/saved' }] : []),
       { label: 'Google Cloud (soon)', href: '#/gcp' },
       { label: 'SAP (soon)', href: '#/sap' },
     ],
