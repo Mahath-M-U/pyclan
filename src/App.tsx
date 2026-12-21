@@ -20,6 +20,7 @@ const GcpPage = lazy(() => import('./platforms/gcp/Page').then((m) => ({ default
 const AwsPage = lazy(() => import('./platforms/aws/Page').then((m) => ({ default: m.AwsPage })))
 const ComparePage = lazy(() => import('./components/ComparePage').then((m) => ({ default: m.ComparePage })))
 const GitPage = lazy(() => import('./git/GitPage').then((m) => ({ default: m.GitPage })))
+const AuthPage = lazy(() => import('./auth/AuthPage').then((m) => ({ default: m.AuthPage })))
 const SapPage = lazy(() => import('./sap/SapPage').then((m) => ({ default: m.SapPage })))
 const AzurePage = lazy(() => import('./platforms/azure/Page').then((m) => ({ default: m.AzurePage })))
 
@@ -31,6 +32,7 @@ const TITLES: Record<Route, string> = {
   saved: 'Saved courses',
   compare: 'Compare cloud services',
   git: 'Git practice',
+  auth: 'Auth explorer',
   gcp: 'Google Cloud explorer',
   aws: 'AWS explorer',
   azure: 'Azure explorer',
@@ -146,6 +148,12 @@ function App() {
     page = (
       <Suspense fallback={<p className="gcp-loading">Loading Git practice…</p>}>
         <GitPage />
+      </Suspense>
+    )
+  else if (route === 'auth')
+    page = (
+      <Suspense fallback={<p className="gcp-loading">Loading the Auth explorer…</p>}>
+        <AuthPage />
       </Suspense>
     )
   else if (route === 'sap')

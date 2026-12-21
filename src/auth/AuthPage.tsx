@@ -1,0 +1,473 @@
+import { useEffect, useState } from 'react'
+import { AiNotice } from '../components/AiNotice'
+import type { DocLink } from '../explorer/types'
+import { AUTH_CHALLENGES, runCase } from './challenges'
+import type { AuthCase, AuthQuestion } from './challenges'
+import { ACTOR_LABEL, AUTH_DOCS, METHODS, methodById } from './methods'
+import type { AuthMethod, Flow, Settings } from './methods'
+
+type Tab = 'learn' | 'simulator' | 'challenges'
+const TABS: { id: Tab; label: string }[] = [
+  { id: 'learn', label: 'Learn' },
+  { id: 'simulator', label: 'Simulator' },
+  { id: 'challenges', label: 'Challenges' },
+]
+
+function tabFromHash(): Tab {
+  const part = window.location.hash.split('/')[2]
+  return TABS.some((t) => t.id === part) ? (part as Tab) : 'learn'
+}
+
+function Doc({ doc }: { doc?: DocLink }) {
+  if (!doc) return null
+  return (
+    <a className="sim-doc" href={doc.url} target="_blank" rel="noreferrer">
+      {doc.label}
+      <span className="visually-hidden"> (opens in a new tab)</span>
+    </a>
+  )
+}
+
+// ---------------------------------------------------------------- sequence diagram
+
+const COL = 150
+const ROW = 46
+
+function Sequence({ flow }: { flow: Flow }) {
+  const x = (a: string) => 75 + flow.actors.indexOf(a as never) * COL
+  const width = flow.actors.length * COL
+  const height = 50 + flow.messages.length * ROW + 10
+  return (
+    <div className="auth-seq-scroll">
+      <svg width={width} height={height} role="img" aria-label="Sequence of messages; the same steps are listed below">
+        {flow.actors.map((a) => (
+          <g key={a}>
+            <rect x={x(a) - 62} y={4} width={124} height={28} rx={8} className="auth-actor" />
+            <text x={x(a)} y={23} textAnchor="middle" className="auth-actor-label">
+              {ACTOR_LABEL[a]}
+            </text>
+            <line x1={x(a)} y1={32} x2={x(a)} y2={height} className="auth-life" />
+          </g>
+        ))}
+        {flow.messages.map((m, i) => {
+          const y = 60 + i * ROW
+          const x1 = x(m.from)
+          const x2 = x(m.to)
+          if (x1 === x2)
+            return (
+              <g key={i} className={`auth-msg is-${m.status}`}>
+                <path d={`M${x1},${y - 6} h26 v14 h-26`} className="auth-arrow" />
+                <text x={x1 + 32} y={y + 4} className="auth-msg-label">
+                  {m.label}
+                </text>
+              </g>
+            )
+          const dir = x2 > x1 ? 1 : -1
+          return (
+            <g key={i} className={`auth-msg is-${m.status}`}>
+              <line x1={x1} y1={y} x2={x2 - dir * 6} y2={y} className="auth-arrow" />
+              <path d={`M${x2},${y} l${-dir * 8},-5 v10 z`} className="auth-head" />
+              <text x={(x1 + x2) / 2} y={y - 7} textAnchor="middle" className="auth-msg-label">
+                {m.label.length > 44 ? `${m.label.slice(0, 42)}…` : m.label}
+              </text>
+            </g>
+          )
+        })}
+      </svg>
+    </div>
+  )
+}
+
+const OUTCOME: Record<Flow['outcome'], string> = { allowed: 'Allowed', denied: 'Refused', breached: 'Breached' }
+const ICON = { ok: '✓', fail: '✕', warn: '!', attack: '☠' } as const
+
+function FlowView({ flow }: { flow: Flow }) {
+  return (
+    <section className="sim-results auth-results" aria-label="Simulated exchange">
+      <div className={`sim-summary${flow.outcome === 'breached' ? ' is-failed' : ''}`} aria-live="polite">
+        <p className="sim-summary-title">
+          {OUTCOME[flow.outcome]}. {flow.summary}
+        </p>
+      </div>
+      {flow.warnings.length > 0 && (
+        <ul className="auth-warnings">
+          {flow.warnings.map((w) => (
+            <li key={w}>{w}</li>
+          ))}
+        </ul>
+      )}
+      <Sequence flow={flow} />
+      <ol className="sim-steps">
+        {flow.messages.map((m, i) => (
+          <li key={i} className={`sim-step is-${m.status === 'ok' ? 'ok' : m.status === 'warn' ? 'warning' : 'failed'}`}>
+            <span className="sim-step-icon" aria-hidden="true">
+              {ICON[m.status]}
+            </span>
+            <div>
+              <p className="sim-step-title">
+                <strong>
+                  {ACTOR_LABEL[m.from]} → {ACTOR_LABEL[m.to]}:
+                </strong>{' '}
+                {m.label}
+                {m.status === 'attack' && <span className="sim-step-tag">attack</span>}
+              </p>
+              {m.detail && <p className="auth-detail"><code>{m.detail}</code></p>}
+              {m.why && <p className="sim-step-why">{m.why}</p>}
+              <Doc doc={m.doc} />
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
+}
+
+function Fields({ method, settings, onChange, fixed = [] }: { method: AuthMethod; settings: Settings; onChange: (s: Settings) => void; fixed?: string[] }) {
+  return (
+    <div className="sap-form">
+      {method.fields.map((f) => (
+        <label key={f.key} className="sim-field">
+          <span>
+            {f.label}
+            {fixed.includes(f.key) && <span className="sap-fixed"> · fixed by the case</span>}
+          </span>
+          <select value={settings[f.key]} disabled={fixed.includes(f.key)} onChange={(e) => onChange({ ...settings, [f.key]: e.target.value })}>
+            {f.options.map(([v, l]) => (
+              <option key={v} value={v}>
+                {l}
+              </option>
+            ))}
+          </select>
+        </label>
+      ))}
+    </div>
+  )
+}
+
+// ---------------------------------------------------------------- tabs
+
+function Learn({ onTry }: { onTry: (id: string) => void }) {
+  return (
+    <div className="sap-learn">
+      <section aria-labelledby="auth-basics">
+        <h2 id="auth-basics" className="gcp-h2">
+          Authentication and authorization
+        </h2>
+        <p className="gcp-section-lede">
+          Authentication answers “who is this?”: a password, a passkey, a certificate or a login at an identity provider. Authorization answers “what may they do?”: scopes on a token, roles, or checks in your code. Most systems combine one of each, for example social login to sign in and OAuth scopes to call APIs.
+        </p>
+      </section>
+
+      <section aria-labelledby="auth-choose">
+        <h2 id="auth-choose" className="gcp-h2">
+          Which method when
+        </h2>
+        <div className="gcp-table-wrap">
+          <table className="gcp-table">
+            <thead>
+              <tr>
+                <th scope="col">Method</th>
+                <th scope="col">Answers</th>
+                <th scope="col">Use it for</th>
+                <th scope="col">Avoid it for</th>
+              </tr>
+            </thead>
+            <tbody>
+              {METHODS.map((m) => (
+                <tr key={m.id}>
+                  <th scope="row">{m.name}</th>
+                  <td>{m.kind === 'Both' ? 'Who and what' : m.kind === 'Authentication' ? 'Who' : 'What'}</td>
+                  <td>{m.useFor.join('; ')}</td>
+                  <td>{m.avoidFor.join('; ')}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section aria-labelledby="auth-methods">
+        <h2 id="auth-methods" className="gcp-h2">
+          The methods
+        </h2>
+        <div className="sap-ideas">
+          {METHODS.map((m) => (
+            <article key={m.id} className="gcp-pattern">
+              <p className="sim-inspect-cat">{m.kind}</p>
+              <h3>{m.name}</h3>
+              <p>{m.summary}</p>
+              <ul className="sap-list">
+                {m.watchFor.map((w) => (
+                  <li key={w}>{w}</li>
+                ))}
+              </ul>
+              {m.docs.map((d) => (
+                <Doc key={d.url} doc={d} />
+              ))}
+              <button type="button" className="button button-outline" onClick={() => onTry(m.id)}>
+                Simulate it
+              </button>
+            </article>
+          ))}
+        </div>
+      </section>
+    </div>
+  )
+}
+
+function Simulator({ methodId, setMethodId }: { methodId: string; setMethodId: (id: string) => void }) {
+  const method = methodById(methodId)
+  const [settings, setSettings] = useState<Record<string, Settings>>({})
+  const s = settings[method.id] ?? method.defaults
+  return (
+    <div className="sap-sim">
+      <div className="sap-sim-controls">
+        <label className="sim-field">
+          <span>Method</span>
+          <select value={method.id} onChange={(e) => setMethodId(e.target.value)}>
+            {METHODS.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <p className="sim-note">{method.summary}</p>
+        <Fields method={method} settings={s} onChange={(n) => setSettings((all) => ({ ...all, [method.id]: n }))} />
+        <button type="button" className="button button-outline" onClick={() => setSettings((all) => ({ ...all, [method.id]: method.defaults }))}>
+          Reset
+        </button>
+        <p className="sim-note">The exchange updates as you change a setting. Values such as tokens are shortened.</p>
+      </div>
+      <FlowView flow={method.run(s)} />
+    </div>
+  )
+}
+
+function CaseView({ ch, onSolved }: { ch: AuthCase; onSolved: () => void }) {
+  const method = methodById(ch.method)
+  const [s, setS] = useState<Settings>(ch.start)
+  const [checked, setChecked] = useState<boolean[] | null>(null)
+  const flow = runCase(ch, s)
+  return (
+    <>
+      <section className="gcp-ch-brief" aria-labelledby="auth-ch-title">
+        <p className="sim-inspect-cat">
+          {ch.group} · {ch.level} · {method.name}
+        </p>
+        <h2 id="auth-ch-title">{ch.title}</h2>
+        <p>{ch.brief}</p>
+        <ol className="gcp-ch-checks">
+          {ch.checks.map((c, i) => {
+            const state = checked ? (checked[i] ? 'pass' : 'fail') : 'todo'
+            return (
+              <li key={c.label} className={`is-${state}`}>
+                <span className="gcp-ch-mark" aria-hidden="true">
+                  {state === 'pass' ? '✓' : state === 'fail' ? '✕' : '○'}
+                </span>
+                <span>
+                  {c.label}
+                  {state === 'fail' && <span className="gcp-ch-hint">Hint: {c.hint}</span>}
+                </span>
+              </li>
+            )
+          })}
+        </ol>
+        <Fields
+          method={method}
+          settings={s}
+          fixed={ch.fixed}
+          onChange={(n) => {
+            setS(n)
+            setChecked(null)
+          }}
+        />
+        <div className="gcp-ch-actions">
+          <button
+            type="button"
+            className="button button-accent"
+            onClick={() => {
+              const passed = ch.checks.map((c) => c.test(flow, s))
+              setChecked(passed)
+              if (passed.every(Boolean)) onSolved()
+            }}
+          >
+            Check
+          </button>
+          <button
+            type="button"
+            className="button button-outline"
+            onClick={() => {
+              setS(ch.start)
+              setChecked(null)
+            }}
+          >
+            Start over
+          </button>
+        </div>
+        <div aria-live="polite">
+          {checked && (checked.every(Boolean) ? <p className="gcp-ch-result is-pass">Solved. Every check passes.</p> : <p className="gcp-ch-result is-fail">{checked.filter(Boolean).length} of {checked.length} checks pass.</p>)}
+        </div>
+        <p className="sim-note">
+          Read more:{' '}
+          {ch.learn.map((d, i) => (
+            <span key={d.url}>
+              {i > 0 && ', '}
+              <a href={d.url} target="_blank" rel="noreferrer">
+                {d.label}
+              </a>
+            </span>
+          ))}
+        </p>
+      </section>
+      <FlowView flow={flow} />
+    </>
+  )
+}
+
+function QuestionView({ ch, onSolved }: { ch: AuthQuestion; onSolved: () => void }) {
+  const [choice, setChoice] = useState<number | null>(null)
+  const [submitted, setSubmitted] = useState(false)
+  const right = submitted && choice === ch.answer
+  return (
+    <section className="gcp-ch-brief" aria-labelledby="auth-q-title">
+      <p className="sim-inspect-cat">
+        {ch.group} · {ch.level} · Question
+      </p>
+      <h2 id="auth-q-title">{ch.title}</h2>
+      <fieldset className="sap-question">
+        <legend>{ch.question}</legend>
+        {ch.options.map((o, i) => (
+          <label key={o} className="sap-option">
+            <input
+              type="radio"
+              name={ch.id}
+              checked={choice === i}
+              onChange={() => {
+                setChoice(i)
+                setSubmitted(false)
+              }}
+            />
+            <span>{o}</span>
+          </label>
+        ))}
+      </fieldset>
+      <div className="gcp-ch-actions">
+        <button
+          type="button"
+          className="button button-accent"
+          disabled={choice === null}
+          onClick={() => {
+            setSubmitted(true)
+            if (choice === ch.answer) onSolved()
+          }}
+        >
+          Check answer
+        </button>
+      </div>
+      <div aria-live="polite">
+        {submitted && (right ? <p className="gcp-ch-result is-pass">Right.</p> : <p className="gcp-ch-result is-fail">Not quite. Try another answer.</p>)}
+        {right && <p>{ch.explain}</p>}
+      </div>
+      <p className="sim-note">
+        Read more:{' '}
+        {ch.learn.map((d) => (
+          <a key={d.url} href={d.url} target="_blank" rel="noreferrer">
+            {d.label}
+          </a>
+        ))}
+      </p>
+    </section>
+  )
+}
+
+function Challenges() {
+  const [activeId, setActiveId] = useState(AUTH_CHALLENGES[0].id)
+  const [solved, setSolved] = useState<Set<string>>(new Set())
+  const ch = AUTH_CHALLENGES.find((c) => c.id === activeId) ?? AUTH_CHALLENGES[0]
+  const groups = [...new Set(AUTH_CHALLENGES.map((c) => c.group))]
+  const markSolved = () => setSolved((x) => new Set(x).add(ch.id))
+  return (
+    <div className="gcp-challenges">
+      <nav className="gcp-ch-list" aria-label="Challenges">
+        <p className="gcp-ch-progress">
+          {solved.size} of {AUTH_CHALLENGES.length} solved
+        </p>
+        <p className="gcp-ch-intro">Each case is a real kind of incident. Change the settings you are allowed to change until the attack fails and real users still get in.</p>
+        {groups.map((group) => {
+          const items = AUTH_CHALLENGES.filter((c) => c.group === group)
+          return (
+            <details key={group} className="gcp-ch-group" open={items.some((c) => c.id === ch.id)}>
+              <summary>
+                <span>{group}</span>
+                <span className="sim-count">
+                  {items.filter((c) => solved.has(c.id)).length}/{items.length}
+                </span>
+              </summary>
+              <ul>
+                {items.map((c) => (
+                  <li key={c.id}>
+                    <button type="button" className="gcp-ch-item" aria-pressed={c.id === ch.id} onClick={() => setActiveId(c.id)}>
+                      <span className="gcp-ch-title">{c.title}</span>
+                      <span className="gcp-ch-meta">
+                        {c.level}
+                        {c.kind === 'question' && ' · Question'}
+                        {solved.has(c.id) && <span className="gcp-ch-done"> · Solved</span>}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )
+        })}
+      </nav>
+      <div className="gcp-ch-main">{ch.kind === 'case' ? <CaseView key={ch.id} ch={ch} onSolved={markSolved} /> : <QuestionView key={ch.id} ch={ch} onSolved={markSolved} />}</div>
+    </div>
+  )
+}
+
+export function AuthPage() {
+  const [tab, setTab] = useState<Tab>(tabFromHash)
+  const [methodId, setMethodId] = useState(METHODS[0].id)
+  useEffect(() => {
+    const onHash = () => setTab(tabFromHash())
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
+  return (
+    <article className="gcp auth" aria-labelledby="auth-title">
+      <header className="page-head">
+        <div>
+          <p className="eyebrow">Auth explorer</p>
+          <h1 id="auth-title">How login and access really work</h1>
+          <p className="page-lede">
+            Basic auth, API keys, session cookies, JWTs, OAuth 2.0 scopes, social login, mutual TLS and passkeys: see the messages each one sends, try the attacks they are meant to stop, and learn when to use which.
+          </p>
+        </div>
+      </header>
+      <AiNotice topic="This explorer" />
+      <p className="gcp-disclaimer">
+        A teaching simulation. Each step follows the relevant RFC, OpenID or W3C specification, or an OWASP cheat sheet, and links to it. Tokens and headers are shortened, and real systems have more settings than shown here. For production, use a well-maintained library or identity provider rather than writing this yourself.
+      </p>
+      <nav className="gcp-tabs" aria-label="Explorer sections">
+        {TABS.map((t) => (
+          <a key={t.id} aria-current={tab === t.id ? 'page' : undefined} className="gcp-tab" href={`#/auth/${t.id}`}>
+            {t.label}
+          </a>
+        ))}
+      </nav>
+      {tab === 'learn' && (
+        <Learn
+          onTry={(id) => {
+            setMethodId(id)
+            window.location.hash = '#/auth/simulator'
+          }}
+        />
+      )}
+      {tab === 'simulator' && <Simulator methodId={methodId} setMethodId={setMethodId} />}
+      {tab === 'challenges' && <Challenges />}
+      <p className="sim-note">Sources used across this explorer: {Object.values(AUTH_DOCS).map((d) => d.label).join('; ')}.</p>
+    </article>
+  )
+}
