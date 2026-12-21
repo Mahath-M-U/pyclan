@@ -10,6 +10,8 @@ interface ItemLayoutProps {
   selected: string
   onSelect: (id: string) => void
   children: ReactNode
+  /** Use the phone menu below 1500px too, for pages whose content needs the width. */
+  wide?: boolean
 }
 
 /**
@@ -17,7 +19,7 @@ interface ItemLayoutProps {
  * only the chosen item shown beside it. On phones the list becomes one menu
  * above the item, and Previous / Next buttons step through the items.
  */
-export function ItemLayout({ listLabel, groups, selected, onSelect, children }: ItemLayoutProps) {
+export function ItemLayout({ listLabel, groups, selected, onSelect, children, wide }: ItemLayoutProps) {
   const shown = groups.filter((g) => g.items.length > 0)
   const flat = shown.flatMap((g) => g.items)
   const index = flat.findIndex((i) => i.id === selected)
@@ -39,7 +41,7 @@ export function ItemLayout({ listLabel, groups, selected, onSelect, children }: 
   const grouped = shown.length > 1
 
   return (
-    <div className="il">
+    <div className={wide ? 'il il-wide' : 'il'}>
       <nav className="il-list" aria-label={listLabel}>
         <label className="il-select">
           <span className="il-select-label">

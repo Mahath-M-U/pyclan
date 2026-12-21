@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AiNotice } from '../components/AiNotice'
-import { currentBranch, headCommit, SIMPLIFICATIONS } from './model'
+import { CountChip, ItemLayout } from '../layout/ItemLayout'
+import { useSubRoute } from '../lib/useSubRoute'
+import { ancestors, currentBranch, headCommit, SIMPLIFICATIONS, treeOf } from './model'
 import type { Repo } from './model'
-import { advance, runLine, STORIES } from './stories'
+import { advance, runLine, STORIES, TOPIC_ORDER } from './stories'
 import type { Story } from './stories'
 
 interface Line {
@@ -42,7 +44,7 @@ function GitGraph({ repo }: { repo: Repo }) {
     }
     const head = headCommit(repo)
     const visible = new Set<string>()
-    const stack = [...refs.map((r) => r.id), ...(head ? [head] : [])]
+    const stack = [...refs.map((r) => r.id), ...Object.values(repo.tags ?? {}).map((t) => t.id), ...(head ? [head] : [])]
     while (stack.length) {
       const c = stack.pop()!
       if (visible.has(c)) continue
@@ -55,6 +57,7 @@ function GitGraph({ repo }: { repo: Repo }) {
     const labels = new Map<string, string[]>()
     const cur = currentBranch(repo)
     for (const ref of refs) labels.set(ref.id, [...(labels.get(ref.id) ?? []), ref.name === cur ? `HEAD → ${ref.name}` : ref.name])
+    for (const [t, tag] of Object.entries(repo.tags ?? {})) if (repo.commits[tag.id]) labels.set(tag.id, [...(labels.get(tag.id) ?? []), `tag: ${t}`])
     if (!cur && head) labels.set(head, ['HEAD', ...(labels.get(head) ?? [])])
     return { commits, x, laneOf, lanes, labels, width: 56 + commits.length * GAP, head }
   }, [repo])
@@ -123,6 +126,106 @@ function GitHubPanel({ repo }: { repo: Repo }) {
         ))}
       </ul>
     </div>
+  )
+}
+
+// ---------------------------------------------------------------- repository state
+
+/** Count of commits reachable from a but not from b. */
+function only(r: Repo, a: string | null, b: string | null): number {
+  if (!a) return 0
+  const bb = ancestors(r, b)
+  return [...ancestors(r, a)].filter((c) => !bb.has(c)).length
+}
+
+type FileState = 'clean' | 'modified' | 'staged' | 'both' | 'new' | 'untracked' | 'deleted' | 'conflict'
+
+const FILE_LABEL: Record<FileState, string> = {
+  clean: 'Committed, no changes',
+  modified: 'Changed, not staged',
+  staged: 'Staged for the next commit',
+  both: 'Staged, then changed again',
+  new: 'New file, staged',
+  untracked: 'New file, not tracked yet',
+  deleted: 'Deleted',
+  conflict: 'Conflict: fix, then git add',
+}
+
+function fileStates(repo: Repo): { file: string; state: FileState }[] {
+  const head = treeOf(repo, headCommit(repo))
+  const files = [...new Set([...Object.keys(head), ...Object.keys(repo.index), ...Object.keys(repo.work)])].sort()
+  return files.map((f) => {
+    if (repo.merging?.conflicts.includes(f)) return { file: f, state: 'conflict' as const }
+    const inHead = f in head
+    const inIndex = f in repo.index
+    const inWork = f in repo.work
+    if (!inIndex && inWork && !inHead) return { file: f, state: 'untracked' as const }
+    if (!inWork || (!inIndex && inHead)) return { file: f, state: 'deleted' as const }
+    const staged = head[f] !== repo.index[f]
+    const changed = repo.index[f] !== repo.work[f]
+    if (staged && changed) return { file: f, state: 'both' as const }
+    if (staged) return { file: f, state: inHead ? ('staged' as const) : ('new' as const) }
+    if (changed) return { file: f, state: 'modified' as const }
+    return { file: f, state: 'clean' as const }
+  })
+}
+
+/** Where you are, at a glance: branch, sync with GitHub, the three file areas, stash and tags. */
+function RepoState({ repo }: { repo: Repo }) {
+  const branch = currentBranch(repo)
+  const head = headCommit(repo)
+  const up = branch ? repo.upstream[branch] : undefined
+  const upTip = up ? repo.tracking[up] : undefined
+  const ahead = branch && upTip ? only(repo, repo.branches[branch], upTip) : 0
+  const behind = branch && upTip ? only(repo, upTip, repo.branches[branch]) : 0
+  const files = fileStates(repo)
+  const tags = Object.keys(repo.tags ?? {})
+  return (
+    <section className="git-state" aria-label="Repository state">
+      <dl className="git-state-facts">
+        <div>
+          <dt>HEAD</dt>
+          <dd>{branch ? <code>{branch}</code> : <>detached at <code>{head}</code></>}</dd>
+        </div>
+        <div>
+          <dt>Compared with GitHub</dt>
+          <dd>
+            {!branch ? '–' : !up ? 'No upstream yet' : !upTip ? 'Upstream deleted' : ahead || behind ? `${ahead} ahead, ${behind} behind origin/${up}` : `In step with origin/${up}`}
+          </dd>
+        </div>
+        <div>
+          <dt>Stash</dt>
+          <dd>{repo.stash.length ? `${repo.stash.length} saved` : 'Empty'}</dd>
+        </div>
+        <div>
+          <dt>Tags</dt>
+          <dd>{tags.length ? tags.join(', ') : 'None'}</dd>
+        </div>
+      </dl>
+      {repo.merging && <p className="gcp-ch-hint">Merge in progress{repo.merging.conflicts.length ? `: conflicts in ${repo.merging.conflicts.join(', ')}` : ': conflicts fixed, commit to finish'}.</p>}
+      <table className="git-files">
+        <caption className="visually-hidden">Files and where their changes are</caption>
+        <thead>
+          <tr>
+            <th scope="col">File</th>
+            <th scope="col">State</th>
+          </tr>
+        </thead>
+        <tbody>
+          {files.map((f) => (
+            <tr key={f.file} className={`is-${f.state}`}>
+              <th scope="row">
+                <code>{f.file}</code>
+              </th>
+              <td>
+                <span className="git-file-dot" aria-hidden="true" />
+                {FILE_LABEL[f.state]}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
   )
 }
 
@@ -216,14 +319,14 @@ function Editor({ repo, file, onSave }: { repo: Repo; file: string; onSave: (tex
   )
 }
 
-function StoryPanel({ story, repo, index, notes, onAction, onSave }: { story: Story; repo: Repo; index: number; notes: string[]; onAction: (i: number) => void; onSave: (file: string, text: string) => void }) {
+function StoryPanel({ story, repo, index, notes, onAction, onSave, onRestart }: { story: Story; repo: Repo; index: number; notes: string[]; onAction: (i: number) => void; onSave: (file: string, text: string) => void; onRestart: () => void }) {
   const [shown, setShown] = useState<Set<number>>(new Set())
   const done = index >= story.steps.length
   return (
     <section className="git-story" aria-labelledby="git-story-title">
       <div className="git-ticket">
         <p className="sim-inspect-cat">
-          {story.ticket.key} · {story.level}
+          {story.ticket.key} · {story.level} · step {Math.min(index + 1, story.steps.length)} of {story.steps.length}
         </p>
         <h2 id="git-story-title">{story.ticket.title}</h2>
         <p>{story.ticket.body}</p>
@@ -275,6 +378,9 @@ function StoryPanel({ story, repo, index, notes, onAction, onSave }: { story: St
       </ol>
       {done && <p className="gcp-ch-result is-pass">Ticket done. Every step is complete.</p>}
       <p className="sim-note">Practised here: {story.skills.join(', ')}.</p>
+      <button type="button" className="text-button" onClick={onRestart}>
+        Start the story over
+      </button>
     </section>
   )
 }
@@ -301,8 +407,8 @@ function fresh(story: Story): StoryState {
 }
 
 export function GitPage() {
-  const [storyId, setStoryId] = useState(STORIES[0].id)
-  const story = STORIES.find((s) => s.id === storyId) ?? STORIES[0]
+  const [wanted, select] = useSubRoute('git')
+  const story = STORIES.find((s) => s.id === wanted) ?? STORIES[0]
   const [states, setStates] = useState<Record<string, StoryState>>({})
   const state = states[story.id] ?? fresh(story)
 
@@ -319,15 +425,24 @@ export function GitPage() {
     }))
   }
 
+  const groups = TOPIC_ORDER.map((t) => ({
+    id: t,
+    label: t,
+    items: STORIES.filter((s) => s.topic === t).map((s) => {
+      const st = states[s.id]
+      const finished = st && st.index >= s.steps.length
+      return { id: s.id, label: s.title, meta: `${s.level}${finished ? ' · done' : ''}` }
+    }),
+  }))
+
   return (
     <article className="gitp" aria-labelledby="gitp-title">
       <header className="page-head">
         <div>
           <p className="eyebrow">Git practice</p>
-          <h1 id="gitp-title">Ship real work with Git</h1>
-          <p className="page-lede">
-            Each story is one ticket from start to finish: branch, change the code, commit, push, get it reviewed, merge and clean up. You type real Git commands, and the graph shows how each one changes history.
-          </p>
+          <h1 id="gitp-title">
+            Ship real work with Git <CountChip count={STORIES.length} noun="stories" />
+          </h1>
         </div>
       </header>
       <AiNotice topic="This practice area" />
@@ -341,63 +456,45 @@ export function GitPage() {
         </ul>
       </details>
 
-      <div className="gitp-pick">
-        <label className="sim-field">
-          <span>Story</span>
-          <select value={story.id} onChange={(e) => setStoryId(e.target.value)}>
-            {STORIES.map((s, i) => {
-              const st = states[s.id]
-              const finished = st && st.index >= s.steps.length
-              return (
-                <option key={s.id} value={s.id}>
-                  {i + 1}. {s.title} ({s.level}){finished ? ' · done' : ''}
-                </option>
-              )
-            })}
-          </select>
-        </label>
-        <button
-          type="button"
-          className="button button-outline"
-          onClick={() =>
-            setStates((all) => {
-              const next = { ...all }
-              delete next[story.id]
-              return next
-            })
-          }
-        >
-          Start the story over
-        </button>
-      </div>
-
-      <div className="gitp-layout">
-        <StoryPanel
-          key={story.id}
-          story={story}
-          repo={state.repo}
-          index={state.index}
-          notes={state.notes}
-          onAction={(i) => {
-            const a = story.steps[i].action!
-            update(a.apply(state.repo), [{ kind: 'note', text: `(${a.label})` }])
-          }}
-          onSave={(file, text) => update({ ...state.repo, work: { ...state.repo.work, [file]: text } }, [{ kind: 'note', text: `(saved ${file} in the editor)` }])}
-        />
-        <div className="gitp-right">
-          <GitGraph repo={state.repo} />
-          <GitHubPanel repo={state.repo} />
-          <Terminal
-            repo={state.repo}
-            lines={state.lines}
-            onClear={() => setStates((all) => ({ ...all, [story.id]: { ...state, lines: [] } }))}
-            onRun={(cmd) => {
-              const res = runLine(state.repo, cmd)
-              update(res.repo, [{ kind: 'in', text: `$ ${cmd}` }, ...res.output.map((t) => ({ kind: 'out' as const, text: t }))])
-            }}
-          />
+      <ItemLayout listLabel="Stories" groups={groups} selected={story.id} onSelect={select} wide>
+        <div className="gitp-layout">
+          <div className="gitp-left">
+            <StoryPanel
+              key={story.id}
+              story={story}
+              repo={state.repo}
+              index={state.index}
+              notes={state.notes}
+              onAction={(i) => {
+                const a = story.steps[i].action!
+                update(a.apply(state.repo), [{ kind: 'note', text: `(${a.label})` }])
+              }}
+              onSave={(file, text) => update({ ...state.repo, work: { ...state.repo.work, [file]: text } }, [{ kind: 'note', text: `(saved ${file} in the editor)` }])}
+              onRestart={() =>
+                setStates((all) => {
+                  const next = { ...all }
+                  delete next[story.id]
+                  return next
+                })
+              }
+            />
+          </div>
+          <div className="gitp-right">
+            <GitGraph repo={state.repo} />
+            <RepoState repo={state.repo} />
+            <Terminal
+              repo={state.repo}
+              lines={state.lines}
+              onClear={() => setStates((all) => ({ ...all, [story.id]: { ...state, lines: [] } }))}
+              onRun={(cmd) => {
+                const res = runLine(state.repo, cmd)
+                update(res.repo, [{ kind: 'in', text: `$ ${cmd}` }, ...res.output.map((t) => ({ kind: 'out' as const, text: t }))])
+              }}
+            />
+            <GitHubPanel repo={state.repo} />
+          </div>
         </div>
-      </div>
+      </ItemLayout>
     </article>
   )
 }

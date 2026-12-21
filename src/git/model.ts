@@ -44,6 +44,12 @@ export interface Repo {
   history: string[]
   /** GitHub branch protection: main only changes through pull requests. */
   protectMain: boolean
+  /** Local tags: a name for one commit, with a message when annotated. */
+  tags: Record<string, { id: string; message?: string }>
+  /** Tags on GitHub. */
+  remoteTags: Record<string, string>
+  /** Where HEAD has been, oldest first; git reflog lists it newest first. */
+  reflog: { id: string; note: string }[]
 }
 
 export interface CommandResult {
@@ -229,8 +235,11 @@ export function resolveRef(r: Repo, ref: string): string | null {
   let base = m[1]
   const suffix = m[2]
   let id: string | null
-  if (base === 'HEAD' || base === '@') id = headCommit(r)
+  const at = /^HEAD@\{(\d+)\}$/.exec(base)
+  if (at) id = r.reflog[r.reflog.length - 1 - Number(at[1])]?.id ?? null
+  else if (base === 'HEAD' || base === '@') id = headCommit(r)
   else if (r.branches[base]) id = r.branches[base]
+  else if (r.tags[base]) id = r.tags[base].id
   else if (base.startsWith('origin/') && r.tracking[base.slice(7)]) id = r.tracking[base.slice(7)]
   else {
     base = base.toLowerCase()
@@ -314,6 +323,7 @@ function decorate(r: Repo, id: string): string {
   if (!cur && headCommit(r) === id) refs.push('HEAD')
   for (const [b, c] of Object.entries(r.branches)) if (c === id) refs.push(b === cur ? `HEAD -> ${b}` : b)
   for (const [b, c] of Object.entries(r.tracking)) if (c === id) refs.push(`origin/${b}`)
+  for (const [t, c] of Object.entries(r.tags ?? {})) if (c.id === id) refs.push(`tag: ${t}`)
   refs.sort((a, b) => (a.startsWith('HEAD') ? -1 : b.startsWith('HEAD') ? 1 : 0))
   return refs.length ? ` (${refs.join(', ')})` : ''
 }
@@ -324,7 +334,21 @@ function fail(repo: Repo, ...output: string[]): CommandResult {
   return { repo, output, ok: false }
 }
 
+/** Runs one command and records in the reflog any move of HEAD. */
 export function run(input: Repo, line: string): CommandResult {
+  const before = headCommit(input)
+  const beforeBranch = currentBranch(input)
+  const res = runOne(input, line)
+  const after = headCommit(res.repo)
+  if (res.ok && after && (after !== before || currentBranch(res.repo) !== beforeBranch)) {
+    const words = tokenize(line.trim())
+    const note = words[0] === 'git' ? `${words[1]}: ${words.slice(2).join(' ') || (res.repo.commits[after]?.message ?? '')}` : line.trim()
+    res.repo.reflog.push({ id: after, note })
+  }
+  return res
+}
+
+function runOne(input: Repo, line: string): CommandResult {
   const r = clone(input)
   const words = tokenize(line.trim())
   if (!words.length) return { repo: input, output: [], ok: true }
@@ -400,7 +424,7 @@ export function run(input: Repo, line: string): CommandResult {
         else delete r.index[f]
       }
       if (r.merging?.conflicts.length) return fail(r, 'error: Committing is not possible because you have unmerged files.', 'hint: Fix them up in the work tree, and then use \'git add <file>\'', 'fatal: Exiting because of an unresolved conflict.')
-      if (!message && !r.merging) return fail(r, 'This terminal has no text editor. Give the message with -m "Your message".')
+      if (!message && !r.merging && !(flags.has('--amend') && flags.has('--no-edit'))) return fail(r, 'This terminal has no text editor. Give the message with -m "Your message", or use --amend --no-edit to keep the last one.')
       const parent = headCommit(r)
       if (flags.has('--amend')) {
         if (!parent) return fail(r, 'fatal: You have nothing to amend.')
@@ -599,6 +623,12 @@ export function run(input: Repo, line: string): CommandResult {
         return { repo: r, output: ['To github.com:team/shop.git', ` - [deleted]         ${name}`], ok: true }
       }
       if (args[0] && args[0] !== 'origin') return fail(r, `fatal: '${args[0]}' does not appear to be a git repository`)
+      if (flags.has('--tags') || (args[1] && r.tags[args[1]] && !r.branches[args[1]])) {
+        const names = flags.has('--tags') ? Object.keys(r.tags) : [args[1]]
+        const fresh = names.filter((t) => r.remoteTags[t] !== r.tags[t].id)
+        for (const t of fresh) r.remoteTags[t] = r.tags[t].id
+        return { repo: r, output: fresh.length ? ['To github.com:team/shop.git', ...fresh.map((t) => ` * [new tag]         ${t} -> ${t}`)] : ['Everything up-to-date'], ok: true }
+      }
       const name = args[1] ?? (branch ? r.upstream[branch] : undefined)
       if (!branch) return fail(r, 'fatal: You are not currently on a branch.')
       if (!name) return fail(r, `fatal: The current branch ${branch} has no upstream branch.`, 'To push the current branch and set the remote as upstream, use', '', `    git push --set-upstream origin ${branch}`)
@@ -693,6 +723,62 @@ export function run(input: Repo, line: string): CommandResult {
       return { repo: r, output: [`[${branch} ${nid}] ${r.commits[id].message}`], ok: true }
     }
 
+    case 'tag': {
+      if (flags.has('-d')) {
+        const name = args[0]
+        if (!name || !r.tags[name]) return fail(r, `error: tag '${name ?? ''}' not found.`)
+        delete r.tags[name]
+        return { repo: r, output: [`Deleted tag '${name}'`], ok: true }
+      }
+      if (!args.length || flags.has('-l') || flags.has('--list')) return { repo: r, output: Object.keys(r.tags).sort(), ok: true }
+      const mi = rest.indexOf('-m')
+      const message = mi >= 0 ? rest[mi + 1] : undefined
+      const name = args.find((a) => a !== message)!
+      if (r.tags[name]) return fail(r, `fatal: tag '${name}' already exists`)
+      const target = args.filter((a) => a !== message)[1]
+      const id = target ? resolveRef(r, target) : headCommit(r)
+      if (!id) return fail(r, `fatal: Failed to resolve '${target}' as a valid ref.`)
+      if (flags.has('-a') && !message) return fail(r, 'This terminal has no text editor. Give the tag message with -m "Your message".')
+      r.tags[name] = { id, message }
+      return { repo: r, output: [], ok: true }
+    }
+
+    case 'reflog': {
+      const out = [...r.reflog].reverse().slice(0, 20).map((e, i) => `${e.id} HEAD@{${i}}: ${e.note}`)
+      return { repo: r, output: out, ok: true }
+    }
+
+    case 'show': {
+      const id = resolveRef(r, args[0] ?? 'HEAD')
+      if (!id) return fail(r, `fatal: ambiguous argument '${args[0]}': unknown revision`)
+      const c = r.commits[id]
+      const tag = args[0] && r.tags[args[0]]
+      const head = tag && tag.message ? [`tag ${args[0]}`, '', tag.message, ''] : []
+      return { repo: r, output: [...head, `commit ${c.id}${decorate(r, c.id)}`, `Author: ${c.author}`, '', `    ${c.message}`, '', ...diffFiles(treeOf(r, c.parents[0] ?? null), c.tree)], ok: true }
+    }
+
+    case 'rm': {
+      if (!args.length) return fail(r, 'usage: git rm [--cached] <file>...')
+      for (const f of args) {
+        if (!(f in r.index)) return fail(r, `fatal: pathspec '${f}' did not match any files`)
+        delete r.index[f]
+        if (!flags.has('--cached')) delete r.work[f]
+      }
+      return { repo: r, output: args.map((f) => `rm '${f}'`), ok: true }
+    }
+
+    case 'mv': {
+      const [from, to] = args
+      if (!from || !to) return fail(r, 'usage: git mv <source> <destination>')
+      if (!(from in r.index)) return fail(r, `fatal: not under version control, source=${from}, destination=${to}`)
+      if (to in r.work) return fail(r, `fatal: destination exists, source=${from}, destination=${to}`)
+      r.work[to] = r.work[from]
+      r.index[to] = r.index[from]
+      delete r.work[from]
+      delete r.index[from]
+      return { repo: r, output: [], ok: true }
+    }
+
     case 'remote':
       return { repo: r, output: flags.has('-v') ? ['origin\tgit@github.com:team/shop.git (fetch)', 'origin\tgit@github.com:team/shop.git (push)'] : ['origin'], ok: true }
 
@@ -751,7 +837,8 @@ export const HELP = [
   '  status, add, restore [--staged], commit -m [-a] [--amend], log [--oneline] [--all],',
   '  diff [--staged], branch [-d|-D|-a], switch [-c], checkout [-b], merge [--abort|--no-ff],',
   '  rebase, fetch [--prune], pull [--rebase], push [-u] [--force-with-lease] [--delete],',
-  '  stash [push|pop|list], reset [--soft|--hard], revert, cherry-pick, remote -v',
+  '  stash [push|pop|list], reset [--soft|--hard], revert, cherry-pick, remote -v,',
+  '  tag [-a -m|-d], reflog, show, rm [--cached], mv, push --tags',
   'Other commands: ls, cat <file>, clear, help',
 ]
 
@@ -803,7 +890,7 @@ export function mergePR(r: Repo, pr: PullRequest): Repo {
 }
 
 export function newRepo(files: Files, history: { message: string; change: Files; author: string }[]): Repo {
-  const r: Repo = { commits: {}, branches: {}, remote: {}, tracking: {}, upstream: { main: 'main' }, head: { branch: 'main' }, work: {}, index: {}, stash: [], merging: null, prs: [], seq: 0, history: [], protectMain: true }
+  const r: Repo = { commits: {}, branches: {}, remote: {}, tracking: {}, upstream: { main: 'main' }, head: { branch: 'main' }, work: {}, index: {}, stash: [], merging: null, prs: [], seq: 0, history: [], protectMain: true, tags: {}, remoteTags: {}, reflog: [] }
   let tree: Files = { ...files }
   let parent: string | null = null
   for (const h of history) {
@@ -814,5 +901,6 @@ export function newRepo(files: Files, history: { message: string; change: Files;
   r.remote.main = parent!
   r.tracking.main = parent!
   checkoutTree(r, parent)
+  r.reflog.push({ id: parent!, note: 'clone: from github.com:team/shop.git' })
   return r
 }
