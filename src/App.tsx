@@ -3,6 +3,7 @@ import './App.css'
 import { CheatSheet } from './components/CheatSheet'
 import { ComingSoon } from './components/ComingSoon'
 import { IdiomsPage } from './components/IdiomsPage'
+import { LessonPage } from './components/LessonPage'
 import { CoursesView } from './components/CoursesView'
 import { LegalPage } from './components/LegalPage'
 import { SideNav } from './components/SideNav'
@@ -22,6 +23,7 @@ const TITLES: Record<Route, string> = {
   cheatsheet: 'Python cheat sheet',
   idioms: 'Idiomatic Python',
   courses: 'Courses',
+  lesson: 'Course',
   saved: 'Saved courses',
   gcp: 'Google Cloud explorer',
   sap: 'SAP',
@@ -97,6 +99,7 @@ function App() {
   let page
   if (route === 'cheatsheet') page = <CheatSheet query={query} onClearQuery={clearQuery} />
   else if (route === 'idioms') page = <IdiomsPage query={query} onClearQuery={clearQuery} />
+  else if (route === 'lesson') page = <LessonPage />
   else if (route === 'courses' || route === 'saved')
     page = (
       <CoursesView
