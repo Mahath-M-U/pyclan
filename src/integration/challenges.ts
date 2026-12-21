@@ -1,0 +1,95 @@
+import { DEFAULT_FLOW } from './engine'
+import type { FlowResult, FlowSettings } from './engine'
+
+/** Integration cases: change what you may change until every check passes. */
+export interface IntegrationCase {
+  id: string
+  tab: 'Stories' | 'Fix it'
+  level: 'Beginner' | 'Intermediate' | 'Advanced'
+  title: string
+  brief: string
+  start: FlowSettings
+  editable: (keyof FlowSettings)[]
+  checks: { label: string; hint: string; test: (r: FlowResult, s: FlowSettings) => boolean }[]
+}
+
+export const CASES: IntegrationCase[] = [
+  {
+    id: 'sap-analytics',
+    tab: 'Stories',
+    level: 'Beginner',
+    title: 'Finance wants SAP sales in BigQuery within minutes',
+    brief: 'The finance team reports on yesterday’s data. They want SAP sales orders in BigQuery within a few minutes of being saved, including changes and deletions.',
+    start: { ...DEFAULT_FLOW, from: 'sap', to: 'gcp', style: 'batch', schedule: 'daily', network: 'private', auth: 'federated' },
+    editable: ['style', 'schedule'],
+    checks: [
+      { label: 'Data arrives within a few minutes', hint: 'Which style copies changes as they happen?', test: (r) => r.facts.freshMinutes <= 5 },
+      { label: 'Updates and deletes are carried too', hint: 'Change data capture applies inserts, updates and deletes.', test: (_r, s) => s.style === 'cdc' },
+    ],
+  },
+  {
+    id: 'outage',
+    tab: 'Fix it',
+    level: 'Beginner',
+    title: 'Orders vanish when the warehouse system is down',
+    brief: 'Infor LN sends each shipment to a cloud service by direct API call. Last week the service was down for an hour and shipments disappeared. Make sure nothing is lost next time.',
+    start: { ...DEFAULT_FLOW, from: 'infor', to: 'gcp', style: 'api', outage: true, network: 'private', auth: 'federated' },
+    editable: ['style', 'buffer', 'retries', 'deadLetter', 'idempotent'],
+    checks: [
+      { label: 'No records lost in the outage', hint: 'Put something between the systems that holds messages while the target is down.', test: (r) => r.facts.lossless },
+      { label: 'No duplicates when they are delivered', hint: 'What makes a repeated message harmless?', test: (r) => r.facts.noDuplicates },
+      { label: 'Messages that can never succeed are parked', hint: 'Bad messages need somewhere to go.', test: (_r, s) => s.deadLetter },
+    ],
+  },
+  {
+    id: 'keys',
+    tab: 'Fix it',
+    level: 'Beginner',
+    title: 'A key in the pipeline',
+    brief: 'An AWS job uploads files into Google Cloud using a service account key stored as a pipeline secret. Security wants the key gone.',
+    start: { ...DEFAULT_FLOW, from: 'aws', to: 'gcp', style: 'batch', auth: 'keys', network: 'internet', schedule: 'hourly' },
+    editable: ['auth'],
+    checks: [{ label: 'No long-lived keys', hint: 'Google Cloud can trust AWS as an identity provider.', test: (_r, s) => s.auth === 'federated' }],
+  },
+  {
+    id: 'erp-network',
+    tab: 'Fix it',
+    level: 'Intermediate',
+    title: 'ERP data on the open internet',
+    brief: 'SAP replicates financial postings to Azure over the internet, with keys. Audit flagged both. Fix the flow without changing how it replicates.',
+    start: { ...DEFAULT_FLOW, from: 'sap', to: 'azure', style: 'cdc', auth: 'keys', network: 'internet' },
+    editable: ['auth', 'network'],
+    checks: [{ label: 'Secured: federated identity and a private network', hint: 'Two settings: who it runs as, and which network it uses.', test: (r) => r.facts.secure }],
+  },
+  {
+    id: 'rate-limits',
+    tab: 'Stories',
+    level: 'Intermediate',
+    title: 'A million calls a day',
+    brief: 'A partner portal on AWS calls SAP’s API once for every price change, about a million a day, and SAP’s team complains about the load. Keep the data within a minute but stop the call storm.',
+    start: { ...DEFAULT_FLOW, from: 'aws', to: 'sap', style: 'api', volume: 1_000_000, network: 'private', auth: 'federated' },
+    editable: ['style', 'buffer'],
+    checks: [
+      { label: 'No call-per-record warning', hint: 'Add a queue that sends at a steady rate, or publish events.', test: (r) => !r.findings.some((f) => f.title === 'Call-per-record at high volume') },
+      { label: 'Data within about a minute', hint: 'A nightly batch is too slow here.', test: (r) => r.facts.freshMinutes <= 1 },
+      { label: 'Do not replicate into SAP', hint: 'Writes into an ERP go through its APIs.', test: (_r, s) => s.style !== 'cdc' },
+    ],
+  },
+  {
+    id: 'full-design',
+    tab: 'Stories',
+    level: 'Advanced',
+    title: 'A flow you would sign off',
+    brief: 'Design an Infor LN to Azure flow for 50 million records a day that loses nothing during an hour-long outage, never duplicates, parks bad messages, and passes security review.',
+    start: { ...DEFAULT_FLOW, from: 'infor', to: 'azure', style: 'api', volume: 50_000_000, outage: true },
+    editable: ['style', 'buffer', 'deadLetter', 'idempotent', 'retries', 'auth', 'network', 'schedule'],
+    checks: [
+      { label: 'Nothing lost', hint: 'Buffer between the systems.', test: (r) => r.facts.lossless },
+      { label: 'No duplicates', hint: 'Idempotent receiver.', test: (r) => r.facts.noDuplicates },
+      { label: 'Bad messages parked', hint: 'Dead-letter queue.', test: (_r, s) => s.deadLetter },
+      { label: 'Secure', hint: 'Federated identity and a private network.', test: (r) => r.facts.secure },
+      { label: 'No warnings left', hint: 'Read the findings.', test: (r) => !r.findings.some((f) => f.level !== 'good') },
+    ],
+  },
+]
+

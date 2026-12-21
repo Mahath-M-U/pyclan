@@ -5121,3 +5121,59 @@ body.is-resizing {
 .tc-review-title {
   margin: 8px 0 0;
 }
+
+/* Integration */
+.int-pickers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px 16px;
+  margin: 16px 0;
+}
+
+.int-picker {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.int-picker legend {
+  margin-bottom: 6px;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.int-direction {
+  margin: 0 0 8px;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.int-cost {
+  font-size: 14px;
+}
+
+.int-partners {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.int-partners .text-button[aria-pressed='true'] {
+  font-weight: 600;
+}
+
+.int-practices,
+.int-steps {
+  display: grid;
+  gap: 8px;
+  line-height: 1.55;
+}
+
+.int-facts {
+  margin-bottom: 8px;
+}
