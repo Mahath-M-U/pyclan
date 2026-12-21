@@ -20,6 +20,7 @@ export const GO_KEYS: { key: string; route: Route; label: string }[] = [
   { key: 'b', route: 'blueprints', label: 'Blueprints' },
   { key: 'y', route: 'agentic', label: 'Agentic AI' },
   { key: 'e', route: 'agents', label: 'Agents' },
+  { key: 'r', route: 'glossary', label: 'Glossary' },
   { key: 's', route: 'sap', label: 'SAP' },
   { key: 'l', route: 'infor', label: 'Infor LN' },
 ]

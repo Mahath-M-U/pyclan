@@ -26,6 +26,7 @@ const GitPage = lazy(() => import('./git/GitPage').then((m) => ({ default: m.Git
 const AuthPage = lazy(() => import('./auth/AuthPage').then((m) => ({ default: m.AuthPage })))
 const SapPage = lazy(() => import('./sap/SapPage').then((m) => ({ default: m.SapPage })))
 const IntegrationPage = lazy(() => import('./integration/IntegrationPage').then((m) => ({ default: m.IntegrationPage })))
+const GlossaryPage = lazy(() => import('./glossary/GlossaryPage').then((m) => ({ default: m.GlossaryPage })))
 const AgentsPage = lazy(() => import('./agents/AgentsPage').then((m) => ({ default: m.AgentsPage })))
 const AgenticPage = lazy(() => import('./agentic/AgenticPage').then((m) => ({ default: m.AgenticPage })))
 const BlueprintsPage = lazy(() => import('./blueprints/BlueprintsPage').then((m) => ({ default: m.BlueprintsPage })))
@@ -51,6 +52,7 @@ const TITLES: Record<Route, string> = {
   blueprints: 'Blueprints',
   agentic: 'Agentic AI',
   agents: 'Agents',
+  glossary: 'Glossary',
   privacy: 'Privacy policy',
   cookies: 'Cookies and storage',
   terms: 'Terms of use',
@@ -65,6 +67,7 @@ function searchPlaceholder(route: Route): string | null {
   if (route === 'skills') return 'Search skills'
   if (route === 'agentic') return 'Search agentic AI topics'
   if (route === 'agents') return 'Search agents'
+  if (route === 'glossary') return 'Search the glossary'
   if (route === 'courses' || route === 'saved') return 'Search courses, topics or code'
   return null
 }
@@ -203,6 +206,12 @@ function App() {
     page = (
       <Suspense fallback={<p className="gcp-loading">Loading Agents…</p>}>
         <AgentsPage key="agents" query={query} />
+      </Suspense>
+    )
+  else if (route === 'glossary')
+    page = (
+      <Suspense fallback={<p className="gcp-loading">Loading the glossary…</p>}>
+        <GlossaryPage key="glossary" query={query} />
       </Suspense>
     )
   else if (route === 'infor')
