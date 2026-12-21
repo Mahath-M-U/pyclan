@@ -60,6 +60,6 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     id: 'enterprise',
     label: 'Enterprise systems',
-    items: [{ route: 'sap', label: 'SAP', icon: Building2, badge: 'Soon' }],
+    items: [{ route: 'sap', label: 'SAP', icon: Building2 }],
   },
 ]

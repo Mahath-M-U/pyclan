@@ -3905,3 +3905,140 @@
     animation: none;
   }
 }
+
+/* ---------------------------------------------------------------- SAP explorer */
+
+.sap-learn {
+  display: grid;
+  gap: 32px;
+}
+
+.sap-ideas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.sap-ideas .gcp-pattern p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.sap-h3 {
+  margin: 20px 0 4px;
+  font-size: 16px;
+}
+
+.sap-list {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding-left: 20px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.sap-sim {
+  display: grid;
+  grid-template-columns: minmax(240px, 320px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.sap-sim .sim-results {
+  margin-top: 0;
+}
+
+.sap-sim-controls {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.sap-form {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.sap-form select:disabled {
+  opacity: 0.7;
+}
+
+.sap-fixed {
+  color: var(--ink-soft);
+  font-style: italic;
+}
+
+.sap-flow {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding-left: 22px;
+  font-size: 14px;
+}
+
+.sap-num {
+  margin-left: 6px;
+  font-family: var(--mono);
+  font-size: 13px;
+}
+
+.sap-note {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.sap-journal .sap-entry-start th,
+.sap-journal .sap-entry-start td {
+  border-top: 2px solid var(--line-strong);
+}
+
+.sap-question {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+  padding: 0;
+  border: 0;
+}
+
+.sap-question legend {
+  margin-bottom: 8px;
+  font-weight: 650;
+}
+
+.sap-option {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.sap-option:has(input:checked) {
+  border-color: var(--accent, var(--line-strong));
+}
+
+.sap-option input {
+  margin-top: 3px;
+}
+
+.sim-step.is-skipped .sim-step-icon,
+.sim-step.is-info .sim-step-icon {
+  color: var(--ink-soft);
+}
+
+@media (max-width: 860px) {
+  .sap-sim {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

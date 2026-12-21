@@ -1,7 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import './App.css'
 import { CheatSheet } from './components/CheatSheet'
-import { ComingSoon } from './components/ComingSoon'
 import { IdiomsPage } from './components/IdiomsPage'
 import { LessonPage } from './components/LessonPage'
 import { CoursesView } from './components/CoursesView'
@@ -19,6 +18,7 @@ const SAVED_KEY = 'pyclan:saved'
 // The explorer is the heaviest page, so it loads only when someone opens it.
 const GcpPage = lazy(() => import('./platforms/gcp/Page').then((m) => ({ default: m.GcpPage })))
 const AwsPage = lazy(() => import('./platforms/aws/Page').then((m) => ({ default: m.AwsPage })))
+const SapPage = lazy(() => import('./sap/SapPage').then((m) => ({ default: m.SapPage })))
 const AzurePage = lazy(() => import('./platforms/azure/Page').then((m) => ({ default: m.AzurePage })))
 
 const TITLES: Record<Route, string> = {
@@ -30,7 +30,7 @@ const TITLES: Record<Route, string> = {
   gcp: 'Google Cloud explorer',
   aws: 'AWS explorer',
   azure: 'Azure explorer',
-  sap: 'SAP',
+  sap: 'SAP explorer',
   privacy: 'Privacy policy',
   cookies: 'Cookies and storage',
   terms: 'Terms of use',
@@ -132,7 +132,12 @@ function App() {
         <AzurePage key="azure" />
       </Suspense>
     )
-  else if (route === 'sap') page = <ComingSoon area={route} />
+  else if (route === 'sap')
+    page = (
+      <Suspense fallback={<p className="gcp-loading">Loading the SAP explorer…</p>}>
+        <SapPage key="sap" />
+      </Suspense>
+    )
   else page = <LegalPage id={route} />
 
   return (
