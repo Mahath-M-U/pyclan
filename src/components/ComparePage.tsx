@@ -6,6 +6,7 @@ import { CATALOG as AZURE } from '../platforms/azure/catalog'
 import { CATALOG as GCP, CATEGORY_ORDER } from '../platforms/gcp/catalog'
 import { USER_REPORTS } from '../data/userReports'
 import { AiNotice } from './AiNotice'
+import { CountChip, ItemLayout } from '../layout/ItemLayout'
 
 /**
  * Compare cloud services: the same job across Google Cloud, AWS and Azure,
@@ -169,10 +170,9 @@ export function ComparePage() {
       <header className="page-head">
         <div>
           <p className="eyebrow">Compare</p>
-          <h1 id="compare-title">Compare cloud services</h1>
-          <p className="page-lede">
-            Put the same job side by side on Google Cloud, AWS and Azure, or compare services within one platform: what each is for, how it is billed, what to avoid and what to watch out for.
-          </p>
+          <h1 id="compare-title">
+            Compare cloud services <CountChip count={KINDS.length} noun="jobs" />
+          </h1>
         </div>
       </header>
 
@@ -192,26 +192,20 @@ export function ComparePage() {
 
       {mode === 'across' ? (
         <>
-          <label className="sim-field cmp-picker">
-            <span>Job to compare</span>
-            <select value={kind} onChange={(e) => setKind(e.target.value as Kind)}>
-              {byCategory.map((g) => (
-                <optgroup key={g.cat} label={g.cat}>
-                  {g.kinds.map((k) => (
-                    <option key={k} value={k}>
-                      {JOB[k]}: {PLATFORMS.map((p) => p.catalog[k].name).join(', ')}
-                    </option>
-                  ))}
-                </optgroup>
+          <ItemLayout
+            listLabel="Jobs"
+            groups={byCategory.map((g) => ({ id: g.cat, label: g.cat, items: g.kinds.map((k) => ({ id: k, label: JOB[k] })) }))}
+            selected={kind}
+            onSelect={(k) => setKind(k as Kind)}
+          >
+            <h2 className="gcp-h2 cmp-job-title">{JOB[kind]}</h2>
+            <div className="cmp-grid">
+              {PLATFORMS.map((p) => (
+                <Column key={p.id} info={p.catalog[kind]} heading={p.name} href={`#/${p.id}/learn`} />
               ))}
-            </select>
-          </label>
-          <div className="cmp-grid">
-            {PLATFORMS.map((p) => (
-              <Column key={p.id} info={p.catalog[kind]} heading={p.name} href={`#/${p.id}/learn`} />
-            ))}
-          </div>
-          <Reports keys={PLATFORMS.map((p) => `${p.id}:${kind}`)} />
+            </div>
+            <Reports keys={PLATFORMS.map((p) => `${p.id}:${kind}`)} />
+          </ItemLayout>
 
           <section aria-labelledby="cmp-map-title">
             <h2 id="cmp-map-title" className="gcp-h2">
