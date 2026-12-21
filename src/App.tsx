@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
+import type { CSSProperties } from 'react'
 import './App.css'
 import { CheatSheet } from './components/CheatSheet'
 import { IdiomsPage } from './components/IdiomsPage'
@@ -6,6 +7,7 @@ import { LessonPage } from './components/LessonPage'
 import { CoursesView } from './components/CoursesView'
 import { LegalPage } from './components/LegalPage'
 import { SideNav } from './components/SideNav'
+import { ResizeHandle } from './layout/ResizeHandle'
 import { SiteFooter } from './components/SiteFooter'
 import { SiteHeader } from './components/SiteHeader'
 import { SkillsPage } from './components/SkillsPage'
@@ -75,6 +77,7 @@ function App() {
   const route = useHashRoute()
   const { theme, toggle } = useTheme()
   const [query, setQuery] = useState('')
+  const [navWidth, setNavWidth] = useState(240)
   const [saved, setSaved] = useState<Set<string>>(readSaved)
 
   useEffect(() => {
@@ -184,8 +187,9 @@ function App() {
         onToggleTheme={toggle}
       />
 
-      <div className="shell">
+      <div className="shell" style={{ '--sidenav-w': `${navWidth}px` } as CSSProperties}>
         <SideNav route={route} />
+        <ResizeHandle value={navWidth} onChange={setNavWidth} min={180} max={400} initial={240} label="sidebar" />
         <main className="main" id="main" tabIndex={-1}>
           {page}
         </main>

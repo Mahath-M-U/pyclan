@@ -1,5 +1,6 @@
-import { useEffect, useRef } from 'react'
-import type { ReactNode } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
+import { ResizeHandle } from './ResizeHandle'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import type { LayoutGroup } from './items'
 
@@ -26,6 +27,7 @@ export function ItemLayout({ listLabel, groups, selected, onSelect, children, wi
   const prev = index > 0 ? flat[index - 1] : undefined
   const next = index >= 0 && index < flat.length - 1 ? flat[index + 1] : undefined
   const mainRef = useRef<HTMLDivElement>(null)
+  const [listWidth, setListWidth] = useState(250)
   const first = useRef(true)
 
   // A new item starts at its top, but the first render keeps the page scroll.
@@ -41,7 +43,7 @@ export function ItemLayout({ listLabel, groups, selected, onSelect, children, wi
   const grouped = shown.length > 1
 
   return (
-    <div className={wide ? 'il il-wide' : 'il'}>
+    <div className={wide ? 'il il-wide' : 'il'} style={{ '--il-w': `${listWidth}px` } as CSSProperties}>
       <nav className="il-list" aria-label={listLabel}>
         <label className="il-select">
           <span className="il-select-label">
@@ -103,6 +105,8 @@ export function ItemLayout({ listLabel, groups, selected, onSelect, children, wi
         </div>
       </nav>
 
+      <ResizeHandle value={listWidth} onChange={setListWidth} min={180} max={480} initial={250} label={`${listListLabel(listLabel)} list`} />
+
       <div className="il-main" ref={mainRef}>
         {children}
         {(prev || next) && (
@@ -133,6 +137,8 @@ export function ItemLayout({ listLabel, groups, selected, onSelect, children, wi
     </div>
   )
 }
+
+const listListLabel = (l: string) => l.toLowerCase()
 
 /** The page title with a count chip in place of a descriptive line. */
 export function CountChip({ count, noun }: { count: number; noun: string }) {
