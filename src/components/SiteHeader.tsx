@@ -53,9 +53,12 @@ export function SiteHeader({
         <span className="brand-word">PyClan</span>
       </a>
 
-      <nav className="masthead-nav" aria-label="Courses">
+      <nav className="masthead-nav" aria-label="Main">
         <a className="masthead-link" href="#/courses" aria-current={route === 'courses' ? 'page' : undefined}>
           Courses
+        </a>
+        <a className="masthead-link" href="#/compare" aria-current={route === 'compare' ? 'page' : undefined}>
+          Compare
         </a>
         {FEATURES.savedCourses && (
           <a className="masthead-link" href="#/saved" aria-current={route === 'saved' ? 'page' : undefined}>

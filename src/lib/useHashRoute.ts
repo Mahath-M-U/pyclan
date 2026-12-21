@@ -7,6 +7,7 @@ export type Route =
   | 'courses'
   | 'lesson'
   | 'saved'
+  | 'compare'
   | 'gcp'
   | 'aws'
   | 'azure'
@@ -18,7 +19,7 @@ export type Route =
   | 'trademarks'
   | 'accessibility'
 
-const ROUTES: Route[] = ['cheatsheet', 'idioms', 'courses', 'lesson', 'saved', 'gcp', 'aws', 'azure', 'sap', 'privacy', 'cookies', 'terms', 'copyright', 'trademarks', 'accessibility']
+const ROUTES: Route[] = ['cheatsheet', 'idioms', 'courses', 'lesson', 'saved', 'compare', 'gcp', 'aws', 'azure', 'sap', 'privacy', 'cookies', 'terms', 'copyright', 'trademarks', 'accessibility']
 const DEFAULT_ROUTE: Route = 'cheatsheet'
 
 /**
