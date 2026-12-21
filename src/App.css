@@ -2382,6 +2382,12 @@
   padding: 4px 12px;
   font-size: 0.9rem;
 }
+.sim-snap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9rem;
+}
 .sim-layers-panel {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));

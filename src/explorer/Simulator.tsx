@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { DragEvent, KeyboardEvent, PointerEvent } from 'react'
+import type { DragEvent, KeyboardEvent, PointerEvent, ReactNode } from 'react'
 import { formatMs, outageZones, runSimulation, storageClassOf, zoneOf } from './engine'
 import type { Continent, RunResult, Step } from './engine'
 import { KindIcon } from './KindIcon'
@@ -27,6 +27,9 @@ const PLATFORM_NAMES: Record<PlatformKey, { label: string; catalog: typeof GCP_C
   aws: { label: 'AWS', catalog: AWS_CATALOG },
   azure: { label: 'Azure', catalog: AZURE_CATALOG },
 }
+
+/** Grid spacing for snapping; matches the canvas dots. */
+const GRID = 20
 
 const W = 156
 const H = 62
@@ -118,6 +121,11 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
   const [hiddenCats, setHiddenCats] = useState<Set<Category>>(new Set())
   const [hiddenOn, setHiddenOn] = useState<Set<PlatformKey>>(new Set())
   const [layersOpen, setLayersOpen] = useState(false)
+  const [snap, setSnap] = useState(true)
+  // Undo and redo. Any new graph pushes the one before it, including a reset
+  // or a new scenario chosen outside; a drag counts as one step.
+  const [hist, setHist] = useState<{ past: Graph[]; future: Graph[]; seen: Graph }>({ past: [], future: [], seen: graph })
+  if (hist.seen !== graph) setHist((h) => ({ past: [...h.past, h.seen].slice(-100), future: [], seen: graph }))
   const drag = useRef<{ id: string; dx: number; dy: number; moved: boolean } | null>(null)
 
   const home = p.id as PlatformKey
@@ -152,6 +160,30 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
     setResult(null)
   }
 
+  /** Change the graph without adding an undo step (the rest of a drag). */
+  const quietly = (next: Graph) => {
+    setHist((h) => ({ ...h, seen: next }))
+    onChange(next)
+  }
+
+  const undo = () => {
+    const prev = hist.past.at(-1)
+    if (!prev) return
+    setHist({ past: hist.past.slice(0, -1), future: [graph, ...hist.future], seen: prev })
+    onChange(prev)
+    setResult(null)
+  }
+
+  const redo = () => {
+    const next = hist.future[0]
+    if (!next) return
+    setHist({ past: [...hist.past, graph], future: hist.future.slice(1), seen: next })
+    onChange(next)
+    setResult(null)
+  }
+
+  const snapped = (v: number) => (snap ? Math.round(v / GRID) * GRID : v)
+
   const updateNode = (id: string, config: Partial<NodeConfig>) => {
     change({
       ...graph,
@@ -164,7 +196,7 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
     const count = graph.nodes.length
     const px = x ?? 40 + ((count * 190) % 760)
     const py = y ?? 40 + Math.floor((count * 190) / 760) * 110
-    change({ ...graph, nodes: [...graph.nodes, makeNode(id, kind, Math.max(0, px), Math.max(0, py))] })
+    change({ ...graph, nodes: [...graph.nodes, makeNode(id, kind, Math.max(0, snapped(px)), Math.max(0, snapped(py)))] })
     setSelectedId(id)
   }
 
@@ -218,12 +250,18 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
     const canvas = canvasRef.current
     if (!d || !canvas) return
     const box = canvas.getBoundingClientRect()
-    const x = Math.max(0, Math.round(e.clientX - box.left + canvas.scrollLeft - d.dx))
-    const y = Math.max(0, Math.round(e.clientY - box.top + canvas.scrollTop - d.dy))
+    const rawX = Math.round(e.clientX - box.left + canvas.scrollLeft - d.dx)
+    const rawY = Math.round(e.clientY - box.top + canvas.scrollTop - d.dy)
     const n = byId.get(d.id)
-    if (!n || (Math.abs(n.x - x) < 3 && Math.abs(n.y - y) < 3 && !d.moved)) return
+    if (!n || (!d.moved && Math.abs(n.x - rawX) < 3 && Math.abs(n.y - rawY) < 3)) return
+    const x = Math.max(0, snapped(rawX))
+    const y = Math.max(0, snapped(rawY))
+    if (n.x === x && n.y === y) return
+    const next = { ...graph, nodes: graph.nodes.map((m) => (m.id === d.id ? { ...m, x, y } : m)) }
+    // The first move of a drag is one undo step; the rest join it.
+    if (d.moved) quietly(next)
+    else onChange(next)
     d.moved = true
-    onChange({ ...graph, nodes: graph.nodes.map((m) => (m.id === d.id ? { ...m, x, y } : m)) })
   }
 
   const onNodePointerUp = (n: SimNode) => {
@@ -240,7 +278,7 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
   }
 
   const onNodeKeyDown = (e: KeyboardEvent<HTMLDivElement>, n: SimNode) => {
-    const step = e.shiftKey ? 40 : 10
+    const step = snap ? (e.shiftKey ? GRID * 2 : GRID) : e.shiftKey ? 40 : 10
     const moves: Record<string, [number, number]> = {
       ArrowLeft: [-step, 0],
       ArrowRight: [step, 0],
@@ -250,7 +288,7 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
     if (moves[e.key]) {
       e.preventDefault()
       const [dx, dy] = moves[e.key]
-      onChange({ ...graph, nodes: graph.nodes.map((m) => (m.id === n.id ? { ...m, x: Math.max(0, m.x + dx), y: Math.max(0, m.y + dy) } : m)) })
+      onChange({ ...graph, nodes: graph.nodes.map((m) => (m.id === n.id ? { ...m, x: Math.max(0, snapped(m.x + dx)), y: Math.max(0, snapped(m.y + dy)) } : m)) })
     } else if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault()
       onNodePointerUp(n)
@@ -348,6 +386,20 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
             onCats={setHiddenCats}
             onOn={setHiddenOn}
             hiddenCount={hiddenCount}
+            tools={
+              <>
+                <button type="button" className="button button-outline sim-tool" onClick={undo} disabled={!hist.past.length}>
+                  Undo
+                </button>
+                <button type="button" className="button button-outline sim-tool" onClick={redo} disabled={!hist.future.length}>
+                  Redo
+                </button>
+                <label className="sim-snap">
+                  <input type="checkbox" checked={snap} onChange={(e) => setSnap(e.target.checked)} />
+                  Snap to grid
+                </label>
+              </>
+            }
           />
           <div
             ref={canvasRef}
@@ -742,6 +794,8 @@ interface LayersProps {
   onCats: (s: Set<Category>) => void
   onOn: (s: Set<PlatformKey>) => void
   hiddenCount: number
+  /** Other canvas tools shown in the same bar. */
+  tools?: ReactNode
 }
 
 /**
@@ -749,7 +803,7 @@ interface LayersProps {
  * platform each is planned on and by the kind of service. Hiding only
  * changes the view; runs and costs still use the whole design.
  */
-function Layers({ open, onToggle, graph, home, categoryOf, categoryOrder, hiddenCats, hiddenOn, onCats, onOn, hiddenCount }: LayersProps) {
+function Layers({ open, onToggle, graph, home, categoryOf, categoryOrder, hiddenCats, hiddenOn, onCats, onOn, hiddenCount, tools }: LayersProps) {
   const count = <T,>(key: (n: SimNode) => T, v: T) => graph.nodes.filter((n) => key(n) === v).length
   const onOf = (n: SimNode) => n.config.on ?? home
   const platforms = (Object.keys(PLATFORM_NAMES) as PlatformKey[]).filter((k) => k === home || count(onOf, k) > 0)
@@ -762,7 +816,8 @@ function Layers({ open, onToggle, graph, home, categoryOf, categoryOrder, hidden
   }
   return (
     <div className="sim-layers">
-      <div className="sim-toolbar">
+      <div className="sim-toolbar" role="toolbar" aria-label="Canvas tools">
+        {tools}
         <button type="button" className="button button-outline sim-tool" aria-expanded={open} aria-controls="sim-layers-panel" onClick={onToggle}>
           Layers{hiddenCount > 0 ? ` · ${hiddenCount} hidden` : ''}
         </button>
