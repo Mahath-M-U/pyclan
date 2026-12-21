@@ -1,4 +1,4 @@
-import { BookOpen, Brain, CircleCheck, Compass, Dumbbell, FlaskConical, Footprints, Layers, MessagesSquare, Target, TriangleAlert } from 'lucide-react'
+import { BookOpen, Brain, Cpu, SlidersHorizontal, CircleCheck, Compass, Dumbbell, FlaskConical, Footprints, Layers, MessagesSquare, Target, TriangleAlert } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
 const ICONS: Record<string, LucideIcon> = {
@@ -13,6 +13,9 @@ const ICONS: Record<string, LucideIcon> = {
   mistakes: TriangleAlert,
   practice: Dumbbell,
   check: CircleCheck,
+  models: Cpu,
+  chooser: SlidersHorizontal,
+  scenarios: MessagesSquare,
 }
 
 /** The icon beside a section tab, by the tab's id; nothing for an unknown id. */
