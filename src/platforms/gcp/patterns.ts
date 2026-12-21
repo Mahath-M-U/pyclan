@@ -1,30 +1,12 @@
-import { CATALOG } from './catalog'
-import type { Binding, Graph, Kind, NodeConfig, PrincipalId, RoleId, SimEdge, SimNode } from './types'
+import { grant } from '../../explorer/platform'
+import type { Pattern } from '../../explorer/platform'
+import type { Graph, SimEdge } from '../../explorer/types'
+import { makeNode } from './catalog'
 
 /**
  * Starting architectures. Each one is a small, documented pattern that the
  * simulator can run straight away; the user can then change it.
  */
-
-export interface Pattern {
-  id: string
-  title: string
-  agentic: boolean
-  summary: string
-  /** What to try once it runs. */
-  tryThis: string
-  /** Practices that hold beyond this example, each backed by Google's docs. */
-  bestPractices: string[]
-  graph: Graph
-}
-
-export function makeNode(id: string, kind: Kind, x: number, y: number, config: NodeConfig = {}): SimNode {
-  return { id, kind, x, y, config: { ...structuredClone(CATALOG[kind].defaultConfig), ...config } }
-}
-
-export function grant(principal: PrincipalId, ...roles: RoleId[]): Binding[] {
-  return roles.map((role) => ({ principal, role }))
-}
 
 function edges(...pairs: [string, string][]): SimEdge[] {
   return pairs.map(([from, to]) => ({ id: `${from}->${to}`, from, to }))

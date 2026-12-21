@@ -17,7 +17,8 @@ import type { Route } from './lib/useHashRoute'
 const SAVED_KEY = 'pyclan:saved'
 
 // The explorer is the heaviest page, so it loads only when someone opens it.
-const GcpExplorer = lazy(() => import('./gcp/GcpExplorer').then((m) => ({ default: m.GcpExplorer })))
+const GcpPage = lazy(() => import('./platforms/gcp/Page').then((m) => ({ default: m.GcpPage })))
+const AwsPage = lazy(() => import('./platforms/aws/Page').then((m) => ({ default: m.AwsPage })))
 
 const TITLES: Record<Route, string> = {
   cheatsheet: 'Python cheat sheet',
@@ -26,6 +27,7 @@ const TITLES: Record<Route, string> = {
   lesson: 'Course',
   saved: 'Saved courses',
   gcp: 'Google Cloud explorer',
+  aws: 'AWS explorer',
   sap: 'SAP',
   privacy: 'Privacy policy',
   cookies: 'Cookies and storage',
@@ -113,7 +115,13 @@ function App() {
   else if (route === 'gcp')
     page = (
       <Suspense fallback={<p className="gcp-loading">Loading the Google Cloud explorer…</p>}>
-        <GcpExplorer />
+        <GcpPage key="gcp" />
+      </Suspense>
+    )
+  else if (route === 'aws')
+    page = (
+      <Suspense fallback={<p className="gcp-loading">Loading the AWS explorer…</p>}>
+        <AwsPage key="aws" />
       </Suspense>
     )
   else if (route === 'sap') page = <ComingSoon area={route} />

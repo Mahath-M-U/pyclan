@@ -1,7 +1,7 @@
 # PyClan
 
 A free, open-source place to learn Python, with a Python cheat sheet, an
-Idiomatic Python guide, short courses and a Google Cloud explorer. There is
+Idiomatic Python guide, short courses and cloud explorers for Google Cloud and AWS. There is
 no account, no tracking and no backend.
 
 Most of the content was generated with AI and may contain mistakes. Check the
@@ -25,5 +25,5 @@ runs the linter.
   [CC0 1.0 Universal](LICENSE-CONTENT). You can reuse them for any purpose
   without asking or giving credit.
 - **Not covered by either licence:** the PyClan name and crest, the Python
-  logo (Python Software Foundation), other product names such as Google Cloud
-  and SAP, and third-party fonts and libraries, which keep their own licences.
+  logo (Python Software Foundation), other product names such as Google Cloud,
+  AWS and SAP, and third-party fonts and libraries, which keep their own licences.

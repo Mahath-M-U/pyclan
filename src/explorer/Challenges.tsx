@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { CHALLENGES } from './challenges'
-import type { Challenge, CheckContext } from './challenges'
 import { runSimulation } from './engine'
 import type { RunResult } from './engine'
+import { usePlatform } from './platform'
+import type { Challenge, CheckContext, Platform } from './platform'
 import { groupRank } from './scenarios'
 import { Simulator } from './Simulator'
 import type { Graph } from './types'
@@ -12,7 +12,7 @@ interface CheckResult {
   error?: string
 }
 
-function evaluate(ch: Challenge, graph: Graph): CheckResult {
+function evaluate(p: Platform, ch: Challenge, graph: Graph): CheckResult {
   const runs: Record<string, RunResult> = {}
   for (const r of ch.runs) {
     const kind = r.start ?? 'client'
@@ -20,10 +20,10 @@ function evaluate(ch: Challenge, graph: Graph): CheckResult {
     if (!start) {
       return {
         passed: ch.checks.map(() => false),
-        error: kind === 'client' ? 'Add a Users component so the check can send a request.' : 'Add a Cloud Storage bucket so the check can upload a file.',
+        error: kind === 'client' ? 'Add a Users component so the check can send a request.' : `Add a ${p.catalog.storage.name} bucket so the check can upload a file.`,
       }
     }
-    runs[r.key] = runSimulation(graph, {
+    runs[r.key] = runSimulation(p, graph, {
       startId: start.id,
       runAs: r.runAs,
       userContinent: r.userContinent,
@@ -43,7 +43,9 @@ function evaluate(ch: Challenge, graph: Graph): CheckResult {
   }
 }
 
-export function GcpChallenges() {
+export function Challenges() {
+  const p = usePlatform()
+  const CHALLENGES = p.challenges
   const [activeId, setActiveId] = useState(CHALLENGES[0].id)
   const [graphs, setGraphs] = useState<Record<string, Graph>>({})
   const [results, setResults] = useState<Record<string, CheckResult>>({})
@@ -63,7 +65,7 @@ export function GcpChallenges() {
   }
 
   const check = () => {
-    const res = evaluate(ch, graph)
+    const res = evaluate(p, ch, graph)
     setResults((all) => ({ ...all, [ch.id]: res }))
     if (!res.error && res.passed.every(Boolean)) setSolved((s) => new Set(s).add(ch.id))
   }
@@ -81,7 +83,7 @@ export function GcpChallenges() {
     })
   }
 
-  const groups = [...new Set(CHALLENGES.map((c) => c.group ?? ''))].sort((a, b) => groupRank(a) - groupRank(b))
+  const groups = [...new Set(CHALLENGES.map((c) => c.group ?? ''))].sort((a, b) => groupRank(p, a) - groupRank(p, b))
 
   return (
     <div className="gcp-challenges">
@@ -89,11 +91,7 @@ export function GcpChallenges() {
         <p className="gcp-ch-progress">
           {solved.size} of {CHALLENGES.length} solved
         </p>
-        <p className="gcp-ch-intro">
-          Cross-integrations first, then every component’s common tasks. Useful practice for topics in Google Cloud’s
-          Professional Cloud Architect and Professional Machine Learning Engineer certifications, and for agentic
-          architecture; not official exam material.
-        </p>
+        <p className="gcp-ch-intro">{p.ui.challengeIntro}</p>
         {groups.map((group) => {
           const items = CHALLENGES.filter((c) => c.group === group)
           const done = items.filter((c) => solved.has(c.id)).length

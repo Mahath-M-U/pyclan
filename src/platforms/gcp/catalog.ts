@@ -1,4 +1,6 @@
-import type { Category, DocLink, Kind, NodeConfig, PrincipalId, RoleId } from './types'
+import { nodeMaker } from '../../explorer/platform'
+import type { ComponentInfo, Principal, Region, RoleInfo, StorageClassInfo } from '../../explorer/platform'
+import type { Category, DocLink, Kind } from '../../explorer/types'
 
 /**
  * Google Cloud component library.
@@ -13,31 +15,7 @@ import type { Category, DocLink, Kind, NodeConfig, PrincipalId, RoleId } from '.
 
 const D = 'https://docs.cloud.google.com'
 
-export interface ComponentInfo {
-  kind: Kind
-  name: string
-  /**
-   * Two or three letters shown on the canvas tile. Keep these as text:
-   * don't add Google Cloud product icons without checking Google's brand
-   * guidelines first, and never use the SAP logo anywhere on the site.
-   */
-  glyph: string
-  category: Category
-  summary: string
-  bestFor: string[]
-  avoidWhen: string[]
-  keyChoices: { name: string; detail: string }[]
-  gotchas: string[]
-  /** Where it runs: affects what a zone outage does to it. */
-  scope: string
-  pricingModel: string
-  docs: DocLink[]
-  defaultConfig: NodeConfig
-  /** Lower runs earlier when a service calls several others in a row. */
-  callOrder: number
-}
-
-export const REGIONS: { id: string; label: string; continent: 'Americas' | 'Europe' | 'Asia' }[] = [
+export const REGIONS: Region[] = [
   { id: 'us-central1', label: 'us-central1 (Iowa)', continent: 'Americas' },
   { id: 'europe-west1', label: 'europe-west1 (Belgium)', continent: 'Europe' },
   { id: 'asia-south1', label: 'asia-south1 (Mumbai)', continent: 'Asia' },
@@ -46,7 +24,7 @@ export const REGIONS: { id: string; label: string; continent: 'Americas' | 'Euro
 
 export const ZONE_SUFFIXES = ['a', 'b', 'c'] as const
 
-export const PRINCIPALS: { id: PrincipalId; label: string; email: string; kind: 'user' | 'serviceAccount' }[] = [
+export const PRINCIPALS: Principal[] = [
   { id: 'user:asha', label: 'Asha (study user)', email: 'asha@pyclan.example', kind: 'user' },
   { id: 'user:ben', label: 'Ben (study user)', email: 'ben@pyclan.example', kind: 'user' },
   { id: 'user:chen', label: 'Chen (study user)', email: 'chen@pyclan.example', kind: 'user' },
@@ -58,7 +36,7 @@ export const PRINCIPALS: { id: PrincipalId; label: string; email: string; kind: 
   },
 ]
 
-export const ROLES: { id: RoleId; title: string; grants: string }[] = [
+export const ROLES: RoleInfo[] = [
   { id: 'roles/run.invoker', title: 'Cloud Run Invoker', grants: 'Call Cloud Run services and functions' },
   { id: 'roles/storage.objectViewer', title: 'Storage Object Viewer', grants: 'Read objects in Cloud Storage' },
   { id: 'roles/storage.objectAdmin', title: 'Storage Object Admin', grants: 'Read, write and delete objects' },
@@ -558,15 +536,14 @@ export const CATEGORY_ORDER: Category[] = [
 ]
 
 /** Relative storage price at rest, Standard = 1. Rounded from us-central1 list prices (Dec 2026): $0.02, $0.01, $0.004 and $0.0012 per GiB-month; retrieval $0.01, $0.02, $0.05 per GiB. */
-export const STORAGE_CLASS_INFO: Record<
-  string,
-  { label: string; minDays: number; retrievalFee: boolean; relativeAtRest: string }
-> = {
-  STANDARD: { label: 'Standard', minDays: 0, retrievalFee: false, relativeAtRest: '1×' },
-  NEARLINE: { label: 'Nearline', minDays: 30, retrievalFee: true, relativeAtRest: '≈ 0.5×' },
-  COLDLINE: { label: 'Coldline', minDays: 90, retrievalFee: true, relativeAtRest: '≈ 0.2×' },
-  ARCHIVE: { label: 'Archive', minDays: 365, retrievalFee: true, relativeAtRest: '≈ 0.06×' },
-}
+export const STORAGE_CLASSES: StorageClassInfo[] = [
+  { id: 'STANDARD', label: 'Standard', minDays: 0, retrievalFee: false, relativeAtRest: '1×', retrievalUnits: 0 },
+  { id: 'NEARLINE', label: 'Nearline', minDays: 30, retrievalFee: true, relativeAtRest: '≈ 0.5×', retrievalUnits: 1 },
+  { id: 'COLDLINE', label: 'Coldline', minDays: 90, retrievalFee: true, relativeAtRest: '≈ 0.2×', retrievalUnits: 2 },
+  { id: 'ARCHIVE', label: 'Archive', minDays: 365, retrievalFee: true, relativeAtRest: '≈ 0.06×', retrievalUnits: 5 },
+]
 
 /** Kinds that run your code; outgoing calls use the app's service account. */
 export const COMPUTE_KINDS: Kind[] = ['run', 'functions', 'gke', 'gce', 'workflows', 'agent', 'apigw']
+
+export const makeNode = nodeMaker(CATALOG)

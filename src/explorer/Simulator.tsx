@@ -1,11 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { DragEvent, KeyboardEvent, PointerEvent } from 'react'
-import { ACTIONS } from './actions'
-import { CATALOG, CATEGORY_ORDER, DOCS, PRINCIPALS, REGIONS, ROLES, STORAGE_CLASS_INFO } from './catalog'
-import { formatMs, outageZones, runSimulation, zoneOf } from './engine'
+import { formatMs, outageZones, runSimulation, storageClassOf, zoneOf } from './engine'
 import type { Continent, RunResult, Step } from './engine'
 import { KindIcon } from './KindIcon'
-import { makeNode } from './patterns'
+import { nodeMaker, usePlatform } from './platform'
+import type { Platform, SettingKey } from './platform'
 import type { ActionId, Graph, Kind, NodeConfig, PrincipalId, RoleId, SimNode, StorageClass } from './types'
 
 type PanelTab = 'config' | 'io' | 'logs' | 'trace' | 'cost'
@@ -44,19 +43,27 @@ function newId(kind: Kind, graph: Graph): string {
   return `${kind}-${i}`
 }
 
-function nodeSubtitle(n: SimNode): string {
+/** Whether a setting applies to this kind on this platform. */
+function shows(p: Platform, kind: Kind, key: SettingKey): boolean {
+  return !(p.ui.hidden[kind] ?? []).includes(key)
+}
+
+function nodeSubtitle(p: Platform, n: SimNode): string {
   const c = n.config
   const parts: string[] = []
-  if (n.kind === 'storage') parts.push(STORAGE_CLASS_INFO[c.storageClass ?? 'STANDARD'].label)
-  if (n.kind === 'run' || n.kind === 'functions') parts.push(c.auth === 'public' ? 'public' : 'IAM', `min ${c.minInstances ?? 0}`)
+  if (n.kind === 'storage') parts.push(storageClassOf(p, c.storageClass).label)
+  if (n.kind === 'run' || n.kind === 'functions') {
+    if (shows(p, n.kind, 'auth')) parts.push(c.auth === 'public' ? 'public' : 'IAM')
+    if (shows(p, n.kind, 'minInstances')) parts.push(`min ${c.minInstances ?? 0}`)
+  }
   if (n.kind === 'sql') parts.push(c.ha ? 'HA' : 'single zone')
   if (n.kind === 'memorystore') parts.push(c.tier === 'standard' ? 'Standard' : 'Basic', c.cache === 'hit' ? 'hit' : 'miss')
   if (n.kind === 'cdn') parts.push(c.cache === 'hit' ? 'hit' : 'miss')
   if (n.kind === 'gke') parts.push(c.clusterType === 'regional' ? 'regional' : 'zonal')
-  if (n.kind === 'gemini') parts.push(c.model === 'pro' ? 'Pro' : 'Flash')
-  if (n.kind === 'pubsub') parts.push(c.retry === 'backoff' ? 'backoff' : 'retry now')
+  if (n.kind === 'gemini') parts.push(c.model === 'pro' ? p.modelLabels.proShort : p.modelLabels.flashShort)
+  if (n.kind === 'pubsub' && shows(p, 'pubsub', 'retry')) parts.push(c.retry === 'backoff' ? 'backoff' : 'retry now')
   if (n.kind === 'iam') parts.push(`${c.bindings?.length ?? 0} grants`)
-  const zone = zoneOf(n)
+  const zone = zoneOf(p, n)
   if (zone) parts.push(zone)
   else if (c.region) parts.push(c.region)
   return parts.join(' · ')
@@ -78,6 +85,9 @@ function stepIcon(status: Step['status']): string {
 }
 
 export function Simulator({ graph, onChange, title }: SimulatorProps) {
+  const p = usePlatform()
+  const { catalog: CATALOG, categoryOrder: CATEGORY_ORDER, actions: ACTIONS, principals: PRINCIPALS } = p
+  const makeNode = useMemo(() => nodeMaker(CATALOG), [CATALOG])
   const reduced = useReducedMotion()
   const canvasRef = useRef<HTMLDivElement>(null)
   const [selectedId, setSelectedId] = useState<string | null>(null)
@@ -98,7 +108,7 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
   const byId = useMemo(() => new Map(nodes.map((n) => [n.id, n])), [nodes])
   const starts = nodes.filter((n) => n.kind === 'client' || n.kind === 'storage')
   const startId = starts.some((n) => n.id === startChoice) ? startChoice : (starts[0]?.id ?? '')
-  const zones = outageZones(graph)
+  const zones = outageZones(p, graph)
   const startNode = byId.get(startId)
   const startAction: ActionId = startNode?.config.action ?? 'ask'
   const startTargets = new Set(graph.edges.filter((e) => e.from === startId).map((e) => byId.get(e.to)?.kind))
@@ -153,7 +163,7 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
 
   const run = () => {
     if (!startId) return
-    const res = runSimulation(graph, {
+    const res = runSimulation(p, graph, {
       startId,
       runAs,
       userContinent: continent,
@@ -167,8 +177,8 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
         ? 'Upload of handbook.pdf'
         : act === 'ask'
           ? `“${question.trim() || 'How long do I have to return an item?'}”`
-          : `${CATALOG[ACTIONS[act as Exclude<ActionId, 'ask'>].kind].name}: ${ACTIONS[act as Exclude<ActionId, 'ask'>].title}`
-    setRunInput(`${what} · ${PRINCIPALS.find((p) => p.id === runAs)?.label}, users in ${continent}${outage ? ` · ${outage} down` : ''}`)
+          : `${CATALOG[ACTIONS[act].kind].name}: ${ACTIONS[act].title}`
+    setRunInput(`${what} · ${PRINCIPALS.find((x) => x.id === runAs)?.label}, users in ${continent}${outage ? ` · ${outage} down` : ''}`)
     setShown(reduced ? res.steps.length : 0)
     setTab('io')
   }
@@ -352,7 +362,7 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
                     role="button"
                     tabIndex={0}
                     aria-pressed={selectedId === n.id}
-                    aria-label={`${info.name}, ${nodeSubtitle(n)}${status ? `, ${status}` : ''}`}
+                    aria-label={`${info.name}, ${nodeSubtitle(p, n)}${status ? `, ${status}` : ''}`}
                     className={[
                       'sim-node',
                       selectedId === n.id && 'is-selected',
@@ -373,7 +383,7 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
                     <KindIcon kind={n.kind} size={20} />
                     <span className="sim-node-text">
                       <span className="sim-node-name">{info.name}</span>
-                      <span className="sim-node-sub">{nodeSubtitle(n)}</span>
+                      <span className="sim-node-sub">{nodeSubtitle(p, n)}</span>
                     </span>
                     {n.config.fail && <span className="sim-fail-badge">fails</span>}
                     {n.kind !== 'iam' && (
@@ -551,7 +561,7 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
 
           {tab === 'logs' && result && (
             <div className="sim-logs" role="log">
-              <p className="sim-note">Simulated entries, shaped like Cloud Logging. Times are from the start of the request.</p>
+              <p className="sim-note">{p.ui.logsNote}</p>
               <table>
                 <thead>
                   <tr>
@@ -579,10 +589,7 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
 
           {tab === 'trace' && result && (
             <div className="sim-trace">
-              <p className="sim-note">
-                A waterfall like Cloud Trace: each bar is one call, placed by when it started and sized by how long it
-                took. Background work is striped.
-              </p>
+              <p className="sim-note">{p.ui.traceNote}</p>
               <ul>
                 {result.spans.map((s) => {
                   const total = Math.max(result.totalMs, 1)
@@ -609,8 +616,8 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
             <div className="sim-cost">
               <p className="sim-note">
                 Units compare relative cost for this one request. They are not prices. See the{' '}
-                <a href={DOCS.storagePricing.url} target="_blank" rel="noreferrer">
-                  Google Cloud pricing pages
+                <a href={p.ui.pricing.url} target="_blank" rel="noreferrer">
+                  {p.ui.pricing.label}
                 </a>{' '}
                 for real figures.
               </p>
@@ -661,7 +668,7 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
               <p>Select a component on the canvas to change its settings, grant access on IAM, or switch on a failure.</p>
               <p className="sim-note">
                 Times are illustrative and play back on a stepped scale, so nothing waits in real time. Steps link to
-                the Google Cloud page they are based on.
+                the {p.name} page they are based on.
               </p>
             </div>
             ))}
@@ -684,10 +691,15 @@ interface InspectorProps {
 }
 
 function Inspector({ node, graph, onConfig, onRemove, onRemoveEdge, onConnect }: InspectorProps) {
+  const p = usePlatform()
+  const { catalog: CATALOG, regions: REGIONS, principals: PRINCIPALS, roles: ROLES } = p
   const info = CATALOG[node.kind]
   const c = node.config
   const [principal, setPrincipal] = useState<PrincipalId>('user:asha')
-  const [role, setRole] = useState<RoleId>('roles/run.invoker')
+  const [role, setRole] = useState<RoleId>(ROLES[0].id)
+  const opt = (key: SettingKey, fallback: [string, string][]) => p.ui.options[key] ?? fallback
+  const label = (key: SettingKey, fallback: string) => p.ui.labels[key] ?? fallback
+  const on = (key: SettingKey) => shows(p, node.kind, key)
   const out = graph.edges.filter((e) => e.from === node.id)
   const name = (id: string) => CATALOG[graph.nodes.find((n) => n.id === id)?.kind ?? 'client'].name
 
@@ -713,41 +725,40 @@ function Inspector({ node, graph, onConfig, onRemove, onRemoveEdge, onConnect }:
       <div className="sim-inspect-fields">
         {c.region !== undefined &&
           select('Region', c.region, REGIONS.map((r) => [r.id, r.label]), (region) =>
-            onConfig({ region, ...(c.zone ? { zone: `${region}-a` } : {}) }),
+            onConfig({ region, ...(c.zone ? { zone: p.zoneId(region, 0) } : {}) }),
           )}
         {c.zone !== undefined &&
-          select('Zone', c.zone, ['a', 'b', 'c'].map((z) => [`${c.region}-${z}`, `${c.region}-${z}`]), (zone) => onConfig({ zone }))}
+          select('Zone', c.zone, [0, 1, 2].map((i) => [p.zoneId(c.region ?? '', i), p.zoneId(c.region ?? '', i)]), (zone) => onConfig({ zone }))}
         {node.kind === 'storage' && (
           <>
             {select<StorageClass>(
               'Storage class',
-              c.storageClass ?? 'STANDARD',
-              (Object.keys(STORAGE_CLASS_INFO) as StorageClass[]).map((k) => [
-                k,
-                `${STORAGE_CLASS_INFO[k].label} (min ${STORAGE_CLASS_INFO[k].minDays} days)`,
-              ]),
+              storageClassOf(p, c.storageClass).id,
+              p.storageClasses.map((k) => [k.id, k.minDays ? `${k.label} (min ${k.minDays} days)` : k.label]),
               (storageClass) => onConfig({ storageClass }),
             )}
-            {select('Location type', c.locationType ?? 'region', [['region', 'Region'], ['dual-region', 'Dual-region'], ['multi-region', 'Multi-region']], (locationType) => onConfig({ locationType }))}
+            {on('locationType') &&
+              select('Location type', c.locationType ?? 'region', [['region', 'Region'], ['dual-region', 'Dual-region'], ['multi-region', 'Multi-region']], (locationType) => onConfig({ locationType }))}
           </>
         )}
         {(node.kind === 'run' || node.kind === 'functions') && (
           <>
-            {select('Authentication', c.auth ?? 'iam', [['iam', 'Require IAM (Run Invoker)'], ['public', 'Public: no IAM check']], (auth) => onConfig({ auth }))}
-            {select('Minimum instances', String(c.minInstances ?? 0), [['0', '0: scale to zero'], ['1', '1: keep one warm']], (v) => onConfig({ minInstances: v === '1' ? 1 : 0 }))}
+            {on('auth') && select(label('auth', 'Authentication'), c.auth ?? 'iam', opt('auth', [['iam', 'Require IAM (Run Invoker)'], ['public', 'Public: no IAM check']]) as ['iam' | 'public', string][], (auth) => onConfig({ auth }))}
+            {on('minInstances') &&
+              select(label('minInstances', 'Minimum instances'), String(c.minInstances ?? 0), opt('minInstances', [['0', '0: scale to zero'], ['1', '1: keep one warm']]), (v) => onConfig({ minInstances: v === '1' ? 1 : 0 }))}
           </>
         )}
-        {node.kind === 'sql' && select('High availability', c.ha ? 'on' : 'off', [['off', 'Off: one zone'], ['on', 'On: standby in a second zone']], (v) => onConfig({ ha: v === 'on' }))}
+        {node.kind === 'sql' && select(label('ha', 'High availability'), c.ha ? 'on' : 'off', opt('ha', [['off', 'Off: one zone'], ['on', 'On: standby in a second zone']]), (v) => onConfig({ ha: v === 'on' }))}
         {node.kind === 'memorystore' && (
           <>
-            {select('Tier', c.tier ?? 'basic', [['basic', 'Basic: one node'], ['standard', 'Standard: replica in another zone']], (tier) => onConfig({ tier }))}
+            {select(label('tier', 'Tier'), c.tier ?? 'basic', opt('tier', [['basic', 'Basic: one node'], ['standard', 'Standard: replica in another zone']]) as ['basic' | 'standard', string][], (tier) => onConfig({ tier }))}
             {select('This request', c.cache ?? 'miss', [['miss', 'Cache miss'], ['hit', 'Cache hit (repeat question)']], (cache) => onConfig({ cache }))}
           </>
         )}
         {node.kind === 'cdn' && select('This request', c.cache ?? 'miss', [['miss', 'Cache miss'], ['hit', 'Cache hit']], (cache) => onConfig({ cache }))}
-        {node.kind === 'gke' && select('Cluster type', c.clusterType ?? 'zonal', [['zonal', 'Zonal'], ['regional', 'Regional']], (clusterType) => onConfig({ clusterType, ...(clusterType === 'regional' ? {} : { zone: c.zone ?? `${c.region}-a` }) }))}
-        {node.kind === 'gemini' && select('Model size', c.model ?? 'flash', [['flash', 'Flash: faster, cheaper'], ['pro', 'Pro: stronger reasoning, slower']], (model) => onConfig({ model }))}
-        {node.kind === 'pubsub' && select('Retry policy', c.retry ?? 'immediate', [['immediate', 'Immediate redelivery (default)'], ['backoff', 'Exponential backoff']], (retry) => onConfig({ retry }))}
+        {node.kind === 'gke' && select(label('clusterType', 'Cluster type'), c.clusterType ?? 'zonal', opt('clusterType', [['zonal', 'Zonal'], ['regional', 'Regional']]) as ['zonal' | 'regional', string][], (clusterType) => onConfig({ clusterType, ...(clusterType === 'regional' ? {} : { zone: c.zone ?? p.zoneId(c.region ?? '', 0) }) }))}
+        {node.kind === 'gemini' && select('Model size', c.model ?? 'flash', [['flash', `${p.modelLabels.flashShort}: faster, cheaper`], ['pro', `${p.modelLabels.proShort}: stronger reasoning, slower`]], (model) => onConfig({ model }))}
+        {node.kind === 'pubsub' && on('retry') && select(label('retry', 'Retry policy'), c.retry ?? 'immediate', opt('retry', [['immediate', 'Immediate redelivery (default)'], ['backoff', 'Exponential backoff']]) as ['immediate' | 'backoff', string][], (retry) => onConfig({ retry }))}
         {!['client', 'iam'].includes(node.kind) && (
           <label className="sim-check">
             <input type="checkbox" checked={!!c.fail} onChange={(e) => onConfig({ fail: e.target.checked })} />
@@ -759,10 +770,10 @@ function Inspector({ node, graph, onConfig, onRemove, onRemoveEdge, onConnect }:
       {node.kind === 'iam' && (
         <div className="sim-iam">
           <h4>Grants</h4>
-          <p className="sim-note">Each grant gives one principal one role on this project. Study users are fictional.</p>
+          <p className="sim-note">{p.ui.iamNote}</p>
           <div className="sim-iam-form">
             {select('Principal', principal, PRINCIPALS.map((p) => [p.id, p.label]), setPrincipal)}
-            {select('Role', role, ROLES.map((r) => [r.id, r.title]), setRole)}
+            {select(p.ui.grantWord, role, ROLES.map((r) => [r.id, r.title]), setRole)}
             <button
               type="button"
               className="button button-outline"

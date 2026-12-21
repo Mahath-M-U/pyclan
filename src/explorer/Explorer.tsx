@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
 import { AiNotice } from '../components/AiNotice'
-import { GcpChallenges } from './GcpChallenges'
-import { GcpLearn } from './GcpLearn'
+import { Challenges } from './Challenges'
+import { Learn } from './Learn'
+import { PlatformContext } from './platform'
+import type { Platform, Scenario } from './platform'
 import { Simulator } from './Simulator'
 import { ScenarioPicker } from './ScenarioPicker'
-import { SCENARIOS } from './scenarios'
-import type { Scenario } from './scenarios'
+import { scenariosFor } from './scenarios'
 import type { Graph } from './types'
 
 type Tab = 'learn' | 'simulator' | 'challenges'
@@ -20,10 +21,12 @@ function tabFromHash(): Tab {
   return TABS.some((t) => t.id === part) ? (part as Tab) : 'learn'
 }
 
-export function GcpExplorer() {
+/** One platform's explorer: Learn, Simulator and Challenges. */
+export function Explorer({ platform }: { platform: Platform }) {
+  const scenarios = scenariosFor(platform)
   const [tab, setTab] = useState<Tab>(tabFromHash)
-  const [scenario, setScenario] = useState<Scenario>(SCENARIOS[0])
-  const [graph, setGraph] = useState<Graph>(() => SCENARIOS[0].graph())
+  const [scenario, setScenario] = useState<Scenario>(scenarios[0])
+  const [graph, setGraph] = useState<Graph>(() => scenarios[0].graph())
   const [picking, setPicking] = useState(false)
 
   useEffect(() => {
@@ -33,7 +36,7 @@ export function GcpExplorer() {
   }, [])
 
   const go = (next: Tab) => {
-    window.location.hash = `#/gcp/${next}`
+    window.location.hash = `#/${platform.route}/${next}`
   }
 
   const openScenario = (s: Scenario) => {
@@ -44,38 +47,33 @@ export function GcpExplorer() {
   }
 
   const openPattern = (id: string) => {
-    const s = SCENARIOS.find((x) => x.id === `design:${id}`)
+    const s = scenarios.find((x) => x.id === `design:${id}`)
     if (s) openScenario(s)
   }
 
   return (
+    <PlatformContext.Provider value={platform}>
     <article className="gcp" aria-labelledby="gcp-title">
       <header className="page-head">
         <div>
-          <p className="eyebrow">Google Cloud explorer</p>
-          <h1 id="gcp-title">Design and run cloud systems</h1>
-          <p className="page-lede">
-            Learn what each Google Cloud service does, wire them into a system, grant access, and send a request
-            through it to see every step, log line, delay and cost. Heavy on agentic AI: RAG, agents and tools.
-          </p>
+          <p className="eyebrow">{platform.name} explorer</p>
+          <h1 id="gcp-title">{platform.title}</h1>
+          <p className="page-lede">{platform.lede}</p>
         </div>
       </header>
 
       <AiNotice topic="This explorer" />
-      <p className="gcp-disclaimer">
-        A teaching simulation, not Google Cloud itself. It follows Google’s documentation and links every step to its
-        source, but times and costs are illustrative and some behaviour is simplified (each simplification is labelled).
-      </p>
+      <p className="gcp-disclaimer">{platform.disclaimer}</p>
 
       <nav className="gcp-tabs" aria-label="Explorer sections">
         {TABS.map((t) => (
-          <a key={t.id} aria-current={tab === t.id ? 'page' : undefined} className="gcp-tab" href={`#/gcp/${t.id}`}>
+          <a key={t.id} aria-current={tab === t.id ? 'page' : undefined} className="gcp-tab" href={`#/${platform.route}/${t.id}`}>
             {t.label}
           </a>
         ))}
       </nav>
 
-      {tab === 'learn' && <GcpLearn onOpenPattern={openPattern} />}
+      {tab === 'learn' && <Learn onOpenPattern={openPattern} />}
 
       {tab === 'simulator' && (
         <div className="gcp-sim-wrap">
@@ -102,7 +100,8 @@ export function GcpExplorer() {
         </div>
       )}
 
-      {tab === 'challenges' && <GcpChallenges />}
+      {tab === 'challenges' && <Challenges />}
     </article>
+    </PlatformContext.Provider>
   )
 }

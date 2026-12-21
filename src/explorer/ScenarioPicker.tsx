@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { CATALOG } from './catalog'
 import { KindIcon } from './KindIcon'
-import { SCENARIO_GROUPS, SCENARIOS } from './scenarios'
-import type { Scenario } from './scenarios'
+import { usePlatform } from './platform'
+import type { ComponentInfo, Scenario } from './platform'
+import { scenarioGroups, scenariosFor } from './scenarios'
 import type { Kind } from './types'
 
 interface ScenarioPickerProps {
@@ -11,11 +11,15 @@ interface ScenarioPickerProps {
   onPick: (s: Scenario) => void
 }
 
-const kindOfGroup = (group: string): Kind | undefined =>
+const kindOfGroup = (CATALOG: Record<Kind, ComponentInfo>, group: string): Kind | undefined =>
   (Object.keys(CATALOG) as Kind[]).find((k) => CATALOG[k].name === group)
 
 /** A dialog listing every scenario: cross-integrations first, then each component's tasks. */
 export function ScenarioPicker({ open, onClose, onPick }: ScenarioPickerProps) {
+  const p = usePlatform()
+  const CATALOG = p.catalog
+  const SCENARIOS = scenariosFor(p)
+  const SCENARIO_GROUPS = scenarioGroups(p)
   const ref = useRef<HTMLDialogElement>(null)
   const [query, setQuery] = useState('')
 
@@ -45,7 +49,7 @@ export function ScenarioPicker({ open, onClose, onPick }: ScenarioPickerProps) {
         {SCENARIO_GROUPS.map((group) => {
           const items = SCENARIOS.filter((s) => s.group === group && match(s))
           if (!items.length) return null
-          const kind = kindOfGroup(group)
+          const kind = kindOfGroup(CATALOG, group)
           return (
             <details key={group} className="gcp-pick-group" open={!!needle || group.startsWith('Cross-integrations')}>
               <summary>
