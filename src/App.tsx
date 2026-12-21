@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import './App.css'
 import { CheatSheet } from './components/CheatSheet'
 import { ComingSoon } from './components/ComingSoon'
+import { IdiomsPage } from './components/IdiomsPage'
 import { CoursesView } from './components/CoursesView'
 import { LegalPage } from './components/LegalPage'
 import { SideNav } from './components/SideNav'
@@ -15,6 +16,7 @@ const SAVED_KEY = 'pyclan:saved'
 
 const TITLES: Record<Route, string> = {
   cheatsheet: 'Python cheat sheet',
+  idioms: 'Idiomatic Python',
   courses: 'Courses',
   saved: 'Saved courses',
   gcp: 'Google Cloud',
@@ -29,6 +31,7 @@ const TITLES: Record<Route, string> = {
 
 function searchPlaceholder(route: Route): string | null {
   if (route === 'cheatsheet') return 'Search the cheat sheet'
+  if (route === 'idioms') return 'Search idioms'
   if (route === 'courses' || route === 'saved') return 'Search courses, topics or code'
   return null
 }
@@ -85,6 +88,7 @@ function App() {
 
   let page
   if (route === 'cheatsheet') page = <CheatSheet query={query} onClearQuery={clearQuery} />
+  else if (route === 'idioms') page = <IdiomsPage query={query} onClearQuery={clearQuery} />
   else if (route === 'courses' || route === 'saved')
     page = (
       <CoursesView

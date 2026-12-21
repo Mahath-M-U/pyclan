@@ -1681,6 +1681,37 @@
   color: var(--coral-text);
 }
 
+.idiom-pair .codeblock {
+  border-left-width: 3px;
+}
+
+.idiom-before .codeblock {
+  border-left-color: #ff8a78;
+}
+
+.idiom-after .codeblock {
+  border-left-color: #b8e08c;
+}
+
+.idiom-before .codeblock-bar {
+  color: #ffb3a8;
+}
+
+.idiom-after .codeblock-bar {
+  color: #b8e08c;
+}
+
+.idiom-source {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.idiom-source a {
+  color: var(--coral-text);
+  text-underline-offset: 3px;
+}
+
 /* ==================================================================
    Motion
    ================================================================== */

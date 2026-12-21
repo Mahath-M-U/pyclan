@@ -3,6 +3,7 @@ import { FEATURES } from '../config/features'
 
 export type Route =
   | 'cheatsheet'
+  | 'idioms'
   | 'courses'
   | 'saved'
   | 'gcp'
@@ -14,7 +15,7 @@ export type Route =
   | 'trademarks'
   | 'accessibility'
 
-const ROUTES: Route[] = ['cheatsheet', 'courses', 'saved', 'gcp', 'sap', 'privacy', 'cookies', 'terms', 'copyright', 'trademarks', 'accessibility']
+const ROUTES: Route[] = ['cheatsheet', 'idioms', 'courses', 'saved', 'gcp', 'sap', 'privacy', 'cookies', 'terms', 'copyright', 'trademarks', 'accessibility']
 const DEFAULT_ROUTE: Route = 'cheatsheet'
 
 /**
