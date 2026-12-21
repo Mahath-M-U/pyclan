@@ -1,5 +1,7 @@
 import { cheatSections } from '../data/cheatsheet'
 import { idioms } from '../data/idioms'
+import type { Course } from '../data/courses'
+import type { Lesson } from '../data/lessons'
 
 const SITE = 'https://www.pyclan.org'
 
@@ -49,6 +51,22 @@ export function idiomsMarkdown(): string {
     out.push('**Pythonic**', '', ...fence(idiom.after, 'python'), '')
     out.push(`Source: [${idiom.source.label}](${idiom.source.url})`, '')
   }
+  return [...out, ...FOOTER].join('\n')
+}
+
+export function lessonMarkdown(course: Course, lesson: Lesson): string {
+  const out = [`# ${course.title}`, '', course.summary, '', `${SITE}/#/learn/${course.slug}`, '', '## Mental model', '', lesson.model.idea, '']
+  out.push(lesson.model.boxes.map((b) => `${b.label} (${b.detail})`).join(' → '), '')
+  for (const s of lesson.sections) {
+    out.push(`## ${s.title}`, '', s.text, '', ...fence(s.code, 'python'), '')
+    if (s.output) out.push('Output:', '', ...fence(s.output, 'text'), '')
+  }
+  out.push('## Common mistakes', '', ...lesson.mistakes.map((m) => `- ${m}`), '')
+  out.push('## Practice', '')
+  lesson.exercises.forEach((e, i) => out.push(`${i + 1}. ${e.task} (Hint: ${e.hint})`, '', ...fence(e.solution, 'python'), ''))
+  out.push('## Check yourself', '')
+  lesson.quiz.forEach((q, i) => out.push(`${i + 1}. ${q.question}`, ...q.options.map((o, j) => `   - ${j === q.answer ? '**' + o + '** (answer)' : o}`), `   ${q.why}`, ''))
+  out.push(`Read more: [${lesson.doc.label}](${lesson.doc.url})`, '')
   return [...out, ...FOOTER].join('\n')
 }
 

@@ -5,6 +5,7 @@ export type Route =
   | 'cheatsheet'
   | 'idioms'
   | 'courses'
+  | 'lesson'
   | 'saved'
   | 'gcp'
   | 'sap'
@@ -15,7 +16,7 @@ export type Route =
   | 'trademarks'
   | 'accessibility'
 
-const ROUTES: Route[] = ['cheatsheet', 'idioms', 'courses', 'saved', 'gcp', 'sap', 'privacy', 'cookies', 'terms', 'copyright', 'trademarks', 'accessibility']
+const ROUTES: Route[] = ['cheatsheet', 'idioms', 'courses', 'lesson', 'saved', 'gcp', 'sap', 'privacy', 'cookies', 'terms', 'copyright', 'trademarks', 'accessibility']
 const DEFAULT_ROUTE: Route = 'cheatsheet'
 
 /**
@@ -28,7 +29,8 @@ function parse(hash: string, current: Route): Route {
   if (hash === '' || hash === '#' || hash === '#/') return DEFAULT_ROUTE
   if (!hash.startsWith('#/')) return current
   const segment = hash.slice(2).split('/')[0]
-  if (segment === 'learn') return 'courses'
+  // #/learn/<slug> is a course page; #/learn alone is the catalogue.
+  if (segment === 'learn') return hash.slice(2).split('/')[1] ? 'lesson' : 'courses'
   // While saving is switched off, old #/saved links land on the catalogue.
   if (segment === 'saved' && !FEATURES.savedCourses) return 'courses'
   return (ROUTES as string[]).includes(segment) ? (segment as Route) : DEFAULT_ROUTE

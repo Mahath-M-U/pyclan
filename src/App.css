@@ -3354,6 +3354,246 @@
   }
 }
 
+.lesson .eyebrow a {
+  color: inherit;
+}
+
+.lesson-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 16px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--line);
+}
+
+.lesson-tab {
+  position: relative;
+  flex: none;
+  padding: 10px 14px;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lesson-tab[aria-pressed='true'] {
+  color: var(--ink);
+}
+
+.lesson-tab[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  right: 10px;
+  bottom: -1px;
+  left: 10px;
+  height: 2px;
+  background: var(--coral);
+}
+
+.lesson-panel {
+  display: grid;
+  gap: 16px;
+  max-width: 860px;
+  animation: card-in 240ms var(--ease-out) both;
+}
+
+.lesson-idea {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.5;
+}
+
+.lesson-model {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 28px;
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.lesson-model li {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  padding: 14px;
+  border: 1px solid var(--line-strong);
+  border-top: 3px solid var(--coral);
+  border-radius: 10px;
+  background: var(--surface);
+  animation: card-in 320ms var(--ease-out) both;
+}
+
+.lesson-model li:not(:last-child)::after {
+  content: '→';
+  position: absolute;
+  top: 50%;
+  right: -22px;
+  color: var(--ink-soft);
+  font-size: 18px;
+  translate: 0 -50%;
+}
+
+.lesson-model-label {
+  font-family: var(--mono);
+  font-weight: 600;
+}
+
+.lesson-model-detail {
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.lesson-panel > .button {
+  justify-self: start;
+}
+
+.lesson-step {
+  display: grid;
+  gap: 8px;
+}
+
+.lesson-step h2 {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  margin: 0;
+  font-size: 18px;
+}
+
+.lesson-step p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.lesson-step .button {
+  justify-self: start;
+}
+
+.lesson-step-n {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--coral-wash);
+  color: var(--coral-text);
+  font-size: 13px;
+}
+
+.lesson-hint {
+  color: var(--ink-soft);
+}
+
+.lesson-mistakes {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding-left: 20px;
+  line-height: 1.6;
+}
+
+.lesson-quiz {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.lesson-quiz legend {
+  padding: 0 4px;
+  font-weight: 650;
+}
+
+.lesson-option {
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.lesson-option:hover {
+  border-color: var(--ink);
+}
+
+.lesson-option.is-right {
+  border-color: var(--green);
+  background: color-mix(in srgb, var(--green) 12%, transparent);
+}
+
+.lesson-option.is-wrong {
+  border-color: var(--coral-text);
+  background: var(--coral-wash);
+}
+
+.lesson-why {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.lesson-why.is-right {
+  color: var(--green);
+}
+
+.lesson-why.is-wrong {
+  color: var(--coral-text);
+}
+
+.lesson-score {
+  margin: 0;
+  font-weight: 700;
+}
+
+.lesson-pager {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 32px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.lesson-pager a {
+  color: var(--coral-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+@media (max-width: 720px) {
+  .lesson-model {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+
+  .lesson-model li:not(:last-child)::after {
+    content: '↓';
+    top: auto;
+    right: auto;
+    bottom: -21px;
+    left: 50%;
+    translate: -50% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lesson-panel,
+  .lesson-model li {
+    animation: none;
+  }
+}
+
 /* Bigger targets for fingers. */
 @media (pointer: coarse) {
   .sim-handle {

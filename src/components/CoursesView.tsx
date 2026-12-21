@@ -27,9 +27,9 @@ const categoryCounts = courses.reduce((counts, course) => {
 }, new Map<CategoryId, number>())
 
 function matchesLength(course: Course, length: LengthFilter) {
-  if (length === 'short') return course.minutes < 30
-  if (length === 'medium') return course.minutes >= 30 && course.minutes <= 45
-  if (length === 'long') return course.minutes > 45
+  if (length === 'short') return course.minutes <= 15
+  if (length === 'medium') return course.minutes > 15 && course.minutes < 25
+  if (length === 'long') return course.minutes >= 25
   return true
 }
 
@@ -84,8 +84,8 @@ export function CoursesView({ savedOnly, query, onClearQuery, saved, onToggleSav
             <p className="start-here-label">New to Python?</p>
             <h2 id="start-here-title">Start with {firstCourse.title}</h2>
             <p>
-              {firstCourse.lessons} short lessons, about {firstCourse.minutes} minutes. You write and run
-              your first program in the first lesson.
+              {firstCourse.lessons} short sections, about {firstCourse.minutes} minutes. You write and run
+              your first program in the first one.
             </p>
           </div>
           <a className="button button-primary" href={`#/learn/${firstCourse.slug}`}>
