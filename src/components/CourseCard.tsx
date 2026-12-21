@@ -1,28 +1,32 @@
 import type { CSSProperties } from 'react'
 import type { Course } from '../data/courses'
+import { CodeLine } from './CodeLine'
 
 interface CourseCardProps {
   course: Course
+  catalogueNumber: number
   categoryLabel: string
   index: number
   isSaved: boolean
   onToggleSave: (slug: string) => void
 }
 
-const levelClass: Record<Course['level'], string> = {
-  Beginner: 'level-beginner',
-  Intermediate: 'level-intermediate',
-  Advanced: 'level-advanced',
+const levelSteps: Record<Course['level'], number> = {
+  Beginner: 1,
+  Intermediate: 2,
+  Advanced: 3,
 }
 
 export function CourseCard({
   course,
+  catalogueNumber,
   categoryLabel,
   index,
   isSaved,
   onToggleSave,
 }: CourseCardProps) {
   const titleId = `course-${course.slug}`
+  const steps = levelSteps[course.level]
 
   return (
     <article
@@ -30,26 +34,35 @@ export function CourseCard({
       data-category={course.category}
       aria-labelledby={titleId}
       // Drives the staggered entrance; capped so long grids don't lag.
-      style={{ '--i': Math.min(index, 8) } as CSSProperties}
+      style={{ '--i': Math.min(index, 10) } as CSSProperties}
     >
-      <div className="card-cover" aria-hidden="true">
-        <span className="cover-file">{course.slug.replaceAll('-', '_')}.py</span>
-        <pre>
+      <div className="editor" aria-hidden="true">
+        <div className="editor-tab">
+          <span className="editor-dot" />
+          <span className="editor-file">{course.slug.replaceAll('-', '_')}.py</span>
+          <span className="editor-number">{String(catalogueNumber).padStart(2, '0')}</span>
+        </div>
+        <pre className="editor-code">
           {course.snippet.map((line, lineIndex) => (
-            <code key={lineIndex}>{line}</code>
+            <span className="editor-line" key={lineIndex}>
+              <span className="editor-gutter">{lineIndex + 1}</span>
+              <CodeLine line={line} />
+            </span>
           ))}
-          <span className="cover-caret" />
+          <span className="editor-line">
+            <span className="editor-gutter">{course.snippet.length + 1}</span>
+            <span className="editor-caret" />
+          </span>
         </pre>
       </div>
 
       <div className="card-body">
-        <div className="card-tags">
-          <span className="tag">{categoryLabel}</span>
-          <span className={`level ${levelClass[course.level]}`}>{course.level}</span>
-          {course.isNew && <span className="tag tag-new">New</span>}
+        <div className="card-kicker">
+          <span className="card-topic">{categoryLabel}</span>
+          {course.isNew && <span className="card-new">New</span>}
         </div>
 
-        <h3 id={titleId}>
+        <h3 id={titleId} className="card-title">
           {/* Stretched link: the whole card is clickable, but only this
               element is a link, so the save button stays a real button. */}
           <a className="card-link" href={`#/learn/${course.slug}`}>
@@ -58,17 +71,27 @@ export function CourseCard({
         </h3>
         <p className="card-summary">{course.summary}</p>
 
-        <div className="card-footer">
-          <span className="card-meta">
-            {course.lessons} lessons <span aria-hidden="true">·</span> {course.minutes} min
-          </span>
-          <span className="card-start" aria-hidden="true">
-            Start
-            <svg viewBox="0 0 16 16">
-              <path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" />
-            </svg>
-          </span>
-        </div>
+        <dl className="card-facts">
+          <div>
+            <dt>Level</dt>
+            <dd className="level">
+              <span className="level-meter" data-steps={steps} aria-hidden="true">
+                <i />
+                <i />
+                <i />
+              </span>
+              {course.level}
+            </dd>
+          </div>
+          <div>
+            <dt>Lessons</dt>
+            <dd>{course.lessons}</dd>
+          </div>
+          <div>
+            <dt>Time</dt>
+            <dd>{course.minutes} min</dd>
+          </div>
+        </dl>
       </div>
 
       <button

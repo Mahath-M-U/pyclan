@@ -1,30 +1,41 @@
+/*
+ * Design tokens. The palette is taken from the PyClan crest: its navy
+ * background, cream banner, snake green and the Python blue and yellow.
+ * Every text/background pair used on the page meets WCAG 2.2 AA (4.5:1).
+ */
 :root {
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  color: #27382f;
-  background: #fbf9f2;
+  --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
+
+  --navy: #031122;
+  --navy-raised: #0b1d33;
+  --navy-line: #1d3049;
+  --on-navy: #f3ead6;
+  --on-navy-soft: #b4bfcd;
+
+  --page: #f7f2e6;
+  --cream: #f8ecd2;
+  --surface: #fffdf8;
+  --ink: #0f1a28;
+  --ink-soft: #4c5667;
+  --line: #e4dcc8;
+  --line-strong: #cbbf9f;
+
+  --py-blue: #2872a3;
+  --py-yellow: #fcc524;
+  --snake: #36701c;
+
+  --radius: 10px;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --shadow-lift: 0 14px 28px -18px rgb(3 17 34 / 45%), 0 2px 6px rgb(3 17 34 / 8%);
+
+  font-family: var(--font-sans);
+  color: var(--ink);
+  background: var(--page);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-
-  --paper: #fbf9f2;
-  --ink: #27382f;
-  --ink-soft: #626a5f;
-  --muted: #92958b;
-  --green: #376d53;
-  --green-dark: #2f5c46;
-  --orange: #d58358;
-  --line: #e9e6db;
-  --line-strong: #d9d5c7;
-  --surface: #ffffff;
-  --surface-sunk: #f3f0e6;
-  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --shadow-sm: 0 1px 2px rgb(39 56 47 / 6%);
-  --shadow-lift: 0 10px 24px -12px rgb(39 56 47 / 28%), 0 2px 6px rgb(39 56 47 / 6%);
-  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-
-  font-optical-sizing: auto;
-  font-weight: 400;
 }
 
 * {
@@ -57,11 +68,11 @@ a:focus-visible,
 button:focus-visible,
 input:focus-visible,
 select:focus-visible {
-  outline: 3px solid #d58358;
-  outline-offset: 4px;
+  outline: 3px solid var(--py-blue);
+  outline-offset: 3px;
 }
 
 ::selection {
-  background: #d7e5d7;
-  color: #27382f;
+  background: var(--py-yellow);
+  color: var(--navy);
 }
