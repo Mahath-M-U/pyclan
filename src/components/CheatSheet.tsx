@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 import { cheatSections } from '../data/cheatsheet'
 import type { CheatSection } from '../data/cheatsheet'
+import { AiNotice } from './AiNotice'
 import { CodeBlock } from './CodeBlock'
 
 interface CheatSheetProps {
@@ -44,6 +45,8 @@ export function CheatSheet({ query, onClearQuery }: CheatSheetProps) {
           Print or save as PDF
         </button>
       </header>
+
+      <AiNotice topic="This cheat sheet" />
 
       {needle && (
         <p className="result-count" aria-live="polite">
