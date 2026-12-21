@@ -17,7 +17,7 @@ export function SiteFooter({ categories, onCategoryPick, onLevelPick, onShowSave
       <div className="footer-main">
         <div className="footer-brand">
           <a className="footer-crest" href="#" aria-label="PyClan home">
-            <BrandMark size={112} variant="crest" />
+            <BrandMark size={112} variant="large" />
           </a>
           <p>
             Short, hands-on Python courses for people who are just starting out. Read a little,
