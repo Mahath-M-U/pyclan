@@ -4190,3 +4190,11 @@
   gap: 10px;
   padding-left: 18px;
 }
+
+.integration-soon {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  cursor: not-allowed;
+  opacity: 0.75;
+}

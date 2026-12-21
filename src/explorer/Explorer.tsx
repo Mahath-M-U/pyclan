@@ -87,6 +87,9 @@ export function Explorer({ platform }: { platform: Platform }) {
             <button type="button" className="button button-outline" onClick={() => setGraph({ nodes: [], edges: [] })}>
               Empty canvas
             </button>
+            <button type="button" className="button button-outline integration-soon" title="Coming soon: connect services from Google Cloud, AWS and Azure in one design" aria-disabled="true" aria-describedby="integration-soon-note" onClick={(e) => e.preventDefault()}>
+              Cross-platform integration <span className="sidenav-badge">Coming soon</span>
+            </button>
             <p>
               <strong>
                 {scenario.group}: {scenario.title}.
@@ -94,6 +97,9 @@ export function Explorer({ platform }: { platform: Platform }) {
               {scenario.tryThis && <>Try this: {scenario.tryThis}</>}
             </p>
           </div>
+          <p id="integration-soon-note" className="visually-hidden">
+            Coming soon: connect services from Google Cloud, AWS and Azure in one design and simulate calls between them.
+          </p>
           <ScenarioPicker open={picking} onClose={() => setPicking(false)} onPick={openScenario} />
           <Simulator graph={graph} onChange={setGraph} title="Simulator" />
           <p className="gcp-wide-note">The simulator works best on a wide screen. On a phone, scroll the canvas sideways.</p>
