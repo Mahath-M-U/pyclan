@@ -4543,3 +4543,62 @@
 .auth-detail code {
   font-family: var(--mono);
 }
+
+/* ---------------------------------------------------------------- Skills */
+
+.skills-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  align-items: center;
+  margin: 16px 0 8px;
+}
+
+.skills-bar .sim-note {
+  margin: 0;
+}
+
+.skill-card h3 {
+  margin: 0;
+}
+
+.skill-sub {
+  margin: 4px 0 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.skill-practice {
+  padding: 10px 12px;
+  border-left: 3px solid var(--coral);
+  border-radius: 8px;
+  background: var(--page);
+}
+
+.skill-practice p:last-child {
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.skill-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.skill-confident {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: auto;
+  padding-top: 6px;
+  font-size: 13px;
+}

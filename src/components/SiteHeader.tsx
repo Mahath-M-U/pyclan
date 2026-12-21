@@ -57,6 +57,9 @@ export function SiteHeader({
         <a className="masthead-link" href="#/courses" aria-current={route === 'courses' ? 'page' : undefined}>
           Courses
         </a>
+        <a className="masthead-link" href="#/skills" aria-current={route === 'skills' ? 'page' : undefined}>
+          Skills
+        </a>
         <a className="masthead-link" href="#/compare" aria-current={route === 'compare' ? 'page' : undefined}>
           Compare
         </a>
