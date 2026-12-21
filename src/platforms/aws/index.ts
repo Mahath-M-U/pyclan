@@ -6,6 +6,7 @@ import { CATALOG, CATEGORY_ORDER, COMPUTE_KINDS, DOCS, PRINCIPALS, REGIONS, ROLE
 import { AWS_CHALLENGES } from './challenges'
 import { AWS_DEMOS } from './demos'
 import { PATTERNS } from './patterns'
+import { AWS_DETAILS } from './details'
 
 /**
  * AWS. Same engine and component kinds as Google Cloud; what differs is the
@@ -285,6 +286,7 @@ const base: Omit<Platform, 'challenges'> = {
   disclaimer:
     'A teaching simulation, not AWS itself. It follows AWS documentation and links every step to its source, but times and costs are illustrative and some behaviour is simplified (each simplification is labelled). AWS and its service names are trademarks of Amazon.com, Inc. or its affiliates; pyclan is not affiliated with or endorsed by AWS.',
   catalog: CATALOG,
+  details: AWS_DETAILS,
   categoryOrder: CATEGORY_ORDER,
   regions: REGIONS,
   zoneId: (region, i) => `${region}${'abc'[i]}`,

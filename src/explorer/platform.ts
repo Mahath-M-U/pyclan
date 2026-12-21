@@ -27,6 +27,16 @@ export interface ComponentInfo {
   callOrder: number
 }
 
+/** A longer explanation for the component library. */
+export interface ComponentDetail {
+  /** What the service is and how it works, with terms explained. */
+  overview: string
+  /** More use cases, shown after bestFor. */
+  useCases: string[]
+  /** How certification exams and design reviews tend to test it. */
+  examAngle: string[]
+}
+
 export interface Region {
   id: string
   label: string
@@ -198,6 +208,7 @@ export interface Platform {
   lede: string
   disclaimer: string
   catalog: Record<Kind, ComponentInfo>
+  details: Partial<Record<Kind, ComponentDetail>>
   categoryOrder: Category[]
   regions: Region[]
   /** The i-th zone of a region (0, 1, 2), in this platform's naming. */

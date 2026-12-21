@@ -4798,3 +4798,48 @@
     min-height: 44px;
   }
 }
+
+/* Component library detail */
+.gcp-detail.comp-detail {
+  position: static;
+  padding: 24px;
+}
+
+.comp-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.comp-head h3 {
+  margin: 0;
+}
+
+.comp-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--ink-soft);
+}
+
+.comp-overview {
+  margin: 0 0 12px;
+  line-height: 1.6;
+}
+
+.comp-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0 24px;
+}
+
+.comp-detail h4 {
+  margin: 20px 0 8px;
+}
+
+.comp-detail ul {
+  line-height: 1.55;
+}

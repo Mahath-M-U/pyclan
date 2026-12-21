@@ -58,7 +58,6 @@ export function Explorer({ platform }: { platform: Platform }) {
         <div>
           <p className="eyebrow">{platform.name} explorer</p>
           <h1 id="gcp-title">{platform.title}</h1>
-          <p className="page-lede">{platform.lede}</p>
         </div>
       </header>
 

@@ -1,4 +1,4 @@
-import { Building2, Cloud, FileText, GitBranch, GitCompareArrows, KeyRound, ListChecks, Sparkles } from 'lucide-react'
+import { Building2, Cloud, FileText, GitBranch, KeyRound, Sparkles } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { Route } from '../lib/useHashRoute'
 
@@ -41,7 +41,6 @@ export const NAV_GROUPS: NavGroup[] = [
     id: 'practice',
     label: 'Developer practice',
     items: [
-      { route: 'skills', label: 'Python developer skills', icon: ListChecks },
       { route: 'git', label: 'Git practice', icon: GitBranch },
       { route: 'auth', label: 'Auth explorer', icon: KeyRound },
     ],
@@ -53,7 +52,6 @@ export const NAV_GROUPS: NavGroup[] = [
       { route: 'gcp', label: 'Google Cloud', icon: Cloud },
       { route: 'aws', label: 'AWS', icon: Cloud },
       { route: 'azure', label: 'Azure', icon: Cloud },
-      { route: 'compare', label: 'Compare platforms', icon: GitCompareArrows },
     ],
   },
   {
