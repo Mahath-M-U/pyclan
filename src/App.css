@@ -8469,3 +8469,52 @@ html {
   gap: 8px;
   margin: 0;
 }
+
+/* Integration simulator: From and To as compact icon pickers with a swap button between. */
+.int-pair {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--page);
+}
+
+.int-picker-compact .int-options {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.int-picker-compact .int-option {
+  gap: 8px;
+  padding: 6px 8px;
+}
+
+.int-picker-compact .int-option-icon {
+  width: 26px;
+  height: 26px;
+}
+
+.int-picker-compact .int-option-name {
+  font-size: 13px;
+  white-space: normal;
+}
+
+.int-picker-compact legend {
+  margin-bottom: 6px;
+}
+
+.int-picker:disabled .int-option:not([aria-pressed='true']) {
+  opacity: 0.4;
+}
+
+.int-swap-inline {
+  justify-self: center;
+  width: 32px;
+  height: 32px;
+}
+
+.int-swap-inline:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
