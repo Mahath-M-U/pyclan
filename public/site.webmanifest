@@ -1,7 +1,7 @@
 {
   "name": "PyClan",
   "short_name": "PyClan",
-  "description": "Short, hands-on Python courses for beginners.",
+  "description": "Learn by doing, for free: run Python in your browser, practise Git, and simulate Google Cloud, AWS, Azure, SAP and Infor LN. No account, ads or tracking.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0c0c0e",

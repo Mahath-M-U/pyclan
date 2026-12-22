@@ -4,12 +4,13 @@ import { useEffect, useState } from 'react'
 import { clearPattern, peekPattern } from '../lib/handoff'
 import { PageMeta } from '../components/PageMeta'
 import { Challenges } from './Challenges'
-import { Learn, Reference, StarterDesigns } from './Learn'
+import { Learn, Reference } from './Learn'
 import { PlatformContext } from './platform'
 import type { Platform, Scenario } from './platform'
 import { Simulator } from './Simulator'
+import { StarterDesigns } from './StarterDesigns'
 import { ScenarioPicker } from './ScenarioPicker'
-import { scenariosFor } from './scenarios'
+import { designScenario, scenariosFor } from './scenarios'
 import type { Graph } from './types'
 import { TabIcon } from '../layout/TabIcon'
 import { Eraser, LayoutGrid, RotateCcw, Workflow } from 'lucide-react'
@@ -30,9 +31,12 @@ function tabFromPath(): Tab {
 
 /** One platform's explorer: Learn, Simulator and Challenges. */
 export function Explorer({ platform }: { platform: Platform }) {
-  const scenarios = scenariosFor(platform)
+  const findDesign = (id: string | null) => {
+    const pt = platform.patterns.find((x) => x.id === id)
+    return pt && designScenario(pt)
+  }
   // A blueprint can hand over a starting design to open in the simulator.
-  const [start] = useState<Scenario>(() => scenarios.find((x) => x.id === `design:${peekPattern()}`) ?? scenarios[0])
+  const [start] = useState<Scenario>(() => findDesign(peekPattern()) ?? findDesign('rag-chatbot') ?? scenariosFor(platform)[0])
   useEffect(() => clearPattern(), [])
   const [tab, setTab] = useState<Tab>(tabFromPath)
   const [scenario, setScenario] = useState<Scenario>(start)
@@ -56,7 +60,7 @@ export function Explorer({ platform }: { platform: Platform }) {
   }
 
   const openPattern = (id: string) => {
-    const s = scenarios.find((x) => x.id === `design:${id}`)
+    const s = findDesign(id)
     if (s) openScenario(s)
   }
 

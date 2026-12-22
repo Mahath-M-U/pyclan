@@ -20,7 +20,9 @@ export const PATTERNS: Pattern[] = [
   {
     id: 'rag-chatbot',
     title: 'RAG chatbot',
-    agentic: true,
+    category: 'AI assistants and search',
+    size: 'system',
+    uses: ['embed-search'],
     summary:
       'A Lambda function embeds the question with Titan, finds the closest passages in OpenSearch Serverless and asks a Bedrock model to answer only from them, with citations.',
     tryThis: 'Run it as Ben, who has no access, then remove OpenSearch Serverless and watch the answer lose its grounding.',
@@ -47,7 +49,8 @@ export const PATTERNS: Pattern[] = [
   {
     id: 'agent-tools',
     title: 'Agent with tools',
-    agentic: true,
+    category: 'AI agents',
+    size: 'system',
     summary:
       'An agent on AgentCore Runtime asks a Bedrock model which tools to call, queries Athena for sales data, then writes the answer from the rows.',
     tryThis: 'Remove glue:GetTable from the app role and run it again: the tool call fails and the agent has to answer without it.',
@@ -76,7 +79,9 @@ export const PATTERNS: Pattern[] = [
   {
     id: 'multi-agent',
     title: 'Multi-agent team',
-    agentic: true,
+    category: 'AI agents',
+    size: 'system',
+    uses: ['embed-search'],
     summary:
       'An orchestrator agent delegates to a research agent (RAG over documents) and an analytics agent (Athena), then combines their results.',
     tryThis: 'Switch on failure for the model to see throttling stop the whole team, then compare small and large model response times.',
@@ -120,7 +125,9 @@ export const PATTERNS: Pattern[] = [
   {
     id: 'ingestion',
     title: 'Document ingestion',
-    agentic: true,
+    category: 'Files and documents',
+    size: 'system',
+    uses: ['scan-to-data', 'embed-search'],
     summary:
       'Uploading a PDF to S3 sends an event notification to SNS. A Lambda function reads the file, extracts text with Textract, embeds the chunks and adds them to OpenSearch Serverless.',
     tryThis: 'Switch on failure for Textract and watch Lambda retry the event twice, a minute and then two minutes apart.',
@@ -150,7 +157,9 @@ export const PATTERNS: Pattern[] = [
   {
     id: 'web-app',
     title: 'Web app with a database',
-    agentic: false,
+    category: 'Web apps and sites',
+    size: 'system',
+    uses: ['secret-db'],
     summary:
       'An Application Load Balancer sends users to an ECS service, which reads its database credentials from Secrets Manager and queries RDS.',
     tryThis: 'Take us-east-1a down, then turn on Multi-AZ for RDS and run it again.',
@@ -174,7 +183,9 @@ export const PATTERNS: Pattern[] = [
   {
     id: 'cached-api',
     title: 'API with a cache and a database',
-    agentic: false,
+    category: 'APIs and compute',
+    size: 'system',
+    uses: ['cache-aside', 'secret-db'],
     summary: 'A Lambda API checks ElastiCache first and only queries RDS on a cache miss, reading the database credentials from Secrets Manager.',
     tryThis: 'Set the cache to a hit and compare the response time, then take the cache’s AZ down with and without a replica.',
     bestPractices: [
@@ -199,7 +210,9 @@ export const PATTERNS: Pattern[] = [
   {
     id: 'queue-worker',
     title: 'Queue slow model calls',
-    agentic: true,
+    category: 'AI assistants and search',
+    size: 'system',
+    uses: ['queue-and-worker'],
     summary:
       'The chat API accepts a request at once and sends a message to SQS. A worker function calls Bedrock at a controlled rate, and a failed message reappears after the visibility timeout.',
     tryThis: 'Switch on failure for the model: the user still gets an immediate answer, and the retries happen in the background, 30 seconds apart.',
@@ -225,7 +238,8 @@ export const PATTERNS: Pattern[] = [
   {
     id: 'fan-out',
     title: 'Fan out events with SNS',
-    agentic: false,
+    category: 'Events and workflows',
+    size: 'system',
     summary:
       'An orders API publishes one message to SNS; two subscribed functions handle it independently: one saves it to DynamoDB, one makes it available to Athena for reporting.',
     tryThis: 'Make the reporting function fail and watch the other one finish while Lambda retries the failing event.',
@@ -256,7 +270,9 @@ export const PATTERNS: Pattern[] = [
   {
     id: 'workflow-rag',
     title: 'RAG pipeline with Step Functions',
-    agentic: true,
+    category: 'AI assistants and search',
+    size: 'system',
+    uses: ['embed-search'],
     summary:
       'A Step Functions state machine runs fixed steps in order (embed the question, search, then generate). Use it when the path never changes; use an agent when the model should choose.',
     tryThis: 'Compare this with the RAG chatbot: same steps, but the order lives in the state machine instead of your code.',
@@ -282,7 +298,8 @@ export const PATTERNS: Pattern[] = [
   {
     id: 'static-site',
     title: 'Static site with CloudFront',
-    agentic: false,
+    category: 'Web apps and sites',
+    size: 'system',
     summary: 'CloudFront serves a website from a private S3 bucket, caching files at edge locations near users.',
     tryThis: 'Switch CloudFront to a cache hit and run it from Asia: the request never reaches the bucket.',
     bestPractices: [
@@ -303,7 +320,8 @@ export const PATTERNS: Pattern[] = [
   {
     id: 'gke-ha',
     title: 'Highly available app on EKS',
-    agentic: false,
+    category: 'Resilience and scale',
+    size: 'system',
     summary: 'An EKS cluster with nodes in several Availability Zones and a Multi-AZ RDS database keep serving when one AZ fails.',
     tryThis: 'Take us-east-1a down, then put the nodes in one AZ and run it again.',
     bestPractices: [

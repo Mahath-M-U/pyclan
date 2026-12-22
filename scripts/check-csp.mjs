@@ -16,7 +16,8 @@ if (!csp) {
   process.exit(1)
 }
 
-const inline = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1])
+// JSON-LD is data, not code: browsers never run it, so the CSP doesn't apply to it.
+const inline = [...html.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*application\/ld\+json)[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1])
 let failed = false
 for (const body of inline) {
   const hash = `'sha256-${createHash('sha256').update(body).digest('base64')}'`

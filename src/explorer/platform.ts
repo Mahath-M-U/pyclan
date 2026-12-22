@@ -84,10 +84,32 @@ export interface ActionInfo {
   simplified?: string
 }
 
+/** What a starter design is for. Shown in this order. */
+export const DESIGN_CATEGORIES = [
+  'AI assistants and search',
+  'AI agents',
+  'Web apps and sites',
+  'APIs and compute',
+  'Events and workflows',
+  'Files and documents',
+  'Databases and caching',
+  'Data and analytics',
+  'Security and access',
+  'Resilience and scale',
+] as const
+
+export type DesignCategory = (typeof DESIGN_CATEGORIES)[number]
+
+/** One component on its own, a few that are often reused together, or a whole system. */
+export type DesignSize = 'component' | 'group' | 'system'
+
 export interface Pattern {
   id: string
   title: string
-  agentic: boolean
+  category: DesignCategory
+  size: DesignSize
+  /** The component groups a full design is made from, by id. */
+  uses?: string[]
   summary: string
   tryThis: string
   bestPractices: string[]

@@ -12,14 +12,19 @@ import { DEFAULT_O2C, DEFAULT_P2P, runO2C, runP2P } from './engine'
 import type { Account, O2CSettings, P2PSettings, ProcessId, ProcessResult, StepStatus } from './engine'
 import { TabIcon } from '../layout/TabIcon'
 import { Choice } from '../components/Choice'
+import { LoadedDesign, ProcessDesigns } from '../components/ProcessDesigns'
+import { changedSettings } from '../lib/settings'
+import { SAP_DESIGNS, SAP_DESIGN_CATEGORIES, SAP_SIZES } from './designs'
+import type { SapDesign } from './designs'
 import { ResizeHandle } from '../layout/ResizeHandle'
 import { ModuleDetail, ModuleGrid } from '../components/ModuleLibrary'
 import { ALL_MODULES, moduleFromItem, moduleGroups } from '../components/moduleData'
 import { SAP_MODULES, SAP_MODULE_COLORS } from './modules'
 
-type Tab = 'learn' | 'simulator' | 'challenges'
+type Tab = 'learn' | 'designs' | 'simulator' | 'challenges'
 const TABS: { id: Tab; label: string }[] = [
   { id: 'learn', label: 'Learn' },
+  { id: 'designs', label: 'Starter designs' },
   { id: 'simulator', label: 'Simulator' },
   { id: 'challenges', label: 'Challenges' },
 ]
@@ -394,30 +399,33 @@ function TcodeNote() {
   )
 }
 
-function Simulator() {
-  const [process, setProcess] = useState<ProcessId>('o2c')
-  const [settings, setSettings] = useState<Record<ProcessId, Settings>>({ o2c: DEFAULT_O2C, p2p: DEFAULT_P2P })
+function Simulator({ design }: { design?: SapDesign }) {
+  const [process, setProcess] = useState<ProcessId>(design?.start.process ?? 'o2c')
+  const [settings, setSettings] = useState<Record<ProcessId, Settings>>({ o2c: DEFAULT_O2C, p2p: DEFAULT_P2P, ...(design && { [design.start.process]: design.start.settings }) })
   const result = run(process, settings[process])
   return (
-    <div className="sap-sim">
-      <div className="sap-sim-controls">
-        <Choice<ProcessId>
-          label="Process"
-          value={process}
-          options={[
-            ['o2c', 'Order to cash'],
-            ['p2p', 'Procure to pay'],
-          ]}
-          onChange={setProcess}
-        />
-        <SettingsForm process={process} settings={settings[process]} onChange={(s) => setSettings((all) => ({ ...all, [process]: s }))} />
-        <button type="button" className="button button-outline" onClick={() => setSettings((all) => ({ ...all, [process]: process === 'o2c' ? DEFAULT_O2C : DEFAULT_P2P }))}>
-          Reset
-        </button>
-        <p className="sim-note">Amounts are invented and taxes are left out. The run updates as you change a setting.</p>
+    <>
+      <LoadedDesign design={design} />
+      <div className="sap-sim">
+        <div className="sap-sim-controls">
+          <Choice<ProcessId>
+            label="Process"
+            value={process}
+            options={[
+              ['o2c', 'Order to cash'],
+              ['p2p', 'Procure to pay'],
+            ]}
+            onChange={setProcess}
+          />
+          <SettingsForm process={process} settings={settings[process]} onChange={(s) => setSettings((all) => ({ ...all, [process]: s }))} />
+          <button type="button" className="button button-outline" onClick={() => setSettings((all) => ({ ...all, [process]: process === 'o2c' ? DEFAULT_O2C : DEFAULT_P2P }))}>
+            Reset
+          </button>
+          <p className="sim-note">Amounts are invented and taxes are left out. The run updates as you change a setting.</p>
+        </div>
+        <RunView key={process} result={result} />
       </div>
-      <RunView key={process} result={result} />
-    </div>
+    </>
   )
 }
 
@@ -607,6 +615,7 @@ function Challenges() {
 
 export function SapPage() {
   const [tab, setTab] = useState<Tab>(tabFromPath)
+  const [design, setDesign] = useState<SapDesign>()
   useEffect(() => {
     const onPath = () => setTab(tabFromPath())
     return onNavigate(onPath)
@@ -637,7 +646,27 @@ export function SapPage() {
 
       <TabPanel id={tab} order={TABS.map((t) => t.id)}>
         {tab === 'learn' && <Learn onTry={() => navigate('/sap/simulator')} />}
-        {tab === 'simulator' && <Simulator />}
+        {tab === 'designs' && (
+          <ProcessDesigns
+            designs={SAP_DESIGNS}
+            categories={SAP_DESIGN_CATEGORIES}
+            sizes={SAP_SIZES}
+            placeholder="credit, price, partial, block…"
+            run={({ process, settings }) => {
+              const r = run(process, settings)
+              return {
+                outcome: r.summary,
+                steps: r.steps.map((x) => ({ who: x.role, what: x.title })),
+                settings: [process === 'o2c' ? 'Order to cash' : 'Procure to pay', ...changedSettings(fieldsFor(process), settings, process === 'o2c' ? DEFAULT_O2C : DEFAULT_P2P)],
+              }
+            }}
+            onSimulate={(d) => {
+              setDesign(d)
+              navigate('/sap/simulator')
+            }}
+          />
+        )}
+        {tab === 'simulator' && <Simulator design={design} />}
         {tab === 'challenges' && <Challenges />}
       </TabPanel>
     </article>

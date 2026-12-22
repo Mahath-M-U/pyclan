@@ -6,6 +6,7 @@ import { CodeBlock } from './CodeBlock'
 import { PageActions } from './PageActions'
 import { cheatSheetMarkdown } from '../lib/markdown'
 import { useSubRoute } from '../lib/useSubRoute'
+import { SITE_INTRO } from '../config/site'
 import { CountChip, ItemLayout } from '../layout/ItemLayout'
 import { groupBy, pickSelected } from '../layout/items'
 import { BookMarked, Briefcase, Lightbulb, TriangleAlert } from 'lucide-react'
@@ -48,6 +49,8 @@ export function CheatSheet({ query, onClearQuery }: CheatSheetProps) {
           <h1 id="cheatsheet-title">
             Python cheat sheet <CountChip count={cheatSections.length} noun="topics" />
           </h1>
+          {/* This is the home page, so it also says what PyClan is. */}
+          <p className="page-lede">{SITE_INTRO}</p>
         </div>
         <div className="page-side">
           <PageActions markdownName="python-cheat-sheet.md" toMarkdown={cheatSheetMarkdown} />

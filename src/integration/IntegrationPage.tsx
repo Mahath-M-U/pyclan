@@ -15,16 +15,21 @@ import { DEFAULT_FLOW, runFlow } from './engine'
 import type { FlowResult, FlowSettings } from './engine'
 import { TabIcon } from '../layout/TabIcon'
 import { Choice } from '../components/Choice'
+import { LoadedDesign, ProcessDesigns } from '../components/ProcessDesigns'
+import { changedSettings } from '../lib/settings'
+import { FLOW_DESIGNS, FLOW_DESIGN_CATEGORIES, FLOW_SIZES } from './designs'
+import type { FlowDesign } from './designs'
 import { ArrowLeftRight, Building2, Cloud, Factory } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
 /** The same icons the site sidebar uses for each system. */
 const SYSTEM_ICON: Record<SystemId, LucideIcon> = { gcp: Cloud, aws: Cloud, azure: Cloud, sap: Building2, infor: Factory }
 
-type Tab = 'explore' | 'styles' | 'agents' | 'simulator' | 'challenges'
+type Tab = 'explore' | 'designs' | 'styles' | 'agents' | 'simulator' | 'challenges'
 const TABS: { id: Tab; label: string }[] = [
   { id: 'explore', label: 'Explore pairs' },
   { id: 'styles', label: 'Integration styles' },
+  { id: 'designs', label: 'Starter designs' },
   { id: 'agents', label: 'AI agents and ERP' },
   { id: 'simulator', label: 'Simulator' },
   { id: 'challenges', label: 'Stories and fixes' },
@@ -450,20 +455,62 @@ function AgentPatterns() {
   )
 }
 
-function Simulator() {
-  // A blueprint can hand over its ERP flow as the starting settings.
-  const [s, setS] = useState<FlowSettings>(() => ({ ...DEFAULT_FLOW, ...((peekFlow() ?? {}) as Partial<FlowSettings>) }))
+/** What a design's flow does, with what the review still finds. */
+function describeFlow(s: FlowSettings) {
+  const r = runFlow(s)
+  const open = r.findings.filter((f) => f.level !== 'good').map((f) => f.title.toLowerCase())
+  const loss = s.outage ? ` In the outage, ${r.lost.toLocaleString('en-US')} records are lost and ${r.duplicates.toLocaleString('en-US')} could arrive twice.` : ''
+  return {
+    outcome: `Freshness: ${r.freshness.toLowerCase()}.${loss} ${open.length ? `The review still finds: ${open.join(', ')}.` : 'The review finds nothing to fix.'}`,
+    steps: r.steps.map((what) => ({ what })),
+    settings: [
+      `${systemName(s.from)} to ${systemName(s.to)}`,
+      ...FIELDS.filter((f) => f.key === 'style' || f.key === 'volume' || (f.key === 'schedule' && s.style === 'batch')).map((f) => f.options.find(([v]) => v === String(s[f.key]))![1] + (f.key === 'volume' ? ' records a day' : '')),
+      ...changedSettings(
+        FIELDS.filter((f) => !['from', 'to', 'style', 'volume', 'schedule'].includes(f.key)),
+        s,
+        DEFAULT_FLOW,
+      ),
+    ],
+  }
+}
+
+/** Vendor-documented ways to build a design's flow: its own style, or an integration platform. */
+function DocumentedWays({ s }: { s: FlowSettings }) {
+  const ways = approachesFor(s.from, s.to).filter((a) => a.style === s.style || a.style === 'ipaas')
+  if (!ways.length) return null
+  return (
+    <>
+      <h4>Documented ways to build it</h4>
+      <ul>
+        {ways.map((a) => (
+          <li key={a.id}>
+            {a.name} ({styleOf(a.style).name.toLowerCase()}) <Source a={a.source} />
+          </li>
+        ))}
+      </ul>
+    </>
+  )
+}
+
+function Simulator({ design }: { design?: FlowDesign }) {
+  // A blueprint can hand over its ERP flow as the starting settings, in place of a starter design.
+  const [loaded] = useState(() => (peekFlow() ? undefined : design))
+  const [s, setS] = useState<FlowSettings>(() => ({ ...DEFAULT_FLOW, ...((peekFlow() ?? design?.start ?? {}) as Partial<FlowSettings>) }))
   useEffect(() => clearFlow(), [])
   return (
-    <div className="sap-sim">
-      <div className="sap-sim-controls">
-        <FlowForm s={s} onChange={setS} />
-        <button type="button" className="button button-outline" onClick={() => setS(DEFAULT_FLOW)}>
-          Reset
-        </button>
+    <>
+      <LoadedDesign design={loaded} />
+      <div className="sap-sim">
+        <div className="sap-sim-controls">
+          <FlowForm s={s} onChange={setS} />
+          <button type="button" className="button button-outline" onClick={() => setS(DEFAULT_FLOW)}>
+            Reset
+          </button>
+        </div>
+        <FlowView r={runFlow(s)} />
       </div>
-      <FlowView r={runFlow(s)} />
-    </div>
+    </>
   )
 }
 
@@ -572,6 +619,7 @@ function Challenges() {
 
 export function IntegrationPage() {
   const [tab, setTab] = useState<Tab>(tabFromPath)
+  const [design, setDesign] = useState<FlowDesign>()
   useEffect(() => {
     const onPath = () => setTab(tabFromPath())
     return onNavigate(onPath)
@@ -603,7 +651,21 @@ export function IntegrationPage() {
         {tab === 'explore' && <Explore />}
         {tab === 'styles' && <Styles />}
         {tab === 'agents' && <AgentPatterns />}
-        {tab === 'simulator' && <Simulator />}
+        {tab === 'designs' && (
+          <ProcessDesigns
+            designs={FLOW_DESIGNS}
+            categories={FLOW_DESIGN_CATEGORIES}
+            sizes={FLOW_SIZES}
+            placeholder="queue, SAP, nightly, outage…"
+            run={describeFlow}
+            extra={(d) => <DocumentedWays s={d.start} />}
+            onSimulate={(d) => {
+              setDesign(d)
+              navigate('/integration/simulator')
+            }}
+          />
+        )}
+        {tab === 'simulator' && <Simulator design={design} />}
         {tab === 'challenges' && <Challenges />}
       </TabPanel>
     </article>

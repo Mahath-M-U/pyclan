@@ -1,7 +1,7 @@
 import * as m from 'motion/react-m'
 import { StaggerItem } from '../motion/Motion'
-import { useState } from 'react'
-import { Bot, Boxes, Check, FlaskConical } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { navigate, onNavigate, pathParts } from '../lib/router'
 import { KindIcon } from './KindIcon'
 import { usePlatform } from './platform'
 import type { Kind } from './types'
@@ -9,6 +9,12 @@ import { CountChip, ItemLayout } from '../layout/ItemLayout'
 import type { LayoutGroup } from '../layout/items'
 
 const ALL = 'all'
+
+/** The component in an address such as "/aws/learn/storage", or all of them. */
+function componentFromPath(catalog: object): string {
+  const [, , part] = pathParts()
+  return part && part !== 'client' && Object.hasOwn(catalog, part) ? part : ALL
+}
 
 /** The first sentence of a summary, for a tile in the component library. */
 export function firstSentence(text: string): string {
@@ -26,7 +32,9 @@ export function Learn() {
     label: cat,
     items: kinds.filter((k) => CATALOG[k].category === cat).map((k) => ({ id: k, label: CATALOG[k].name })),
   })).filter((g) => g.items.length > 0)
-  const [sel, setSel] = useState<string>(ALL)
+  const [sel, setShown] = useState<string>(() => componentFromPath(CATALOG))
+  useEffect(() => onNavigate(() => setShown(componentFromPath(CATALOG))), [CATALOG])
+  const setSel = (id: string) => navigate(`/${p.route}/learn${id === ALL ? '' : `/${id}`}`)
   const listGroups: LayoutGroup[] = [{ id: 'start', label: 'Start here', items: [{ id: ALL, label: 'All components' }] }, ...groups]
   const selected = (sel === ALL ? kinds[0] : sel) as Kind
   const info = CATALOG[selected]
@@ -161,68 +169,6 @@ export function Learn() {
         </ItemLayout>
       </section>
 
-    </div>
-  )
-}
-
-/** Starter designs: ready-made architectures, each one opens in the simulator. */
-export function StarterDesigns({ onOpenPattern }: { onOpenPattern: (id: string) => void }) {
-  const { patterns: PATTERNS, catalog: CATALOG } = usePlatform()
-  return (
-    <div className="gcp-learn">
-      <section aria-labelledby="gcp-patterns-title">
-        <h2 id="gcp-patterns-title" className="gcp-h2">
-          Starter designs <CountChip count={PATTERNS.length} noun="designs" />
-        </h2>
-        <ul className="sd-grid">
-          {PATTERNS.map((p, i) => {
-            const kinds = [...new Set(p.graph.nodes.map((n) => n.kind))].filter((k) => k !== 'client')
-            const Icon = p.agentic ? Bot : Boxes
-            return (
-              <StaggerItem key={p.id} index={i} className="sd-card" data-sd={p.agentic ? 'agentic' : 'core'}>
-                <div className="sd-head">
-                  <span className="sd-icon" aria-hidden="true">
-                    <Icon size={18} />
-                  </span>
-                  <div>
-                    <p className="sd-tag">{p.agentic ? 'Agentic AI' : 'Core architecture'}</p>
-                    <h3>{p.title}</h3>
-                  </div>
-                </div>
-                <p className="sd-summary">{p.summary}</p>
-                {kinds.length > 0 && (
-                  <>
-                    <h4 className="sd-label">Components</h4>
-                    <ul className="sd-parts">
-                      {kinds.map((k) => (
-                        <li key={k} data-cat={CATALOG[k].category}>
-                          <KindIcon kind={k} size={14} />
-                          {CATALOG[k].name}
-                        </li>
-                      ))}
-                    </ul>
-                  </>
-                )}
-                <h4 className="sd-label">Good practice</h4>
-                <ul className="sd-points">
-                  {p.bestPractices.map((b) => (
-                    <li key={b}>
-                      <Check size={14} aria-hidden="true" />
-                      <span>{b}</span>
-                    </li>
-                  ))}
-                </ul>
-                <div className="sd-foot">
-                  <button type="button" className="button button-outline" onClick={() => onOpenPattern(p.id)}>
-                    <FlaskConical size={16} aria-hidden="true" />
-                    Open in simulator
-                  </button>
-                </div>
-              </StaggerItem>
-            )
-          })}
-        </ul>
-      </section>
     </div>
   )
 }

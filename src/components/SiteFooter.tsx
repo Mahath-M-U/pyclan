@@ -43,8 +43,8 @@ export function SiteFooter() {
           <div>
             <p className="footer-name">PyClan</p>
             <p>
-              A free, open-source place to learn Python, one small win at a time. No account, no
-              tracking, no ads.
+              A free, open-source place to learn Python, Git, cloud and enterprise systems by doing. No
+              account, no tracking, no ads.
             </p>
             <pre className="footer-prompt" aria-hidden="true">
               <span className="tok-comment">&gt;&gt;&gt;</span> <span className="tok-keyword">import</span>{' '}

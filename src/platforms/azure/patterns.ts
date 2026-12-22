@@ -17,7 +17,9 @@ export const PATTERNS: Pattern[] = [
   {
     id: 'rag-chatbot',
     title: 'RAG chatbot',
-    agentic: true,
+    category: 'AI assistants and search',
+    size: 'system',
+    uses: ['embed-search'],
     summary:
       'A function embeds the question with an Azure OpenAI embedding model, finds the closest passages in Azure AI Search and asks a Foundry model to answer only from them, with citations.',
     tryThis: 'Run it as Ben, who is not assigned to the app, then remove Azure AI Search and watch the answer lose its grounding.',
@@ -44,7 +46,8 @@ export const PATTERNS: Pattern[] = [
   {
     id: 'agent-tools',
     title: 'Agent with tools',
-    agentic: true,
+    category: 'AI agents',
+    size: 'system',
     summary:
       'An agent in Foundry Agent Service asks a model which tools to call, queries a Fabric warehouse for sales data, then writes the answer from the rows.',
     tryThis: 'Remove the Fabric workspace Viewer role from the app and run it again: the tool call fails and the agent has to answer without it.',
@@ -70,7 +73,9 @@ export const PATTERNS: Pattern[] = [
   {
     id: 'multi-agent',
     title: 'Multi-agent team',
-    agentic: true,
+    category: 'AI agents',
+    size: 'system',
+    uses: ['embed-search'],
     summary:
       'An orchestrator agent delegates to a research agent (RAG over documents) and an analytics agent (Fabric), then combines their results.',
     tryThis: 'Switch on failure for the model to see a rate limit stop the whole team, then compare small and large model response times.',
@@ -111,7 +116,9 @@ export const PATTERNS: Pattern[] = [
   {
     id: 'ingestion',
     title: 'Document ingestion',
-    agentic: true,
+    category: 'Files and documents',
+    size: 'system',
+    uses: ['scan-to-data', 'embed-search'],
     summary:
       'Uploading a PDF to Blob Storage raises a BlobCreated event through Event Grid. A function reads the file, extracts text with Document Intelligence, embeds the chunks and loads them into Azure AI Search.',
     tryThis: 'Switch on failure for Document Intelligence and watch Event Grid retry: 10 seconds, 30 seconds, then a minute.',
@@ -142,7 +149,9 @@ export const PATTERNS: Pattern[] = [
   {
     id: 'web-app',
     title: 'Web app with a database',
-    agentic: false,
+    category: 'Web apps and sites',
+    size: 'system',
+    uses: ['secret-db'],
     summary:
       'Application Gateway sends users to a container app, which reads its database password from Key Vault and queries Azure Database for PostgreSQL.',
     tryThis: 'Take eastus-1 down, then turn on zone-redundant high availability for the database and run it again.',
@@ -166,7 +175,9 @@ export const PATTERNS: Pattern[] = [
   {
     id: 'cached-api',
     title: 'API with a cache and a database',
-    agentic: false,
+    category: 'APIs and compute',
+    size: 'system',
+    uses: ['cache-aside', 'secret-db'],
     summary: 'A function API checks Azure Managed Redis first and only queries PostgreSQL on a cache miss, reading the database password from Key Vault.',
     tryThis: 'Set the cache to a hit and compare the response time, then take the cache’s zone down with and without high availability.',
     bestPractices: [
@@ -189,7 +200,9 @@ export const PATTERNS: Pattern[] = [
   {
     id: 'queue-worker',
     title: 'Queue slow model calls',
-    agentic: true,
+    category: 'AI assistants and search',
+    size: 'system',
+    uses: ['queue-and-worker'],
     summary:
       'The chat API accepts a request at once and sends a message to a Service Bus queue. A worker function calls the model at a controlled rate; a message that is not completed is delivered again when its lock expires.',
     tryThis: 'Switch on failure for the model: the user still gets an immediate answer, and the retries happen in the background, a minute apart.',
@@ -215,7 +228,8 @@ export const PATTERNS: Pattern[] = [
   {
     id: 'fan-out',
     title: 'Fan out events with Event Grid',
-    agentic: false,
+    category: 'Events and workflows',
+    size: 'system',
     summary:
       'An orders API publishes one event to an Event Grid topic; two event subscriptions deliver it to two functions independently: one saves it to Cosmos DB, one makes it available to Fabric for reporting.',
     tryThis: 'Make the reporting function fail and watch the other one finish while Event Grid retries the failing delivery.',
@@ -243,7 +257,9 @@ export const PATTERNS: Pattern[] = [
   {
     id: 'workflow-rag',
     title: 'RAG pipeline with Logic Apps',
-    agentic: true,
+    category: 'AI assistants and search',
+    size: 'system',
+    uses: ['embed-search'],
     summary:
       'A Logic Apps workflow runs fixed steps in order (embed the question, search, then generate). Use it when the path never changes; use an agent when the model should choose.',
     tryThis: 'Compare this with the RAG chatbot: same steps, but the order lives in the workflow instead of your code.',
@@ -267,7 +283,8 @@ export const PATTERNS: Pattern[] = [
   {
     id: 'static-site',
     title: 'Static site with Front Door',
-    agentic: false,
+    category: 'Web apps and sites',
+    size: 'system',
     summary: 'Azure Front Door serves a website from Blob Storage, caching files at edge locations near users.',
     tryThis: 'Switch Front Door to a cache hit and run it from Asia: the request never reaches the storage account.',
     bestPractices: [
@@ -288,7 +305,8 @@ export const PATTERNS: Pattern[] = [
   {
     id: 'gke-ha',
     title: 'Highly available app on AKS',
-    agentic: false,
+    category: 'Resilience and scale',
+    size: 'system',
     summary: 'An AKS cluster with node pools spanning zones and a zone-redundant PostgreSQL server keep serving when one zone fails.',
     tryThis: 'Take eastus-1 down, then pin the node pool to one zone and run it again.',
     bestPractices: [

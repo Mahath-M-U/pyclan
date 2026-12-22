@@ -16,7 +16,9 @@ export const PATTERNS: Pattern[] = [
   {
     id: 'rag-chatbot',
     title: 'RAG chatbot',
-    agentic: true,
+    category: 'AI assistants and search',
+    size: 'system',
+    uses: ['embed-search'],
     summary:
       'A chat service embeds the question, finds the closest passages in Vector Search and asks Gemini to answer only from them, with citations.',
     tryThis: 'Run it as Ben, who has no access, then remove Vector Search and watch the answer lose its grounding.',
@@ -43,7 +45,8 @@ export const PATTERNS: Pattern[] = [
   {
     id: 'agent-tools',
     title: 'Agent with tools',
-    agentic: true,
+    category: 'AI agents',
+    size: 'system',
     summary:
       'An agent on Agent Runtime asks Gemini which tools to call, queries BigQuery for sales data, then writes the answer from the rows.',
     tryThis: 'Revoke BigQuery Data Viewer from the app service account and run it again: the tool call fails and the agent has to answer without it.',
@@ -72,7 +75,9 @@ export const PATTERNS: Pattern[] = [
   {
     id: 'multi-agent',
     title: 'Multi-agent team',
-    agentic: true,
+    category: 'AI agents',
+    size: 'system',
+    uses: ['embed-search'],
     summary:
       'An orchestrator agent delegates to a research agent (RAG over documents) and an analytics agent (BigQuery), then combines their results.',
     tryThis: 'Switch on failure for the model to see a rate limit stop the whole team, then compare Flash and Pro response times.',
@@ -116,7 +121,9 @@ export const PATTERNS: Pattern[] = [
   {
     id: 'ingestion',
     title: 'Document ingestion',
-    agentic: true,
+    category: 'Files and documents',
+    size: 'system',
+    uses: ['scan-to-data', 'embed-search'],
     summary:
       'Uploading a PDF to Cloud Storage sends a Pub/Sub notification. A Cloud Run service reads the file, extracts text with Document AI, embeds the chunks and adds them to Vector Search.',
     tryThis: 'Switch on failure for Document AI, then change the Pub/Sub retry policy from immediate to backoff and compare the retries.',
@@ -152,7 +159,9 @@ export const PATTERNS: Pattern[] = [
   {
     id: 'web-app',
     title: 'Web app with a database',
-    agentic: false,
+    category: 'Web apps and sites',
+    size: 'system',
+    uses: ['secret-db'],
     summary:
       'A load balancer sends users to a Cloud Run service, which reads its database password from Secret Manager and queries Cloud SQL.',
     tryThis: 'Take zone us-central1-a down, then turn on high availability for Cloud SQL and run it again.',
@@ -178,7 +187,9 @@ export const PATTERNS: Pattern[] = [
   {
     id: 'cached-api',
     title: 'API with a cache and a database',
-    agentic: false,
+    category: 'APIs and compute',
+    size: 'system',
+    uses: ['cache-aside', 'secret-db'],
     summary:
       'A Cloud Run API checks Memorystore for Redis first and only queries Cloud SQL on a cache miss, reading the database password from Secret Manager.',
     tryThis: 'Set the cache to a hit and compare the response time, then take the Redis zone down with Basic and Standard tiers.',
@@ -207,7 +218,9 @@ export const PATTERNS: Pattern[] = [
   {
     id: 'queue-worker',
     title: 'Queue slow model calls',
-    agentic: true,
+    category: 'AI assistants and search',
+    size: 'system',
+    uses: ['queue-and-worker'],
     summary:
       'The chat API accepts a request at once and adds a task to Cloud Tasks. A worker service calls Gemini at a controlled rate and is retried if the model is busy.',
     tryThis: 'Switch on failure for the model: the user still gets an immediate answer, and the retries happen in the background.',
@@ -236,7 +249,8 @@ export const PATTERNS: Pattern[] = [
   {
     id: 'fan-out',
     title: 'Fan out events with Pub/Sub',
-    agentic: false,
+    category: 'Events and workflows',
+    size: 'system',
     summary:
       'An orders API publishes one message; two subscribers handle it independently: one saves it to Firestore, one adds it to BigQuery for reporting.',
     tryThis: 'Make the reporting subscriber fail and watch the other one finish while Pub/Sub retries the failing one.',
@@ -267,7 +281,9 @@ export const PATTERNS: Pattern[] = [
   {
     id: 'workflow-rag',
     title: 'RAG pipeline with Workflows',
-    agentic: true,
+    category: 'AI assistants and search',
+    size: 'system',
+    uses: ['embed-search'],
     summary:
       'Workflows runs fixed steps in order (embed the question, search, then generate) without a server of your own. Use it when the path never changes; use an agent when the model should choose.',
     tryThis: 'Compare this with the RAG chatbot: same steps, but the order lives in the workflow definition instead of your code.',
@@ -293,7 +309,8 @@ export const PATTERNS: Pattern[] = [
   {
     id: 'static-site',
     title: 'Static site with Cloud CDN',
-    agentic: false,
+    category: 'Web apps and sites',
+    size: 'system',
     summary:
       'A global load balancer serves a website from a Cloud Storage bucket, with Cloud CDN caching files at the edge near users.',
     tryThis: 'Switch the CDN to a cache hit and run it from Asia: the request never reaches the bucket.',
@@ -317,7 +334,8 @@ export const PATTERNS: Pattern[] = [
   {
     id: 'gke-ha',
     title: 'Highly available app on GKE',
-    agentic: false,
+    category: 'Resilience and scale',
+    size: 'system',
     summary:
       'A regional GKE cluster and a Cloud SQL instance with high availability keep serving when one zone fails.',
     tryThis: 'Take us-central1-a down, then switch the cluster to zonal and run it again.',

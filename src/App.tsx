@@ -15,6 +15,8 @@ import { SkillsPage } from './components/SkillsPage'
 import { useTheme } from './lib/theme'
 import { canonicalPath, pathParts, usePath, useRoute } from './lib/router'
 import { courses } from './data/courses'
+import { cheatSections } from './data/cheatsheet'
+import { SITE_DESCRIPTION } from './config/site'
 import { FEATURES } from './config/features'
 import type { Route } from './lib/router'
 import { PageEnter } from './motion/Motion'
@@ -69,7 +71,6 @@ const TITLES: Record<Route, string> = {
 
 /** A one-line summary of each page, used as its description for search results and link previews. */
 const DESCRIPTIONS: Partial<Record<Route, string>> = {
-  cheatsheet: 'A Python cheat sheet with runnable examples: types, comprehensions, dataclasses, generators, async, typing, testing and more.',
   idioms: 'Idiomatic Python: the clearer way to write common patterns, side by side with the version to avoid.',
   courses: 'Short, hands-on Python courses for beginners, one small win at a time.',
   compare: 'Compare equivalent Google Cloud, AWS and Azure services side by side, with sourced prices and dates.',
@@ -79,16 +80,14 @@ const DESCRIPTIONS: Partial<Record<Route, string>> = {
   gcp: 'Explore Google Cloud: component library, starter designs, a design simulator with traffic and cost, and challenges.',
   aws: 'Explore AWS: component library, starter designs, a design simulator with traffic and cost, and challenges.',
   azure: 'Explore Azure: component library, starter designs, a design simulator with traffic and cost, and challenges.',
-  sap: 'Learn SAP S/4HANA: modules, order to cash and procure to pay, a process simulator and challenges.',
-  infor: 'Learn Infor LN: packages, sales and purchase procedures, a process simulator and challenges.',
-  integration: 'Connect clouds and ERP systems: documented integration approaches, styles, AI agents and ERP, and a simulator.',
-  blueprints: 'Enterprise reference designs across Google Cloud, AWS, Azure, SAP and Infor LN, stage by stage.',
+  sap: 'Learn SAP S/4HANA: modules, order to cash and procure to pay, starter designs, a process simulator and challenges.',
+  infor: 'Learn Infor LN: packages, sales and purchase procedures, starter designs, a process simulator and challenges.',
+  integration: 'Connect clouds and ERP systems: documented integration approaches, styles, starter designs, AI agents and ERP, and a simulator.',
+  blueprints: 'Enterprise reference designs by industry, across Google Cloud, AWS, Azure, SAP and Infor LN, stage by stage.',
   agentic: 'Agentic AI explained: concepts and methods such as RAG, model families, a model chooser and scenarios.',
   agents: 'Ready-made AI agents such as a code reviewer and test writer, with tools, guardrails and instructions to download.',
   glossary: 'A glossary of cloud, ERP, business and delivery terms in plain words.',
 }
-const DEFAULT_DESCRIPTION =
-  'Free, hands-on learning for engineers: a Python cheat sheet, Git practice, and explorers for Google Cloud, AWS, Azure, SAP and Infor LN with design simulators, integration patterns and agentic AI.'
 
 function setMeta(selector: string, content: string) {
   document.querySelector(selector)?.setAttribute('content', content)
@@ -161,8 +160,11 @@ function App() {
   // Each page gets its own tab title; the home page keeps the short brand title.
   useEffect(() => {
     const course = route === 'lesson' ? courses.find((c) => c.slug === pathParts()[1]) : undefined
-    const title = route === 'cheatsheet' ? 'PyClan Learn · Python, cloud and enterprise systems' : `${course?.title ?? TITLES[route]} · PyClan Learn`
-    const description = DESCRIPTIONS[route] ?? DEFAULT_DESCRIPTION
+    const topic = route === 'cheatsheet' ? cheatSections.find((s) => s.id === pathParts()[1]) : undefined
+    let title = `${course?.title ?? TITLES[route]} · PyClan Learn`
+    if (topic) title = `${topic.title} · Python cheat sheet · PyClan Learn`
+    else if (route === 'cheatsheet') title = 'PyClan Learn · Python, cloud and enterprise systems'
+    const description = topic?.intro ?? DESCRIPTIONS[route] ?? SITE_DESCRIPTION
     document.title = title
     setMeta('meta[name="description"]', description)
     setMeta('meta[property="og:title"]', title)

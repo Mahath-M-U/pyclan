@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
+import { CATEGORY_KIND } from './designs'
 import { KindIcon } from './KindIcon'
 import { usePlatform } from './platform'
 import type { ComponentInfo, Scenario } from './platform'
-import { scenarioGroups, scenariosFor } from './scenarios'
+import { designCategory, scenarioGroups, scenariosFor } from './scenarios'
 import type { Kind } from './types'
 
 interface ScenarioPickerProps {
@@ -14,7 +15,7 @@ interface ScenarioPickerProps {
 const kindOfGroup = (CATALOG: Record<Kind, ComponentInfo>, group: string): Kind | undefined =>
   (Object.keys(CATALOG) as Kind[]).find((k) => CATALOG[k].name === group)
 
-/** A dialog listing every scenario: cross-integrations first, then each component's tasks. */
+/** A dialog listing every scenario: starter designs first, then each component's tasks. */
 export function ScenarioPicker({ open, onClose, onPick }: ScenarioPickerProps) {
   const p = usePlatform()
   const CATALOG = p.catalog
@@ -49,26 +50,24 @@ export function ScenarioPicker({ open, onClose, onPick }: ScenarioPickerProps) {
         {SCENARIO_GROUPS.map((group) => {
           const items = SCENARIOS.filter((s) => s.group === group && match(s))
           if (!items.length) return null
-          const kind = kindOfGroup(CATALOG, group)
+          const category = designCategory(group)
+          const iconKind = category ? CATEGORY_KIND[category] : (kindOfGroup(CATALOG, group) ?? 'run')
           return (
-            <details key={group} className="gcp-pick-group" open={!!needle || group.startsWith('Cross-integrations')}>
+            <details key={group} className="gcp-pick-group" open={!!needle || !!category}>
               <summary>
                 <span>{group}</span>
                 <span className="sim-count">{items.length}</span>
               </summary>
               <ul>
-                {items.map((s) => {
-                  const iconKind = kind ?? (s.group.includes('agentic') ? 'agent' : 'run')
-                  return (
-                    <li key={s.id} data-cat={CATALOG[iconKind].category}>
-                      <button type="button" className="gcp-pick-item" onClick={() => onPick(s)}>
-                        <KindIcon kind={iconKind} />
-                        <span className="gcp-pick-title">{s.title}</span>
-                        <span className="gcp-pick-sub">{s.summary}</span>
-                      </button>
-                    </li>
-                  )
-                })}
+                {items.map((s) => (
+                  <li key={s.id} data-cat={CATALOG[iconKind].category}>
+                    <button type="button" className="gcp-pick-item" onClick={() => onPick(s)}>
+                      <KindIcon kind={iconKind} />
+                      <span className="gcp-pick-title">{s.title}</span>
+                      <span className="gcp-pick-sub">{s.summary}</span>
+                    </button>
+                  </li>
+                ))}
               </ul>
             </details>
           )

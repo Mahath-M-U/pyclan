@@ -1,5 +1,6 @@
 import type { Platform } from '../../explorer/platform'
 import { withTaskChallenges } from '../../explorer/challengeKit'
+import { withSharedDesigns } from '../../explorer/designs'
 import type { DocLink, Kind, RoleId, SimNode } from '../../explorer/types'
 import { ACTIONS } from './actions'
 import { CATALOG, CATEGORY_ORDER, COMPUTE_KINDS, DOCS, PRINCIPALS, REGIONS, ROLES, STORAGE_CLASSES } from './catalog'
@@ -98,7 +99,7 @@ const RESOURCE: Record<Kind, string> = {
   docai: 'documentai.googleapis.com/Processor',
 }
 
-const base: Omit<Platform, 'challenges'> = {
+const base: Omit<Platform, 'challenges'> = withSharedDesigns({
   id: 'gcp',
   name: 'Google Cloud',
   route: 'gcp',
@@ -164,6 +165,6 @@ const base: Omit<Platform, 'challenges'> = {
   actions: ACTIONS,
   patterns: PATTERNS,
   copy: {},
-}
+})
 
 export const GCP: Platform = { ...base, challenges: withTaskChallenges(base, GCP_CHALLENGES) }

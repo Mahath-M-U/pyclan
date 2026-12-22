@@ -1,4 +1,5 @@
 import { withTaskChallenges } from '../../explorer/challengeKit'
+import { withSharedDesigns } from '../../explorer/designs'
 import type { CopyOverride, EngineDocKey, Platform } from '../../explorer/platform'
 import type { DocLink, Kind, RoleId, SimNode } from '../../explorer/types'
 import { ACTIONS } from './actions'
@@ -277,7 +278,7 @@ function standingNote(n: SimNode): string | null | undefined {
   }
 }
 
-const base: Omit<Platform, 'challenges'> = {
+const base: Omit<Platform, 'challenges'> = withSharedDesigns({
   id: 'aws',
   name: 'AWS',
   route: 'aws',
@@ -369,6 +370,6 @@ const base: Omit<Platform, 'challenges'> = {
   actions: ACTIONS,
   patterns: PATTERNS,
   copy: COPY,
-}
+})
 
 export const AWS: Platform = { ...base, challenges: withTaskChallenges(base, AWS_CHALLENGES) }

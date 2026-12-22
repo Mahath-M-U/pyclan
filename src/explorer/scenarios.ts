@@ -1,5 +1,5 @@
-import { nodeMaker } from './platform'
-import type { ActionInfo, Platform, Scenario } from './platform'
+import { DESIGN_CATEGORIES, nodeMaker } from './platform'
+import type { ActionInfo, DesignCategory, Pattern, Platform, Scenario } from './platform'
 import type { Graph, Kind, RoleId } from './types'
 
 /**
@@ -10,6 +10,12 @@ import type { Graph, Kind, RoleId } from './types'
 
 export const AGENTIC_GROUP = 'Cross-integrations: agentic AI'
 export const CORE_GROUP = 'Cross-integrations: core architecture'
+const DESIGN_PREFIX = 'Designs · '
+
+/** The design category a scenario group stands for, if it is one. */
+export function designCategory(group: string): DesignCategory | undefined {
+  return DESIGN_CATEGORIES.find((c) => group === DESIGN_PREFIX + c)
+}
 
 /** The narrowest set of grants that allows an action: the first entry of each group. */
 export function minimalRoles(action: ActionInfo): RoleId[] {
@@ -45,19 +51,24 @@ export function taskGraph(p: Platform, action: ActionInfo, withGrants: boolean):
   return g
 }
 
+export function designScenario(pt: Pattern): Scenario {
+  return {
+    id: `design:${pt.id}`,
+    group: DESIGN_PREFIX + pt.category,
+    title: pt.title,
+    summary: pt.summary,
+    tryThis: pt.tryThis,
+    graph: () => structuredClone(pt.graph),
+  }
+}
+
 const cache = new WeakMap<Platform, Scenario[]>()
 
 export function scenariosFor(p: Platform): Scenario[] {
   const hit = cache.get(p)
   if (hit) return hit
-  const designs: Scenario[] = p.patterns.map((pt) => ({
-    id: `design:${pt.id}`,
-    group: pt.agentic ? AGENTIC_GROUP : CORE_GROUP,
-    title: pt.title,
-    summary: pt.summary,
-    tryThis: pt.tryThis,
-    graph: () => structuredClone(pt.graph),
-  }))
+  // Single components are left out: each one's tasks are listed below.
+  const designs = p.patterns.filter((pt) => pt.size !== 'component').map(designScenario)
   const tasks: Scenario[] = Object.values(p.actions).map((a) => ({
     id: `task:${a.id}`,
     group: p.catalog[a.kind].name,
@@ -78,6 +89,8 @@ export function scenariosFor(p: Platform): Scenario[] {
 
 /** Designs first, then components in catalogue order, agentic AI first. */
 export function groupRank(p: Platform, group: string): number {
+  const design = designCategory(group)
+  if (design) return DESIGN_CATEGORIES.indexOf(design) / DESIGN_CATEGORIES.length - 1
   if (group === AGENTIC_GROUP) return 0
   if (group === CORE_GROUP) return 1
   const infos = Object.values(p.catalog)
