@@ -5,6 +5,7 @@ import { FEATURES } from '../config/features'
 import { isLearnRoute } from '../config/sections'
 import { BrandMark } from './BrandMark'
 import { ShortcutsHelp } from './ShortcutsHelp'
+import { LIMITS, cleanQuery } from '../lib/input'
 
 interface SiteHeaderProps {
   route: Route
@@ -98,7 +99,8 @@ export function SiteHeader({
             autoComplete="off"
             spellCheck={false}
             value={query}
-            onChange={(event) => onQueryChange(event.target.value)}
+            maxLength={LIMITS.query}
+            onChange={(event) => onQueryChange(cleanQuery(event.target.value))}
           />
           <kbd className="search-kbd" aria-hidden="true">
             /

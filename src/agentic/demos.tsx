@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Dices } from 'lucide-react'
+import { cleanText } from '../lib/input'
 
 /** Small things to try on a topic page. They run in the browser and call no model. */
 
@@ -78,7 +79,7 @@ function TokenDemo() {
     <Demo title="Try it: build a tokeniser" note="This toy learns only from the text in the box. A real tokeniser learns its merges once, from a huge collection, so its tokens will differ.">
       <label className="sim-field">
         <span>Your text</span>
-        <textarea rows={2} maxLength={MOST_TEXT} value={text} onChange={(e) => setText(e.target.value)} />
+        <textarea rows={2} maxLength={MOST_TEXT} value={text} onChange={(e) => setText(cleanText(e.target.value, MOST_TEXT))} />
       </label>
       <Slider label="Pairs joined so far" shown={`${joined.length}${joined.length < merges ? ' (no pair repeats any more)' : ''}`} value={merges} min={0} max={MOST_MERGES} step={1} onChange={setMerges} />
       <p className="ag-counts">

@@ -27,6 +27,7 @@ import { AnimatePresence } from 'motion/react'
 import * as m from 'motion/react-m'
 import { ActiveMark, Collapse, TabPanel } from '../motion/Motion'
 import { EASE_OUT, from } from '../motion/ready'
+import { LIMITS, cleanQuery, cleanText } from '../lib/input'
 
 type PanelTab = 'request' | 'config' | 'io' | 'logs' | 'trace' | 'cost' | 'traffic'
 /** Three main tabs; the run's results share one tab with sub-tabs. */
@@ -675,7 +676,8 @@ export function Simulator({ graph, onChange, title, canFix }: SimulatorProps) {
             <input
               type="search"
               value={paletteQuery}
-              onChange={(e) => setPaletteQuery(e.target.value)}
+              maxLength={LIMITS.query}
+              onChange={(e) => setPaletteQuery(cleanQuery(e.target.value))}
               placeholder="Vector Search, IAM…"
             />
           </label>
@@ -1092,7 +1094,7 @@ export function Simulator({ graph, onChange, title, canFix }: SimulatorProps) {
               {startNode?.kind === 'client' && startAction === 'ask' && (
                 <label className="sim-field sim-field-wide">
                   <span>Question</span>
-                  <input value={question} onChange={(e) => setQuestion(e.target.value)} maxLength={120} />
+                  <input value={question} onChange={(e) => setQuestion(cleanText(e.target.value, 120, { singleLine: true }))} maxLength={120} />
                 </label>
               )}
             </div>
