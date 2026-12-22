@@ -70,9 +70,26 @@ export function ApproachCard({ a }: { a: Approach }) {
   )
 }
 
-function SystemPicker({ label, hint, value, onChange, exclude }: { label: string; hint: string; value: SystemId; onChange: (v: SystemId) => void; exclude?: SystemId }) {
+function SystemPicker({
+  label,
+  hint,
+  value,
+  onChange,
+  exclude,
+  compact,
+  disabled,
+}: {
+  label: string
+  hint: string
+  value: SystemId
+  onChange: (v: SystemId) => void
+  exclude?: SystemId
+  /** Smaller buttons with the name only, for a narrow side panel. */
+  compact?: boolean
+  disabled?: boolean
+}) {
   return (
-    <fieldset className="int-picker">
+    <fieldset className={compact ? 'int-picker int-picker-compact' : 'int-picker'} disabled={disabled}>
       <legend>
         <span className="int-picker-label">{label}</span>
         <span className="int-picker-hint">{hint}</span>
@@ -87,7 +104,7 @@ function SystemPicker({ label, hint, value, onChange, exclude }: { label: string
               </span>
               <span className="int-option-text">
                 <span className="int-option-name">{s.name}</span>
-                <span className="int-option-kind">{s.kind}</span>
+                {!compact && <span className="int-option-kind">{s.kind}</span>}
               </span>
             </button>
           )
@@ -255,9 +272,26 @@ function parse(raw: string, current: unknown): unknown {
 
 function FlowForm({ s, onChange, editable }: { s: FlowSettings; onChange: (s: FlowSettings) => void; editable?: (keyof FlowSettings)[] }) {
   const v = s as unknown as Record<string, unknown>
+  const fromLocked = editable ? !editable.includes('from') : false
+  const toLocked = editable ? !editable.includes('to') : false
+  const setFrom = (from: SystemId) => onChange({ ...s, from, to: from === s.to ? SYSTEMS.find((x) => x.id !== from)!.id : s.to })
   return (
     <div className="sap-form">
-      {FIELDS.filter((f) => f.key !== 'schedule' || s.style === 'batch').map((f) => {
+      <div className="int-pair">
+        <SystemPicker compact label="From" hint={fromLocked ? 'Fixed by the case' : 'Where data or calls start'} value={s.from} onChange={setFrom} disabled={fromLocked} />
+        <button
+          type="button"
+          className="int-swap int-swap-inline"
+          onClick={() => onChange({ ...s, from: s.to, to: s.from })}
+          disabled={fromLocked || toLocked}
+          aria-label="Swap From and To"
+          title="Swap From and To"
+        >
+          <ArrowLeftRight size={16} aria-hidden="true" />
+        </button>
+        <SystemPicker compact label="To" hint={toLocked ? 'Fixed by the case' : 'The system it connects with'} value={s.to} onChange={(to) => onChange({ ...s, to })} exclude={s.from} disabled={toLocked} />
+      </div>
+      {FIELDS.filter((f) => f.key !== 'from' && f.key !== 'to' && (f.key !== 'schedule' || s.style === 'batch')).map((f) => {
         const locked = editable ? !editable.includes(f.key) : false
         return (
           <Choice
