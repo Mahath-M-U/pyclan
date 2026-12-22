@@ -6124,3 +6124,118 @@ body.is-resizing {
     flex: none;
   }
 }
+
+/* ==================================================================
+   Sidebar and footer refinements
+   ================================================================== */
+
+/* A thin line, always visible, between the section sidebar and the page.
+   It thickens on hover, where it is also the resize handle. */
+.shell > .resize-handle::after {
+  width: 1px;
+  background: var(--line);
+}
+
+.shell > .resize-handle:hover::after,
+.shell > .resize-handle:focus-visible::after {
+  width: 2px;
+  background: var(--line-strong);
+}
+
+/* Group headings in the accent colour; icons a step quieter than labels. */
+.sidenav-label {
+  color: var(--coral-text);
+}
+
+.sidenav-icon {
+  opacity: 0.82;
+}
+
+.sidenav-link:hover .sidenav-icon,
+.sidenav-link[aria-current='page'] .sidenav-icon {
+  opacity: 1;
+}
+
+/* Hairlines between items in a page's item list, so items that wrap onto
+   two lines still read as separate entries. */
+.il-group ul {
+  gap: 0;
+}
+
+.il-group li + li {
+  margin-top: 2px;
+  padding-top: 2px;
+  border-top: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+}
+
+/* A shorter footer: link lists flow into columns. */
+.footer-main {
+  grid-template-columns: minmax(260px, 1.1fr) minmax(0, 2.6fr) minmax(0, 1.2fr);
+  gap: 32px 40px;
+  padding: 36px 24px 28px;
+}
+
+.footer-col ul {
+  display: block;
+  column-gap: 24px;
+}
+
+.footer-col li {
+  break-inside: avoid;
+  margin-bottom: 8px;
+}
+
+.footer-col-learn ul {
+  columns: 3;
+}
+
+.footer-col-legal ul {
+  columns: 2;
+}
+
+@media (max-width: 1023px) {
+  .footer-main {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .footer-col-learn ul {
+    columns: 3;
+  }
+}
+
+@media (max-width: 720px) {
+  .footer-main {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 28px 16px 20px;
+  }
+
+  .footer-col-learn ul,
+  .footer-col-legal ul {
+    columns: 2;
+  }
+
+  .footer-brand {
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .footer-crest svg,
+  .footer-crest img {
+    width: 48px;
+    height: 48px;
+  }
+
+  .footer-brand p:not(.footer-name) {
+    margin: 0;
+  }
+
+  .footer-prompt {
+    display: none;
+  }
+
+  .footer-col li {
+    margin-bottom: 6px;
+  }
+}
