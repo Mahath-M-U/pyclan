@@ -8518,3 +8518,38 @@ html {
   cursor: not-allowed;
   opacity: 0.4;
 }
+
+/*
+ * The list's resize bar must not set the row height. Its own height
+ * (the viewport less the header) made the row taller than the fitted
+ * frame, so on pages with a tall heading the list and the item ran past
+ * the frame and over the footer.
+ */
+@media (min-width: 1024px) {
+  .il:not(.il-wide) {
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .il:not(.il-wide) > .resize-handle {
+    position: static;
+    align-self: stretch;
+    height: auto;
+  }
+}
+
+@media (min-width: 1500px) {
+  .il-wide {
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .il-wide > .resize-handle {
+    position: static;
+    align-self: stretch;
+    height: auto;
+  }
+}
+
+/* Starter design cards: the same border as every other card; colour stays on the icon, tag, chips and checks. */
+.sd-card {
+  border-color: var(--line);
+}
