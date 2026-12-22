@@ -7041,3 +7041,59 @@ select,
   align-items: flex-end;
   gap: 10px;
 }
+
+/*
+ * No one-side borders. Selected items, callouts and cards use a full,
+ * even border or a background instead of a coloured bar on one edge.
+ * Neutral hairlines that divide rows, tables and bars stay.
+ */
+.sidenav-link::before,
+.sidenav-link[aria-current='page']::before {
+  display: none;
+}
+
+.il-item[aria-current='true'],
+.gl-side-item[aria-pressed='true'] {
+  box-shadow: none;
+}
+
+.idiom-pair .codeblock,
+.idiom-before .codeblock,
+.idiom-after .codeblock {
+  border-left-width: 1px;
+  border-left-color: var(--chrome-line);
+}
+
+.sim-node,
+.sim-node.is-ok,
+.sim-node.is-failed,
+.sim-node.is-warning,
+.sim-node.is-denied {
+  border-left-width: 1px;
+}
+
+.sim-summary {
+  border: 1px solid color-mix(in srgb, var(--green) 45%, var(--line));
+}
+
+.sim-summary.is-denied,
+.sim-summary.is-failed {
+  border-color: color-mix(in srgb, var(--coral) 45%, var(--line));
+}
+
+.lesson-model li {
+  border-top: 1px solid var(--line-strong);
+}
+
+.git-notes,
+.skill-practice {
+  border: 1px solid var(--line);
+}
+
+.auth-warnings {
+  border: 1px solid var(--line);
+}
+
+.sidenav-toc {
+  border-left: 0;
+}
