@@ -28,13 +28,12 @@ function ThemedImage({ name, suffix, width, height }: ThemedImageProps) {
   )
 }
 
-/** The compact crest for the masthead: no ribbon, because the name is beside
-    it, and no fine detail that would blur at this size. */
+/** The full crest in the masthead, as large as the bar allows. */
 export function BrandMark() {
-  return <ThemedImage name="pyclan-crest-compact" suffix="144" width={65} height={46} />
+  return <BrandCrest size={60} />
 }
 
-/** The full crest, for 96px and up. */
+/** The full crest: snakes, shield and name ribbon. */
 export function BrandCrest({ size = 112 }: { size?: number }) {
   return <ThemedImage name="pyclan-crest" suffix="240" width={size} height={size} />
 }

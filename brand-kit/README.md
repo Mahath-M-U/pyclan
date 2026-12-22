@@ -2,10 +2,10 @@
 
 ## The marks
 
-- **The crest** is for 96px and larger. Two snakes guard a shield, with a wreath and a
-  PYCLAN ribbon. The shield carries the Sett, and each of its threads runs out to a
+- **The crest** is for 96px and larger, and for the site header at 60px (46px on phones).
+  A blue and a yellow snake guard a shield, with a wreath and a green PYCLAN ribbon. The shield carries the Sett, and each of its threads runs out to a
   network node: a clan of contributors, connected like a neural network.
-- **The compact crest** is for site headers, 40 to 95px high, beside the name. It keeps
+- **The compact crest** is for other small spots, 40 to 95px high, beside the name. It keeps
   the snakes and the Sett shield, and drops the ribbon, ring and network.
 - **The Sett** is for icons and anything smaller. A sett is the thread pattern that identifies a
   clan's tartan. Its strands pass over and under each other, with one coral thread.
@@ -38,14 +38,26 @@ In file names, "on-dark" means "for use on a dark background".
 |---|---|---|---|
 | Coral | `#C9412F` | 201 65 47 | The coral thread, buttons |
 | Charcoal | `#0C0C0E` | 12 12 14 | Dark backgrounds, app icons |
-| Paper | `#F2EFE9` | 242 239 233 | Weave and ribbon |
+| Paper | `#F2EFE9` | 242 239 233 | Weave |
 | Ink | `#1C1B1F` | 28 27 31 | Weave on light |
-| Green | `#8CC152` | 140 193 82 | Snakes and leaves |
+| Green | `#8CC152` | 140 193 82 | Ribbon and leaves |
+| Blue | `#3776AB` | 55 118 171 | Left snake |
+| Yellow | `#FFD43B` | 255 212 59 | Right snake |
 | Page | `#F6F4EF` | 246 244 239 | Light backgrounds |
 
 Coral reaches at least 3:1 contrast on charcoal, page and white, which is enough for
-graphics. The crest also uses `#C1DD7D`, `#396323` and `#223A18` as snake shading, and
-`#66745D` for the network nodes. For coral text, use `#FF8A78` on dark and `#B23524` on light.
+graphics. For coral text, use `#FF8A78` on dark and `#B23524` on light.
+
+The crest also uses these shades:
+
+| Part | Highlight | Shading | Outline |
+|---|---|---|---|
+| Left snake | `#7AB3E0` | `#24517A` | `#16324D` |
+| Right snake | `#FFEB99` | `#B88400` | `#6B4C00` |
+| Leaves | `#C1DD7D` | `#396323` | `#223A18` |
+
+The ribbon folds are `#396323`, its lettering is `#223A18`, and the network nodes are
+`#6B7280`.
 
 ## Typography
 
@@ -61,15 +73,16 @@ outlines, so the logo files need no font. Don't retype it.
 
 - **Clear space:** keep one strand width free around the Sett (about one seventh of its
   height), and one tenth of the crest's width around the crest.
-- **Minimum size:** 96px for the crest, 40px for the compact crest, 24px for the Sett and the logo, 16px for the
+- **Minimum size:** 96px for the crest (except in the site header), 40px for the compact crest, 24px for the Sett and the logo, 16px for the
   small Sett.
 - **Name:** write "PyClan" in text. "PYCLAN" in capitals is only for the ribbon.
 
 ## Don't
 
-- Use the full crest below 96px, or put a crest and the Sett side by side as one logo.
-- Recolour the snakes or the coral thread, or use blue and yellow with the marks. That
-  pairing suggests the Python logo.
+- Use the full crest below 96px outside the site header, or put a crest and the Sett side by side as one logo.
+- Recolour the snakes, the ribbon or the coral thread.
+- Use the crest in a way that suggests the Python Software Foundation runs or endorses
+  PyClan. Blue and yellow are also the colours of the Python logo.
 - Add the Python logo to the crest, or place it beside the marks as if they were linked.
 - Rotate, stretch, outline, or add shadows or gradients.
 - Put the full-colour marks on a busy photo or on coral. Use a one-colour version.
@@ -79,6 +92,8 @@ outlines, so the logo files need no font. Don't retype it.
 - **Crest:** the snakes rise, the shield opens, the ribbon unrolls as the coral thread
   lands, then the network lights up.
 - **Logo:** the threads weave together, coral last, then the name appears.
+
+The videos still show the earlier crest, with green snakes and a paper ribbon.
 
 Each lasts 2.8 seconds and plays once. The files ending in `-sound` include the sound
 logo. The transparent versions use VP9 with alpha, which Safari doesn't support, so give
