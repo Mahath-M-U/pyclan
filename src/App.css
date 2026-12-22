@@ -8553,3 +8553,18 @@ html {
 .sd-card {
   border-color: var(--line);
 }
+
+/* Starter designs: colour on the icons only; tags, chips and checks stay neutral. */
+.sd-tag {
+  color: var(--ink-soft);
+}
+
+.sd-parts li {
+  border-color: var(--line);
+  background: var(--page);
+  color: var(--ink);
+}
+
+.sd-points svg {
+  color: var(--ink-soft);
+}
