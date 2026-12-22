@@ -7193,7 +7193,7 @@ textarea:focus-visible,
   display: none;
 }
 
-@media (min-width: 1200px) {
+@container sim (min-width: 1080px) {
   .sim-layout {
     grid-template-columns: var(--pal-w, 250px) 8px minmax(0, 1fr) 8px var(--insp-w, 380px);
     gap: 6px;
@@ -7465,5 +7465,442 @@ textarea:focus-visible,
 
   .gcp-ch-foot {
     grid-area: foot;
+  }
+}
+
+/* Simulator details panel: three main tabs, with sub-tabs for the run's results. */
+.sim-subtabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin: 0 0 14px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--page);
+}
+
+.sim-subtab {
+  flex: 1 1 auto;
+  min-height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ink-soft);
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.sim-subtab:hover {
+  color: var(--ink);
+}
+
+.sim-subtab[aria-pressed='true'] {
+  background: var(--surface);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.14);
+  color: var(--ink);
+}
+
+/* Scenario cards: the description and links on the left; checklist, buttons and result on the right. */
+.gcp-ch-text {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+
+.gcp-ch-text .sim-note {
+  margin: 0;
+  font-size: 13px;
+}
+
+.gcp-ch-side {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+
+.gcp-ch-side .gcp-ch-actions {
+  margin: 0;
+}
+
+.gcp-ch-side .gcp-ch-result {
+  margin: 0;
+  font-size: 13px;
+}
+
+.gcp-ch-side > div:empty {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .gcp-ch-brief:has(.gcp-ch-text) {
+    grid-template-areas: 'text side';
+  }
+
+  .gcp-ch-side {
+    grid-area: side;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--page);
+  }
+
+  .gcp-ch-side .gcp-ch-checks {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+}
+
+.gcp-ch-side .gcp-ch-checks,
+.gcp-ch-side .gcp-ch-actions {
+  grid-area: auto;
+}
+
+.gcp-ch-side .gcp-ch-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Challenge lists: drag the bar beside the list to resize it. */
+.gcp-challenges > .resize-handle {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .gcp-challenges {
+    grid-template-columns: var(--chl-w, 260px) 8px minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .gcp-challenges > .resize-handle {
+    display: block;
+  }
+}
+
+.gcp-ch-side .gcp-ch-actions {
+  flex-direction: row;
+}
+
+.gcp-ch-side .gcp-ch-actions .button {
+  width: auto;
+}
+
+/* The simulator lays out by its own width, so it fits inside narrower pages such as Challenges. */
+.sim {
+  container: sim / inline-size;
+}
+
+@container sim (min-width: 760px) and (max-width: 1079px) {
+  .sim-layout {
+    grid-template-columns: var(--pal-w, 240px) 8px minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .sim-layout > .resize-handle:first-of-type {
+    display: block;
+    top: 84px;
+    height: calc(100vh - 100px);
+  }
+
+  .sim-palette {
+    position: sticky;
+    top: 84px;
+    height: calc(100vh - 100px);
+    max-height: none;
+  }
+
+  .sim-inspector {
+    position: static;
+    grid-column: 1 / -1;
+    height: auto;
+    max-height: none;
+  }
+}
+
+/*
+ * Integration control panel: From and To as two labelled groups of
+ * system buttons with icons, a round swap button between them, and a
+ * summary line of the chosen pair.
+ */
+.int-panel {
+  display: grid;
+  gap: 16px;
+  margin: 16px 0 24px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+@media (min-width: 900px) {
+  .int-panel {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: start;
+  }
+
+}
+
+
+.int-picker legend {
+  display: grid;
+  gap: 2px;
+  margin-bottom: 10px;
+  padding: 0;
+}
+
+.int-picker-label {
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.int-picker-hint {
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.int-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 6px;
+}
+
+.int-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--page);
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+
+.int-option:hover:not(:disabled) {
+  border-color: var(--line-strong);
+}
+
+.int-option[aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--ink) 38%, transparent);
+  background: color-mix(in srgb, var(--ink) 12%, var(--surface));
+}
+
+.int-option:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.int-option-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--surface-hover);
+  color: var(--ink-soft);
+}
+
+.int-option[aria-pressed='true'] .int-option-icon {
+  color: var(--ink);
+}
+
+.int-option-text {
+  display: grid;
+  min-width: 0;
+}
+
+.int-option-name {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.int-option-kind {
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.int-panel-mid {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 4px;
+  padding-top: 40px;
+}
+
+.int-swap {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--page);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.int-swap:hover {
+  background: var(--surface-hover);
+}
+
+.int-swap-label {
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+
+/*
+ * Compact page heading: a smaller title, the page notes and the AI notice
+ * on one line beside it, and less space before the tabs and the content.
+ */
+.eyebrow {
+  margin-bottom: 4px;
+  font-size: 13px;
+}
+
+.page-head {
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.page-head h1 {
+  font-size: clamp(28px, 2.4vw, 36px);
+}
+
+.gcp-tabs {
+  margin-bottom: 16px;
+}
+
+.gcp-tab {
+  padding: 10px 14px;
+}
+
+.gcp-tabs + * > .gcp-h2:first-child,
+.gcp-tabs + * > section:first-child > .gcp-h2:first-child,
+.gcp-learn > section:first-child > .gcp-h2:first-child {
+  margin-top: 0;
+}
+
+@media (min-width: 721px) {
+  .page-meta {
+    flex-direction: row-reverse;
+    flex-wrap: wrap-reverse;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px 14px;
+    max-width: none;
+    padding-top: 0;
+  }
+
+  .ai-notice-compact span {
+    white-space: nowrap;
+  }
+}
+
+/*
+ * Item pages fit the screen on wide screens: the list and the item each
+ * scroll inside their own pane, and Previous / Next sit at the pane's foot.
+ * A short screen falls back to page scrolling below 460px of room.
+ */
+@media (min-width: 1024px) {
+  .il:not(.il-wide) {
+    height: max(460px, calc(100dvh - var(--il-top, 200px) - 16px));
+    align-items: stretch;
+  }
+
+  .il:not(.il-wide) > .il-list {
+    position: static;
+    max-height: none;
+    height: 100%;
+    overflow-y: auto;
+  }
+
+  .il:not(.il-wide) > .il-main {
+    min-height: 0;
+    height: 100%;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    overscroll-behavior: contain;
+  }
+}
+
+@media (min-width: 1500px) {
+  .il-wide {
+    height: max(460px, calc(100dvh - var(--il-top, 200px) - 16px));
+    align-items: stretch;
+  }
+
+  .il-wide > .il-list {
+    position: static;
+    max-height: none;
+    height: 100%;
+    overflow-y: auto;
+  }
+
+  .il-wide > .il-main {
+    min-height: 0;
+    height: 100%;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    overscroll-behavior: contain;
+  }
+}
+
+/* Phones: two systems to a row, and the swap button on its own short line. */
+@media (max-width: 899px) {
+  .int-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .int-panel-mid {
+    grid-auto-flow: column;
+    justify-content: start;
+    align-items: center;
+    gap: 10px;
+    padding-top: 0;
+  }
+}
+
+/* Scenario cards: room for both buttons side by side in the right column. */
+@media (min-width: 1024px) {
+  .gcp-ch-brief:has(.gcp-ch-side) {
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 360px);
+  }
+}
+
+/* Less empty space above every page; item pages end where the screen ends. */
+.shell {
+  padding-top: 24px;
+}
+
+.shell:has(.il) {
+  padding-bottom: 24px;
+}
+
+.page-head > div:first-child {
+  flex: 1 1 320px;
+}
+
+@media (max-width: 899px) {
+  .int-option-name {
+    white-space: normal;
   }
 }

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { FlaskConical, Workflow } from 'lucide-react'
+import { Cloud, FlaskConical, Workflow } from 'lucide-react'
 import { PageMeta } from '../components/PageMeta'
 import type { ComponentInfo } from '../explorer/platform'
 import type { Kind } from '../explorer/types'
@@ -96,13 +96,25 @@ export function BlueprintsPage() {
             </p>
           </div>
 
-          <div className="chip-row bp-clouds" role="group" aria-label="Cloud platform">
-            {CLOUDS.map((c) => (
-              <button key={c.id} type="button" className="chip" aria-pressed={cloud === c.id} onClick={() => setCloud(c.id)}>
-                {c.name}
-              </button>
-            ))}
-          </div>
+          <fieldset className="int-picker bp-clouds">
+            <legend>
+              <span className="int-picker-label">Run it on</span>
+              <span className="int-picker-hint">The cloud platform the stages below use</span>
+            </legend>
+            <div className="int-options">
+              {CLOUDS.map((c) => (
+                <button key={c.id} type="button" className="int-option" aria-pressed={cloud === c.id} onClick={() => setCloud(c.id)}>
+                  <span className="int-option-icon" aria-hidden="true">
+                    <Cloud size={16} />
+                  </span>
+                  <span className="int-option-text">
+                    <span className="int-option-name">{c.name}</span>
+                    <span className="int-option-kind">Cloud platform</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          </fieldset>
 
           <h3 className="gcp-h2">
             How it flows on {platform.name} <CountChip count={b.stages.length} noun="stages" />

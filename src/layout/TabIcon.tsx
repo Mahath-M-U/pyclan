@@ -1,8 +1,10 @@
-import { BookOpen, Bot, Brain, Cpu, SlidersHorizontal, CircleCheck, Compass, Dumbbell, FlaskConical, Footprints, Layers, MessagesSquare, Target, TriangleAlert } from 'lucide-react'
+import { BookOpen, Bot, Brain, Cpu, SlidersHorizontal, CircleCheck, Compass, Dumbbell, FlaskConical, Footprints, Layers, LayoutTemplate, Table2, MessagesSquare, Target, TriangleAlert } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
 const ICONS: Record<string, LucideIcon> = {
   learn: BookOpen,
+  designs: LayoutTemplate,
+  reference: Table2,
   simulator: FlaskConical,
   challenges: Target,
   explore: Compass,

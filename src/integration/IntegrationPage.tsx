@@ -13,6 +13,11 @@ import { DEFAULT_FLOW, runFlow } from './engine'
 import type { FlowResult, FlowSettings } from './engine'
 import { TabIcon } from '../layout/TabIcon'
 import { Choice } from '../components/Choice'
+import { ArrowLeftRight, Building2, Cloud, Factory } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
+
+/** The same icons the site sidebar uses for each system. */
+const SYSTEM_ICON: Record<SystemId, LucideIcon> = { gcp: Cloud, aws: Cloud, azure: Cloud, sap: Building2, infor: Factory }
 
 type Tab = 'explore' | 'styles' | 'agents' | 'simulator' | 'challenges'
 const TABS: { id: Tab; label: string }[] = [
@@ -65,16 +70,28 @@ export function ApproachCard({ a }: { a: Approach }) {
   )
 }
 
-function SystemPicker({ label, value, onChange, exclude }: { label: string; value: SystemId; onChange: (v: SystemId) => void; exclude?: SystemId }) {
+function SystemPicker({ label, hint, value, onChange, exclude }: { label: string; hint: string; value: SystemId; onChange: (v: SystemId) => void; exclude?: SystemId }) {
   return (
     <fieldset className="int-picker">
-      <legend>{label}</legend>
-      <div className="chip-row">
-        {SYSTEMS.map((s) => (
-          <button key={s.id} type="button" className="chip" aria-pressed={value === s.id} disabled={s.id === exclude} onClick={() => onChange(s.id)}>
-            {s.name}
-          </button>
-        ))}
+      <legend>
+        <span className="int-picker-label">{label}</span>
+        <span className="int-picker-hint">{hint}</span>
+      </legend>
+      <div className="int-options">
+        {SYSTEMS.map((s) => {
+          const Icon = SYSTEM_ICON[s.id]
+          return (
+            <button key={s.id} type="button" className="int-option" aria-pressed={value === s.id} disabled={s.id === exclude} onClick={() => onChange(s.id)}>
+              <span className="int-option-icon" aria-hidden="true">
+                <Icon size={16} strokeWidth={1.75} />
+              </span>
+              <span className="int-option-text">
+                <span className="int-option-name">{s.name}</span>
+                <span className="int-option-kind">{s.kind}</span>
+              </span>
+            </button>
+          )
+        })}
       </div>
     </fieldset>
   )
@@ -87,16 +104,19 @@ function Explore() {
   const partners = SYSTEMS.filter((s) => s.id !== a).map((s) => ({ s, n: approachesFor(a, s.id).length }))
   return (
     <div>
-      <div className="int-pickers">
-        <SystemPicker label="Connect" value={a} onChange={(v) => { setA(v); if (v === b) setB(SYSTEMS.find((s) => s.id !== v)!.id) }} />
-        <button type="button" className="button button-outline int-swap" onClick={() => { setA(b); setB(a) }} aria-label="Swap the two systems">
-          Swap
-        </button>
-        <SystemPicker label="With" value={b} onChange={setB} exclude={a} />
-      </div>
+      <section className="int-panel" aria-label="Choose two systems">
+        <SystemPicker label="From" hint="The system data or calls start in" value={a} onChange={(v) => { setA(v); if (v === b) setB(SYSTEMS.find((s) => s.id !== v)!.id) }} />
+        <div className="int-panel-mid">
+          <button type="button" className="int-swap" onClick={() => { setA(b); setB(a) }} aria-label="Swap the two systems" title="Swap the two systems">
+            <ArrowLeftRight size={18} aria-hidden="true" />
+          </button>
+          <span className="int-swap-label">Swap</span>
+        </div>
+        <SystemPicker label="To" hint="The system it connects with" value={b} onChange={setB} exclude={a} />
+      </section>
 
       <h2 className="gcp-h2">
-        {systemName(a)} and {systemName(b)} <CountChip count={list.length} noun="approaches" />
+        {systemName(a)} to {systemName(b)} <CountChip count={list.length} noun="approaches" />
       </h2>
       {list.length === 0 ? (
         <p className="sim-note">No documented approach is listed for this pair yet.</p>

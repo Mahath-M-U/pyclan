@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { clearPattern, peekPattern } from '../lib/handoff'
 import { PageMeta } from '../components/PageMeta'
 import { Challenges } from './Challenges'
-import { Learn } from './Learn'
+import { Learn, Reference, StarterDesigns } from './Learn'
 import { PlatformContext } from './platform'
 import type { Platform, Scenario } from './platform'
 import { Simulator } from './Simulator'
@@ -12,9 +12,11 @@ import type { Graph } from './types'
 import { TabIcon } from '../layout/TabIcon'
 import { Eraser, LayoutGrid, RotateCcw, Workflow } from 'lucide-react'
 
-type Tab = 'learn' | 'simulator' | 'challenges'
+type Tab = 'learn' | 'designs' | 'reference' | 'simulator' | 'challenges'
 const TABS: { id: Tab; label: string }[] = [
   { id: 'learn', label: 'Learn' },
+  { id: 'designs', label: 'Starter designs' },
+  { id: 'reference', label: 'Reference' },
   { id: 'simulator', label: 'Simulator' },
   { id: 'challenges', label: 'Challenges' },
 ]
@@ -81,7 +83,9 @@ export function Explorer({ platform }: { platform: Platform }) {
         ))}
       </nav>
 
-      {tab === 'learn' && <Learn onOpenPattern={openPattern} />}
+      {tab === 'learn' && <Learn />}
+      {tab === 'designs' && <StarterDesigns onOpenPattern={openPattern} />}
+      {tab === 'reference' && <Reference />}
 
       {tab === 'simulator' && (
         <div className="gcp-sim-wrap">

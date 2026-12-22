@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { ResizeHandle } from './ResizeHandle'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
@@ -27,18 +27,42 @@ export function ItemLayout({ listLabel, groups, selected, onSelect, children, wi
   const prev = index > 0 ? flat[index - 1] : undefined
   const next = index >= 0 && index < flat.length - 1 ? flat[index + 1] : undefined
   const mainRef = useRef<HTMLDivElement>(null)
-  const [listWidth, setListWidth] = useState(300)
+  const [listWidth, setListWidth] = useState(() => Math.round(Math.min(380, Math.max(300, window.innerWidth * 0.18))))
   const first = useRef(true)
 
-  // A new item starts at its top, but the first render keeps the page scroll.
+  // A new item starts at its top: the item pane scrolls on its own on wide
+  // screens, and the page scrolls on phones. The first render keeps both.
   useEffect(() => {
     if (first.current) {
       first.current = false
       return
     }
     const el = mainRef.current
-    if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: 'start' })
+    if (!el) return
+    el.scrollTop = 0
+    if (el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: 'start' })
   }, [selected])
+
+  // On wide screens the list and the item fill the rest of the screen below
+  // the page heading, so the page itself stays put and each pane scrolls.
+  const rootRef = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const el = rootRef.current
+    if (!el) return
+    const fit = () => {
+      const top = Math.round(el.getBoundingClientRect().top + window.scrollY)
+      const v = `${top}px`
+      if (el.style.getPropertyValue('--il-top') !== v) el.style.setProperty('--il-top', v)
+    }
+    fit()
+    const ro = new ResizeObserver(fit)
+    ro.observe(document.body)
+    window.addEventListener('resize', fit)
+    return () => {
+      ro.disconnect()
+      window.removeEventListener('resize', fit)
+    }
+  }, [])
 
   // "[" and "]" step through the items, unless focus is in a field.
   useEffect(() => {
@@ -57,7 +81,7 @@ export function ItemLayout({ listLabel, groups, selected, onSelect, children, wi
   const grouped = shown.length > 1
 
   return (
-    <div className={wide ? 'il il-wide' : 'il'} style={{ '--il-w': `${listWidth}px` } as CSSProperties}>
+    <div ref={rootRef} className={wide ? 'il il-wide' : 'il'} style={{ '--il-w': `${listWidth}px` } as CSSProperties}>
       <nav className="il-list" aria-label={listLabel}>
         <label className="il-select">
           <span className="il-select-label">
@@ -119,7 +143,7 @@ export function ItemLayout({ listLabel, groups, selected, onSelect, children, wi
         </div>
       </nav>
 
-      <ResizeHandle value={listWidth} onChange={setListWidth} min={200} max={520} initial={300} label={`${listListLabel(listLabel)} list`} />
+      <ResizeHandle value={listWidth} onChange={setListWidth} min={240} max={560} initial={300} label={`${listListLabel(listLabel)} list`} />
 
       <div className="il-main" ref={mainRef}>
         {children}
