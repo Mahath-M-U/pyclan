@@ -1,6 +1,7 @@
 import * as m from 'motion/react-m'
 import { StaggerItem } from '../motion/Motion'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { navigate, onNavigate, pathParts } from '../lib/router'
 import { Bot, Boxes, Check, FlaskConical } from 'lucide-react'
 import { KindIcon } from './KindIcon'
 import { usePlatform } from './platform'
@@ -9,6 +10,12 @@ import { CountChip, ItemLayout } from '../layout/ItemLayout'
 import type { LayoutGroup } from '../layout/items'
 
 const ALL = 'all'
+
+/** The component in an address such as "/aws/learn/storage", or all of them. */
+function componentFromPath(catalog: object): string {
+  const [, , part] = pathParts()
+  return part && part !== 'client' && Object.hasOwn(catalog, part) ? part : ALL
+}
 
 /** The first sentence of a summary, for a tile in the component library. */
 export function firstSentence(text: string): string {
@@ -26,7 +33,9 @@ export function Learn() {
     label: cat,
     items: kinds.filter((k) => CATALOG[k].category === cat).map((k) => ({ id: k, label: CATALOG[k].name })),
   })).filter((g) => g.items.length > 0)
-  const [sel, setSel] = useState<string>(ALL)
+  const [sel, setShown] = useState<string>(() => componentFromPath(CATALOG))
+  useEffect(() => onNavigate(() => setShown(componentFromPath(CATALOG))), [CATALOG])
+  const setSel = (id: string) => navigate(`/${p.route}/learn${id === ALL ? '' : `/${id}`}`)
   const listGroups: LayoutGroup[] = [{ id: 'start', label: 'Start here', items: [{ id: ALL, label: 'All components' }] }, ...groups]
   const selected = (sel === ALL ? kinds[0] : sel) as Kind
   const info = CATALOG[selected]

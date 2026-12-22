@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { CATALOG as AWS } from '../platforms/aws/catalog'
 import { CATALOG as AZURE } from '../platforms/azure/catalog'
 import { CATALOG as GCP } from '../platforms/gcp/catalog'
-import { ASSUMPTIONS, CALCULATORS, TRAFFIC_LEVELS, billable, driversFor, estimate, peakRps } from './pricing'
+import { ASSUMPTIONS, CALCULATORS, TRAFFIC_LEVELS, billable, driversFor, estimate, formatUsd as usd, peakRps } from './pricing'
 import type { PlatformKey, Traffic } from './pricing'
 import { reviewDesign } from './review'
 import type { Platform } from './platform'
@@ -16,11 +16,10 @@ const NAMES: Record<PlatformKey, { label: string; catalog: typeof GCP }> = {
 }
 
 
-const COUNT_UNITS = new Set(['requests', 'reads', 'writes', 'operations', 'calls', 'accesses', 'vCPU-seconds', 'GB-seconds'])
+const COUNT_UNITS = new Set(['requests', 'reads', 'writes', 'operations', 'calls', 'accesses', 'vCPU-seconds', 'GB-seconds', 'tokens'])
 /** Typed prices are per 1,000 for counts and per 1 for sizes and months, so the numbers are easy to type. */
 const typedPer = (unit: string) => (COUNT_UNITS.has(unit) ? 1000 : 1)
 
-const usd = (v: number) => (v >= 100 ? `$${Math.round(v).toLocaleString('en-US')}` : v >= 0.01 ? `$${v.toFixed(2)}` : v > 0 ? '< $0.01' : '$0')
 const qty = (v: number) => (v >= 1000 ? Math.round(v).toLocaleString('en-US') : v >= 1 ? v.toFixed(1) : v.toPrecision(2))
 
 /**
@@ -34,7 +33,7 @@ export function TrafficCost({ platform, graph, traffic, onTraffic, onConfig }: {
 
   const rows = nodes.map((n) => {
     const as: PlatformKey = n.config.on ?? (platform.id as PlatformKey)
-    const drivers = driversFor(as, n.kind)
+    const drivers = driversFor(as, n.kind, n.config)
     const key = `${n.id}:${as}`
     const scaled: Record<string, number | undefined> = {}
     for (const d of drivers) {
