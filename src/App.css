@@ -10552,3 +10552,117 @@ details[open]::details-content {
 .console-out code {
   min-height: 1.6em;
 }
+
+/* ------------------------------------------------- Comparison tables: clear rows and columns
+   Reference and Compare tables draw a line between every row and every
+   column, tint the header and the first column, and shade every other row,
+   so each value is easy to place. */
+.ref-table-wrap .ref-table,
+.cmp-table-wrap .cmp-table {
+  --grid-line: color-mix(in srgb, var(--ink) 24%, var(--surface));
+  --grid-head: color-mix(in srgb, var(--ink) 6%, var(--surface));
+  --grid-zebra: color-mix(in srgb, var(--ink) 3%, var(--surface));
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.ref-table-wrap .ref-table th,
+.ref-table-wrap .ref-table td,
+.cmp-table-wrap .cmp-table th,
+.cmp-table-wrap .cmp-table td {
+  padding: 12px 14px;
+  border-right: 1px solid var(--grid-line);
+  border-bottom: 1px solid var(--grid-line);
+  background: var(--surface);
+}
+
+.ref-table-wrap .ref-table tr > :last-child,
+.cmp-table-wrap .cmp-table tr > :last-child {
+  border-right: 0;
+}
+
+.ref-table-wrap .ref-table tbody tr:last-child > *,
+.cmp-table-wrap .cmp-table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.ref-table-wrap .ref-table tbody tr:nth-child(even) > td,
+.cmp-table-wrap .cmp-table tbody tr:nth-child(even) > td {
+  background: var(--grid-zebra);
+}
+
+.ref-table-wrap .ref-table thead th,
+.cmp-table-wrap .cmp-table thead th {
+  border-bottom-width: 2px;
+  background: var(--grid-head);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.ref-table-wrap .ref-table tbody th,
+.cmp-table-wrap .cmp-table tbody th {
+  background: var(--grid-head);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.ref-table-wrap .ref-table th:first-child {
+  box-shadow: none;
+}
+
+.cmp-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--grid-line, var(--line-strong));
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  container-type: inline-size;
+  container-name: cmp;
+}
+
+.ref-table-wrap {
+  border-color: color-mix(in srgb, var(--ink) 24%, var(--surface));
+}
+
+.cmp-table-wrap .cmp-table thead th {
+  position: static;
+}
+
+.cmp-option-grid {
+  margin-top: 4px;
+}
+
+.cmp-option-grid .ref-option-head .cmp-eyebrow {
+  margin: 0;
+}
+
+.cmp-option-grid .cmp-list {
+  margin: 0;
+}
+
+.cmp-option-docs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.cmp-option-docs a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.cmp-aspects {
+  margin-top: 18px;
+}
+
+@container cmp (max-width: 620px) {
+  .cmp-table-wrap .cmp-table th,
+  .cmp-table-wrap .cmp-table td {
+    border-right: 0;
+    background: transparent;
+  }
+}
