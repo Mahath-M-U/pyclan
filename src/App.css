@@ -6991,3 +6991,36 @@ select,
     border-color: var(--coral);
   }
 }
+
+/* Blueprints: on wide screens the flow reads left to right as a row of stage cards. */
+@media (min-width: 1200px) {
+  .bp-flow {
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 12px;
+    counter-reset: none;
+  }
+
+  .bp-stage {
+    grid-template-columns: 1fr;
+    align-content: start;
+    gap: 8px;
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+  }
+
+  .bp-stage:not(:last-child)::before {
+    left: auto;
+    right: -12px;
+    top: 28px;
+    bottom: auto;
+    width: 12px;
+    height: 1px;
+  }
+
+  .bp-decisions {
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 16px 24px;
+  }
+}
