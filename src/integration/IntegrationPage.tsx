@@ -47,16 +47,20 @@ export function ApproachCard({ a }: { a: Approach }) {
       </p>
       <h3>{a.name}</h3>
       <p className="int-direction">{a.direction}</p>
-      <p>{a.what}</p>
-      <ul className="gcp-bp">
-        {a.points.map((p) => (
-          <li key={p}>{p}</li>
-        ))}
-      </ul>
-      <p className="int-cost">
-        <strong>Cost:</strong> {a.cost}
-      </p>
-      <Source a={a.source} />
+      <div className="int-card-body">
+        <div>
+          <p>{a.what}</p>
+          <p className="int-cost">
+            <strong>Cost:</strong> {a.cost}
+          </p>
+          <Source a={a.source} />
+        </div>
+        <ul className="gcp-bp">
+          {a.points.map((p) => (
+            <li key={p}>{p}</li>
+          ))}
+        </ul>
+      </div>
     </article>
   )
 }
@@ -97,7 +101,7 @@ function Explore() {
       {list.length === 0 ? (
         <p className="sim-note">No documented approach is listed for this pair yet.</p>
       ) : (
-        <div className="sap-ideas">
+        <div className="sap-ideas int-approaches">
           {list.map((x) => (
             <ApproachCard key={x.id} a={x} />
           ))}

@@ -6750,3 +6750,29 @@ select,
   color: var(--ink-soft);
   text-transform: uppercase;
 }
+
+/* Integration approach cards: wide and short, text beside the points. */
+.int-approaches {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 560px), 1fr));
+}
+
+.int-card-body {
+  display: grid;
+  gap: 8px 24px;
+}
+
+.int-card-body > div {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+
+.int-card-body .gcp-bp {
+  margin: 0;
+}
+
+@media (min-width: 760px) {
+  .int-card-body {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}

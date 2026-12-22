@@ -178,7 +178,7 @@ export function BlueprintsPage() {
               <h3 className="gcp-h2">
                 Connecting {platform.name} and {ERP_LABEL[b.erp]} <CountChip count={approaches.length} noun="approaches" />
               </h3>
-              <div className="sap-ideas">
+              <div className="sap-ideas int-approaches">
                 {approaches.map((a) => (
                   <ApproachCard key={a.id} a={a} />
                 ))}
