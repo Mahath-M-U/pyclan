@@ -16,13 +16,13 @@ export interface NavItem {
 
 /** The sidebar's two halves: where beginners start, and the platforms and systems to explore later. */
 export const NAV_AREAS = [
-  { id: 'basics', label: 'Python & developer basics' },
-  { id: 'platforms', label: 'Cloud, AI & enterprise' },
+  { id: 'basics', label: 'Start with Python, Git' },
+  { id: 'platforms', label: 'Explore cloud, AI, ERP' },
 ] as const
 
 export interface NavGroup {
   id: string
-  /** Groups in "basics" start open; the others open when one of their pages is shown. */
+  /** Which half of the sidebar the group sits in. Every group starts open. */
   area: (typeof NAV_AREAS)[number]['id']
   label: string
   items: NavItem[]
@@ -90,3 +90,18 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
 ]
+
+const LEARN_ROUTES = new Set<Route>([
+  'courses',
+  'lesson',
+  'saved',
+  ...NAV_GROUPS.flatMap((g) => g.items.map((i) => i.route)),
+])
+
+/**
+ * Learn pages are the courses and everything the sidebar lists, and only they
+ * show it. Other pages hide it, so a page's own list is the only sidebar.
+ */
+export function isLearnRoute(route: Route): boolean {
+  return LEARN_ROUTES.has(route)
+}

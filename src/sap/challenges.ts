@@ -1,7 +1,7 @@
 import type { DocLink } from '../explorer/types'
 import { SAP_DOCS } from './docs'
-import { DEFAULT_O2C, DEFAULT_P2P } from './engine'
-import type { O2CSettings, P2PSettings, ProcessResult } from './engine'
+import { DEFAULT_O2C, DEFAULT_P2P, DEFAULT_R2R, DEFAULT_S2P } from './engine'
+import type { O2CSettings, P2PSettings, ProcessId, ProcessResult, R2RSettings, S2PSettings } from './engine'
 
 /**
  * Two kinds of SAP challenge: a process case, where the learner changes
@@ -22,8 +22,8 @@ export interface CaseChallenge {
   level: 'Beginner' | 'Intermediate' | 'Advanced'
   title: string
   brief: string
-  process: 'o2c' | 'p2p'
-  start: O2CSettings | P2PSettings
+  process: ProcessId
+  start: O2CSettings | P2PSettings | S2PSettings | R2RSettings
   /** Settings the learner may change; the rest are the facts of the case. */
   editable: string[]
   checks: Check[]
@@ -47,6 +47,8 @@ export type SapChallenge = CaseChallenge | QuestionChallenge
 
 const O2C = 'Order to cash'
 const P2P = 'Procure to pay'
+const S2P = 'Source to pay'
+const R2R = 'Record to report'
 const AI = 'Business AI and agents'
 
 const grirZero = (r: ProcessResult) => Math.abs(r.balances['GR/IR clearing'] ?? 0) < 0.001
@@ -251,6 +253,131 @@ export const SAP_CHALLENGES: SapChallenge[] = [
     answer: 2,
     explain: 'Above the upper limit a message is issued, the invoice can still be posted, and it is automatically blocked for payment. The block applies to the whole invoice, not just the item with the variance.',
     learn: [SAP_DOCS.variances],
+  },
+  {
+    kind: 'case',
+    id: 'o2c-short',
+    group: O2C,
+    level: 'Intermediate',
+    title: 'The money is there, but the invoice is open',
+    brief: 'A customer insists that they have paid, and still gets reminders. The bank account shows the money. Find out what happened to the payment and settle the invoice.',
+    process: 'o2c',
+    start: { ...DEFAULT_O2C, payment: 'unmatched' },
+    editable: ['payment'],
+    checks: [
+      { label: 'All 1,000 have reached the bank', hint: 'Do not change what the customer paid.', test: (r) => (r.balances['Bank'] ?? 0) === 1000 },
+      { label: 'Nothing is left in unassigned receipts', hint: 'Look for the choice in which somebody matches the payment.', test: (r) => r.steps.some((s) => s.at === 'difference') && Math.abs(r.balances['Unassigned receipts'] ?? 0) < 0.001 },
+      { label: 'The receivable is cleared', hint: 'It clears when the payment is assigned to the invoice.', test: (r) => r.facts.paid && Math.abs(r.balances['Receivables (customer)'] ?? 0) < 0.001 },
+    ],
+    learn: [SAP_DOCS.paymentDifferences],
+  },
+  {
+    kind: 'case',
+    id: 's2p-contract',
+    group: S2P,
+    level: 'Beginner',
+    title: 'Stop paying the list price',
+    brief: 'A plant buys the same material every month at 55 a unit, although purchasing has agreed 48 with a supplier. Buy the next 10 units the way purchasing intended.',
+    process: 's2p',
+    start: { ...DEFAULT_S2P, start: 'offContract' },
+    editable: ['start'],
+    checks: [
+      { label: 'The order refers to the contract', hint: 'The contract already exists. No new tender is needed.', test: (r) => !r.steps.some((s) => s.at === 'maverick' || s.at === 'rfq') && r.steps.some((s) => s.at === 'order') },
+      { label: 'The supplier is paid 480', hint: '10 units at the contract price of 48.', test: (r) => r.facts.paid && r.balances['Bank'] === -480 },
+    ],
+    learn: [SAP_DOCS.contracts, SAP_DOCS.sourceList],
+  },
+  {
+    kind: 'case',
+    id: 's2p-used-up',
+    group: S2P,
+    level: 'Intermediate',
+    title: 'The contract is used up, and the price is wrong',
+    brief: 'An order was refused because the contract has only 5 units left. The supplier also still bills the old price. Get 10 units delivered at the contract price, and pay no more than was agreed.',
+    process: 's2p',
+    start: { ...DEFAULT_S2P, start: 'contract', callOff: 'over', invoice: 'oldPrice' },
+    editable: ['callOff', 'invoice'],
+    checks: [
+      { label: 'The target was raised with the supplier', hint: 'The order needs 5 units more than the contract has left.', test: (r) => r.steps.some((s) => s.title.startsWith('Target raised')) },
+      { label: 'The supplier billed too much and credited it', hint: 'The wrong invoice is a fact. Settle it with a credit memo.', test: (r) => r.steps.some((s) => s.at === 'dispute') },
+      { label: '480 is paid and GR/IR is zero', hint: 'Both problems have to be solved.', test: (r) => r.facts.paid && r.balances['Bank'] === -480 && grirZero(r) },
+    ],
+    learn: [SAP_DOCS.contracts, SAP_DOCS.variances],
+  },
+  {
+    kind: 'question',
+    id: 's2p-match',
+    group: S2P,
+    level: 'Intermediate',
+    title: 'What the match cannot see',
+    question: 'Someone orders outside the contract at 55 instead of 48, and the supplier bills 55. What does the three-way match do?',
+    options: ['It blocks the invoice, because the contract price is lower', 'It passes: order, receipt and invoice agree with each other', 'It changes the order to the contract price'],
+    answer: 1,
+    explain: 'The match compares the invoice with the purchase order and the receipt. If the order itself carries the wrong price, all three agree. Buying outside a contract has to be prevented when the order is created, for example with a source list.',
+    learn: [SAP_DOCS.sourceList],
+  },
+  {
+    kind: 'case',
+    id: 'r2r-close',
+    group: R2R,
+    level: 'Beginner',
+    title: 'Close the month',
+    brief: 'It is the last evening of the close, and the checks still fail. Solve what is open so that the period can be closed.',
+    process: 'r2r',
+    start: { ...DEFAULT_R2R, bank: 'unmatched', depreciation: 'error' },
+    editable: ['bank', 'depreciation'],
+    checks: [
+      { label: 'Bank clearing is zero', hint: 'The bank’s text was unclear, so somebody has to assign the item.', test: (r) => r.steps.some((s) => s.title === 'Item assigned by hand') && Math.abs(r.balances['Bank clearing'] ?? 0) < 0.001 },
+      { label: 'Depreciation is posted after the error', hint: 'Correct the cost centre and repeat the run.', test: (r) => r.steps.some((s) => s.at === 'assetError') && r.balances['Depreciation expense'] === 250 },
+      { label: 'The period is closed', hint: 'It closes when no check is open.', test: (r) => r.steps.some((s) => s.title === 'Period closed') },
+    ],
+    learn: [SAP_DOCS.bankStatement, SAP_DOCS.depreciation],
+  },
+  {
+    kind: 'case',
+    id: 'r2r-twice',
+    group: R2R,
+    level: 'Intermediate',
+    title: 'Electricity costs twice as much',
+    brief: 'A manager asks why electricity has doubled. Last month 300 was accrued, and the bill of 310 has now arrived. Correct the process so that the cost is right.',
+    process: 'r2r',
+    start: { ...DEFAULT_R2R, accrual: 'forgotten' },
+    editable: ['accrual'],
+    checks: [
+      { label: 'The estimate was in the books at month end', hint: 'Without an accrual the month would show too little cost.', test: (r) => r.steps.some((s) => s.at === 'accrual') },
+      { label: 'No accrued liability is left', hint: 'The accrual has to be reversed on the first day.', test: (r) => Math.abs(r.balances['Accrued liabilities'] ?? 0) < 0.001 },
+      { label: 'Rent and electricity cost 1,510 together', hint: '1,200 rent and 310 electricity.', test: (r) => r.balances['Operating expenses'] === 1510 },
+    ],
+    learn: [SAP_DOCS.accruals],
+  },
+  {
+    kind: 'case',
+    id: 'r2r-group',
+    group: R2R,
+    level: 'Advanced',
+    title: 'A group that sells to itself',
+    brief: 'Two companies of the group traded goods for 500, but the partner shows only 450. Get the two sides to agree and release group statements that show no sale inside the group.',
+    process: 'r2r',
+    start: { ...DEFAULT_R2R, intercompany: 'difference' },
+    editable: ['intercompany', 'group'],
+    checks: [
+      { label: 'The partner corrected its side', hint: 'Your own figure is right, so do not change it.', test: (r) => r.steps.some((s) => s.title === 'Sister company posts the missing line') },
+      { label: 'The sale is eliminated in the group', hint: 'Switch on the consolidation.', test: (r) => r.balances['Group: revenue eliminated'] === 500 },
+      { label: 'The books of your company still show the sale', hint: 'Eliminations are posted at group level only.', test: (r) => r.balances['Intercompany revenue'] === -500 },
+    ],
+    learn: [SAP_DOCS.intercompany, SAP_DOCS.consolidation],
+  },
+  {
+    kind: 'question',
+    id: 'r2r-reverse',
+    group: R2R,
+    level: 'Beginner',
+    title: 'A wrong entry that has been posted',
+    question: 'An accountant posted rent to an asset account and notices it an hour later. What is the right way to correct it?',
+    options: ['Change the account in the posted entry', 'Delete the entry and post it again', 'Reverse the entry, then post a correct one'],
+    answer: 2,
+    explain: 'A posted entry stays as it is. A reversal posts the opposite lines and names a reason, and the correct entry gets its own number. An auditor can follow all three.',
+    learn: [SAP_DOCS.r2r],
   },
   {
     kind: 'question',

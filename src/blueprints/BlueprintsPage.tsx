@@ -1,15 +1,19 @@
 import { navigate } from '../lib/router'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { Banknote, ChartColumn, Cloud, Factory, FlaskConical, Headset, Landmark, ShieldCheck, ShoppingCart, Users, Workflow } from 'lucide-react'
+import { Banknote, Calculator, ChartColumn, Combine, Factory, FlaskConical, Headset, HeartPulse, Landmark, Network, PackagePlus, Receipt, Server, ShieldCheck, ShoppingCart, Users, Warehouse, Workflow, Wrench } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { DesignLibrary } from '../components/DesignLibrary'
+import type { PlatformModule } from '../components/moduleData'
+import { PageActions } from '../components/PageActions'
 import { PageMeta } from '../components/PageMeta'
+import { ToggleGroup } from '../components/ToggleGroup'
 import { DESIGN_SPECS } from '../explorer/designSpecs'
 import type { ComponentInfo } from '../explorer/platform'
-import type { Kind } from '../explorer/types'
+import type { DocLink, Kind } from '../explorer/types'
+import { INFOR_MODULES } from '../infor/modules'
 import { ApproachCard } from '../integration/IntegrationPage'
-import { approachesFor } from '../integration/data'
+import { APPROACHES, approachesFor } from '../integration/data'
 import type { Approach, SystemId } from '../integration/data'
 import { handFlow, handPattern } from '../lib/handoff'
 import { useSubRoute } from '../lib/useSubRoute'
@@ -17,8 +21,11 @@ import { CountChip } from '../layout/ItemLayout'
 import { CATALOG as AWS } from '../platforms/aws/catalog'
 import { CATALOG as AZURE } from '../platforms/azure/catalog'
 import { CATALOG as GCP } from '../platforms/gcp/catalog'
+import { SAP_MODULES } from '../sap/modules'
 import { BLUEPRINTS, INDUSTRIES } from './data'
 import type { Blueprint, Industry } from './data'
+import { FlowDiagram } from './FlowDiagram'
+import { blueprintsMarkdown } from './markdown'
 
 type Cloud = 'gcp' | 'aws' | 'azure'
 const CLOUDS: { id: Cloud; name: string; catalog: Record<Kind, ComponentInfo> }[] = [
@@ -29,17 +36,49 @@ const CLOUDS: { id: Cloud; name: string; catalog: Record<Kind, ComponentInfo> }[
 
 const ERP_LABEL: Record<Blueprint['erp'], string> = { sap: 'SAP', infor: 'Infor LN', both: 'SAP and Infor LN', none: 'No ERP' }
 
-const ERP_FILTERS = (['sap', 'infor', 'both', 'none'] as const).map((id) => ({ id, one: ERP_LABEL[id], many: ERP_LABEL[id] }))
+/** The systems a blueprint runs on. Those without an ERP either link clouds or stay in one. */
+type System = 'sap' | 'infor' | 'both' | 'clouds' | 'cloud'
+const SYSTEM_LABEL: Record<System, string> = { sap: 'SAP', infor: 'Infor LN', both: 'SAP and Infor LN', clouds: 'Several clouds', cloud: 'One cloud, no ERP' }
+const SYSTEM_FILTERS = (Object.keys(SYSTEM_LABEL) as System[]).map((id) => ({ id, one: SYSTEM_LABEL[id], many: SYSTEM_LABEL[id] }))
+
+function systemOf(b: Blueprint): System {
+  if (b.erp !== 'none') return b.erp
+  return b.industry === 'Between clouds' ? 'clouds' : 'cloud'
+}
+
+/** What a blueprint is built with, read from the parts in its stages. */
+const BUILT_WITH: { id: string; label: string; kinds: Kind[] }[] = [
+  { id: 'ai', label: 'AI models and agents', kinds: ['gemini', 'agent'] },
+  { id: 'search', label: 'Search by meaning', kinds: ['vectorsearch'] },
+  { id: 'documents', label: 'Document reading', kinds: ['docai'] },
+  { id: 'events', label: 'Events', kinds: ['pubsub'] },
+  { id: 'queues', label: 'Queues', kinds: ['tasks'] },
+  { id: 'workflows', label: 'Workflows', kinds: ['workflows'] },
+  { id: 'warehouse', label: 'Data warehouse', kinds: ['bigquery'] },
+]
+
+function builtWith(b: Blueprint): string[] {
+  return BUILT_WITH.filter((g) => b.stages.some((s) => s.kinds.some((k) => g.kinds.includes(k)))).map((g) => g.id)
+}
 
 const INDUSTRY_LOOK: Record<Industry, { icon: LucideIcon; color: string }> = {
-  'Finance operations': { icon: Banknote, color: 'var(--cat-functions)' },
-  'Financial services': { icon: Landmark, color: 'var(--cat-data)' },
-  'Sales and commerce': { icon: ShoppingCart, color: 'var(--coral-text)' },
-  'Customer service': { icon: Headset, color: 'var(--cat-oop)' },
-  'Manufacturing and supply chain': { icon: Factory, color: 'var(--cat-files)' },
-  'People and workplace': { icon: Users, color: 'var(--cat-projects)' },
-  'Data and analytics': { icon: ChartColumn, color: 'var(--cat-basics)' },
-  'Security and identity': { icon: ShieldCheck, color: 'var(--ink-soft)' },
+  'Invoices and purchasing': { icon: Receipt, color: 'var(--cat-functions)' },
+  'Cash, credit and billing': { icon: Banknote, color: 'var(--cat-basics)' },
+  'Financial close and reporting': { icon: Calculator, color: 'var(--cat-data)' },
+  'Banking and insurance': { icon: Landmark, color: 'var(--cat-oop)' },
+  'Sales and ordering': { icon: ShoppingCart, color: 'var(--coral-text)' },
+  'Customer service': { icon: Headset, color: 'var(--cat-projects)' },
+  'Planning and production': { icon: Factory, color: 'var(--cat-files)' },
+  'Warehouse and delivery': { icon: Warehouse, color: 'var(--cat-functions)' },
+  'Maintenance and quality': { icon: Wrench, color: 'var(--cat-basics)' },
+  'People and workplace': { icon: Users, color: 'var(--cat-data)' },
+  'Data and analytics': { icon: ChartColumn, color: 'var(--cat-oop)' },
+  'Security and privacy': { icon: ShieldCheck, color: 'var(--coral-text)' },
+  'SAP and Infor LN together': { icon: Combine, color: 'var(--cat-projects)' },
+  'Between clouds': { icon: Network, color: 'var(--cat-files)' },
+  'ERP upgrades and extensions': { icon: PackagePlus, color: 'var(--cat-functions)' },
+  'Cloud operations': { icon: Server, color: 'var(--cat-basics)' },
+  'Healthcare and public services': { icon: HeartPulse, color: 'var(--cat-data)' },
 }
 
 function industryIcon(name: Industry): ReactNode {
@@ -53,8 +92,17 @@ function erps(b: Blueprint): SystemId[] {
   return b.erp === 'none' ? [] : [b.erp]
 }
 
-/** Integration approaches that fit this blueprint on the chosen cloud. */
+/** The ERP modules a blueprint touches, with the documentation their explorer links to. */
+function modulesOf(b: Blueprint): { system: string; mod: PlatformModule }[] {
+  const pick = (system: string, all: PlatformModule[], ids: string[] = []) => ids.map((id) => ({ system, mod: all.find((m) => m.id === id)! }))
+  return [...pick('SAP', SAP_MODULES, b.modules?.sap), ...pick('Infor LN', INFOR_MODULES, b.modules?.infor)]
+}
+
+/** Integration approaches that fit this blueprint on the chosen cloud: to its ERP, or to another cloud. */
 function approachesOn(b: Blueprint, cloud: Cloud): Approach[] {
+  const isCloud = (id: string) => CLOUDS.some((c) => c.id === id)
+  const crossCloud = APPROACHES.filter((a) => b.approaches.includes(a.id) && a.between.includes(cloud) && a.between.every(isCloud))
+  if (crossCloud.length) return crossCloud
   const pairs = erps(b).flatMap((e) => approachesFor(cloud, e))
   if (b.erp === 'both') pairs.push(...approachesFor('sap', 'infor'))
   const unique = [...new Map(pairs.map((a) => [a.id, a])).values()]
@@ -65,9 +113,15 @@ function approachesOn(b: Blueprint, cloud: Cloud): Approach[] {
 export function BlueprintsPage() {
   const [wanted, select] = useSubRoute('blueprints')
   const [cloud, setCloud] = useState<Cloud>('gcp')
+  const chosen = BLUEPRINTS.find((b) => b.id === wanted)
+  const platform = CLOUDS.find((c) => c.id === cloud)!
 
   return (
     <article className="gcp sap" aria-labelledby="bp-title">
+      <PageActions
+        markdownName={`${chosen?.id ?? 'blueprints'}.md`}
+        toMarkdown={() => blueprintsMarkdown(chosen ? [chosen] : BLUEPRINTS, platform.name, platform.catalog)}
+      />
       <header className="page-head">
         <div>
           <p className="eyebrow">Design across systems</p>
@@ -91,15 +145,18 @@ export function BlueprintsPage() {
           id: b.id,
           title: b.title,
           category: b.industry,
-          tag: b.erp,
+          tag: systemOf(b),
+          groups: builtWith(b),
           summary: b.outcome,
           icon: industryIcon(b.industry),
           color: INDUSTRY_LOOK[b.industry].color,
           words: `${b.problem} ${b.stages.map((s) => `${s.name} ${s.what}`).join(' ')}`,
         }))}
         categories={INDUSTRIES}
-        filters={ERP_FILTERS}
-        filterLabel="ERP system"
+        filters={SYSTEM_FILTERS}
+        filterLabel="System"
+        groupFilters={BUILT_WITH}
+        groupLabel="Built with"
         listLabel="Blueprints"
         placeholder="invoice, agent, stock, contract…"
         selected={wanted}
@@ -110,9 +167,19 @@ export function BlueprintsPage() {
   )
 }
 
+function DocLinkView({ doc }: { doc: DocLink }) {
+  return (
+    <a className="sim-doc" href={doc.url} target="_blank" rel="noreferrer">
+      {doc.label}
+      <span className="visually-hidden"> (opens in a new tab)</span>
+    </a>
+  )
+}
+
 function BlueprintDetail({ b, cloud, onCloud }: { b: Blueprint; cloud: Cloud; onCloud: (c: Cloud) => void }) {
   const platform = CLOUDS.find((c) => c.id === cloud)!
   const approaches = approachesOn(b, cloud)
+  const modules = modulesOf(b)
   const parts = DESIGN_SPECS.filter((d) => b.parts?.includes(d.id))
 
   const openDesign = (id: string) => {
@@ -121,8 +188,11 @@ function BlueprintDetail({ b, cloud, onCloud }: { b: Blueprint; cloud: Cloud; on
   }
   const openFlow = () => {
     if (!b.flow) return
-    const swap = (s?: SystemId) => (s === 'gcp' ? cloud : s)
-    handFlow({ ...b.flow, from: swap(b.flow.from), to: swap(b.flow.to) })
+    const swap = (s?: SystemId | 'other') => (s === 'gcp' ? cloud : s)
+    const to = swap(b.flow.to)
+    const from = swap(b.flow.from)
+    // Between two clouds, the other end must stay a different one.
+    handFlow({ ...b.flow, from: from === to ? CLOUDS.find((c) => c.id !== to)!.id : from, to })
     navigate('/integration/simulator')
   }
 
@@ -131,7 +201,7 @@ function BlueprintDetail({ b, cloud, onCloud }: { b: Blueprint; cloud: Cloud; on
       <div className="item-head">
         <div>
           <p className="sim-inspect-cat">
-            {b.industry} · {ERP_LABEL[b.erp]}
+            {b.industry} · {SYSTEM_LABEL[systemOf(b)]}
           </p>
           <h2 className="skill-title">{b.title}</h2>
         </div>
@@ -146,7 +216,7 @@ function BlueprintDetail({ b, cloud, onCloud }: { b: Blueprint; cloud: Cloud; on
             {b.flow && (
               <button type="button" className="button button-outline" onClick={openFlow}>
                 <Workflow aria-hidden="true" />
-                Simulate the ERP link
+                {b.erp === 'none' ? 'Simulate the cloud link' : 'Simulate the ERP link'}
               </button>
             )}
           </div>
@@ -161,28 +231,14 @@ function BlueprintDetail({ b, cloud, onCloud }: { b: Blueprint; cloud: Cloud; on
         </p>
       </div>
 
-      <fieldset className="int-picker bp-clouds">
-        <legend>
-          <span className="int-picker-label">Run it on</span>
-          <span className="int-picker-hint">The cloud platform the stages below use</span>
-        </legend>
-        <div className="int-options">
-          {CLOUDS.map((c) => (
-            <button key={c.id} type="button" className="int-option" aria-pressed={cloud === c.id} onClick={() => onCloud(c.id)}>
-              <span className="int-option-icon" aria-hidden="true">
-                <Cloud size={16} />
-              </span>
-              <span className="int-option-text">
-                <span className="int-option-name">{c.name}</span>
-                <span className="int-option-kind">Cloud platform</span>
-              </span>
-            </button>
-          ))}
-        </div>
-      </fieldset>
+      <div className="bp-diagram-head">
+        <h3 className="gcp-h2">How it flows on {platform.name}</h3>
+        <ToggleGroup label="Run it on" options={CLOUDS.map((c) => ({ id: c.id, label: c.name }))} on={[cloud]} onToggle={onCloud} />
+      </div>
+      <FlowDiagram b={b} cloud={cloud} platformName={platform.name} catalog={platform.catalog} />
 
       <h3 className="gcp-h2">
-        How it flows on {platform.name} <CountChip count={b.stages.length} noun="stages" />
+        Step by step <CountChip count={b.stages.length} noun="stages" />
       </h3>
       <ol className="bp-flow">
         {b.stages.map((s, i) => (
@@ -221,6 +277,26 @@ function BlueprintDetail({ b, cloud, onCloud }: { b: Blueprint; cloud: Cloud; on
         </>
       )}
 
+      {modules.length > 0 && (
+        <>
+          <h3 className="gcp-h2">
+            ERP modules involved <CountChip count={modules.length} noun={modules.length === 1 ? 'module' : 'modules'} />
+          </h3>
+          <dl className="bp-modules">
+            {modules.map(({ system, mod }) => (
+              <div key={`${system}-${mod.id}`}>
+                <dt>
+                  {/^(SAP|Infor) /.test(mod.name) ? mod.name : `${system}: ${mod.name}`}
+                </dt>
+                <dd>
+                  {mod.connects} <DocLinkView doc={mod.doc} />
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </>
+      )}
+
       <h3 className="gcp-h2">
         Decisions to make <CountChip count={b.decisions.length} noun="decisions" />
       </h3>
@@ -255,13 +331,28 @@ function BlueprintDetail({ b, cloud, onCloud }: { b: Blueprint; cloud: Cloud; on
       {approaches.length > 0 && (
         <>
           <h3 className="gcp-h2">
-            Connecting {platform.name} and {ERP_LABEL[b.erp]} <CountChip count={approaches.length} noun="approaches" />
+            {approaches.every((a) => a.between.includes('sap') || a.between.includes('infor')) ? `Connecting ${platform.name}${b.erp === 'both' ? ', ' : ' and '}${ERP_LABEL[b.erp]}` : `Connecting ${platform.name} and other clouds`} <CountChip count={approaches.length} noun="approaches" />
           </h3>
           <div className="sap-ideas int-approaches">
             {approaches.map((a) => (
               <ApproachCard key={a.id} a={a} />
             ))}
           </div>
+        </>
+      )}
+
+      {b.guides && (
+        <>
+          <h3 className="gcp-h2">
+            Guidance it follows <CountChip count={b.guides.length} noun={b.guides.length === 1 ? 'source' : 'sources'} />
+          </h3>
+          <ul className="sap-list">
+            {b.guides.map((g) => (
+              <li key={g.url}>
+                <DocLinkView doc={g} />
+              </li>
+            ))}
+          </ul>
         </>
       )}
     </article>

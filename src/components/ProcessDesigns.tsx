@@ -45,13 +45,17 @@ interface ProcessDesignsProps<S> {
   /** What the three sizes are called here. */
   sizes: Record<ProcessDesign<S>['size'], { one: string; many: string }>
   placeholder: string
+  /** What the settings of a design are called here. */
+  settingsLabel?: string
   run: (start: S) => DesignRun
+  /** The run of one design as a picture, shown under "What happens". */
+  picture?: (d: ProcessDesign<S>) => ReactNode
   /** More about one design, shown before its good practice. */
   extra?: (d: ProcessDesign<S>) => ReactNode
   onSimulate: (d: ProcessDesign<S>) => void
 }
 
-export function ProcessDesigns<S>({ designs, categories, sizes, placeholder, run, extra, onSimulate }: ProcessDesignsProps<S>) {
+export function ProcessDesigns<S>({ designs, categories, sizes, placeholder, settingsLabel = 'Settings', run, picture, extra, onSimulate }: ProcessDesignsProps<S>) {
   const [sel, setSel] = useState('')
   const info = (name: string) => categories.find((c) => c.name === name)!
   const icon = (name: string) => {
@@ -69,7 +73,7 @@ export function ProcessDesigns<S>({ designs, categories, sizes, placeholder, run
         <DesignHead icon={icon(d.category)} color={info(d.category).color} eyebrow={`${d.category} · ${sizes[d.size].one}`} title={d.title} onSimulate={() => onSimulate(d)} />
         <p className="gcp-detail-summary">{d.summary}</p>
 
-        <h4>Settings</h4>
+        <h4>{settingsLabel}</h4>
         <ul className="sd-parts">
           {r.settings.map((x) => (
             <li key={x}>{x}</li>
@@ -77,6 +81,7 @@ export function ProcessDesigns<S>({ designs, categories, sizes, placeholder, run
         </ul>
 
         <h4>What happens</h4>
+        {picture?.(d)}
         <ol className="sd-steps">
           {r.steps.map((s, i) => (
             <li key={i}>

@@ -1,18 +1,23 @@
 import { EX_CHUNK, EX_EVAL, EX_EVALOPT, EX_GUARD, EX_PARALLEL, EX_RAG, EX_ROUTE, EX_TOOLS } from './examples'
+import type { Part } from './flowSpec'
 import { SRC } from './sources'
 import type { Source } from './sources'
-
-export type TopicGroup = 'Foundations' | 'Knowledge methods' | 'Workflow patterns' | 'Connecting agents' | 'Running agents safely'
+import { COMPARE_TOPICS } from './topicsCompare'
+import { MODEL_TOPICS } from './topicsModels'
+import { TEAM_TOPICS } from './topicsTeams'
 
 export interface Topic {
   id: string
-  group: TopicGroup
+  group: string
   title: string
   /** One sentence a fresher can repeat back. */
   summary: string
   body: string[]
-  /** How it works, in order. */
-  steps?: string[]
+  /**
+   * Similar things side by side. Each row is an aspect, then one cell for each
+   * column. The first row is the main difference and the last one an example.
+   */
+  compare?: { caption: string; columns: Part[]; rows: string[][] }
   terms?: [string, string][]
   useWhen?: string[]
   avoidWhen?: string[]
@@ -22,7 +27,22 @@ export interface Topic {
   sources: Source[]
 }
 
-export const TOPIC_GROUPS: TopicGroup[] = ['Foundations', 'Knowledge methods', 'Workflow patterns', 'Connecting agents', 'Running agents safely']
+/** A topic as written; the path below gives it its group and place. */
+export type TopicText = Omit<Topic, 'group'>
+
+/** The learning path, from the words people mix up to an enterprise platform. Every topic appears once. */
+export const PATH: { group: string; topics: string[] }[] = [
+  { group: '1. Which AI is which', topics: ['big-picture', 'ai-family', 'generative-vs-predictive', 'generative-vs-agentic', 'chatbot-vs-agent', 'agent-vs-automation'] },
+  { group: '2. How models work', topics: ['tokenizer', 'transformer', 'next-token', 'training', 'reasoning-models', 'context-and-tokens'] },
+  { group: '3. Talking to models', topics: ['prompting', 'structured-output', 'context-engineering'] },
+  { group: '4. Giving models knowledge', topics: ['long-context', 'prompt-caching', 'cag', 'embeddings', 'rag', 'hybrid-search', 'agentic-rag', 'graph-rag', 'fine-tuning'] },
+  { group: '5. One agent', topics: ['what-is-an-agent', 'tool-calling', 'agent-loop', 'planning', 'memory', 'skills', 'computer-use'] },
+  { group: '6. Workflow patterns', topics: ['prompt-chaining', 'routing', 'parallelization', 'orchestrator-workers', 'evaluator-optimizer'] },
+  { group: '7. Agent teams and swarms', topics: ['multi-agent', 'supervisor', 'hierarchy', 'handoffs', 'shared-state', 'debate', 'swarm', 'choosing-topology'] },
+  { group: '8. Connecting agents', topics: ['api-vs-mcp', 'mcp', 'a2a', 'event-driven'] },
+  { group: '9. Cheaper, faster, better', topics: ['cost', 'latency', 'model-cascade', 'evaluation', 'improvement-loop', 'serving'] },
+  { group: '10. Running it in a company', topics: ['enterprise-platform', 'identity', 'guardrails', 'security-risks', 'data-privacy', 'governance', 'observability', 'reliability', 'rollout'] },
+]
 
 const MCP_SERVER = [
   'from mcp.server import MCPServer',
@@ -54,11 +74,10 @@ const CACHE_REQUEST = [
   'print(reply.usage)  # cache_creation_input_tokens, then cache_read_input_tokens on later calls',
 ]
 
-export const TOPICS: Topic[] = [
+const CORE_TOPICS: TopicText[] = [
   // Foundations
   {
     id: 'what-is-an-agent',
-    group: 'Foundations',
     title: 'What an agent is',
     summary: 'An agent is a language model that decides its own next step, calls tools to act, looks at the result and repeats until the task is done.',
     body: [
@@ -80,7 +99,6 @@ export const TOPICS: Topic[] = [
   },
   {
     id: 'tool-calling',
-    group: 'Foundations',
     title: 'Tool calling (function calling)',
     summary: 'The model never runs code itself: it returns a structured request naming a tool and its arguments, and your program runs it and sends back the result.',
     body: [
@@ -88,7 +106,6 @@ export const TOPICS: Topic[] = [
       'The description is the most important part. The model chooses tools by reading it, so write it like documentation for a new colleague: what the tool does, when to use it and what it returns.',
       'Treat every tool call as untrusted input. The model can pass a wrong ID, a value out of range or text that came from a malicious document. Validate arguments the way you would validate a web form.',
     ],
-    steps: ['Describe the tools (name, description, argument schema).', 'Send the user’s message and the tool list to the model.', 'If the reply is a tool call, validate the arguments and run the function.', 'Append the result as a tool message and call the model again.', 'Stop when the model answers in text, or when a step limit is reached.'],
     terms: [
       ['JSON schema', 'A standard way to describe the shape of JSON data: field names, types, required fields, allowed values.'],
       ['Structured output', 'Asking the model to reply in a fixed format, such as JSON that matches a schema, so code can read it.'],
@@ -100,7 +117,6 @@ export const TOPICS: Topic[] = [
   },
   {
     id: 'agent-loop',
-    group: 'Foundations',
     title: 'The agent loop (ReAct)',
     summary: 'Think about the next step, act with a tool, observe the result, and repeat: this loop is how most agents work.',
     body: [
@@ -108,7 +124,6 @@ export const TOPICS: Topic[] = [
       'Each round adds to the conversation: the model’s reasoning or tool call, then the tool’s result. The conversation grows, so long tasks need a plan for context: summarise old steps, keep only useful results, or hand sub-tasks to fresh workers.',
       'Decide in advance how the loop ends. Good stopping rules are: the model gives a final answer, a step or cost limit is reached, or a tool returns an error the agent cannot fix, in which case it should hand over to a person with a clear note.',
     ],
-    steps: ['Reason: decide what is missing to finish the task.', 'Act: call one tool with specific arguments.', 'Observe: read the result, including errors.', 'Repeat, or finish with an answer and the evidence used.'],
     terms: [
       ['Observation', 'What a tool returned, fed back to the model.'],
       ['Trace', 'The full record of one run: every model call, tool call, result, token count and time. You debug agents by reading traces.'],
@@ -118,7 +133,6 @@ export const TOPICS: Topic[] = [
   },
   {
     id: 'context-and-tokens',
-    group: 'Foundations',
     title: 'Context window and tokens',
     summary: 'A model reads and writes tokens, and everything it can use in one call must fit in its context window, so context is a budget you spend on purpose.',
     body: [
@@ -139,7 +153,6 @@ export const TOPICS: Topic[] = [
   // Knowledge methods
   {
     id: 'rag',
-    group: 'Knowledge methods',
     title: 'RAG: retrieval-augmented generation',
     summary: 'Search your own documents for the passages that match the question, put them in the prompt, and ask the model to answer from them with citations.',
     body: [
@@ -147,7 +160,6 @@ export const TOPICS: Topic[] = [
       'RAG has two halves. Offline, you split documents into chunks, turn each chunk into an embedding (a list of numbers that captures meaning) and store them in a vector index. Online, you embed the question, find the closest chunks, and send them with the question to the model.',
       'Most RAG failures are retrieval failures: the right passage never reached the model. Measure retrieval on its own (did the right chunk appear in the top results?) before tuning prompts.',
     ],
-    steps: ['Split documents into chunks with some overlap.', 'Create an embedding for each chunk and store it with its text and source.', 'At question time, embed the question and fetch the top matches.', 'Optionally re-rank the matches with a stronger model and keep the best few.', 'Send the question and the passages, and ask for an answer that cites them.'],
     terms: [
       ['Embedding', 'A vector of numbers that represents the meaning of text. Similar meanings give vectors that point the same way.'],
       ['Vector index', 'A store that finds the nearest vectors quickly, such as a vector database or a vector column in an existing database.'],
@@ -164,7 +176,6 @@ export const TOPICS: Topic[] = [
   },
   {
     id: 'cag',
-    group: 'Knowledge methods',
     title: 'CAG: cache-augmented generation',
     summary: 'Load all the knowledge into the model’s context once, cache it, and answer every question from that cache instead of searching per question.',
     body: [
@@ -172,7 +183,6 @@ export const TOPICS: Topic[] = [
       'With hosted APIs you get the same effect through prompt caching or context caching: you send the same long prefix on every call and the provider reuses its processed form, which cuts cost and latency for that part.',
       'CAG trades search quality problems for context limits. It works for a policy handbook or a product manual. It does not work for a document store that is larger than the window or changes every hour.',
     ],
-    steps: ['Collect the knowledge that every question may need.', 'Put it at the start of the prompt in a fixed order.', 'Mark it for caching with the provider’s caching feature.', 'Send each question after the cached prefix.', 'Rebuild the cache when the documents change.'],
     terms: [
       ['KV cache', 'The model’s internal processed state for the text it has read. Reusing it avoids processing the same text again.'],
       ['Prefix', 'The fixed start of a prompt that stays identical between calls, such as instructions and documents.'],
@@ -184,7 +194,6 @@ export const TOPICS: Topic[] = [
   },
   {
     id: 'prompt-caching',
-    group: 'Knowledge methods',
     title: 'Prompt caching and context caching',
     summary: 'Providers can reuse the processed form of a prompt prefix you send again and again, which lowers cost and speeds up the call.',
     body: [
@@ -204,7 +213,6 @@ export const TOPICS: Topic[] = [
   },
   {
     id: 'long-context',
-    group: 'Knowledge methods',
     title: 'Long context: just send the documents',
     summary: 'For one-off questions over a few documents, putting the documents straight into the prompt is often the simplest and best choice.',
     body: [
@@ -217,7 +225,6 @@ export const TOPICS: Topic[] = [
   },
   {
     id: 'embeddings',
-    group: 'Knowledge methods',
     title: 'Embeddings and chunking',
     summary: 'Embeddings turn text into vectors so you can find text with similar meaning; chunking decides what each vector covers.',
     body: [
@@ -236,7 +243,6 @@ export const TOPICS: Topic[] = [
   },
   {
     id: 'fine-tuning',
-    group: 'Knowledge methods',
     title: 'Fine-tuning versus prompting and RAG',
     summary: 'Fine-tuning changes how a model behaves; it is a poor way to teach it facts that change, which is what RAG and tools are for.',
     body: [
@@ -256,7 +262,6 @@ export const TOPICS: Topic[] = [
   // Workflow patterns (Anthropic's guide)
   {
     id: 'prompt-chaining',
-    group: 'Workflow patterns',
     title: 'Prompt chaining',
     summary: 'Break a task into fixed steps where each model call works on the output of the one before, with checks between steps.',
     body: [
@@ -269,7 +274,6 @@ export const TOPICS: Topic[] = [
   },
   {
     id: 'routing',
-    group: 'Workflow patterns',
     title: 'Routing',
     summary: 'Classify the input first, then send it to the prompt, tool or model built for that kind of input.',
     body: [
@@ -282,7 +286,6 @@ export const TOPICS: Topic[] = [
   },
   {
     id: 'parallelization',
-    group: 'Workflow patterns',
     title: 'Parallelization',
     summary: 'Run several model calls at the same time, either on separate parts of the task or as several opinions on the same thing, then combine the results.',
     body: [
@@ -295,7 +298,6 @@ export const TOPICS: Topic[] = [
   },
   {
     id: 'orchestrator-workers',
-    group: 'Workflow patterns',
     title: 'Orchestrator and workers',
     summary: 'A lead model breaks the task into sub-tasks it decides at run time, hands each to a worker, and combines their results.',
     body: [
@@ -308,7 +310,6 @@ export const TOPICS: Topic[] = [
   },
   {
     id: 'evaluator-optimizer',
-    group: 'Workflow patterns',
     title: 'Evaluator and optimizer',
     summary: 'One call writes a draft, another checks it against clear criteria and gives feedback, and the loop repeats until the draft passes.',
     body: [
@@ -321,7 +322,6 @@ export const TOPICS: Topic[] = [
   },
   {
     id: 'multi-agent',
-    group: 'Workflow patterns',
     title: 'Multi-agent systems',
     summary: 'Several agents with separate roles, tools and context work on one goal, passing work between them.',
     body: [
@@ -339,7 +339,6 @@ export const TOPICS: Topic[] = [
   // Connecting agents
   {
     id: 'mcp',
-    group: 'Connecting agents',
     title: 'MCP: Model Context Protocol',
     summary: 'MCP is an open standard for connecting AI applications to tools and data, so a tool built once works in any client that speaks the protocol.',
     body: [
@@ -359,7 +358,6 @@ export const TOPICS: Topic[] = [
   },
   {
     id: 'a2a',
-    group: 'Connecting agents',
     title: 'A2A: Agent2Agent protocol',
     summary: 'A2A is an open protocol for agents built by different teams or vendors to discover each other and work together on tasks.',
     body: [
@@ -378,7 +376,6 @@ export const TOPICS: Topic[] = [
   // Running agents safely
   {
     id: 'memory',
-    group: 'Running agents safely',
     title: 'Memory',
     summary: 'Models forget everything between calls; memory is whatever your system chooses to store and send back in later calls.',
     body: [
@@ -394,7 +391,6 @@ export const TOPICS: Topic[] = [
   },
   {
     id: 'guardrails',
-    group: 'Running agents safely',
     title: 'Guardrails and human approval',
     summary: 'Guardrails are the checks around the model that stop unsafe input, unsafe output and unsafe actions, with a person approving anything that cannot be undone.',
     body: [
@@ -411,7 +407,6 @@ export const TOPICS: Topic[] = [
   },
   {
     id: 'evaluation',
-    group: 'Running agents safely',
     title: 'Evaluation',
     summary: 'An evaluation set is a list of real tasks with known good outcomes; you run it after every change to see whether the system got better or worse.',
     body: [
@@ -429,28 +424,28 @@ export const TOPICS: Topic[] = [
   },
   {
     id: 'observability',
-    group: 'Running agents safely',
     title: 'Observability and cost control',
     summary: 'Log every model and tool call of every run, with tokens, time and cost, so you can debug failures and stop runaway spending.',
     body: [
       'An agent run is a tree of calls. A trace records each one: the prompt, the reply, tool arguments and results, tokens, latency and errors. Without traces you cannot answer why the agent did something.',
       'Set limits in code: maximum steps, maximum tokens and maximum spend per run and per user. OWASP calls the failure to do this unbounded consumption: a loop or an attacker running up costs or exhausting capacity.',
+      'OpenTelemetry has shared names for model, agent and tool spans, so traces from different frameworks can go to the monitoring tool you already use. They are still in development, so expect changes.',
     ],
     terms: [
       ['Trace and span', 'A trace is one whole run; each model or tool call inside it is a span.'],
       ['Budget', 'A hard cap on steps, tokens or money for a run.'],
     ],
     pitfalls: ['Logging prompts that contain personal data without masking it.', 'No alert on cost spikes.'],
-    sources: [SRC.owasp],
+    sources: [SRC.owasp, SRC.otelGenAi],
   },
   {
     id: 'security-risks',
-    group: 'Running agents safely',
     title: 'Security risks (OWASP LLM Top 10)',
     summary: 'OWASP’s 2025 list names the ten most important security risks for applications built on language models; prompt injection is first.',
     body: [
       'The OWASP Top 10 for LLM Applications (2025) lists: LLM01 Prompt Injection, LLM02 Sensitive Information Disclosure, LLM03 Supply Chain, LLM04 Data and Model Poisoning, LLM05 Improper Output Handling, LLM06 Excessive Agency, LLM07 System Prompt Leakage, LLM08 Vector and Embedding Weaknesses, LLM09 Misinformation and LLM10 Unbounded Consumption.',
       'Agents raise the stakes of each, because a manipulated agent can act, not only talk. Prompt injection is the one to design for first: any text the agent reads, such as a web page, an email or a document, can contain instructions. Treat that text as data, keep tools narrow and require approval for actions.',
+      'In December 2025 OWASP added a separate Top 10 for agentic applications, about systems that plan, act and make decisions. Read both lists if your agent has tools.',
       'Security reviews of AI systems usually need your security team’s sign-off. Use this list as a starting checklist, not as the review itself.',
     ],
     terms: [
@@ -458,6 +453,10 @@ export const TOPICS: Topic[] = [
       ['Improper output handling', 'Using model output in a browser, database or shell without validating it first.'],
       ['Vector and embedding weaknesses', 'Risks in RAG stores, such as leaking documents across users or poisoned entries.'],
     ],
-    sources: [SRC.owasp],
+    sources: [SRC.owasp, SRC.owaspAgentic],
   },
 ]
+
+const WRITTEN = new Map([...COMPARE_TOPICS, ...CORE_TOPICS, ...MODEL_TOPICS, ...TEAM_TOPICS].map((t) => [t.id, t]))
+
+export const TOPICS: Topic[] = PATH.flatMap(({ group, topics }) => topics.map((id) => ({ ...WRITTEN.get(id)!, group })))

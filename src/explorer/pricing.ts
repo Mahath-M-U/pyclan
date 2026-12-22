@@ -315,9 +315,9 @@ export const formatUsd = (v: number) => (v >= 100 ? `$${Math.round(v).toLocaleSt
 export const billable = (g: Graph) => g.nodes.filter((n) => n.kind !== 'client' && n.kind !== 'iam')
 
 export const TRAFFIC_LEVELS = [
-  { requests: 10_000, label: '10 thousand a month (a prototype)' },
-  { requests: 1_000_000, label: '1 million a month (a small app)' },
-  { requests: 30_000_000, label: '30 million a month (about 1 a second at night, 35 at peak)' },
-  { requests: 300_000_000, label: '300 million a month (a busy service)' },
-  { requests: 3_000_000_000, label: '3 billion a month (very large)' },
+  { requests: 10_000, short: '10K', label: '10 thousand a month (a prototype)' },
+  { requests: 1_000_000, short: '1M', label: '1 million a month (a small app)' },
+  { requests: 30_000_000, short: '30M', label: '30 million a month (about 1 a second at night, 35 at peak)' },
+  { requests: 300_000_000, short: '300M', label: '300 million a month (a busy service)' },
+  { requests: 3_000_000_000, short: '3B', label: '3 billion a month (very large)' },
 ]

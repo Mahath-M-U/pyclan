@@ -1,27 +1,37 @@
 import { ActiveMark, TabPanel } from '../motion/Motion'
 import { navigate, onNavigate, pathParts } from '../lib/router'
-import { useEffect, useRef, useState } from 'react'
-import { BookMarked, Bot, Boxes, CircleCheck, CircleX, Info, ListChecks, ShieldAlert, SlidersHorizontal, Sparkles, TriangleAlert } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Binary, BookOpenCheck, Bot, Boxes, Building2, CircleCheck, CircleX, CircuitBoard, Code, Gauge, HandCoins, Headset, Info, Landmark, LibraryBig, MessageSquareText, MonitorCog, Network, Plug, Server, Shapes, ShieldAlert, ShoppingCart, SlidersHorizontal, TriangleAlert, Truck, Users, Workflow } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
+import { DesignLibrary } from '../components/DesignLibrary'
+import type { LibraryItem } from '../components/DesignLibrary'
 import { PageMeta } from '../components/PageMeta'
-import { CodeBlock } from '../components/CodeBlock'
-import { CountChip, ItemLayout } from '../layout/ItemLayout'
-import { groupBy, pickSelected } from '../layout/items'
+import { CountChip } from '../layout/ItemLayout'
 import { TabIcon } from '../layout/TabIcon'
+import { CostLab } from './CostLab'
 import { DEFAULT_ANSWERS, METHODS, recommend } from './chooser'
-import type { Answers, Change, Size } from './chooser'
-import { CHOOSING_STEPS, MODEL_FAMILIES } from './models'
+import type { Answers, Change, MethodId, Size } from './chooser'
+import { Flow } from './FlowView'
+import type { FlowSpec } from './flowSpec'
+import { PlatformBar, ReadyAgents, ServiceDoes, ServiceName } from './PlatformParts'
+import { SERVICES, methodStack, platformName, stackOf } from './platforms'
+import type { PlatformChoice } from './platforms'
+import { PRACTICE } from './practice'
+import { READY } from './readyAgents'
 import { SCENARIOS } from './scenarios'
-import { readDate } from './sources'
-import type { Source } from './sources'
-import { TOPICS, TOPIC_GROUPS } from './topics'
-import type { Topic } from './topics'
+import { AREAS, SHAPES } from './scenarioTypes'
+import type { Area, Scenario } from './scenarioTypes'
+import { SourceLink } from './SourceLink'
+import { PATH, TOPICS } from './topics'
+import { Panel, TopicView } from './TopicView'
+import './agentic.css'
 
-type Tab = 'learn' | 'models' | 'chooser' | 'scenarios'
+type Tab = 'learn' | 'scenarios' | 'chooser' | 'cost'
 const TABS: { id: Tab; label: string }[] = [
-  { id: 'learn', label: 'Concepts and methods' },
-  { id: 'models', label: 'Models' },
+  { id: 'learn', label: 'Learning path' },
+  { id: 'scenarios', label: 'Use cases' },
   { id: 'chooser', label: 'Choose a method' },
-  { id: 'scenarios', label: 'Scenarios' },
+  { id: 'cost', label: 'Cost calculator' },
 ]
 
 function readPath(): { tab: Tab; item: string } {
@@ -34,158 +44,69 @@ const go = (tab: Tab, item?: string) => {
   navigate(`/agentic/${tab}${item ? `/${encodeURIComponent(item)}` : ''}`)
 }
 
-export function SourceLink({ s }: { s: Source }) {
-  return (
-    <li>
-      <a href={s.url} target="_blank" rel="noreferrer">
-        {s.label}
-        <span className="visually-hidden"> (opens in a new tab)</span>
-      </a>{' '}
-      <span className="ag-checked">read {readDate(s.checked)}</span>
-    </li>
-  )
-}
+/** Each step of the path: its icon and colour on the tiles, and who it is for. */
+const STEP_LOOK: { icon: LucideIcon; color: string; level: Level }[] = [
+  { icon: Shapes, color: 'var(--cat-projects)', level: 'basics' },
+  { icon: Binary, color: 'var(--cat-basics)', level: 'basics' },
+  { icon: MessageSquareText, color: 'var(--cat-oop)', level: 'basics' },
+  { icon: LibraryBig, color: 'var(--cat-functions)', level: 'build' },
+  { icon: Bot, color: 'var(--cat-oop)', level: 'build' },
+  { icon: Workflow, color: 'var(--cat-files)', level: 'build' },
+  { icon: Network, color: 'var(--coral-text)', level: 'scale' },
+  { icon: Plug, color: 'var(--cat-files)', level: 'build' },
+  { icon: Gauge, color: 'var(--cat-data)', level: 'scale' },
+  { icon: Building2, color: 'var(--cat-projects)', level: 'scale' },
+]
 
-function Panel({ title, icon: Icon, items }: { title: string; icon: typeof Info; items?: string[] }) {
-  if (!items?.length) return null
-  return (
-    <section className="cheat-panel" aria-label={title}>
-      <h3>
-        <Icon aria-hidden="true" /> {title}
-      </h3>
-      <ul>
-        {items.map((x) => (
-          <li key={x}>{x}</li>
-        ))}
-      </ul>
-    </section>
-  )
-}
+type Level = 'basics' | 'build' | 'scale'
+const LEVELS: { id: Level; one: string; many: string }[] = [
+  { id: 'basics', one: 'Basics', many: 'Basics' },
+  { id: 'build', one: 'Build', many: 'Build' },
+  { id: 'scale', one: 'Scale up', many: 'Scale up' },
+]
 
-function TopicView({ t }: { t: Topic }) {
-  return (
-    <article key={t.id} className="gcp-pattern skill-card skill-detail ag-topic">
-      <p className="sim-inspect-cat">{t.group}</p>
-      <h2 className="skill-title">{t.title}</h2>
-      <p className="ag-summary">{t.summary}</p>
-      {t.body.map((p) => (
-        <p key={p.slice(0, 40)} className="ag-body">
-          {p}
-        </p>
-      ))}
-      {t.steps && (
-        <>
-          <h3 className="ag-h3">How it works</h3>
-          <ol className="ag-steps">
-            {t.steps.map((s) => (
-              <li key={s}>{s}</li>
-            ))}
-          </ol>
-        </>
-      )}
-      <div className="cheat-extra">
-        <Panel title="Use it when" icon={CircleCheck} items={t.useWhen} />
-        <Panel title="Avoid it when" icon={CircleX} items={t.avoidWhen} />
-        <Panel title="Common mistakes" icon={TriangleAlert} items={t.pitfalls} />
-        {t.terms && (
-          <section className="cheat-panel" aria-label="Terms explained">
-            <h3>
-              <BookMarked aria-hidden="true" /> Terms explained
-            </h3>
-            <dl className="cheat-terms">
-              {t.terms.map(([term, meaning]) => (
-                <div key={term}>
-                  <dt>{term}</dt>
-                  <dd>{meaning}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-        )}
-      </div>
-      {t.code && (
-        <>
-          <h3 className="ag-h3">In Python</h3>
-          <CodeBlock code={t.code.lines} label={t.code.label} />
-          {t.code.note && <p className="ag-note">{t.code.note}</p>}
-        </>
-      )}
-      <h3 className="ag-h3">Sources</h3>
-      <ul className="ag-sources">
-        {t.sources.map((s) => (
-          <SourceLink key={s.url} s={s} />
-        ))}
-      </ul>
-    </article>
-  )
+/** The services that say most about a flow; the model and plain code are in almost every one. */
+function servicesOf(platform: PlatformChoice, spec: FlowSpec, topic?: string): string[] {
+  if (platform === 'general') return []
+  const plain = [SERVICES[platform].model, SERVICES[platform].code, SERVICES[platform].erp]
+  const { used } = stackOf(platform, spec, topic)
+  return [...used.filter((u) => !plain.includes(u.service)), ...used.filter((u) => plain.includes(u.service))].map((u) => u.service.name)
 }
+const withServices = (text: string, services: string[]) => (services.length ? `Uses ${services.slice(0, 2).join(' and ')}. ${text}` : text)
 
-function Learn({ item, query }: { item: string; query: string }) {
-  const q = query.trim().toLowerCase()
-  const shown = TOPICS.filter((t) => !q || JSON.stringify(t).toLowerCase().includes(q))
-  const ordered = TOPIC_GROUPS.flatMap((g) => shown.filter((t) => t.group === g))
-  const groups = groupBy(ordered, (t) => t.group, (t) => ({ id: t.id, label: t.title }))
-  const selected = pickSelected(groups, item)
-  const t = shown.find((x) => x.id === selected)
-  if (!t) return <p className="empty-state">No topics match “{query}”.</p>
-  return (
-    <ItemLayout listLabel="Topics" groups={groups} selected={selected} onSelect={(id) => go('learn', id)}>
-      <TopicView t={t} />
-    </ItemLayout>
-  )
-}
+const topicLibrary = (platform: PlatformChoice): LibraryItem[] => PATH.flatMap(({ group, topics }, i) => {
+  const { icon: Icon, color, level } = STEP_LOOK[i]
+  return topics.map((id) => {
+    const t = TOPICS.find((x) => x.id === id)!
+    const p = PRACTICE[id]
+    const services = servicesOf(platform, p.flow, id)
+    return {
+      id,
+      title: t.title,
+      category: group,
+      tag: level,
+      summary: withServices(t.summary, services),
+      icon: <Icon size={20} />,
+      color,
+      words: [...services, ...t.body, ...(t.terms ?? []).flat(), ...(t.compare ? [...t.compare.columns.map(([, name]) => name), ...t.compare.rows.flat()] : []), p.useCase.title, p.useCase.text, ...p.optimise.flat(), ...p.enterprise].join(' '),
+    }
+  })
+})
 
-function Models({ item }: { item: string }) {
-  const groups = [
-    { id: 'how', label: 'Start here', items: [{ id: 'choosing', label: 'How to choose a model' }] },
-    ...groupBy(MODEL_FAMILIES, (m) => (m.access === 'API' ? 'Hosted models' : 'Open-weight models'), (m) => ({ id: m.id, label: m.provider.includes(m.family) ? m.provider : `${m.provider} ${m.family}` })),
-  ]
-  const selected = pickSelected(groups, item)
-  const m = MODEL_FAMILIES.find((x) => x.id === selected)
+function Learn({ item, platform }: { item: string; platform: PlatformChoice }) {
+  const items = useMemo(() => topicLibrary(platform), [platform])
   return (
-    <ItemLayout listLabel="Model families" groups={groups} selected={selected} onSelect={(id) => go('models', id)}>
-      {!m ? (
-        <article className="gcp-pattern skill-card skill-detail ag-topic">
-          <p className="sim-inspect-cat">Start here</p>
-          <h2 className="skill-title">How to choose a model</h2>
-          <p className="ag-summary">Pick a model with your own test cases, not a leaderboard: the best model is the cheapest one that passes your evaluation.</p>
-          <ol className="ag-steps">
-            {CHOOSING_STEPS.map((s) => (
-              <li key={s}>{s}</li>
-            ))}
-          </ol>
-          <p className="ag-note">
-            <Info aria-hidden="true" /> This page gives no benchmark scores. Providers publish their own, on tests they choose, so they are not comparable; and the model lists change every few months. Each family links to its provider’s page with the date it was read.
-          </p>
-        </article>
-      ) : (
-        <article key={m.id} className="gcp-pattern skill-card skill-detail ag-topic">
-          <p className="sim-inspect-cat">
-            {m.provider} · {m.access}
-          </p>
-          <h2 className="skill-title">{m.family}</h2>
-          <p className="ag-summary">{m.summary}</p>
-          <h3 className="ag-h3">Tiers on the provider’s page</h3>
-          <dl className="ag-tiers">
-            {m.tiers.map((t) => (
-              <div key={t.name}>
-                <dt>{t.name}</dt>
-                <dd>{t.forWhat}</dd>
-              </div>
-            ))}
-          </dl>
-          <div className="cheat-extra">
-            <Panel title="Known for" icon={Sparkles} items={m.strengths} />
-            <Panel title="Check before choosing" icon={ListChecks} items={m.check} />
-          </div>
-          <h3 className="ag-h3">Source</h3>
-          <ul className="ag-sources">
-            <SourceLink s={m.source} />
-          </ul>
-          <p className="ag-note">Tiers are named by role because version numbers change often. The provider’s page lists the current model IDs.</p>
-        </article>
-      )}
-    </ItemLayout>
+    <DesignLibrary
+      items={items}
+      categories={PATH.map((p) => p.group)}
+      filters={LEVELS}
+      filterLabel="Level"
+      listLabel="Topics"
+      placeholder="token, RAG, swarm, cost, approval…"
+      selected={item}
+      onSelect={(id) => go('learn', id)}
+      detail={(id) => <TopicView key={id} t={TOPICS.find((t) => t.id === id)!} platform={platform} />}
+    />
   )
 }
 
@@ -223,7 +144,30 @@ function Choice<T extends string>({ label, hint, value, options, onChange }: { l
   )
 }
 
-function Chooser({ answers, setAnswers, from }: { answers: Answers; setAnswers: (a: Answers) => void; from?: string }) {
+/** What a method needs on the chosen platform. */
+function MethodServices({ method, platform }: { method: MethodId; platform: PlatformChoice }) {
+  if (platform === 'general') return null
+  const { services, missing } = methodStack(platform, method)
+  return (
+    <div className="ag-on">
+      <p>
+        <strong>On {platformName(platform)}:</strong>
+      </p>
+      {services.length > 0 && (
+        <ul>
+          {services.map((s) => (
+            <li key={s.name}>
+              <ServiceName s={s} />: <ServiceDoes s={s} />
+            </li>
+          ))}
+        </ul>
+      )}
+      {missing.length > 0 && <p className="ag-hint">No service of its own found for: {missing.join(', ')}.</p>}
+    </div>
+  )
+}
+
+function Chooser({ answers, setAnswers, from, platform }: { answers: Answers; setAnswers: (a: Answers) => void; from?: string; platform: PlatformChoice }) {
   const set = <K extends keyof Answers>(k: K) => (v: Answers[K]) => setAnswers({ ...answers, [k]: v })
   const advice = recommend(answers)
   const scenario = SCENARIOS.find((s) => s.id === from)
@@ -232,7 +176,7 @@ function Chooser({ answers, setAnswers, from }: { answers: Answers; setAnswers: 
       <form className="ag-form" onSubmit={(e) => e.preventDefault()} aria-label="Questions about your task">
         {scenario && (
           <p className="ag-note">
-            <Info aria-hidden="true" /> Filled in from the scenario “{scenario.title}”. Change any answer to see how the advice moves.
+            <Info aria-hidden="true" /> Filled in from the use case “{scenario.title}”. Change any answer to see how the advice moves.
           </p>
         )}
         <Choice<Size> label="How much knowledge is there?" hint="Compare it with what fits in one prompt." value={answers.size} options={[['small', 'Fits in one prompt'], ['large', 'Too big for one prompt']]} onChange={set('size')} />
@@ -268,6 +212,7 @@ function Chooser({ answers, setAnswers, from }: { answers: Answers; setAnswers: 
                 <p className="ag-next">
                   <strong>Next step:</strong> {METHODS[r.id].next}
                 </p>
+                <MethodServices method={r.id} platform={platform} />
               </li>
             ))}
           </ol>
@@ -302,75 +247,141 @@ function Chooser({ answers, setAnswers, from }: { answers: Answers; setAnswers: 
   )
 }
 
-function Scenarios({ item, onTry }: { item: string; onTry: (id: string) => void }) {
-  const groups = groupBy(SCENARIOS, (s) => s.area, (s) => ({ id: s.id, label: s.title }))
-  const selected = pickSelected(groups, item)
-  const s = SCENARIOS.find((x) => x.id === selected)!
+const AREA_LOOK: Record<Area, { icon: LucideIcon; color: string }> = {
+  'Procure to pay': { icon: ShoppingCart, color: 'var(--cat-functions)' },
+  'Order to cash': { icon: HandCoins, color: 'var(--cat-files)' },
+  'Record to report': { icon: BookOpenCheck, color: 'var(--cat-projects)' },
+  'Treasury and risk': { icon: Landmark, color: 'var(--cat-oop)' },
+  'People and expenses': { icon: Users, color: 'var(--cat-basics)' },
+  'Supply chain': { icon: Truck, color: 'var(--cat-data)' },
+  'Electronics manufacturing': { icon: CircuitBoard, color: 'var(--coral-text)' },
+  'AI data centres': { icon: Server, color: 'var(--cat-functions)' },
+  'IT operations': { icon: MonitorCog, color: 'var(--cat-files)' },
+  'Customer service': { icon: Headset, color: 'var(--cat-oop)' },
+  Engineering: { icon: Code, color: 'var(--cat-data)' },
+}
+
+const READY_FILTERS = [
+  { id: 'sap', label: 'SAP' },
+  { id: 'infor', label: 'Infor' },
+]
+
+function caseLibrary(platform: PlatformChoice): LibraryItem[] {
+  return SCENARIOS.map((s) => {
+    const { icon: Icon, color } = AREA_LOOK[s.area]
+    const services = servicesOf(platform, s.flow)
+    const ready = (s.ready ?? []).map((id) => READY[id])
+    return {
+      id: s.id,
+      title: s.title,
+      category: s.area,
+      tag: s.shape,
+      groups: [...new Set(ready.map((a) => a.platform))],
+      summary: withServices(s.situation, services),
+      icon: <Icon size={20} />,
+      color,
+      words: [...services, ...ready.map((a) => a.name), ...s.design, s.why, ...s.flow.stages.map((x) => x.what)].join(' '),
+    }
+  })
+}
+
+function Scenarios({ item, platform, onTry }: { item: string; platform: PlatformChoice; onTry: (id: string) => void }) {
+  const items = useMemo(() => caseLibrary(platform), [platform])
+  return (
+    <DesignLibrary
+      items={items}
+      categories={AREAS}
+      filters={[...SHAPES]}
+      filterLabel="How it is built"
+      groupFilters={READY_FILTERS}
+      groupLabel="Ready-made agent from"
+      listLabel="Use cases"
+      placeholder="invoice, GPU, supplier, approval…"
+      selected={item}
+      onSelect={(id) => go('scenarios', id)}
+      detail={(id) => <CaseView key={id} s={SCENARIOS.find((x) => x.id === id)!} platform={platform} onTry={onTry} />}
+    />
+  )
+}
+
+function CaseView({ s, platform, onTry }: { s: Scenario; platform: PlatformChoice; onTry: (id: string) => void }) {
   const topicTitle = (id: string) => TOPICS.find((t) => t.id === id)?.title ?? id
   return (
-    <ItemLayout listLabel="Scenarios" groups={groups} selected={selected} onSelect={(id) => go('scenarios', id)}>
-      <article key={s.id} className="gcp-pattern skill-card skill-detail ag-topic">
-        <p className="sim-inspect-cat">{s.area}</p>
-        <h2 className="skill-title">{s.title}</h2>
-        <p className="ag-summary">{s.situation}</p>
-        {s.review && (
-          <p className="ag-review">
-            <ShieldAlert aria-hidden="true" /> {s.review}
-          </p>
-        )}
-        <h3 className="ag-h3">The design we would start with</h3>
-        <ol className="ag-steps">
-          {s.design.map((d) => (
-            <li key={d}>{d}</li>
-          ))}
-        </ol>
-        <p className="ag-body">
-          <strong>Why:</strong> {s.why}
+    <article className="gcp-detail comp-detail bp-detail ag-topic">
+      <p className="sim-inspect-cat">{s.area}</p>
+      <h2 className="skill-title">{s.title}</h2>
+      <p className="ag-summary">{s.situation}</p>
+      {s.review && (
+        <p className="ag-review">
+          <ShieldAlert aria-hidden="true" /> {s.review}
         </p>
-        <div className="cheat-extra">
-          <section className="cheat-panel" aria-label="Ruled out">
-            <h3>
-              <CircleX aria-hidden="true" /> Ruled out
-            </h3>
-            <ul>
-              {s.ruledOut.map((r) => (
-                <li key={r.option}>
-                  <strong>{r.option}:</strong> {r.why}
-                </li>
-              ))}
-            </ul>
-          </section>
-          <Panel title="Risks to design for" icon={TriangleAlert} items={s.risks} />
-        </div>
-        <div className="skill-actions">
-          <button type="button" className="button button-accent" onClick={() => onTry(s.id)}>
-            <SlidersHorizontal aria-hidden="true" />
-            Open in the method chooser
-          </button>
-        </div>
-        <p className="cheat-docs">
-          Read next:{' '}
-          {s.topics.map((id, i) => (
-            <span key={id}>
-              {i > 0 && ', '}
-              <a href={`/agentic/learn/${id}`}>{topicTitle(id)}</a>
-            </span>
-          ))}
-        </p>
-      </article>
-    </ItemLayout>
+      )}
+      <Flow spec={s.flow} title={s.title} platform={platform} />
+      {s.ready && <ReadyAgents ids={s.ready} platform={platform} />}
+      <h3 className="gcp-h2">The design we would start with</h3>
+      <ol className="ag-steps">
+        {s.design.map((d) => (
+          <li key={d}>{d}</li>
+        ))}
+      </ol>
+      <p className="ag-body">
+        <strong>Why:</strong> {s.why}
+      </p>
+      <div className="cheat-extra">
+        <section className="cheat-panel" aria-label="Ruled out">
+          <h3>
+            <CircleX aria-hidden="true" /> Ruled out
+          </h3>
+          <ul>
+            {s.ruledOut.map((r) => (
+              <li key={r.option}>
+                <strong>{r.option}:</strong> {r.why}
+              </li>
+            ))}
+          </ul>
+        </section>
+        <Panel title="Risks to design for" icon={TriangleAlert} items={s.risks} />
+      </div>
+      {s.sources && (
+        <>
+          <h3 className="gcp-h2">Sources</h3>
+          <ul className="ag-sources">
+            {s.sources.map((x) => (
+              <SourceLink key={x.url} s={x} />
+            ))}
+          </ul>
+        </>
+      )}
+      <div className="skill-actions">
+        <button type="button" className="button button-accent" onClick={() => onTry(s.id)}>
+          <SlidersHorizontal aria-hidden="true" />
+          Open in the method chooser
+        </button>
+      </div>
+      <p className="cheat-docs">
+        Read next:{' '}
+        {s.topics.map((id, i) => (
+          <span key={id}>
+            {i > 0 && ', '}
+            <a href={`/agentic/learn/${id}`}>{topicTitle(id)}</a>
+          </span>
+        ))}
+      </p>
+    </article>
   )
 }
 
 /**
- * Agentic AI: concepts and methods (RAG, CAG, tool calling, workflow
- * patterns, MCP, A2A, safety), model families from provider pages, a method
- * chooser and worked scenarios. Nothing is stored.
+ * Agentic AI: a learning path from the tokeniser to agent swarms and the
+ * enterprise platform, worked use cases, a method chooser and a cost
+ * calculator. A platform choice names the services of a cloud or an ERP
+ * vendor in the first three. Nothing is stored.
  */
-export function AgenticPage({ query }: { query: string }) {
+export function AgenticPage() {
   const [{ tab, item }, setRoute] = useState(readPath)
   const [answers, setAnswers] = useState<Answers>(DEFAULT_ANSWERS)
   const [from, setFrom] = useState<string | undefined>()
+  const [platform, setPlatform] = useState<PlatformChoice>('general')
   const tabsRef = useRef<HTMLElement>(null)
   // A new tab opens at its top, even when the button that opened it was far down.
   useEffect(() => {
@@ -399,18 +410,16 @@ export function AgenticPage({ query }: { query: string }) {
         <div>
           <p className="eyebrow">Agentic AI</p>
           <h1 id="ag-title">
-            Agents, models and methods <CountChip count={TOPICS.length} noun="topics" />
+            From tokens to agent swarms <CountChip count={TOPICS.length} noun="topics" />
           </h1>
         </div>
         <div className="page-side">
-        <div className="page-actions">
-          <a className="button button-outline" href="/agents">
-            <Bot aria-hidden="true" />
-            Common agents
-          </a>
-        </div>
+        <a className="button button-outline ag-agents" href="/agents">
+          <Bot aria-hidden="true" />
+          Common agents
+        </a>
         <PageMeta topic="This section">
-          Every topic lists the pages it draws on, with the day each was read. Model lists change every few months, so model families are described from each provider’s own page and give no benchmark scores. The Python examples run offline: a fake model stands in for the real API so you can see the control flow.
+          Every topic lists the pages it draws on, with the day each was read. The examples at work and the use cases are invented for learning, and so are their figures. Before you use a design at work, have your architects, security team and, where money or personal data is involved, compliance and legal review it. The names of cloud, SAP and Infor services and ready-made agents come from each vendor’s own pages, and vendors rename and release products often, so check the linked page before you plan with one. The Python examples run offline: a fake model stands in for the real API so you can see the control flow.
         </PageMeta>
         </div>
       </header>
@@ -424,9 +433,9 @@ export function AgenticPage({ query }: { query: string }) {
           </a>
         ))}
       </nav>
+      {tab !== 'cost' && <PlatformBar platform={platform} onPlatform={setPlatform} />}
       <TabPanel id={tab} order={TABS.map((t) => t.id)}>
-        {tab === 'learn' && <Learn item={item} query={query} />}
-        {tab === 'models' && <Models item={item} />}
+        {tab === 'learn' && <Learn item={item} platform={platform} />}
         {tab === 'chooser' && (
           <Chooser
             answers={answers}
@@ -435,9 +444,11 @@ export function AgenticPage({ query }: { query: string }) {
               setFrom(undefined)
             }}
             from={from}
+            platform={platform}
           />
         )}
-        {tab === 'scenarios' && <Scenarios item={item} onTry={tryScenario} />}
+        {tab === 'cost' && <CostLab />}
+        {tab === 'scenarios' && <Scenarios item={item} platform={platform} onTry={tryScenario} />}
       </TabPanel>
     </article>
   )

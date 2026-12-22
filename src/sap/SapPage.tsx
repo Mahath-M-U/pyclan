@@ -1,4 +1,4 @@
-import { ActiveMark, StaggerItem, TabPanel } from '../motion/Motion'
+import { ActiveMark, TabPanel } from '../motion/Motion'
 import { navigate, onNavigate, pathParts } from '../lib/router'
 import { useEffect, useState } from 'react'
 import { PageMeta } from '../components/PageMeta'
@@ -8,10 +8,15 @@ import type { DocLink } from '../explorer/types'
 import { SAP_CHALLENGES } from './challenges'
 import type { CaseChallenge, QuestionChallenge, SapChallenge } from './challenges'
 import { SAP_DOCS } from './docs'
-import { DEFAULT_O2C, DEFAULT_P2P, runO2C, runP2P } from './engine'
-import type { Account, O2CSettings, P2PSettings, ProcessId, ProcessResult, StepStatus } from './engine'
+import { runSap, sapProcess } from './engine'
+import { SAP_KIT } from './kit'
+import { ProcessForm } from '../process/ProcessForm'
+import { ProcessRun } from '../process/ProcessRun'
+import { ProcessGuide, ProcessPicture, ProcessSimulator } from '../process/ProcessSimulator'
+import type { ProcessStart } from '../process/ProcessSimulator'
+import type { RunProcess } from '../process/ProcessMap'
+import type { Values } from '../process/types'
 import { TabIcon } from '../layout/TabIcon'
-import { Choice } from '../components/Choice'
 import { LoadedDesign, ProcessDesigns } from '../components/ProcessDesigns'
 import { changedSettings } from '../lib/settings'
 import { SAP_DESIGNS, SAP_DESIGN_CATEGORIES, SAP_SIZES } from './designs'
@@ -34,67 +39,6 @@ function tabFromPath(): Tab {
   return TABS.some((t) => t.id === part) ? (part as Tab) : 'learn'
 }
 
-type Settings = O2CSettings | P2PSettings
-type FieldDef = { key: string; label: string; options: [string, string][] }
-
-const O2C_FIELDS: FieldDef[] = [
-  { key: 'product', label: 'What is sold', options: [['material', 'A stocked material (10 units)'], ['service', 'A service']] },
-  { key: 'stock', label: 'Stock on the requested date', options: [['enough', 'All 10 units'], ['short', 'Only 6 units']] },
-  { key: 'partial', label: 'Partial delivery', options: [['false', 'Not allowed: deliver complete'], ['true', 'Allowed']] },
-  { key: 'credit', label: 'Credit check', options: [['within', 'Within the credit limit'], ['exceeded', 'Over the credit limit']] },
-  { key: 'creditDecision', label: 'Credit analyst’s decision', options: [['none', 'Not decided yet'], ['release', 'Release'], ['reject', 'Reject']] },
-  { key: 'customerPays', label: 'Customer payment', options: [['true', 'Paid'], ['false', 'Not paid yet']] },
-]
-
-const P2P_FIELDS: FieldDef[] = [
-  { key: 'valuation', label: 'Material price control', options: [['moving', 'Moving average price'], ['standard', 'Standard price']] },
-  { key: 'received', label: 'Received before the invoice', options: [['10', 'All 10 units'], ['8', '8 units'], ['0', 'Nothing yet']] },
-  { key: 'invoicePrice', label: 'Invoice price', options: [['po', '50 a unit, as on the PO'], ['higher', '55 a unit, above tolerance']] },
-  { key: 'followUp', label: 'After the invoice', options: [['nothing', 'Nothing'], ['laterReceipt', 'Receive the remaining units'], ['creditMemo', 'Supplier credit memo for missing units'], ['poPrice', 'Buyer changes the PO price']] },
-  { key: 'manualBlock', label: 'Manual payment block', options: [['false', 'None'], ['true', 'Set on the invoice header']] },
-  { key: 'release', label: 'Release blocked invoice', options: [['none', 'Nobody releases it'], ['auto', 'Automatic release'], ['manual', 'Manual release by an authorised person']] },
-  { key: 'paymentRun', label: 'Payment run', options: [['true', 'Runs'], ['false', 'Not run yet']] },
-]
-
-const fieldsFor = (p: ProcessId) => (p === 'o2c' ? O2C_FIELDS : P2P_FIELDS)
-const run = (p: ProcessId, s: Settings): ProcessResult => (p === 'o2c' ? runO2C(s as O2CSettings) : runP2P(s as P2PSettings))
-
-function parseValue(raw: string, current: unknown): unknown {
-  if (typeof current === 'boolean') return raw === 'true'
-  if (typeof current === 'number') return Number(raw)
-  return raw
-}
-
-function SettingsForm({ process, settings, onChange, editable }: { process: ProcessId; settings: Settings; onChange: (s: Settings) => void; editable?: string[] }) {
-  const values = settings as unknown as Record<string, unknown>
-  return (
-    <div className="sap-form">
-      {fieldsFor(process).map((f) => {
-        const locked = editable ? !editable.includes(f.key) : false
-        return (
-          <Choice
-            key={f.key}
-            label={
-              <>
-                {f.label}
-                {locked && <span className="sap-fixed"> · fixed by the case</span>}
-              </>
-            }
-            value={String(values[f.key])}
-            disabled={locked}
-            options={f.options.map(([v, l]) => [String(v), l] as [string, string])}
-            onChange={(raw) => onChange({ ...settings, [f.key]: parseValue(raw, values[f.key]) } as Settings)}
-          />
-        )
-      })}
-    </div>
-  )
-}
-
-const ICON: Record<StepStatus, string> = { done: '✓', blocked: '!', stopped: '■', skipped: '–', info: 'i' }
-const CLASS: Record<StepStatus, string> = { done: 'ok', blocked: 'failed', stopped: 'warning', skipped: 'skipped', info: 'info' }
-const ACCOUNT_ORDER: Account[] = ['Bank', 'Receivables (customer)', 'Inventory', 'GR/IR clearing', 'Payables (supplier)', 'Sales revenue', 'Cost of goods sold', 'Price differences']
-
 function DocLinkView({ doc }: { doc?: DocLink }) {
   if (!doc) return null
   return (
@@ -102,126 +46,6 @@ function DocLinkView({ doc }: { doc?: DocLink }) {
       {doc.label}
       <span className="visually-hidden"> (opens in a new tab)</span>
     </a>
-  )
-}
-
-type Panel = 'steps' | 'documents' | 'journal' | 'balances'
-const PANELS: { id: Panel; label: string }[] = [
-  { id: 'steps', label: 'Steps' },
-  { id: 'documents', label: 'Document flow' },
-  { id: 'journal', label: 'Journal entries' },
-  { id: 'balances', label: 'Balances' },
-]
-
-function RunView({ result }: { result: ProcessResult }) {
-  const [panel, setPanel] = useState<Panel>('steps')
-  const failed = result.outcome === 'blocked' || result.outcome === 'stopped'
-  return (
-    <section className="sim-results" aria-label="Process run">
-      <div className={`sim-summary${failed ? ' is-failed' : ''}`} aria-live="polite">
-        <p className="sim-summary-title">{result.summary}</p>
-      </div>
-      <div className="sim-tabs" role="tablist" aria-label="Run details">
-        {PANELS.map((t) => (
-          <button key={t.id} type="button" role="tab" aria-selected={panel === t.id} className="sim-tab" onClick={() => setPanel(t.id)}>
-            {t.label}
-            <ActiveMark on={panel === t.id} group="sap-run" className="tab-mark" />
-          </button>
-        ))}
-      </div>
-      <TabPanel id={panel} order={PANELS.map((t) => t.id)}>
-
-      {panel === 'steps' && (
-        <ol className="sim-steps">
-          {result.steps.map((s, i) => (
-            <StaggerItem key={i} index={i} className={`sim-step is-${CLASS[s.status]}`}>
-              <span className="sim-step-icon" aria-hidden="true">
-                {ICON[s.status]}
-              </span>
-              <div>
-                <p className="sim-step-title">
-                  <strong>{s.role}:</strong> {s.title}
-                  {s.transaction && <span className="sim-step-time">{s.transaction}</span>}
-                  {s.app && <span className="sim-step-tag">{s.app}</span>}
-                </p>
-                <p className="sim-step-why">{s.why}</p>
-                {s.simplified && <p className="sim-step-simplified">Simplified: {s.simplified}</p>}
-                <DocLinkView doc={s.doc} />
-              </div>
-            </StaggerItem>
-          ))}
-        </ol>
-      )}
-
-      {panel === 'documents' && (
-        <ol className="sap-flow">
-          {result.documents.map((d) => (
-            <li key={d.type + d.number}>
-              <strong>{d.type}</strong> <span className="sap-num">{d.number}</span>
-              <span className="sap-note">{d.note}</span>
-            </li>
-          ))}
-        </ol>
-      )}
-
-      {panel === 'journal' &&
-        (result.journal.length === 0 ? (
-          <p className="sim-note">Nothing has posted to accounting yet. Orders and deliveries post nothing.</p>
-        ) : (
-          <div className="gcp-table-wrap">
-            <table className="gcp-table sap-journal">
-              <thead>
-                <tr>
-                  <th scope="col">Step</th>
-                  <th scope="col">Account</th>
-                  <th scope="col">Debit</th>
-                  <th scope="col">Credit</th>
-                </tr>
-              </thead>
-              <tbody>
-                {result.journal.flatMap((e, i) =>
-                  e.lines.map((l, j) => (
-                    <tr key={`${i}-${j}`} className={j === 0 ? 'sap-entry-start' : undefined}>
-                      {j === 0 ? <th scope="row" rowSpan={e.lines.length}>{e.step}</th> : null}
-                      <td>{l.account}</td>
-                      <td>{l.debit || ''}</td>
-                      <td>{l.credit || ''}</td>
-                    </tr>
-                  )),
-                )}
-              </tbody>
-            </table>
-          </div>
-        ))}
-
-      {panel === 'balances' && (
-        <>
-          <div className="gcp-table-wrap">
-            <table className="gcp-table">
-              <thead>
-                <tr>
-                  <th scope="col">Account</th>
-                  <th scope="col">Balance</th>
-                </tr>
-              </thead>
-              <tbody>
-                {ACCOUNT_ORDER.filter((a) => result.balances[a] !== undefined).map((a) => {
-                  const v = result.balances[a] ?? 0
-                  return (
-                    <tr key={a}>
-                      <th scope="row">{a}</th>
-                      <td>{v === 0 ? '0 (cleared)' : v > 0 ? `${v} debit` : `${-v} credit`}</td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-          </div>
-          <p className="sim-note">Every journal entry balances: debits equal credits. A clearing account such as GR/IR should end at zero when goods and invoice match.</p>
-        </>
-      )}
-      </TabPanel>
-    </section>
   )
 }
 
@@ -241,6 +65,38 @@ const P2P_ROWS = [
   ['Supplier invoice', 'Accounts payable clerk', 'MIRO', 'Supplier invoice', 'GR/IR clearing to payables'],
   ['Release blocked invoice', 'Accounts payable', 'MRBR', 'Removes the payment block', 'Nothing'],
   ['Payment run', 'Accounts payable', 'F110', 'Payment document', 'Payables to bank'],
+]
+
+const S2P_ROWS = [
+  ['Look for a source', 'System', '', 'Assigns a contract, if there is one', 'Nothing'],
+  ['Request for quotation', 'Purchaser', 'Manage RFQs (app)', 'Request for quotation', 'Nothing'],
+  ['Compare and award', 'Purchaser, manager', 'Compare Supplier Quotations (app)', 'Awarded quotation', 'Nothing'],
+  ['Contract', 'Purchaser', 'ME31K', 'Purchase contract', 'Nothing'],
+  ['Source list', 'Purchaser', 'ME01', 'Source list entry', 'Nothing'],
+  ['Release order', 'Purchaser', 'ME21N', 'Purchase order that refers to the contract', 'Nothing'],
+  ['Receipt, invoice, payment', 'As in procure to pay', 'MIGO, MIRO, F110', 'The same documents', 'The same postings'],
+  ['Supplier evaluation', 'Category manager', 'ME61', 'Scores', 'Nothing'],
+]
+
+const R2R_ROWS = [
+  ['Journal entry', 'Accountant', 'FB50', 'Journal entry', 'Any accounts, debit equals credit'],
+  ['Reversal', 'Accountant', 'FB08', 'Journal entry with the opposite lines', 'The original, turned round'],
+  ['Bank statement', 'System, cash accountant', 'FF_5', 'Journal entry', 'Bank clearing to bank'],
+  ['Depreciation', 'Asset accountant', 'AFAB', 'Journal entry', 'Depreciation expense to accumulated depreciation'],
+  ['Accrual', 'Accountant', 'FBS1', 'Journal entry with a reversal date', 'Expense to accrued liabilities'],
+  ['GR/IR regrouping', 'Accountant', 'F.19', 'Journal entry', 'GR/IR clearing to goods not yet invoiced'],
+  ['Currency valuation', 'Accountant', 'FAGL_FCV', 'Journal entry', 'Unrealised result to a valuation account'],
+  ['Close the period', 'Close manager', 'OB52', 'Closed posting period', 'Nothing'],
+  ['Financial statements', 'Financial accountant', 'F.01', 'Balance sheet, income statement', 'Nothing'],
+  ['Balance carryforward', 'Close manager', 'FAGLGVTR', 'Opening balances', 'No journal entry'],
+]
+
+/** The processes on the Learn page: what each is, step by step. */
+const PROCESSES: { id: string; body: string; rows: string[][] }[] = [
+  { id: 'o2c', body: 'From a customer’s order to the money in the bank. For a service there is no shipping, and billing starts from the order.', rows: O2C_ROWS },
+  { id: 'p2p', body: 'From a department’s request to paying the supplier. The invoice is paid by the payment program only if nothing blocks it.', rows: P2P_ROWS },
+  { id: 's2p', body: 'Procure to pay with the work before and after it: finding suppliers, comparing quotations, agreeing a contract, and judging how the supplier did. A saving is won in the negotiation and lost again if people buy outside the contract.', rows: S2P_ROWS },
+  { id: 'r2r', body: 'From a single journal entry to a closed month, financial statements and the figures of the group. Closing is mostly a hunt for what is missing, counted twice or in the wrong month.', rows: R2R_ROWS },
 ]
 
 function ProcessTable({ rows, caption }: { rows: string[][]; caption: string }) {
@@ -279,6 +135,9 @@ const IDEAS: { title: string; body: string; doc: DocLink }[] = [
   { title: 'Available to promise', body: 'When stock is short on the requested date, ATP proposes later dates. Whether the customer gets part now depends on the order’s delivery agreements.', doc: SAP_DOCS.atp },
   { title: 'Three-way match and tolerances', body: 'Purchase order, goods receipt and invoice must agree. Above a tolerance the invoice still posts, but the whole invoice is blocked for payment.', doc: SAP_DOCS.variances },
   { title: 'GR/IR clearing', body: 'Goods receipt credits GR/IR and the invoice debits it. When quantities and values match, the account clears to zero; a balance means something is still missing.', doc: SAP_DOCS.postings },
+  { title: 'Contracts and release orders', body: 'A purchase contract fixes a price for a quantity or a value over a period, but it orders nothing. Each release order takes the price from the contract and is added to its release documentation, which shows how much of the target is used.', doc: SAP_DOCS.contracts },
+  { title: 'Posting periods', body: 'Every entry belongs to a period, and periods are opened and closed for each account type. Subledgers such as customers and suppliers close first, the general ledger last. Special periods 13 to 16 hold year-end corrections.', doc: SAP_DOCS.periods },
+  { title: 'Accruals', body: 'A cost belongs to the month in which it arises, not the month of the bill. An accrual posts an estimate now and is reversed when the next month starts, so the real invoice does not count twice.', doc: SAP_DOCS.accruals },
   { title: 'Releasing blocked invoices', body: 'Automatic release deletes blocking reasons that are no longer valid, such as after a later delivery, a credit memo or a PO price change. A manual header block always needs a separate release.', doc: SAP_DOCS.release },
 ]
 
@@ -287,7 +146,7 @@ const CHAIN = {
   body: 'In SAP S/4HANA a business process is a chain of documents. Each step creates a document that refers to the one before it, so you can follow an order or a purchase from start to finish. Some steps also post to accounting, and that is where operations and finance meet.',
 }
 
-function Learn({ onTry }: { onTry: () => void }) {
+function Learn({ onRun }: { onRun: (s: ProcessStart) => void }) {
   const groups: LayoutGroup[] = [
     ...moduleGroups(SAP_MODULES, 'All SAP modules'),
     {
@@ -298,16 +157,14 @@ function Learn({ onTry }: { onTry: () => void }) {
     {
       id: 'processes',
       label: 'Processes',
-      items: [
-        { id: 'o2c', label: 'Order to cash', meta: `${O2C_ROWS.length} steps` },
-        { id: 'p2p', label: 'Procure to pay', meta: `${P2P_ROWS.length} steps` },
-      ],
+      items: PROCESSES.map((p) => ({ id: p.id, label: sapProcess(p.id).name, meta: `${sapProcess(p.id).cases.length} edge cases` })),
     },
     { id: 'ai', label: 'AI', items: [{ id: 'ai', label: 'Where SAP Business AI fits' }] },
   ]
   const [selected, setSelected] = useState(ALL_MODULES)
   const mod = moduleFromItem(SAP_MODULES, selected)
   const idea = selected.startsWith('idea-') ? IDEAS[Number(selected.slice(5))] : undefined
+  const process = PROCESSES.find((p) => p.id === selected)
   const count = groups.reduce((n, g) => n + g.items.length, 0)
 
   return (
@@ -337,28 +194,15 @@ function Learn({ onTry }: { onTry: () => void }) {
               <DocLinkView doc={idea.doc} />
             </>
           )}
-          {selected === 'o2c' && (
+          {process && (
             <>
               <p className="sim-inspect-cat">Process</p>
-              <h3>Order to cash</h3>
-              <p className="comp-overview">From a customer’s order to the money in the bank. For a service there is no shipping, and billing starts from the order.</p>
-              <ProcessTable rows={O2C_ROWS} caption="Order to cash steps" />
+              <h3>{sapProcess(process.id).name}</h3>
+              <p className="comp-overview">{process.body}</p>
+              <ProcessGuide kit={SAP_KIT} id={process.id} onRun={onRun} />
+              <h3 className="sap-h3">Step by step</h3>
+              <ProcessTable rows={process.rows} caption={`${sapProcess(process.id).name} steps`} />
               <TcodeNote />
-              <button type="button" className="button button-accent" onClick={onTry}>
-                Run a process in the simulator
-              </button>
-            </>
-          )}
-          {selected === 'p2p' && (
-            <>
-              <p className="sim-inspect-cat">Process</p>
-              <h3>Procure to pay</h3>
-              <p className="comp-overview">From a department’s request to paying the supplier. The invoice is paid by the payment program only if nothing blocks it.</p>
-              <ProcessTable rows={P2P_ROWS} caption="Procure to pay steps" />
-              <TcodeNote />
-              <button type="button" className="button button-accent" onClick={onTry}>
-                Run a process in the simulator
-              </button>
             </>
           )}
           {selected === 'ai' && (
@@ -394,45 +238,16 @@ function Learn({ onTry }: { onTry: () => void }) {
 function TcodeNote() {
   return (
     <p className="sim-note">
-      Transaction codes are the classic SAP GUI ones. MRBR is named by SAP Learning, and ME21N and ME22N appear in the title of an SAP Help page. The others are long-established codes that could not be checked line by line against SAP documentation, so confirm them in your own system. In SAP Fiori the same steps have apps, such as Manage Documented Credit Decisions and Release Blocked Invoices.
+      Transaction codes are the classic SAP GUI ones. MRBR is named by SAP Learning, and ME21N and ME22N appear in the title of an SAP Help page. The others are long-established codes that could not be checked line by line against SAP documentation, so confirm them in your own system. Some, above all in purchasing and closing, are replaced by apps in newer releases. In SAP Fiori the same steps have apps, such as Manage Documented Credit Decisions and Release Blocked Invoices.
     </p>
   )
 }
 
-function Simulator({ design }: { design?: SapDesign }) {
-  const [process, setProcess] = useState<ProcessId>(design?.start.process ?? 'o2c')
-  const [settings, setSettings] = useState<Record<ProcessId, Settings>>({ o2c: DEFAULT_O2C, p2p: DEFAULT_P2P, ...(design && { [design.start.process]: design.start.settings }) })
-  const result = run(process, settings[process])
-  return (
-    <>
-      <LoadedDesign design={design} />
-      <div className="sap-sim">
-        <div className="sap-sim-controls">
-          <Choice<ProcessId>
-            label="Process"
-            value={process}
-            options={[
-              ['o2c', 'Order to cash'],
-              ['p2p', 'Procure to pay'],
-            ]}
-            onChange={setProcess}
-          />
-          <SettingsForm process={process} settings={settings[process]} onChange={(s) => setSettings((all) => ({ ...all, [process]: s }))} />
-          <button type="button" className="button button-outline" onClick={() => setSettings((all) => ({ ...all, [process]: process === 'o2c' ? DEFAULT_O2C : DEFAULT_P2P }))}>
-            Reset
-          </button>
-          <p className="sim-note">Amounts are invented and taxes are left out. The run updates as you change a setting.</p>
-        </div>
-        <RunView key={process} result={result} />
-      </div>
-    </>
-  )
-}
-
 function CaseView({ ch, solved, onSolved }: { ch: CaseChallenge; solved: boolean; onSolved: () => void }) {
-  const [settings, setSettings] = useState<Settings>(ch.start)
+  const [settings, setSettings] = useState<Values>(ch.start)
   const [checked, setChecked] = useState<boolean[] | null>(null)
-  const result = run(ch.process, settings)
+  const p = sapProcess(ch.process)
+  const result = runSap(ch.process, settings)
   const check = () => {
     const passed = ch.checks.map((c) => c.test(result))
     setChecked(passed)
@@ -463,9 +278,10 @@ function CaseView({ ch, solved, onSolved }: { ch: CaseChallenge; solved: boolean
             )
           })}
         </ol>
-        <SettingsForm
-          process={ch.process}
-          settings={settings}
+        <ProcessForm
+          p={p}
+          run={SAP_KIT.runs[ch.process] as RunProcess}
+          values={settings}
           editable={ch.editable}
           onChange={(s) => {
             setSettings(s)
@@ -502,7 +318,7 @@ function CaseView({ ch, solved, onSolved }: { ch: CaseChallenge; solved: boolean
           ))}
         </p>
       </section>
-      <RunView result={result} />
+      <ProcessRun kit={SAP_KIT} p={p} values={settings} />
     </>
   )
 }
@@ -615,7 +431,12 @@ function Challenges() {
 
 export function SapPage() {
   const [tab, setTab] = useState<Tab>(tabFromPath)
-  const [design, setDesign] = useState<SapDesign>()
+  /** What the simulator opens with: a starter design, or a process or case chosen on the Learn page. */
+  const [start, setStart] = useState<{ run: ProcessStart; design?: SapDesign }>()
+  const simulate = (run: ProcessStart, design?: SapDesign) => {
+    setStart({ run, design })
+    navigate('/sap/simulator')
+  }
   useEffect(() => {
     const onPath = () => setTab(tabFromPath())
     return onNavigate(onPath)
@@ -645,28 +466,33 @@ export function SapPage() {
       </nav>
 
       <TabPanel id={tab} order={TABS.map((t) => t.id)}>
-        {tab === 'learn' && <Learn onTry={() => navigate('/sap/simulator')} />}
+        {tab === 'learn' && <Learn onRun={simulate} />}
         {tab === 'designs' && (
           <ProcessDesigns
             designs={SAP_DESIGNS}
             categories={SAP_DESIGN_CATEGORIES}
             sizes={SAP_SIZES}
-            placeholder="credit, price, partial, block…"
+            placeholder="credit, contract, accrual, block…"
+            settingsLabel="Business scenario"
             run={({ process, settings }) => {
-              const r = run(process, settings)
+              const r = runSap(process, settings)
+              const p = sapProcess(process)
               return {
                 outcome: r.summary,
                 steps: r.steps.map((x) => ({ who: x.role, what: x.title })),
-                settings: [process === 'o2c' ? 'Order to cash' : 'Procure to pay', ...changedSettings(fieldsFor(process), settings, process === 'o2c' ? DEFAULT_O2C : DEFAULT_P2P)],
+                settings: [p.name, ...changedSettings(p.fields, settings, p.usual)],
               }
             }}
-            onSimulate={(d) => {
-              setDesign(d)
-              navigate('/sap/simulator')
-            }}
+            picture={(d) => <ProcessPicture kit={SAP_KIT} start={d.start} />}
+            onSimulate={(d) => simulate(d.start, d)}
           />
         )}
-        {tab === 'simulator' && <Simulator design={design} />}
+        {tab === 'simulator' && (
+          <>
+            <LoadedDesign design={start?.design} />
+            <ProcessSimulator kit={SAP_KIT} start={start?.run} note="Amounts are invented and taxes are left out. The run updates as you change the scenario." />
+          </>
+        )}
         {tab === 'challenges' && <Challenges />}
       </TabPanel>
     </article>

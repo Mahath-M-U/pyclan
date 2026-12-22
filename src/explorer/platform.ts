@@ -1,6 +1,7 @@
 import { createContext, useContext } from 'react'
 import type { Binding, Category, DocLink, Graph, Kind, NodeConfig, PrincipalId, RoleId, SimNode } from './types'
 import type { RunResult } from './engine'
+import type { RefTopic } from './reference'
 
 /**
  * Everything that differs between cloud platforms. The simulation engine and
@@ -231,6 +232,7 @@ export interface Platform {
   catalog: Record<Kind, ComponentInfo>
   details: Partial<Record<Kind, ComponentDetail>>
   categoryOrder: Category[]
+  reference: RefTopic[]
   regions: Region[]
   /** The i-th zone of a region (0, 1, 2), in this platform's naming. */
   zoneId: (region: string, i: number) => string

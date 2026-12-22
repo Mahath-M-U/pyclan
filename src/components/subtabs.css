@@ -1,0 +1,96 @@
+/* Sub-tabs: the parts of one page. */
+
+.sub-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 5px;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.sub-tab {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 6px 11px;
+  border-radius: 10px;
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 550;
+  line-height: 1.25;
+  text-decoration: none;
+  transition: color 150ms ease;
+}
+
+.sub-tab > svg {
+  flex: none;
+}
+
+.sub-tab:hover,
+.sub-tab[aria-current='page'] {
+  color: var(--ink);
+}
+
+.sub-tab:hover:not([aria-current='page']) {
+  background: var(--surface-hover);
+}
+
+.sub-tab[aria-current='page'] > svg {
+  color: var(--coral-text);
+}
+
+.sub-tab-mark {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 10px;
+  background: var(--coral-wash);
+  box-shadow: inset 0 0 0 1.5px var(--coral);
+  pointer-events: none;
+}
+
+.sub-tab-note {
+  padding: 1px 7px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--ink-soft);
+  font-size: 12px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+.sub-tab-note.is-alert {
+  border-color: var(--coral);
+  color: var(--coral-text);
+}
+
+@media (min-width: 760px) {
+  .sub-tabs {
+    position: sticky;
+    top: 76px;
+    z-index: 5;
+  }
+}
+
+/* On a phone every part is listed, so none is hidden past the edge. */
+@media (max-width: 759px) {
+  .sub-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sub-tab {
+    justify-content: flex-start;
+    min-height: 44px;
+    padding-inline: 10px;
+    font-size: 14px;
+  }
+}

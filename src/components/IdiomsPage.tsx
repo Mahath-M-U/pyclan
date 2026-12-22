@@ -32,6 +32,7 @@ export function IdiomsPage({ query, onClearQuery }: IdiomsPageProps) {
 
   return (
     <article className="cheatsheet" aria-labelledby="idioms-title">
+      <PageActions markdownName="idiomatic-python.md" toMarkdown={idiomsMarkdown} />
       <header className="page-head">
         <div>
           <p className="eyebrow">Reference</p>
@@ -40,7 +41,6 @@ export function IdiomsPage({ query, onClearQuery }: IdiomsPageProps) {
           </h1>
         </div>
         <div className="page-side">
-          <PageActions markdownName="idiomatic-python.md" toMarkdown={idiomsMarkdown} />
           <PageMeta topic="This guide" report={false} />
         </div>
       </header>

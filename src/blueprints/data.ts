@@ -1,5 +1,7 @@
-import type { Kind } from '../explorer/types'
+import type { DocLink, Kind } from '../explorer/types'
 import type { FlowSettings } from '../integration/engine'
+import { ERP_DESIGNS } from './erpDesigns'
+import { PLATFORM_DESIGNS } from './platformDesigns'
 
 /**
  * Enterprise reference designs. Each says which parts a solution needs and
@@ -19,16 +21,25 @@ export interface Stage {
   other?: string[]
 }
 
-/** In the order the page shows them. */
+/** Business areas, in the order the page shows them. */
 export const INDUSTRIES = [
-  'Finance operations',
-  'Financial services',
-  'Sales and commerce',
+  'Invoices and purchasing',
+  'Cash, credit and billing',
+  'Financial close and reporting',
+  'Banking and insurance',
+  'Sales and ordering',
   'Customer service',
-  'Manufacturing and supply chain',
+  'Planning and production',
+  'Warehouse and delivery',
+  'Maintenance and quality',
   'People and workplace',
   'Data and analytics',
-  'Security and identity',
+  'Security and privacy',
+  'SAP and Infor LN together',
+  'Between clouds',
+  'ERP upgrades and extensions',
+  'Cloud operations',
+  'Healthcare and public services',
 ] as const
 export type Industry = (typeof INDUSTRIES)[number]
 
@@ -49,14 +60,18 @@ export interface Blueprint {
   pattern?: string
   /** Reusable component groups inside it, by starter design id. */
   parts?: string[]
-  /** ERP leg to open in the integration simulator. */
+  /** SAP and Infor LN modules it touches, by id in each explorer. */
+  modules?: { sap?: string[]; infor?: string[] }
+  /** Published guidance it follows. */
+  guides?: DocLink[]
+  /** ERP or cross-cloud leg to open in the integration simulator. */
   flow?: Partial<FlowSettings>
 }
 
-export const BLUEPRINTS: Blueprint[] = [
+const CORE_DESIGNS: Blueprint[] = [
   {
     id: 'ap-automation',
-    industry: 'Finance operations',
+    industry: 'Invoices and purchasing',
     title: 'Supplier invoice capture into SAP',
     problem: 'Accounts payable keys in thousands of PDF invoices a month by hand, with typing errors and late payments.',
     outcome: 'Invoices are read automatically, checked, and created in SAP as supplier invoices for the normal three-way match; people only review the uncertain ones.',
@@ -75,6 +90,7 @@ export const BLUEPRINTS: Blueprint[] = [
     controls: ['Keep the original file for audit and link it to the SAP document.', 'Never let the extraction step change payment details; flag bank-detail changes for a person, as they can be fraud.', 'Let SAP’s three-way match and payment blocks decide payment, not the AI step.'],
     costDrivers: ['Pages processed by the document AI service', 'Compute for triggers and the review app', 'Integration platform subscription, if used', 'People time for reviews, which falls as accuracy rises'],
     approaches: ['abap-sdk-gcp', 'aws-sdk-abap', 'sap-integration-suite'],
+    modules: { sap: ['mm', 'fi'] },
     parts: ['scan-to-data', 'queue-and-worker'],
     pattern: 'ingestion',
     flow: { from: 'gcp', to: 'sap', style: 'api', buffer: true, idempotent: true, deadLetter: true, auth: 'federated', network: 'private', volume: 10_000 },
@@ -99,12 +115,13 @@ export const BLUEPRINTS: Blueprint[] = [
     controls: ['Mask or exclude personal data columns before they reach broad audiences.', 'Reconcile warehouse totals with ERP totals daily, so trust in the numbers is earned.', 'Grant access to curated views, not raw ERP tables.'],
     costDrivers: ['Replication licences and the replication server', 'Warehouse storage and queries (data scanned)', 'Network between the ERP and the cloud'],
     approaches: ['bq-connector-sap', 'appflow-sap', 'adf-sap-cdc'],
+    modules: { sap: ['fi', 'sd', 'bdc'] },
     parts: ['query-cache', 'explain-query'],
     flow: { from: 'sap', to: 'gcp', style: 'cdc', idempotent: true, auth: 'federated', network: 'private', volume: 50_000_000 },
   },
   {
     id: 'finance-assistant',
-    industry: 'Finance operations',
+    industry: 'Financial close and reporting',
     title: 'Finance assistant over policies and ERP data',
     problem: 'Controllers spend hours answering the same questions: “why is this invoice blocked?”, “what is our travel policy for this?”.',
     outcome: 'An assistant answers from company policies (with citations) and from read-only ERP data, and says when it does not know.',
@@ -122,6 +139,7 @@ export const BLUEPRINTS: Blueprint[] = [
     controls: ['The agent’s identity has read-only access to curated views only.', 'Answers cite their sources; no source means no answer.', 'Log questions and tool calls for audit, without storing more personal data than needed.'],
     costDrivers: ['Model tokens per question', 'Embedding and vector search', 'Warehouse queries from the agent'],
     approaches: ['bq-connector-sap'],
+    modules: { sap: ['fi', 'mm'] },
     parts: ['embed-search', 'explain-query'],
     pattern: 'agent-tools',
   },
@@ -145,13 +163,14 @@ export const BLUEPRINTS: Blueprint[] = [
     controls: ['The model never receives other customers’ data: the tool filters by the customer’s identity.', 'Rate-limit per customer at the gateway.', 'Clear hand-over to a person, and say it is an AI.'],
     costDrivers: ['Model tokens per conversation', 'API gateway calls', 'ERP API capacity'],
     approaches: ['infor-ion-api', 'sap-integration-suite'],
+    modules: { infor: ['sales', 'warehousing', 'api'] },
     parts: ['agent-memory', 'model-cache'],
     pattern: 'agent-tools',
     flow: { from: 'gcp', to: 'infor', style: 'api', retries: true, idempotent: true, auth: 'federated', network: 'private', volume: 1_000_000 },
   },
   {
     id: 'payment-alerts',
-    industry: 'Financial services',
+    industry: 'Cash, credit and billing',
     title: 'Real-time payment anomaly alerts',
     problem: 'Unusual payments (new bank details, duplicates, amounts far above normal) are found weeks later in audits.',
     outcome: 'Every payment proposal is published as an event, scored within seconds, and suspicious ones are held for review before money moves.',
@@ -168,12 +187,13 @@ export const BLUEPRINTS: Blueprint[] = [
     controls: ['Separation of duties: the person who releases is not the person who proposed the payment.', 'Keep every score and decision for audit.', 'Treat changed bank details as high risk by rule, not only by model.'],
     costDrivers: ['Message volume', 'Scoring compute', 'Warehouse storage of history'],
     approaches: ['abap-sdk-gcp', 'sap-integration-suite'],
+    modules: { sap: ['fi', 'treasury'] },
     pattern: 'fan-out',
     flow: { from: 'sap', to: 'gcp', style: 'events', deadLetter: true, idempotent: true, auth: 'federated', network: 'private', volume: 1_000_000 },
   },
   {
     id: 'group-consolidation',
-    industry: 'Finance operations',
+    industry: 'Financial close and reporting',
     title: 'Group reporting across SAP and Infor LN',
     problem: 'A group runs SAP at head office and Infor LN at acquired plants; month-end consolidation is a spreadsheet exercise.',
     outcome: 'Both ERPs publish agreed financial and order data through their integration platforms into one cloud warehouse with a common model.',
@@ -191,11 +211,12 @@ export const BLUEPRINTS: Blueprint[] = [
     controls: ['One owner per master record (customer, material, account).', 'Reconcile each entity’s totals before consolidating.', 'Version the mapping tables, so past reports can be reproduced.'],
     costDrivers: ['Integration platform subscriptions', 'Warehouse storage and queries', 'Mapping maintenance effort'],
     approaches: ['infor-ion', 'sap-integration-suite', 'sap-infor'],
+    modules: { sap: ['group', 'central-finance'], infor: ['financials', 'ion'] },
     flow: { from: 'infor', to: 'gcp', style: 'events', deadLetter: true, idempotent: true, auth: 'federated', network: 'private', volume: 1_000_000 },
   },
   {
     id: 'supplier-portal',
-    industry: 'Manufacturing and supply chain',
+    industry: 'Invoices and purchasing',
     title: 'Supplier portal for purchase orders',
     problem: 'Suppliers email and phone to confirm purchase orders and delivery dates; buyers retype everything into the ERP.',
     outcome: 'Suppliers see their purchase orders and confirm dates in a portal; confirmations flow into the ERP through its API, and the ERP stays the record.',
@@ -212,13 +233,14 @@ export const BLUEPRINTS: Blueprint[] = [
     controls: ['Each supplier sees only its own orders, enforced on the server.', 'Changes to prices or quantities need buyer approval in the ERP, not just a supplier click.'],
     costDrivers: ['Portal hosting and cache', 'ERP API capacity', 'Integration platform, if used'],
     approaches: ['infor-ion-api', 'infor-ion'],
+    modules: { infor: ['procurement', 'api'] },
     parts: ['queue-and-worker', 'cache-aside'],
     pattern: 'cached-api',
     flow: { from: 'gcp', to: 'infor', style: 'api', buffer: true, retries: true, idempotent: true, deadLetter: true, auth: 'federated', network: 'private', volume: 10_000 },
   },
   {
     id: 'kyc-onboarding',
-    industry: 'Financial services',
+    industry: 'Banking and insurance',
     title: 'Customer onboarding document checks',
     problem: 'New business customers send registration documents that staff check by hand against the application, delaying accounts by days.',
     outcome: 'Documents are read, fields are compared with the application, and a reviewer sees mismatches side by side; approved customers are created in the ERP.',
@@ -236,13 +258,14 @@ export const BLUEPRINTS: Blueprint[] = [
     controls: ['Encrypt documents and restrict access to reviewers.', 'Keep an audit trail of who decided what and when.', 'Have legal and compliance review the process before launch: onboarding rules vary by country.'],
     costDrivers: ['Pages processed', 'Workflow steps', 'Storage for the retention period'],
     approaches: ['abap-sdk-gcp', 'sap-integration-suite'],
+    modules: { sap: ['mdg', 'sd'] },
     parts: ['scan-to-data', 'workflow-steps'],
     pattern: 'workflow-rag',
     flow: { from: 'gcp', to: 'sap', style: 'api', buffer: true, idempotent: true, deadLetter: true, auth: 'federated', network: 'private', volume: 10_000 },
   },
   {
     id: 'cash-application',
-    industry: 'Finance operations',
+    industry: 'Cash, credit and billing',
     title: 'Match customer payments to open invoices',
     problem: 'Customers pay several invoices in one transfer with a short or missing reference, so receivables staff match payments to invoices by hand and cash stays unapplied for days.',
     outcome: 'Each bank statement line is matched to open invoices automatically where the evidence is clear; staff see a ranked suggestion for the rest, and SAP clears the invoices.',
@@ -260,13 +283,14 @@ export const BLUEPRINTS: Blueprint[] = [
     controls: ['Keep the statement file and link each clearing to its line.', 'A model suggests; it never posts or changes amounts.', 'Send overpayments and unknown payers to a person, not to a suspense account by default.'],
     costDrivers: ['Statement lines processed', 'Model calls for unclear lines only', 'People time on exceptions, which falls as rules improve'],
     approaches: ['abap-sdk-gcp', 'sap-integration-suite'],
+    modules: { sap: ['fi', 'treasury'] },
     parts: ['queue-and-worker'],
     pattern: 'queue-worker',
     flow: { from: 'gcp', to: 'sap', style: 'api', buffer: true, idempotent: true, deadLetter: true, auth: 'federated', network: 'private', volume: 10_000 },
   },
   {
     id: 'master-data-sync',
-    industry: 'Manufacturing and supply chain',
+    industry: 'SAP and Infor LN together',
     title: 'Keep customer and material masters in step across SAP and Infor LN',
     problem: 'After an acquisition, sites on SAP and on Infor LN each keep their own customer and item records, so the same part or customer has two codes and reports don’t add up.',
     outcome: 'A change in either ERP becomes an event, is checked and mapped once, and is applied to the other system; conflicts go to a data steward instead of being overwritten.',
@@ -284,12 +308,13 @@ export const BLUEPRINTS: Blueprint[] = [
     controls: ['Keep a mapping table of codes between the two systems, with who changed it and when.', 'Make each apply step safe to repeat, since events can arrive twice.', 'Never overwrite a record changed in both systems; send it to a person.'],
     costDrivers: ['Events per day', 'Workflow steps', 'Integration platform subscriptions, where used'],
     approaches: ['sap-infor', 'infor-ion', 'sap-integration-suite'],
+    modules: { sap: ['mdg', 'is'], infor: ['common', 'ion'] },
     pattern: 'fan-out',
     flow: { from: 'sap', to: 'infor', style: 'events', buffer: true, idempotent: true, deadLetter: true, auth: 'federated', network: 'private', volume: 10_000 },
   },
   {
     id: 'demand-forecast',
-    industry: 'Manufacturing and supply chain',
+    industry: 'Planning and production',
     title: 'Demand forecast from ERP sales history',
     problem: 'Planners forecast demand in spreadsheets from exported sales history, so plans are slow to update and hard to compare with what actually sold.',
     outcome: 'Sales history flows into a warehouse, a forecast is produced on a schedule, and planners review it before it reaches the ERP as planned demand.',
@@ -307,12 +332,13 @@ export const BLUEPRINTS: Blueprint[] = [
     controls: ['Measure forecast error every period and show it to planners.', 'A planner approves before anything reaches the ERP.', 'Keep each published forecast, so it can be compared with what sold.'],
     costDrivers: ['Data stored and scanned in the warehouse', 'Scheduled jobs', 'Planner time, which falls as accuracy becomes known'],
     approaches: ['infor-gcp-api', 'infor-ion'],
+    modules: { infor: ['planning', 'sales'] },
     parts: ['query-cache'],
     flow: { from: 'gcp', to: 'infor', style: 'batch', buffer: false, idempotent: true, deadLetter: true, auth: 'federated', network: 'private', schedule: 'daily', volume: 10_000 },
   },
   {
     id: 'one-sign-in',
-    industry: 'Security and identity',
+    industry: 'Security and privacy',
     title: 'One sign-in for staff across clouds and ERP',
     problem: 'Staff keep separate passwords for each cloud console and ERP, and leavers keep access for weeks because removal happens system by system.',
     outcome: 'One identity provider signs staff in everywhere, workloads use short-lived credentials instead of keys, and removing a person in one place removes their access everywhere.',
@@ -329,11 +355,12 @@ export const BLUEPRINTS: Blueprint[] = [
     ],
     controls: ['Review group membership on a schedule, with the owner of each system.', 'Keep break-glass accounts outside single sign-on, locked away and monitored.', 'Have security review the setup before cut-over, and keep each system’s own audit logs on.'],
     costDrivers: ['Identity provider licences', 'Effort to map groups to roles in each system'],
-    approaches: ['identity', 'entra-aws', 'wif', 'wif-azure'],
+    approaches: ['entra-aws', 'wif', 'wif-azure'],
+    modules: { sap: ['btp', 'fiori'], infor: ['portal'] },
   },
   {
     id: 'expense-checks',
-    industry: 'Finance operations',
+    industry: 'Invoices and purchasing',
     title: 'Expense claims checked against policy',
     problem: 'Managers approve expense claims without opening the receipts, and finance finds policy breaches after the money is paid.',
     outcome: 'Each receipt is read and compared with the claim and the policy. Clean claims go straight to the manager, and the others arrive with the reason marked.',
@@ -352,13 +379,14 @@ export const BLUEPRINTS: Blueprint[] = [
     controls: ['Nobody approves their own claim.', 'Tell staff what is checked automatically, and let them correct what was read.', 'Keep receipts for as long as tax rules require.'],
     costDrivers: ['Receipts read by the document AI service', 'Storage for the retention period', 'Reviewer time for marked claims'],
     approaches: ['abap-sdk-gcp', 'aws-sdk-abap', 'logic-apps-sap', 'sap-integration-suite'],
+    modules: { sap: ['concur', 'fi'] },
     parts: ['scan-to-data', 'queue-and-worker'],
     pattern: 'invoice-capture',
     flow: { from: 'gcp', to: 'sap', style: 'api', buffer: true, retries: true, idempotent: true, deadLetter: true, auth: 'federated', network: 'private', volume: 10_000 },
   },
   {
     id: 'month-end-commentary',
-    industry: 'Finance operations',
+    industry: 'Financial close and reporting',
     title: 'Month-end commentary, drafted from the numbers',
     problem: 'Controllers spend the first days of each month writing the same explanations of changes in cost and revenue.',
     outcome: 'Fixed queries find the largest changes, a model drafts the text from those rows, and a controller edits and approves it.',
@@ -377,13 +405,14 @@ export const BLUEPRINTS: Blueprint[] = [
     controls: ['Every number in the text is checked against the query result before it is shown.', 'The approver’s name is stored with the final version.', 'Results that are not public stay with a small group until release.'],
     costDrivers: ['Replication from SAP', 'Warehouse queries at month end', 'Model tokens, which are few because only the changes are sent'],
     approaches: ['bq-connector-sap', 'appflow-sap', 'adf-sap-cdc'],
+    modules: { sap: ['fi', 'co'] },
     parts: ['explain-query', 'query-cache'],
     pattern: 'written-report',
     flow: { from: 'sap', to: 'gcp', style: 'cdc', idempotent: true, auth: 'federated', network: 'private', volume: 1_000_000 },
   },
   {
     id: 'usage-billing',
-    industry: 'Finance operations',
+    industry: 'Cash, credit and billing',
     title: 'Usage-based billing into SAP',
     problem: 'A company charges by use, but usage sits in application logs and someone builds the invoices in a spreadsheet.',
     outcome: 'Usage is collected as events, added up per customer and contract each day, and handed to SAP, which creates the invoices.',
@@ -402,13 +431,14 @@ export const BLUEPRINTS: Blueprint[] = [
     controls: ['Compare the number of events sent, stored and billed every day.', 'Block a second billing item for the same customer and period.', 'Test price changes on last month’s usage before they go live.'],
     costDrivers: ['Number of usage events', 'Warehouse storage and queries', 'Integration platform subscription, if used'],
     approaches: ['abap-sdk-gcp', 'aws-sdk-abap', 'sap-integration-suite'],
+    modules: { sap: ['sd', 'fi'] },
     parts: ['query-cache'],
     pattern: 'usage-analytics',
     flow: { from: 'gcp', to: 'sap', style: 'batch', schedule: 'daily', idempotent: true, auth: 'federated', network: 'private', volume: 10_000 },
   },
   {
     id: 'claim-intake',
-    industry: 'Financial services',
+    industry: 'Banking and insurance',
     title: 'Insurance claim intake',
     problem: 'Claims arrive as photos, forms and emails, and customers wait days before anyone tells them what is missing.',
     outcome: 'Documents are read as they arrive, missing items are requested within minutes, and a claims handler starts with a complete file.',
@@ -432,7 +462,7 @@ export const BLUEPRINTS: Blueprint[] = [
   },
   {
     id: 'web-shop-orders',
-    industry: 'Sales and commerce',
+    industry: 'Sales and ordering',
     title: 'Web shop orders into SAP',
     problem: 'Orders from the web shop are exported twice a day and typed or loaded into SAP, so stock is wrong in between and busy days end in delays.',
     outcome: 'The shop confirms receipt at once, and orders normally reach SAP through a queue within about a minute. If SAP is down, they wait and none is lost.',
@@ -451,13 +481,14 @@ export const BLUEPRINTS: Blueprint[] = [
     controls: ['Leave card data with the payment provider; it never enters the shop or SAP.', 'Compare orders in the shop and in SAP every day.', 'Send an alert when an order has waited longer than a few minutes.'],
     costDrivers: ['Traffic at the edge and app instances at peak', 'Database size', 'SAP capacity and integration platform, if used'],
     approaches: ['abap-sdk-gcp', 'aws-sdk-abap', 'logic-apps-sap', 'sap-integration-suite'],
+    modules: { sap: ['sd'] },
     parts: ['cdn-app', 'queue-and-worker', 'secret-db'],
     pattern: 'checkout',
     flow: { from: 'gcp', to: 'sap', style: 'api', buffer: true, retries: true, idempotent: true, deadLetter: true, auth: 'federated', network: 'private', volume: 1_000_000 },
   },
   {
     id: 'product-finder',
-    industry: 'Sales and commerce',
+    industry: 'Sales and ordering',
     title: 'Product search with live stock',
     problem: 'Customers search for “quiet pump for a small garden” and find nothing, because the catalogue only knows part numbers.',
     outcome: 'Search understands meaning, and each result shows the price and stock that Infor LN published a few seconds ago.',
@@ -475,13 +506,14 @@ export const BLUEPRINTS: Blueprint[] = [
     controls: ['Show customer-specific prices only after sign-in.', 'Check stock in the ERP again when the order is placed.', 'Measure searches without a result, and improve those descriptions first.'],
     costDrivers: ['The vector index, which runs all the time', 'Embeddings for each search and each changed item', 'Stock events per day'],
     approaches: ['infor-ion', 'infor-gcp-api', 'infor-aws-api', 'infor-azure-api'],
+    modules: { infor: ['common', 'warehousing', 'ion'] },
     parts: ['embed-search', 'cache-aside'],
     pattern: 'product-search',
     flow: { from: 'infor', to: 'gcp', style: 'events', idempotent: true, deadLetter: true, auth: 'federated', network: 'private', volume: 1_000_000 },
   },
   {
     id: 'dealer-ordering',
-    industry: 'Sales and commerce',
+    industry: 'Sales and ordering',
     title: 'Ordering API for dealers',
     problem: 'Dealers send orders by email and spreadsheet, and the sales office types them into Infor LN.',
     outcome: 'Dealers’ own systems place orders through one API, get a receipt at once, and can ask for the status at any time.',
@@ -500,6 +532,7 @@ export const BLUEPRINTS: Blueprint[] = [
     controls: ['A dealer can see only its own orders, checked on the server.', 'The dealer’s order number stops the same order from being created twice.', 'Withdraw credentials on the day a contract ends.'],
     costDrivers: ['API calls, mostly status questions', 'Support for dealers who connect', 'ERP API capacity'],
     approaches: ['infor-ion-api', 'infor-gcp-api', 'infor-aws-api', 'infor-azure-api'],
+    modules: { infor: ['sales', 'api'] },
     parts: ['queue-and-worker', 'secret-db', 'private-service'],
     pattern: 'partner-api',
     flow: { from: 'gcp', to: 'infor', style: 'api', buffer: true, retries: true, idempotent: true, deadLetter: true, auth: 'federated', network: 'private', volume: 10_000 },
@@ -530,7 +563,7 @@ export const BLUEPRINTS: Blueprint[] = [
   },
   {
     id: 'delivery-tracking',
-    industry: 'Customer service',
+    industry: 'Warehouse and delivery',
     title: 'Delivery tracking across carriers',
     problem: 'Each carrier has its own tracking page, and customer service opens five websites to answer one question.',
     outcome: 'Updates from all carriers arrive in one format, customers follow one page, and delays are noticed before the customer calls.',
@@ -548,13 +581,14 @@ export const BLUEPRINTS: Blueprint[] = [
     controls: ['Refuse webhook calls without a valid signature.', 'Expect updates late, twice and out of order.', 'Tracking pages show no full address to someone who only has the number.'],
     costDrivers: ['Tracking updates per parcel', 'Messages to customers', 'Work for each new carrier'],
     approaches: ['abap-sdk-gcp', 'aws-sdk-abap', 'sap-integration-suite'],
+    modules: { sap: ['sd', 'tm'] },
     parts: ['queue-and-worker', 'serverless-crud'],
     pattern: 'webhook-receiver',
     flow: { from: 'sap', to: 'gcp', style: 'events', idempotent: true, deadLetter: true, auth: 'federated', network: 'private', volume: 10_000 },
   },
   {
     id: 'machine-maintenance',
-    industry: 'Manufacturing and supply chain',
+    industry: 'Maintenance and quality',
     title: 'Machine readings to maintenance orders',
     problem: 'Machines report temperature and vibration, but nobody looks until something breaks and a line stops.',
     outcome: 'Unusual readings are found within minutes, a planner sees the history and a proposal, and an accepted proposal becomes an order in Infor LN.',
@@ -573,13 +607,14 @@ export const BLUEPRINTS: Blueprint[] = [
     controls: ['The cloud never controls the machine; safety stops stay in the plant.', 'Plant and office networks are separate, and data flows only outwards.', 'Record false alarms and missed failures, and review them every month.'],
     costDrivers: ['Readings per second and per machine', 'Warehouse storage; summarise old readings', 'Technician time for false alarms'],
     approaches: ['infor-ion-api', 'infor-ion'],
+    modules: { infor: ['service', 'manufacturing', 'api'] },
     parts: ['queue-and-worker'],
     pattern: 'fan-out',
     flow: { from: 'gcp', to: 'infor', style: 'api', buffer: true, retries: true, idempotent: true, deadLetter: true, auth: 'federated', network: 'private', volume: 10_000 },
   },
   {
     id: 'quality-reports',
-    industry: 'Manufacturing and supply chain',
+    industry: 'Maintenance and quality',
     title: 'Search past quality problems',
     problem: 'The same defect is investigated again and again, because earlier reports sit in folders as scans.',
     outcome: 'Reports are read once and searchable by meaning, so an engineer who describes a defect finds similar cases and what solved them.',
@@ -597,6 +632,7 @@ export const BLUEPRINTS: Blueprint[] = [
     controls: ['Respect access limits on customer-specific reports in search too.', 'Every answer links to the original report.', 'Mark cases whose solution later turned out to be wrong.'],
     costDrivers: ['Pages read once at the start', 'The vector index', 'Model tokens per question'],
     approaches: ['infor-ion', 'infor-gcp-api', 'infor-aws-api', 'infor-azure-api'],
+    modules: { infor: ['quality', 'idm'] },
     parts: ['scan-to-data', 'embed-search'],
     pattern: 'searchable-archive',
     flow: { from: 'infor', to: 'gcp', style: 'batch', schedule: 'daily', idempotent: true, auth: 'federated', network: 'private', volume: 10_000 },
@@ -646,6 +682,7 @@ export const BLUEPRINTS: Blueprint[] = [
     controls: ['When someone moves, remove the old access as well as adding the new.', 'The workflow’s own identity is powerful: limit it and log what it does.', 'Send only the HR data each step needs.'],
     costDrivers: ['Effort to define roles', 'Connections to each system', 'Very little compute: there are few events'],
     approaches: ['sap-integration-suite', 'abap-sdk-gcp'],
+    modules: { sap: ['sf'] },
     parts: ['workflow-steps', 'queue-and-worker'],
     pattern: 'order-workflow',
     flow: { from: 'sap', to: 'gcp', style: 'events', idempotent: true, deadLetter: true, auth: 'federated', network: 'private', volume: 10_000 },
@@ -675,7 +712,7 @@ export const BLUEPRINTS: Blueprint[] = [
   },
   {
     id: 'access-review',
-    industry: 'Security and identity',
+    industry: 'Security and privacy',
     title: 'Access review across ERP and cloud',
     problem: 'Twice a year managers get a spreadsheet of access rights nobody understands, and they approve all of it.',
     outcome: 'Rights from SAP, Infor LN and the cloud come together, risky combinations are marked, and each manager decides on a short, readable list.',
@@ -694,8 +731,11 @@ export const BLUEPRINTS: Blueprint[] = [
     controls: ['Nobody reviews their own access.', 'Compare the export with the real system, or the review covers the wrong list.', 'The collected list is sensitive itself: few people should see all of it.'],
     costDrivers: ['Connections to each system', 'Time to describe roles in plain words', 'Managers’ time, which falls with a shorter list'],
     approaches: ['infor-ion', 'sap-integration-suite'],
+    modules: { sap: ['btp'], infor: ['portal'] },
     parts: ['upload-trigger', 'file-access-log', 'secret-db'],
     pattern: 'file-report',
     flow: { from: 'infor', to: 'gcp', style: 'batch', schedule: 'daily', idempotent: true, auth: 'federated', network: 'private', volume: 10_000 },
   },
 ]
+
+export const BLUEPRINTS: Blueprint[] = [...CORE_DESIGNS, ...ERP_DESIGNS, ...PLATFORM_DESIGNS]

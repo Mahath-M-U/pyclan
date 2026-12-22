@@ -1,0 +1,692 @@
+/* A business process: its picture, its edge cases, its settings and its books. */
+
+/* ---- Picture */
+
+.pm {
+  min-width: 0;
+  margin: 14px 0 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--page);
+}
+
+.pm-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 42px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.pm-key,
+.pm-key > span {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+}
+
+.pm-key > span {
+  gap: 7px;
+}
+
+.pm-key i {
+  width: 22px;
+  border-top: 1.5px dashed var(--line-strong);
+}
+
+.pm-key i.is-run {
+  border-top: 2.5px solid var(--ink);
+}
+
+.pm-fit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 4px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--pill);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.pm-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.pm-in {
+  position: relative;
+}
+
+.pm-lane {
+  position: absolute;
+  right: 0;
+  left: 0;
+  border-top: 1px solid var(--line);
+}
+
+.pm-lane:first-child,
+.pm-lane:first-child > span {
+  border-top: 0;
+}
+
+/* The name of the lane stays in view while the picture scrolls. */
+.pm-lane > span {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  /* Covers the line above it too, or the run would show through while it scrolls past. */
+  height: calc(100% + 1px);
+  margin-top: -1px;
+  padding: 0 10px;
+  border-top: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+  background: var(--page);
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.pm-field {
+  position: absolute;
+  top: 0;
+}
+
+.pm-field > svg {
+  position: absolute;
+  inset: 0;
+}
+
+.pm-line {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1.25;
+  stroke-dasharray: 3 4;
+}
+
+.pm-line.is-run {
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-dasharray: none;
+}
+
+.pm-node {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 7px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.2;
+  text-align: left;
+}
+
+button.pm-node {
+  cursor: pointer;
+}
+
+button.pm-node:hover {
+  border-color: var(--ink-soft);
+  color: var(--ink);
+}
+
+.pm-node.is-exception:not(.is-seen) {
+  border-style: dashed;
+  background: var(--page);
+}
+
+.pm-node.is-seen {
+  --mark: var(--ink-soft);
+
+  border-color: var(--mark);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.pm-node.is-done {
+  --mark: var(--green);
+}
+
+.pm-node.is-blocked {
+  --mark: var(--coral-text);
+}
+
+.pm-node.is-stopped {
+  --mark: var(--cat-functions);
+}
+
+.pm-node.is-here {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--mark) 40%, transparent);
+}
+
+.pm-node:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.pm-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--mark, var(--ink-soft)) 14%, transparent);
+  color: var(--mark, var(--ink-soft));
+}
+
+.pm-label {
+  min-width: 0;
+}
+
+.pm-num,
+.pm-mark {
+  position: absolute;
+  top: -8px;
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  border-radius: 9px;
+}
+
+.pm-num {
+  left: 8px;
+  padding: 0 5px;
+  border: 1px solid var(--mark);
+  background: var(--page);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.pm-mark {
+  right: 6px;
+  background: var(--mark);
+  color: var(--page);
+}
+
+/* What moves on to the next step. */
+.pm-dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--coral);
+  box-shadow: 0 0 0 4px var(--coral-wash);
+  offset-rotate: 0deg;
+  animation: pm-go 0.8s var(--ease-out) forwards;
+}
+
+@keyframes pm-go {
+  from {
+    offset-distance: 0%;
+  }
+
+  85% {
+    opacity: 1;
+  }
+
+  to {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pm-dot {
+    display: none;
+  }
+}
+
+.pm-now {
+  min-height: 74px;
+  margin: 0;
+  padding: 11px 14px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.pm-ask {
+  padding: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+
+.pm-ask p {
+  margin: 0;
+}
+
+.pm-ask ul {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pm-case {
+  min-height: 32px;
+  padding: 5px 13px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--pill);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+
+.pm-case:hover {
+  border-color: var(--ink-soft);
+}
+
+.pm-more {
+  color: var(--ink-soft);
+}
+
+/* ---- Choosing a process */
+
+.pp {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+  margin: 0 0 16px;
+}
+
+.pp-item {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 13.5px;
+  line-height: 1.45;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pp-item:hover {
+  border-color: var(--line-strong);
+}
+
+.pp-item[aria-pressed='true'] {
+  border-color: var(--coral);
+  background: var(--coral-wash);
+}
+
+.pp-item strong {
+  color: var(--ink);
+  font-size: 15.5px;
+}
+
+.pp-item small {
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.ps {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  max-width: 250px;
+  margin-bottom: 8px;
+}
+
+.ps::before {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  left: 14px;
+  border-top: 1.5px solid var(--line-strong);
+  content: '';
+}
+
+.ps i {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  background: var(--page);
+  color: var(--ink);
+}
+
+/* ---- Edge cases */
+
+.pc,
+.pc > section {
+  display: grid;
+  gap: 6px;
+}
+
+.pc {
+  gap: 14px;
+}
+
+.pc h4 {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 2px;
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.pc h4 span {
+  color: var(--ink-soft);
+  font-weight: 400;
+}
+
+.pc-item {
+  display: grid;
+  gap: 1px;
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pc-item strong {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 550;
+}
+
+.pc-item:hover {
+  border-color: var(--line-strong);
+  background: var(--surface-hover);
+}
+
+.pc-item[aria-pressed='true'] {
+  border-color: var(--coral);
+  background: var(--coral-wash);
+}
+
+/* In a page of its own, the cases stand next to each other. */
+.gcp-detail .pc > section {
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+}
+
+.gcp-detail .pc h4 {
+  grid-column: 1 / -1;
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+.pr-side .sim-tabs {
+  margin: 0;
+}
+
+@media (min-width: 1024px) {
+  /* The list of cases scrolls on its own, so the picture stays next to it. */
+  .pr-side {
+    position: sticky;
+    top: 84px;
+    max-height: calc(100vh - 100px);
+    overflow-y: auto;
+  }
+}
+
+@media (max-width: 1023px) {
+  .pr-side .pc {
+    max-height: 340px;
+    overflow-y: auto;
+  }
+}
+
+/* ---- Settings */
+
+.pf {
+  display: grid;
+  gap: 16px;
+}
+
+.pf-group {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.pf-group > legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.pf-facts {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0 0;
+  font-size: 14px;
+}
+
+.pf-facts > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+}
+
+.pf-facts dt {
+  color: var(--ink-soft);
+}
+
+.pf-facts dd {
+  margin: 0;
+  font-weight: 550;
+}
+
+/* ---- The run */
+
+.pr {
+  min-width: 0;
+}
+
+.pr-summary {
+  margin-bottom: 14px;
+}
+
+.sim-summary.pr-summary.is-open,
+.sim-summary.pr-summary.is-stopped {
+  border-color: var(--cat-functions);
+}
+
+.sim-summary.pr-summary.is-blocked {
+  border-color: var(--coral);
+}
+
+.pr-outcome {
+  margin: 0 0 2px;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+/* ---- Documents, one after the other */
+
+.pd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 30px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pd > li {
+  position: relative;
+  display: flex;
+  flex: 0 1 230px;
+}
+
+.pd > li:not(:last-child)::after {
+  position: absolute;
+  top: 50%;
+  right: -23px;
+  width: 15px;
+  border-top: 2px solid var(--line-strong);
+  content: '';
+}
+
+.pd-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 2px 10px;
+  align-content: start;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--page);
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pd-card:hover {
+  border-color: var(--ink-soft);
+}
+
+.pd-card svg {
+  grid-row: span 3;
+  margin-top: 2px;
+  color: var(--ink);
+}
+
+.pd-card strong {
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.pd-card code {
+  font-size: 13px;
+}
+
+/* ---- Accounts, drawn as a T */
+
+.ta {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 14px;
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ta > li {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--page);
+  font-size: 13.5px;
+}
+
+.ta h4 {
+  margin: 0;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--ink-soft);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.ta-sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.ta-sides > div {
+  min-height: 52px;
+  padding: 6px 8px;
+}
+
+.ta-sides > div + div {
+  border-left: 2px solid var(--ink-soft);
+}
+
+.ta-sides small {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.ta-sides span {
+  display: block;
+  font-family: var(--mono);
+  text-align: right;
+}
+
+.ta-end {
+  margin: 0;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+.ta-end strong {
+  color: var(--ink);
+}
+
+@media (min-width: 1024px) {
+  .sap-sim:has(.pr) {
+    grid-template-columns: clamp(320px, 35%, 440px) minmax(0, 1fr);
+  }
+}
+
+/* A challenge that is a run: goals, settings, then the buttons. */
+.gcp-ch-brief:has(> .pf) > .gcp-ch-checks {
+  margin: 14px 0 16px;
+}
+
+.gcp-ch-brief:has(> .pf) > .gcp-ch-actions {
+  margin: 16px 0 12px;
+}

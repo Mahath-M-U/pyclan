@@ -9,6 +9,7 @@ import { CoursesView } from './components/CoursesView'
 import { LegalPage } from './components/LegalPage'
 import { SideNav } from './components/SideNav'
 import { ResizeHandle } from './layout/ResizeHandle'
+import { isLearnRoute } from './config/sections'
 import { SiteFooter } from './components/SiteFooter'
 import { SiteHeader } from './components/SiteHeader'
 import { SkillsPage } from './components/SkillsPage'
@@ -80,11 +81,11 @@ const DESCRIPTIONS: Partial<Record<Route, string>> = {
   gcp: 'Explore Google Cloud: component library, starter designs, a design simulator with traffic and cost, and challenges.',
   aws: 'Explore AWS: component library, starter designs, a design simulator with traffic and cost, and challenges.',
   azure: 'Explore Azure: component library, starter designs, a design simulator with traffic and cost, and challenges.',
-  sap: 'Learn SAP S/4HANA: modules, order to cash and procure to pay, starter designs, a process simulator and challenges.',
-  infor: 'Learn Infor LN: packages, sales and purchase procedures, starter designs, a process simulator and challenges.',
-  integration: 'Connect clouds and ERP systems: documented integration approaches, styles, starter designs, AI agents and ERP, and a simulator.',
-  blueprints: 'Enterprise reference designs by industry, across Google Cloud, AWS, Azure, SAP and Infor LN, stage by stage.',
-  agentic: 'Agentic AI explained: concepts and methods such as RAG, model families, a model chooser and scenarios.',
+  sap: 'Learn SAP S/4HANA: order to cash, procure to pay, source to pay and record to report, with process diagrams, edge cases to run, starter designs and challenges.',
+  infor: 'Learn Infor LN: order to cash, procure to pay, source to pay and record to report, with process diagrams, edge cases to run, starter designs and challenges.',
+  integration: 'Connect any service on Google Cloud, AWS, Azure, SAP, Infor and SaaS: every layer a call needs, who looks after it, starter designs and faults to fix.',
+  blueprints: 'Enterprise reference designs by business area, across Google Cloud, AWS, Azure, SAP and Infor LN, stage by stage.',
+  agentic: 'Agentic AI step by step, from the tokeniser to agent swarms: moving diagrams, enterprise use cases, ways to optimise and a cost calculator.',
   agents: 'Ready-made AI agents such as a code reviewer and test writer, with tools, guardrails and instructions to download.',
   glossary: 'A glossary of cloud, ERP, business and delivery terms in plain words.',
 }
@@ -117,7 +118,6 @@ function searchPlaceholder(route: Route): string | null {
   if (route === 'cheatsheet') return 'Search the cheat sheet'
   if (route === 'idioms') return 'Search idioms'
   if (route === 'skills') return 'Search skills'
-  if (route === 'agentic') return 'Search agentic AI topics'
   if (route === 'agents') return 'Search agents'
   if (route === 'glossary') return 'Search the glossary'
   if (route === 'courses' || route === 'saved') return 'Search courses, topics or code'
@@ -283,7 +283,7 @@ function App() {
     page = (
       <Suspense fallback={<p className="gcp-loading">Loading Agentic AI…</p>}>
         <PageEnter>
-          <AgenticPage key="agentic" query={query} />
+          <AgenticPage key="agentic" />
         </PageEnter>
       </Suspense>
     )
@@ -313,6 +313,8 @@ function App() {
     )
   else page = <LegalPage id={route} />
 
+  const learning = isLearnRoute(route)
+
   return (
     <div className="app">
       <a className="skip-link" href="#main">
@@ -329,9 +331,13 @@ function App() {
         onToggleTheme={toggle}
       />
 
-      <div className="shell" style={{ '--sidenav-w': `${navWidth}px` } as CSSProperties}>
-        <SideNav route={route} />
-        <ResizeHandle value={navWidth} onChange={setNavWidth} min={180} max={400} initial={240} label="sidebar" />
+      <div className={learning ? 'shell' : 'shell shell-full'} style={{ '--sidenav-w': `${navWidth}px` } as CSSProperties}>
+        {learning && (
+          <>
+            <SideNav route={route} />
+            <ResizeHandle value={navWidth} onChange={setNavWidth} min={180} max={400} initial={240} label="sidebar" />
+          </>
+        )}
         <main className="main" id="main" tabIndex={-1}>
           <PageErrorBoundary key={route}>{LAZY.has(route) ? page : <PageEnter>{page}</PageEnter>}</PageErrorBoundary>
         </main>

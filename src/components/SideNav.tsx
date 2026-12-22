@@ -12,7 +12,7 @@ interface SideNavProps {
 export function SideNav({ route }: SideNavProps) {
   const all = NAV_GROUPS.flatMap((g) => g.items)
   const current = NAV_GROUPS.find((g) => g.items.some((i) => i.route === route))?.id
-  const [open, setOpen] = useState(() => new Set(NAV_GROUPS.filter((g) => g.area === 'basics' || g.id === current).map((g) => g.id)))
+  const [open, setOpen] = useState(() => new Set(NAV_GROUPS.map((g) => g.id)))
 
   // Opening a page opens its group, and leaves the groups the reader opened or closed as they are.
   const [lastCurrent, setLastCurrent] = useState(current)

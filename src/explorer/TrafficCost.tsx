@@ -7,7 +7,7 @@ import type { PlatformKey, Traffic } from './pricing'
 import { reviewDesign } from './review'
 import type { Platform } from './platform'
 import type { Graph, NodeConfig } from './types'
-import { Choice } from '../components/Choice'
+import { StopSlider } from '../components/StopSlider'
 
 const NAMES: Record<PlatformKey, { label: string; catalog: typeof GCP }> = {
   gcp: { label: 'Google Cloud', catalog: GCP },
@@ -51,11 +51,11 @@ export function TrafficCost({ platform, graph, traffic, onTraffic, onConfig }: {
 
   return (
     <div className="tc">
-      <Choice
+      <StopSlider
         label="Traffic"
-        value={String(traffic.requests)}
-        options={TRAFFIC_LEVELS.map((l) => [String(l.requests), l.label] as [string, string])}
-        onChange={(v) => onTraffic({ requests: Number(v) })}
+        value={traffic.requests}
+        stops={TRAFFIC_LEVELS.map((l) => ({ value: l.requests, short: l.short, label: l.label }))}
+        onChange={(requests) => onTraffic({ requests })}
       />
       <p className="sim-note">Peak of about {peakRps(traffic) < 1 ? peakRps(traffic).toFixed(2) : Math.round(peakRps(traffic))} requests a second. Change it to see the estimate and the review questions change.</p>
 

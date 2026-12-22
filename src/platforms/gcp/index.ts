@@ -1,3 +1,4 @@
+import { GCP_REFERENCE } from './reference'
 import type { Platform } from '../../explorer/platform'
 import { withTaskChallenges } from '../../explorer/challengeKit'
 import { withSharedDesigns } from '../../explorer/designs'
@@ -110,6 +111,7 @@ const base: Omit<Platform, 'challenges'> = withSharedDesigns({
   catalog: CATALOG,
   details: GCP_DETAILS,
   categoryOrder: CATEGORY_ORDER,
+  reference: GCP_REFERENCE,
   regions: REGIONS,
   zoneId: (region, i) => `${region}-${'abc'[i]}`,
   regionOfZone: (zone) => zone.slice(0, zone.lastIndexOf('-')),

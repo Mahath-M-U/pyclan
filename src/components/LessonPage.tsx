@@ -69,6 +69,7 @@ export function LessonPage() {
 
   return (
     <article className="lesson" aria-labelledby="lesson-title">
+      <PageActions markdownName={`${course.slug}.md`} toMarkdown={() => lessonMarkdown(course, lesson)} />
       <header className="page-head">
         <div>
           <p className="eyebrow">
@@ -79,7 +80,6 @@ export function LessonPage() {
           <MetaBar title={`${course.title} (course)`} path={`/learn/${course.slug}`} meta={lesson} />
         </div>
         <div className="page-side">
-          <PageActions markdownName={`${course.slug}.md`} toMarkdown={() => lessonMarkdown(course, lesson)} />
           <PageMeta topic="This course" report={false} />
         </div>
       </header>

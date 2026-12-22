@@ -2,7 +2,7 @@
 
 A free, open-source place to learn Python, with a Python cheat sheet, an
 Idiomatic Python guide, short courses, cloud explorers for Google Cloud, AWS and Azure,
-an SAP business-process explorer, an Infor LN order-procedure explorer, cross-platform integration and enterprise blueprints, a cloud comparison page, Git practice, an Auth explorer and an Agentic AI section (concepts, RAG and CAG, model families, a method chooser and scenarios), and a page of common agents (code reviewer, test writer, debugger and more) with their tools, guardrails and instructions, plus a glossary of every term the site explains.
+SAP and Infor LN process explorers (order to cash, procure to pay, source to pay and record to report, each with a process diagram and edge cases to run), cross-platform integration and enterprise blueprints, a cloud comparison page, Git practice, an Auth explorer and an Agentic AI section (a learning path from generative AI versus agents and the tokeniser to agent swarms with moving diagrams, use cases for finance, IT, electronics manufacturing and AI data centres, a method chooser and a cost calculator, with the services of Google Cloud, AWS, Azure, SAP or Infor), and a page of common agents (code reviewer, test writer, debugger and more) with their tools, guardrails and instructions, plus a glossary of every term the site explains.
 There is no account, no tracking and no backend.
 
 Most of the content was generated with AI and may contain mistakes. Check the

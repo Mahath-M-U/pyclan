@@ -1,23 +1,29 @@
-import { Banknote, FileCheck2, Scale, ShieldAlert, Truck, Wrench } from 'lucide-react'
+import { Banknote, CalendarCheck, FileCheck2, FileSignature, HandCoins, Scale, ShieldAlert, Truck, Undo2, Wrench } from 'lucide-react'
 import type { DesignCategoryInfo, ProcessDesign } from '../components/ProcessDesigns'
-import { DEFAULT_O2C, DEFAULT_P2P } from './engine'
-import type { O2CSettings, P2PSettings } from './engine'
+import { DEFAULT_O2C, DEFAULT_P2P, DEFAULT_R2R, DEFAULT_S2P } from './engine'
+import type { O2CSettings, P2PSettings, R2RSettings, S2PSettings } from './engine'
 
 /** Starter designs for the SAP simulator, from one check on its own to a whole process. */
 
-export type SapStart = { process: 'o2c'; settings: O2CSettings } | { process: 'p2p'; settings: P2PSettings }
+export type SapStart = { process: 'o2c'; settings: O2CSettings } | { process: 'p2p'; settings: P2PSettings } | { process: 's2p'; settings: S2PSettings } | { process: 'r2r'; settings: R2RSettings }
 export type SapDesign = ProcessDesign<SapStart>
 
 const sell = (s: Partial<O2CSettings> = {}): SapStart => ({ process: 'o2c', settings: { ...DEFAULT_O2C, ...s } })
 const buy = (s: Partial<P2PSettings> = {}): SapStart => ({ process: 'p2p', settings: { ...DEFAULT_P2P, ...s } })
+const source = (s: Partial<S2PSettings> = {}): SapStart => ({ process: 's2p', settings: { ...DEFAULT_S2P, ...s } })
+const report = (s: Partial<R2RSettings> = {}): SapStart => ({ process: 'r2r', settings: { ...DEFAULT_R2R, ...s } })
 
 export const SAP_DESIGN_CATEGORIES: DesignCategoryInfo[] = [
   { name: 'Selling and delivery', icon: Truck, color: 'var(--coral-text)' },
   { name: 'Services', icon: Wrench, color: 'var(--cat-oop)' },
   { name: 'Credit control', icon: ShieldAlert, color: 'var(--cat-projects)' },
+  { name: 'Returns and complaints', icon: Undo2, color: 'var(--cat-files)' },
+  { name: 'Collecting the money', icon: HandCoins, color: 'var(--cat-basics)' },
+  { name: 'Sourcing and contracts', icon: FileSignature, color: 'var(--cat-oop)' },
   { name: 'Invoice matching', icon: FileCheck2, color: 'var(--cat-functions)' },
   { name: 'Payment', icon: Banknote, color: 'var(--cat-data)' },
   { name: 'Stock valuation', icon: Scale, color: 'var(--cat-files)' },
+  { name: 'Closing the books', icon: CalendarCheck, color: 'var(--cat-projects)' },
 ]
 
 export const SAP_SIZES = {
@@ -86,7 +92,7 @@ export const SAP_DESIGNS: SapDesign[] = [
     category: 'Services',
     size: 'group',
     summary: 'Revenue is posted when the service is billed, while the money is still owed by the customer.',
-    tryThis: 'Open Balances before and after setting the customer payment to paid.',
+    tryThis: 'Open Balances before and after the customer pays.',
     practices: ['Keep revenue and cash apart in your reports: this order has one and not the other.', 'Send reminders from the list of open receivables.'],
     start: sell({ product: 'service', customerPays: false }),
   },
@@ -331,5 +337,207 @@ export const SAP_DESIGNS: SapDesign[] = [
     practices: ['Check that GR/IR is back to zero before you close the period.', 'Explain large differences while people still remember the purchase.'],
     uses: ['standard-price-variance', 'late-rest'],
     start: buy({ valuation: 'standard', received: 8, invoicePrice: 'higher', followUp: 'laterReceipt', release: 'manual' }),
+  },
+
+  // Returns and complaints
+  {
+    id: 'credit-only',
+    title: 'Credit memo without a return',
+    category: 'Returns and complaints',
+    size: 'single',
+    summary: 'The customer was charged too much and keeps the goods, so only the receivable and the revenue change.',
+    tryThis: 'Switch to a return into stock and see which accounts are added.',
+    practices: ['Give every credit memo a reason, and count the reasons once a month.', 'Have a second person approve credit memos above a small amount.'],
+    start: sell({ complaint: 'price' }),
+  },
+  {
+    id: 'return-to-stock',
+    title: 'Return back into stock',
+    category: 'Returns and complaints',
+    size: 'group',
+    summary: 'Two units come back in good condition: a returns order, a goods receipt and a credit memo undo part of the sale.',
+    tryThis: 'Change the return to damaged goods and compare the balances.',
+    practices: ['Inspect returned goods before you credit them.', 'Refer to the original invoice, so price and quantity cannot be guessed.'],
+    start: sell({ complaint: 'return' }),
+  },
+  {
+    id: 'return-full',
+    title: 'A sale with a damaged return',
+    category: 'Returns and complaints',
+    size: 'full',
+    summary: 'The whole order, then a return that has to be scrapped. The customer gets a credit, and the cost of the goods is lost.',
+    tryThis: 'Add up cost of goods sold and scrap loss: together they are the cost of all 10 units.',
+    practices: ['Record why goods are scrapped: the reason decides whether a carrier or supplier pays.', 'Keep returned goods apart from free stock until someone has decided.'],
+    uses: ['return-to-stock'],
+    start: sell({ complaint: 'scrap' }),
+  },
+
+  // Collecting the money
+  {
+    id: 'unknown-payment',
+    title: 'A payment without a reference',
+    category: 'Collecting the money',
+    size: 'single',
+    summary: 'The money is in the bank, but nobody knows which invoice it is for, so the customer still looks overdue.',
+    tryThis: 'Match it by hand and watch the receivable clear.',
+    practices: ['Clear the list of unassigned receipts every day.', 'Stop reminders to a customer while one of their payments is unassigned.'],
+    start: sell({ payment: 'unmatched' }),
+  },
+  {
+    id: 'short-payment',
+    title: 'Customer pays too little',
+    category: 'Collecting the money',
+    size: 'group',
+    summary: 'The customer keeps back 100. The invoice is cleared, and the missing part becomes an open item of its own.',
+    tryThis: 'Compare it with a partial payment, which leaves the original invoice open.',
+    practices: ['Ask for the reason at once: a short payment is often a complaint nobody has reported.', 'Set tolerances so that people chase large differences and not small ones.'],
+    start: sell({ payment: 'residual' }),
+  },
+  {
+    id: 'bad-debt',
+    title: 'From overdue to written off',
+    category: 'Collecting the money',
+    size: 'full',
+    summary: 'A customer never pays: reminder, then write-off. Revenue stays, and the loss gets an account of its own.',
+    tryThis: 'Set a down payment before delivery and see how much less is at risk.',
+    practices: ['Agree beforehand who may write off a debt, and up to which amount.', 'Look back at the credit check of customers whose debts you wrote off.'],
+    start: sell({ customerPays: false, overdue: 'writtenOff' }),
+  },
+
+  // Sourcing and contracts
+  {
+    id: 'one-bid',
+    title: 'Only one supplier answers',
+    category: 'Sourcing and contracts',
+    size: 'single',
+    summary: 'With a single quotation there is nothing to compare, so the price is checked against the list price.',
+    tryThis: 'Extend the deadline instead and see all three bids arrive.',
+    practices: ['Write down why one bid was enough.', 'Ask the suppliers who did not bid for the reason.'],
+    start: source({ quotes: 'one' }),
+  },
+  {
+    id: 'call-off',
+    title: 'Order against an existing contract',
+    category: 'Sourcing and contracts',
+    size: 'group',
+    summary: 'The system finds the contract, and the order takes its price from there. No quotation is needed.',
+    tryThis: 'Let the order go beyond the target of the contract.',
+    practices: ['Keep the source list up to date, so the right contract is found without asking.', 'Watch how much of each contract is used, and act before it runs out.'],
+    start: source({ start: 'contract' }),
+  },
+  {
+    id: 'maverick',
+    title: 'Buying outside the contract',
+    category: 'Sourcing and contracts',
+    size: 'group',
+    summary: 'A valid contract is ignored and the list price is paid. The three-way match sees nothing wrong, because the order itself was wrong.',
+    tryThis: 'Start from the contract instead and compare what is paid.',
+    practices: ['Make the contract the easiest way to buy, for example in a catalogue.', 'Report orders without a contract where one was valid.'],
+    start: source({ start: 'offContract' }),
+  },
+  {
+    id: 'old-price',
+    title: 'Supplier bills the old price',
+    category: 'Sourcing and contracts',
+    size: 'group',
+    summary: 'The contract says 48 and the invoice 55. The match finds it, because the order carries the contract price.',
+    tryThis: 'Let the supplier correct it with a credit memo.',
+    practices: ['Send the supplier the contract price with every order.', 'Do not release such an invoice as an exception: it turns the old price into a habit.'],
+    start: source({ start: 'contract', invoice: 'oldPrice' }),
+  },
+  {
+    id: 'full-tender',
+    title: 'From a need to a rated supplier',
+    category: 'Sourcing and contracts',
+    size: 'full',
+    summary: 'Three quotations, a qualified supplier, an approved award, a contract, the first order and the evaluation at the end.',
+    tryThis: 'Award by best value instead of the lowest price, and see what it costs.',
+    practices: ['Fix the criteria for the award before the quotations are opened.', 'Separate the person who chooses the supplier from the one who approves the award.'],
+    uses: ['call-off'],
+    start: source(),
+  },
+  {
+    id: 'second-source',
+    title: 'Split award, then a new tender',
+    category: 'Sourcing and contracts',
+    size: 'full',
+    summary: 'Two suppliers share the business. When the main one performs badly, the plant is not left without goods while sourcing starts again.',
+    tryThis: 'Set the evaluation to good and see where the process ends.',
+    practices: ['Use two suppliers for materials that would stop production.', 'Tell suppliers how they are scored, and show them the score.'],
+    uses: ['call-off'],
+    start: source({ award: 'split', rating: 'poor' }),
+  },
+
+  // Closing the books
+  {
+    id: 'fix-entry',
+    title: 'Correct a wrong journal entry',
+    category: 'Closing the books',
+    size: 'single',
+    summary: 'Rent was posted to an asset account. It is reversed and posted again; the wrong entry stays visible.',
+    tryThis: 'Open Journal entries and find all three entries.',
+    practices: ['Never ask for a posted entry to be deleted.', 'Check unusual account combinations before the close, because the system accepts them.'],
+    start: report({ entry: 'wrongAccount' }),
+  },
+  {
+    id: 'late-entry',
+    title: 'A late entry for a closed month',
+    category: 'Closing the books',
+    size: 'single',
+    summary: 'The month is closed, so the entry moves to the open one.',
+    tryThis: 'Leave the period closed and see where the process stops.',
+    practices: ['Publish the closing calendar, so that people know the last day for entries.', 'Agree on an amount above which a late entry justifies reopening a period.'],
+    start: report({ period: 'moved' }),
+  },
+  {
+    id: 'accrue-cost',
+    title: 'Accrue a bill that comes next month',
+    category: 'Closing the books',
+    size: 'group',
+    summary: 'Electricity used this month is estimated now and reversed on day one, so only the difference reaches the new month.',
+    tryThis: 'Choose the forgotten reversal and see the cost counted twice.',
+    practices: ['Always give an accrual a reversal date when you post it.', 'Compare estimates with the bills, and improve the estimate.'],
+    start: report({ accrual: 'reversed' }),
+  },
+  {
+    id: 'open-grir',
+    title: 'Goods without an invoice at month end',
+    category: 'Closing the books',
+    size: 'group',
+    summary: 'GR/IR still holds 400 for a delivery that was not billed. It is shown as a debt for the balance sheet and taken back the next day.',
+    tryThis: 'Look at the balances: after the reversal nothing is left.',
+    practices: ['Ask suppliers for invoices that are missing for more than a month.', 'Review old GR/IR balances line by line instead of writing them off together.'],
+    start: report({ grir: 'open' }),
+  },
+  {
+    id: 'close-stuck',
+    title: 'A month that cannot be closed',
+    category: 'Closing the books',
+    size: 'group',
+    summary: 'An unmatched bank item and a failed depreciation run are still open, so the closing checks stop.',
+    tryThis: 'Solve one of the two and read which reason is left.',
+    practices: ['Run a test of the depreciation run days before the close.', 'Give each open point an owner and a time, not only a line in a list.'],
+    start: report({ bank: 'unmatched', depreciation: 'error' }),
+  },
+  {
+    id: 'month-end',
+    title: 'A normal month-end close',
+    category: 'Closing the books',
+    size: 'full',
+    summary: 'Journal entry, bank statement, subledgers, depreciation, checks and statements, with nothing in the way.',
+    tryThis: 'Add one exception at a time and see which step it stops.',
+    practices: ['Start with this clean run and learn the order of the steps.', 'Automate the steps that never need a decision, such as depreciation.'],
+    start: report(),
+  },
+  {
+    id: 'group-close',
+    title: 'Year end for the whole group',
+    category: 'Closing the books',
+    size: 'full',
+    summary: 'Accrual, GR/IR, currency, an intercompany difference, an audit correction in period 13 and the elimination in the group.',
+    tryThis: 'In Balances, compare the accounts that begin with Group with the intercompany accounts.',
+    practices: ['Reconcile with sister companies every month, not once a year.', 'Keep audit corrections in a special period, so that December stays as it was reported.'],
+    uses: ['accrue-cost', 'open-grir'],
+    start: report({ accrual: 'reversed', grir: 'open', currency: 'loss', intercompany: 'differenceFixed', yearEnd: 'audit', group: true }),
   },
 ]

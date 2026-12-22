@@ -22,14 +22,13 @@ interface Entry {
 
 type TabId = 'tech' | 'business' | 'delivery'
 
-const TABS: { id: TabId; label: string; icon: typeof BookA; areas: string[]; entries: Entry[]; note: string }[] = [
+const TABS: { id: TabId; label: string; icon: typeof BookA; areas: string[]; entries: Entry[];  }[] = [
   {
     id: 'tech',
     label: 'Technology',
     icon: Code2,
     areas: AREAS,
     entries: GLOSSARY.map((e) => ({ term: e.term, meaning: e.meaning, area: e.area, href: e.from.href, linkLabel: e.from.label })),
-    note: 'Terms from the site’s own pages, each with a link to where it is explained.',
   },
   {
     id: 'business',
@@ -37,7 +36,6 @@ const TABS: { id: TabId; label: string; icon: typeof BookA; areas: string[]; ent
     icon: Briefcase,
     areas: BUSINESS_AREAS,
     entries: BUSINESS_TERMS.map((e) => ({ ...e, linkLabel: e.href ? 'See it on the site' : undefined })),
-    note: 'Words finance and business teams use every day, in plain language. Written by AI from common usage; your company may define some of them differently, so check its own definitions.',
   },
   {
     id: 'delivery',
@@ -45,7 +43,6 @@ const TABS: { id: TabId; label: string; icon: typeof BookA; areas: string[]; ent
     icon: BookA,
     areas: DELIVERY_AREAS,
     entries: DELIVERY_TERMS.map((e) => ({ ...e, linkLabel: e.href ? 'See it on the site' : undefined })),
-    note: 'Project, engineering and office words, from common ones such as redeployment to jargon you may not have met. Written by AI from common usage.',
   },
 ]
 
@@ -119,7 +116,6 @@ export function GlossaryPage({ query }: { query: string }) {
               )
             })}
           </ul>
-          <p className="sim-note gl-side-note">{tab.note}</p>
         </aside>
 
         <div className="gl-main">

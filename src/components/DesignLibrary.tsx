@@ -12,6 +12,8 @@ export interface LibraryItem {
   category: string
   /** The filter this item belongs to, such as its size. */
   tag: string
+  /** Groups of the second filter row it belongs to; it can be in several. */
+  groups?: string[]
   /** The line under the title on a tile. */
   summary: string
   icon: ReactNode
@@ -35,6 +37,9 @@ interface DesignLibraryProps {
   filters: LibraryFilter[]
   /** What the filters choose, for screen readers: "Size of design". */
   filterLabel: string
+  /** A second row of filters. When given, both rows show their label. */
+  groupFilters?: { id: string; label: string }[]
+  groupLabel?: string
   /** What the list holds: "Designs". */
   listLabel: string
   placeholder: string
@@ -46,8 +51,9 @@ interface DesignLibraryProps {
 }
 
 /** Designs by category, with a search and filters: every one as a tile, or one with its details. */
-export function DesignLibrary({ items, categories, filters, filterLabel, listLabel, placeholder, selected, onSelect, detail }: DesignLibraryProps) {
+export function DesignLibrary({ items, categories, filters, filterLabel, groupFilters, groupLabel, listLabel, placeholder, selected, onSelect, detail }: DesignLibraryProps) {
   const [filter, setFilter] = useState<string | null>(null)
+  const [group, setGroup] = useState<string | null>(null)
   const [query, setQuery] = useState('')
   const noun = listLabel.toLowerCase()
 
@@ -56,7 +62,10 @@ export function DesignLibrary({ items, categories, filters, filterLabel, listLab
     const text = `${d.title} ${d.category} ${d.summary} ${d.words ?? ''}`.toLowerCase()
     return words.every((w) => text.includes(w))
   })
-  const shown = filter ? found.filter((d) => d.tag === filter) : found
+  // Each row's counts take the other row's choice into account, so a count is what a click will show.
+  const inGroup = group ? found.filter((d) => d.groups?.includes(group)) : found
+  const inTag = filter ? found.filter((d) => d.tag === filter) : found
+  const shown = inGroup.filter((d) => !filter || d.tag === filter)
   const sections = categories.map((c) => ({ category: c, items: shown.filter((d) => d.category === c) })).filter((s) => s.items.length > 0)
   const tagName = (tag: string) => filters.find((f) => f.id === tag)?.one
   const groups: LayoutGroup[] = [
@@ -67,6 +76,7 @@ export function DesignLibrary({ items, categories, filters, filterLabel, listLab
 
   const showAll = () => {
     setFilter(null)
+    setGroup(null)
     setQuery('')
   }
 
@@ -88,15 +98,35 @@ export function DesignLibrary({ items, categories, filters, filterLabel, listLab
               <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={placeholder} />
             </label>
             <div className="chip-row" role="group" aria-label={filterLabel}>
+              {groupFilters && (
+                <span className="chip-row-label" aria-hidden="true">
+                  {filterLabel}
+                </span>
+              )}
               <button type="button" className="chip" aria-pressed={!filter} onClick={() => setFilter(null)}>
-                All <span className="chip-count">{found.length}</span>
+                All <span className="chip-count">{inGroup.length}</span>
               </button>
               {filters.map((f) => (
                 <button key={f.id} type="button" className="chip" aria-pressed={filter === f.id} onClick={() => setFilter(f.id)}>
-                  {f.many} <span className="chip-count">{found.filter((d) => d.tag === f.id).length}</span>
+                  {f.many} <span className="chip-count">{inGroup.filter((d) => d.tag === f.id).length}</span>
                 </button>
               ))}
             </div>
+            {groupFilters && (
+              <div className="chip-row" role="group" aria-label={groupLabel}>
+                <span className="chip-row-label" aria-hidden="true">
+                  {groupLabel}
+                </span>
+                <button type="button" className="chip" aria-pressed={!group} onClick={() => setGroup(null)}>
+                  Any <span className="chip-count">{inTag.length}</span>
+                </button>
+                {groupFilters.map((g) => (
+                  <button key={g.id} type="button" className="chip" aria-pressed={group === g.id} onClick={() => setGroup(g.id)}>
+                    {g.label} <span className="chip-count">{inTag.filter((d) => d.groups?.includes(g.id)).length}</span>
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
           <p className="visually-hidden" role="status">
             {shown.length} {noun} shown

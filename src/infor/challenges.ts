@@ -1,7 +1,7 @@
 import type { DocLink } from '../explorer/types'
 import { LN_DOCS } from './docs'
-import { DEFAULT_O2C, DEFAULT_P2P } from './engine'
-import type { O2CSettings, P2PSettings, ProcessResult } from './engine'
+import { DEFAULT_O2C, DEFAULT_P2P, DEFAULT_R2R, DEFAULT_S2P } from './engine'
+import type { O2CSettings, P2PSettings, ProcessId, ProcessResult, R2RSettings, S2PSettings } from './engine'
 
 /**
  * Infor LN challenges: a case, where the learner changes the decisions they
@@ -22,8 +22,8 @@ export interface CaseChallenge {
   level: 'Beginner' | 'Intermediate' | 'Advanced'
   title: string
   brief: string
-  process: 'o2c' | 'p2p'
-  start: O2CSettings | P2PSettings
+  process: ProcessId
+  start: O2CSettings | P2PSettings | S2PSettings | R2RSettings
   editable: string[]
   checks: Check[]
   learn: DocLink[]
@@ -46,6 +46,8 @@ export type LnChallenge = CaseChallenge | QuestionChallenge
 
 const SALES = 'Sales orders'
 const PURCHASE = 'Purchase orders'
+const SOURCING = 'Quotations and contracts'
+const CLOSING = 'Closing a period'
 const BASICS = 'LN basics'
 const D = LN_DOCS
 
@@ -158,6 +160,115 @@ export const LN_CHALLENGES: LnChallenge[] = [
     editable: ['authorized'],
     checks: [{ label: 'It is selected for payment', hint: 'Only payment-approved invoices appear in Select Invoices for Payment.', test: (r) => r.facts.selectedForPayment }],
     learn: [D.matchApprove],
+  },
+  {
+    kind: 'case',
+    id: 'p2p-backorder',
+    group: PURCHASE,
+    level: 'Advanced',
+    title: 'The rest will never come',
+    brief: 'The supplier billed 10 units, delivered 8 and has stopped making the item. Pay only for what you received, and get the order out of the list of open orders.',
+    process: 'p2p',
+    start: { ...DEFAULT_P2P, receipt: 'partial', processDelivered: false },
+    editable: ['rest', 'processDelivered'],
+    checks: [
+      { label: 'The backorder is canceled', hint: 'The 2 units will not arrive, so do not wait for them.', test: (r) => r.steps.some((s) => s.title.startsWith('The backorder of 2 units is canceled')) },
+      { label: 'The invoice is matched with a credit note', hint: 'It follows from the canceled backorder.', test: (r) => r.steps.some((s) => s.title.includes('credit note for 2 units')) },
+      { label: 'The supplier is paid and the order is processed', hint: 'Finished orders have to be processed.', test: (r) => r.facts.paid && r.facts.history },
+    ],
+    learn: [D.purchaseProcedure, D.matchApprove],
+  },
+  {
+    kind: 'case',
+    id: 's2p-activate',
+    group: SOURCING,
+    level: 'Beginner',
+    title: 'The contract nobody can use',
+    brief: 'A buyer accepted a bid and created a contract, but orders do not pick it up. Get the contract working and the first order paid.',
+    process: 's2p',
+    start: { ...DEFAULT_S2P, activation: 'noPrice' },
+    editable: ['activation'],
+    checks: [
+      { label: 'The missing price revision was activated', hint: 'Do not pretend that it worked the first time.', test: (r) => r.steps.some((s) => s.title === 'Price revision activated') },
+      { label: 'The contract is active', hint: 'It needs an active price and a line that is not expired.', test: (r) => r.steps.some((s) => s.at === 'active') },
+      { label: 'The first order is paid', hint: 'It follows once the contract is active.', test: (r) => r.facts.paid },
+    ],
+    learn: [D.contracts],
+  },
+  {
+    kind: 'case',
+    id: 's2p-maximum',
+    group: SOURCING,
+    level: 'Intermediate',
+    title: 'Above the maximum, and too expensive',
+    brief: 'An order line was skipped because the contract is used up. The supplier has also billed the old price. Get the goods at the agreed price, without approving the difference.',
+    process: 's2p',
+    start: { ...DEFAULT_S2P, need: 'contract', callOff: 'over', invoice: 'over' },
+    editable: ['callOff', 'invoice'],
+    checks: [
+      { label: 'The agreed quantity was raised', hint: 'The order is outside the tolerance, so the contract line has to change.', test: (r) => r.steps.some((s) => s.title === 'Agreed quantity raised') },
+      { label: 'The supplier credited the difference', hint: 'The wrong invoice is a fact of the case.', test: (r) => r.steps.some((s) => s.at === 'credit') },
+      { label: 'The supplier is paid', hint: 'Both problems have to be solved.', test: (r) => r.facts.paid },
+    ],
+    learn: [D.contracts, D.matchApprove],
+  },
+  {
+    kind: 'question',
+    id: 'q-tolerance-contract',
+    group: SOURCING,
+    level: 'Intermediate',
+    title: 'More than the contract allows',
+    question: 'An order takes a contract above its maximum quantity, but stays within the tolerance. What does LN do?',
+    options: ['It skips the order line with an error', 'It gives a warning and lets the order through', 'It closes the contract'],
+    answer: 1,
+    explain: 'Within the tolerance LN warns. Outside it, the order line is skipped with an error, and the agreed quantity has to be raised first.',
+    learn: [D.contracts],
+  },
+  {
+    kind: 'case',
+    id: 'r2r-errors',
+    group: CLOSING,
+    level: 'Beginner',
+    title: 'Two errors before the close',
+    brief: 'The period cannot be closed: transactions from logistics are missing in the ledger, and the bank statement has a line nobody recognizes. Solve both.',
+    process: 'r2r',
+    start: { ...DEFAULT_R2R, integration: 'mapping', bank: 'unmatched' },
+    editable: ['integration', 'bank'],
+    checks: [
+      { label: 'The mapping scheme was corrected', hint: 'The error is a mapping error, so the account was never found.', test: (r) => r.steps.some((s) => s.at === 'integration' && s.why.includes('new version of the scheme')) },
+      { label: 'The bank line was matched by hand', hint: 'No rule recognizes its text.', test: (r) => r.steps.some((s) => s.title === 'Line matched by hand and posted') },
+      { label: 'The period is closed', hint: 'It closes when nothing is open.', test: (r) => r.steps.some((s) => s.at === 'close') },
+    ],
+    learn: [D.integrationTransactions, D.bankStatements],
+  },
+  {
+    kind: 'case',
+    id: 'r2r-year',
+    group: CLOSING,
+    level: 'Advanced',
+    title: 'The auditor may still find something',
+    brief: 'The year has to be closed so that the new one has opening balances. The audit starts next week and may lead to corrections. A sister company also needs its share of the rent.',
+    process: 'r2r',
+    start: { ...DEFAULT_R2R, intercompany: 'missing' },
+    editable: ['intercompany', 'yearEnd'],
+    checks: [
+      { label: 'The entry is posted in both companies', hint: 'LN needs a relation between the two companies.', test: (r) => r.steps.some((s) => s.at === 'interco' && s.status === 'done') },
+      { label: 'The new year has opening balances', hint: 'Close the year.', test: (r) => r.steps.some((s) => s.at === 'year') },
+      { label: 'Corrections are still possible', hint: 'One of the two ways to close a year cannot be undone.', test: (r) => r.steps.some((s) => s.at === 'close') && !r.steps.some((s) => s.at === 'final') },
+    ],
+    learn: [D.yearEnd, D.companies],
+  },
+  {
+    kind: 'question',
+    id: 'q-close-order',
+    group: CLOSING,
+    level: 'Beginner',
+    title: 'What is closed last?',
+    question: 'In which order are the modules of a period closed?',
+    options: ['General Ledger first, then the others', 'Accounts Payable, Accounts Receivable and Cash Management first, then the General Ledger', 'The order does not matter'],
+    answer: 1,
+    explain: 'The other modules still post to the ledger while they are open. LN therefore closes the General Ledger last.',
+    learn: [D.closePeriods],
   },
   {
     kind: 'question',

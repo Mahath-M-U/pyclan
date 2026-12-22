@@ -1,0 +1,499 @@
+/* Agentic AI: the topic page, the things to try and the cost calculator. Shared .ag- styles are in App.css. */
+
+.ag-agents svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* First thing inside a bordered panel, so the panel's own padding is enough. */
+.agentic .ag-demo > .gcp-h2:first-child,
+.agentic .ag-result > .gcp-h2:first-child {
+  margin-top: 0;
+}
+
+.agentic .ag-cost {
+  margin-bottom: 14px;
+}
+
+.agentic .ag-cost ~ .ag-sources {
+  margin-top: 10px;
+}
+
+.ag-topic > .gcp-h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 32px 0 14px;
+}
+
+.ag-topic > .gcp-h2 svg {
+  width: 18px;
+  height: 18px;
+  color: var(--coral-text);
+}
+
+.ag-topic .ag-summary {
+  max-width: 75ch;
+}
+
+.ag-topic .cheat-extra {
+  margin-top: 28px;
+}
+
+/* The Compare page's table in a frame, laid out by the room the topic has. */
+.ag-compare {
+  container: cmp / inline-size;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+.ag-compare .cmp-table th,
+.ag-compare .cmp-table td {
+  padding: 12px 14px;
+}
+
+.ag-compare .cmp-table td {
+  border-left: 1px solid var(--line);
+}
+
+.ag-compare .cmp-table th[scope='row'],
+.ag-compare .cmp-table thead th:first-child {
+  width: 118px;
+  font-size: 13px;
+}
+
+.ag-compare .cmp-table thead th {
+  position: static;
+  padding: 16px 14px 4px;
+  border-bottom: 0;
+  background: var(--page);
+  vertical-align: top;
+}
+
+.ag-compare .cmp-table thead th + th {
+  border-left: 1px solid var(--line);
+}
+
+.ag-compare-name {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+/* The first row is the main difference: it reads on from the names. */
+.ag-compare .cmp-table tbody tr:first-child > * {
+  padding-bottom: 16px;
+  background: var(--page);
+}
+
+.ag-compare .cmp-table tbody tr:first-child td {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+/* The last row is an example. */
+.ag-compare .cmp-table tbody tr:last-child > * {
+  border-bottom: 0;
+  background: var(--page);
+}
+
+@container cmp (max-width: 620px) {
+  .ag-compare .cmp-table tr {
+    padding: 16px;
+  }
+
+  .ag-compare .cmp-table tbody tr:first-child {
+    background: var(--page);
+  }
+
+  .ag-compare .cmp-table tbody tr:last-child {
+    border-bottom: 0;
+    background: var(--page);
+  }
+
+  .ag-compare .cmp-table tbody tr:nth-child(n) > * {
+    width: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .ag-compare .cmp-table th[scope='row'] {
+    font-size: 15px;
+  }
+
+  .ag-compare .cmp-cell-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ag-compare .cmp-cell-label svg {
+    color: var(--cat);
+  }
+}
+
+.ag-case {
+  max-width: 80ch;
+  margin: 24px 0 0;
+  padding: 18px 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--page);
+}
+
+.ag-case h3 {
+  margin: 4px 0 6px;
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.ag-case p:last-child {
+  margin: 0;
+  color: var(--ink-soft);
+  line-height: 1.6;
+}
+
+/* Things to try */
+.ag-demo {
+  display: grid;
+  gap: 14px;
+  margin-top: 32px;
+  padding: 20px 22px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--page);
+}
+
+.ag-demo > * {
+  min-width: 0;
+  margin: 0;
+}
+
+.ag-demo .button {
+  justify-self: start;
+}
+
+.ag-demo textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.ag-slider {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+}
+
+.ag-slider > span {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+}
+
+.ag-slider output {
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.ag-slider input {
+  width: 100%;
+  min-height: 24px;
+  margin: 0;
+  accent-color: var(--coral);
+}
+
+.ag-sliders {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px 28px;
+}
+
+.ag-counts strong {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.ag-tokens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-family: var(--mono);
+  font-size: 14px;
+}
+
+.ag-tokens span {
+  --tone: var(--cat-data);
+  display: inline-grid;
+  justify-items: center;
+  padding: 3px 7px;
+  border: 1px solid color-mix(in srgb, var(--tone) 45%, transparent);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--tone) 12%, var(--surface));
+  color: var(--ink);
+  line-height: 1.3;
+}
+
+.ag-tokens span[data-tone='1'] {
+  --tone: var(--cat-functions);
+}
+
+.ag-tokens span[data-tone='2'] {
+  --tone: var(--cat-oop);
+}
+
+.ag-tokens span[data-tone='3'] {
+  --tone: var(--cat-files);
+}
+
+.ag-tokens small {
+  color: var(--ink-soft);
+  font-size: 11px;
+}
+
+/* Bars: one series, each labelled with its value */
+.ag-bars {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ag-bars li {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) 96px;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.ag-bar {
+  display: block;
+  height: 14px;
+  border-left: 1px solid var(--line-strong);
+}
+
+.ag-bar > span {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  border-radius: 0 4px 4px 0;
+  background: var(--coral);
+  transition: width 180ms ease-out;
+}
+
+.ag-bar-value {
+  font-variant-numeric: tabular-nums;
+}
+
+.ag-bars .is-cut {
+  color: var(--ink-soft);
+}
+
+.ag-bars .is-cut .ag-bar > span {
+  background: var(--line-strong);
+}
+
+.ag-cost li {
+  grid-template-columns: minmax(120px, 210px) minmax(0, 1fr) 84px;
+  min-height: 40px;
+}
+
+.ag-cost li:first-child .ag-bar > span {
+  background: var(--ink-soft);
+}
+
+.ag-cost small {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.ag-total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  margin: 0 0 20px;
+  color: var(--ink-soft);
+}
+
+.ag-total strong {
+  color: var(--ink);
+  font-size: 36px;
+  font-weight: 500;
+}
+
+.ag-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  align-items: end;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.ag-fields .sim-field input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.ag-levers {
+  display: grid;
+  gap: 14px;
+  margin-top: 10px;
+}
+
+.ag-levers > div {
+  display: grid;
+  gap: 6px;
+}
+
+.ag-levers .ag-slider {
+  padding-left: 26px;
+}
+
+.ag-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 28px;
+  cursor: pointer;
+}
+
+.ag-check input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--coral);
+}
+
+@media (max-width: 720px) {
+  .ag-agents {
+    align-self: flex-start;
+  }
+}
+
+@media (max-width: 600px) {
+  .ag-demo,
+  .ag-case {
+    padding: 16px;
+  }
+
+  .ag-cost li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 12px;
+  }
+
+  .ag-cost .ag-bar {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ag-bar > span {
+    transition: none;
+  }
+}
+
+/* Whose services the page names. */
+.ag-platform {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin: 18px 0 20px;
+}
+
+.ag-platform-label {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.ag-platform .ag-hint {
+  margin: 0;
+}
+
+.agentic .flow-service {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  max-width: 100%;
+  color: var(--coral-text);
+  font-size: 11.5px;
+  line-height: 1.2;
+  overflow-wrap: break-word;
+}
+
+.agentic .bp-modules dt a,
+.ag-on a {
+  color: var(--coral-text);
+  text-underline-offset: 3px;
+}
+
+.agentic .ag-used {
+  margin-top: 4px;
+  font-size: 13px;
+}
+
+.ag-on {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.ag-on p {
+  margin: 0;
+}
+
+.ag-on ul {
+  margin: 6px 0;
+}
+
+.ag-legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.ag-legend::before {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  background: var(--cat);
+  content: '';
+}
+
+.ag-service-icon {
+  display: inline-grid;
+  place-items: center;
+  margin-right: 8px;
+  color: var(--cat);
+  vertical-align: -3px;
+}
+
+.ag-service-icon .kind-icon {
+  width: auto;
+  height: auto;
+  background: none;
+  color: inherit;
+}

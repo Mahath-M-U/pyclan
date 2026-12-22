@@ -36,6 +36,18 @@ export function useTheme() {
     apply(theme)
   }, [theme])
 
+  // Paper is white, so pages always print in the light colours.
+  useEffect(() => {
+    const toPaper = () => (document.documentElement.dataset.theme = 'light')
+    const toScreen = () => apply(theme)
+    window.addEventListener('beforeprint', toPaper)
+    window.addEventListener('afterprint', toScreen)
+    return () => {
+      window.removeEventListener('beforeprint', toPaper)
+      window.removeEventListener('afterprint', toScreen)
+    }
+  }, [theme])
+
   // Keep following the device setting while no explicit choice is stored.
   useEffect(() => {
     const query = window.matchMedia('(prefers-color-scheme: light)')

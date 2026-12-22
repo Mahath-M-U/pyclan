@@ -1,0 +1,1561 @@
+/*
+ * The Integration page: the moving picture of a flow, the simulator and
+ * cases around it, the ready-made routes, and the style practice. Loaded with
+ * the page; everything shared with other pages stays in App.css.
+ */
+
+/* ---------------------------------------------------------------- Flow picture */
+
+.scene {
+  container: scene / inline-size;
+  min-width: 0;
+  margin: 0;
+  padding: 14px 16px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.scene-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 12px;
+}
+
+.scene-tools {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.scene-phases {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--page);
+}
+
+.scene-phases button {
+  position: relative;
+  overflow: hidden;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--ink-soft);
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.scene-phases button:hover {
+  color: var(--ink);
+}
+
+.scene-phases button[aria-pressed='true'] {
+  background: var(--surface-hover);
+  color: var(--ink);
+}
+
+/* Fills while a phase plays; the time matches PHASE_MS in FlowScene.tsx. */
+.scene-progress {
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: var(--coral);
+  transform-origin: 0 50%;
+  animation: scene-fill calc(5200ms / var(--flow-speed)) linear both;
+}
+
+@keyframes scene-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.scene-stage {
+  --tile: 78px;
+
+  display: grid;
+  grid-template-columns: var(--tile) minmax(20px, 1fr) var(--tile) minmax(20px, 1fr) var(--tile);
+  grid-template-rows: 42px auto minmax(74px, auto);
+  align-items: center;
+  row-gap: 10px;
+  padding: 12px 10px 4px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background-color: var(--page);
+  background-image: radial-gradient(var(--line-strong) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+@container scene (min-width: 560px) {
+  .scene-stage {
+    --tile: 112px;
+
+    padding: 14px 22px 6px;
+  }
+}
+
+.scene-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  grid-row: 2;
+  gap: 6px;
+  width: 100%;
+  min-height: 92px;
+  padding: 8px 4px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease,
+    scale 120ms var(--ease-out);
+}
+
+.scene-from {
+  grid-column: 1;
+}
+
+.scene-middle {
+  grid-column: 3;
+  animation: scene-in 260ms var(--ease-out) both;
+}
+
+.scene-to {
+  grid-column: 5;
+}
+
+.scene-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--surface-hover);
+  color: var(--ink);
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.scene-middle .scene-icon {
+  background: color-mix(in srgb, var(--cat-files) 20%, transparent);
+  color: var(--cat-files);
+}
+
+.scene-to.is-down {
+  border-color: var(--coral);
+  border-style: dashed;
+  animation: scene-shake 320ms ease-out;
+}
+
+.scene-to.is-down .scene-icon {
+  background: var(--coral-wash);
+  color: var(--coral-text);
+}
+
+/* The receiver answers as work reaches it. */
+.scene:not([data-phase='down']) .scene-to::after {
+  position: absolute;
+  inset: -4px;
+  border: 2px solid var(--green);
+  border-radius: 15px;
+  content: '';
+  opacity: 0;
+  pointer-events: none;
+  animation: scene-arrive calc(2.4s / var(--flow-speed)) ease-out infinite;
+}
+
+.is-live {
+  cursor: pointer;
+}
+
+.scene-tile.is-live:hover {
+  border-color: var(--ink-soft);
+}
+
+.is-live:active,
+.scene-add:active {
+  scale: 0.96;
+}
+
+.scene-count {
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  padding: 2px 8px;
+  border-radius: var(--pill);
+  background: var(--surface);
+  box-shadow: 0 0 0 1px currentcolor;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  white-space: nowrap;
+  translate: -50% 0;
+  animation: scene-in 260ms var(--ease-out) both;
+}
+
+.scene-count.is-bad {
+  color: var(--coral-text);
+}
+
+.scene-count.is-wait {
+  color: var(--cat-functions);
+}
+
+.scene-count.is-lost {
+  position: static;
+  translate: none;
+}
+
+/* Work waiting in the middle: it fills while the target is down, and drains after. */
+.scene-pile {
+  display: flex;
+  gap: 3px;
+  height: 6px;
+}
+
+.scene-pile i {
+  width: 8px;
+  border-radius: 2px;
+  background: var(--cat-functions);
+  opacity: 0.18;
+}
+
+.scene[data-phase='down'] .scene-pile i {
+  animation: scene-pile calc(500ms / var(--flow-speed)) ease-out both;
+  animation-delay: calc(var(--at) * 700ms / var(--flow-speed));
+}
+
+.scene[data-phase='after'] .scene-pile i {
+  animation: scene-pile calc(500ms / var(--flow-speed)) ease-in reverse both;
+  animation-delay: calc((4 - var(--at)) * 600ms / var(--flow-speed));
+}
+
+@keyframes scene-pile {
+  from {
+    opacity: 0.18;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* Links. Each is its own container, so a dot can travel its full width with a transform. */
+.scene-wire {
+  position: relative;
+  container-type: inline-size;
+  grid-row: 2;
+  height: 48px;
+}
+
+.scene-wire-in {
+  grid-column: 2;
+}
+
+.scene-wire-out {
+  grid-column: 4;
+}
+
+.scene-wire-direct {
+  grid-column: 2 / 5;
+}
+
+.scene-wire::before {
+  position: absolute;
+  inset: 50% 0 auto;
+  border-top: 2px solid var(--line-strong);
+  content: '';
+  translate: 0 -50%;
+  transition: border-color 180ms ease;
+}
+
+.scene-wire.is-lost::before,
+.scene-wire.is-blocked::before {
+  border-top-color: var(--coral);
+  border-top-style: dashed;
+}
+
+.scene-dot {
+  position: absolute;
+  top: calc(50% - 5px);
+  left: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--coral);
+  box-shadow: 0 0 0 3px var(--coral-wash);
+  opacity: 0;
+  pointer-events: none;
+  animation: scene-cross calc(2.4s / var(--flow-speed)) linear infinite;
+  animation-delay: calc(var(--at) * -2.4s / var(--flow-speed));
+}
+
+.scene[data-style='cdc'] .scene-wire .scene-dot {
+  top: calc(50% - 3px);
+  width: 6px;
+  height: 6px;
+  box-shadow: none;
+}
+
+.scene[data-style='batch'] .scene-wire .scene-dot {
+  top: calc(50% - 7px);
+  width: 12px;
+  height: 14px;
+  border-radius: 3px;
+}
+
+/* An API call's answer, on its way back under the line. */
+.scene-dot.is-answer {
+  top: calc(50% + 7px);
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--green);
+  animation-direction: reverse;
+}
+
+.scene-wire.is-drain .scene-dot {
+  animation-duration: calc(1.5s / var(--flow-speed));
+  animation-delay: calc(var(--at) * -1.5s / var(--flow-speed));
+}
+
+.scene-wire.is-lost .scene-dot {
+  animation-name: scene-lost;
+}
+
+@keyframes scene-cross {
+  0% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+
+  8%,
+  92% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateX(calc(100cqw - 100%));
+  }
+}
+
+@keyframes scene-lost {
+  0% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+
+  8%,
+  70% {
+    opacity: 1;
+  }
+
+  70% {
+    transform: translateX(calc(100cqw - 160%));
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(calc(100cqw - 360%), 34px) scale(0.6);
+  }
+}
+
+@keyframes scene-arrive {
+  0%,
+  78% {
+    opacity: 0;
+  }
+
+  84% {
+    opacity: 0.7;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes scene-in {
+  from {
+    opacity: 0;
+    scale: 0.9;
+  }
+}
+
+@keyframes scene-shake {
+  25% {
+    transform: translateX(-4px);
+  }
+
+  50% {
+    transform: translateX(4px);
+  }
+
+  75% {
+    transform: translateX(-2px);
+  }
+}
+
+.scene-chip,
+.scene-dlq,
+.scene-add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 28px;
+  padding: 3px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--pill);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  transition:
+    border-color 150ms ease,
+    color 150ms ease,
+    scale 120ms var(--ease-out);
+}
+
+.scene-chip svg,
+.scene-dlq svg,
+.scene-add svg {
+  flex: none;
+}
+
+.scene-chip.is-good svg {
+  color: var(--green);
+}
+
+.scene-chip.is-weak {
+  border-style: dashed;
+}
+
+.scene-chip.is-weak svg {
+  color: var(--coral-text);
+}
+
+.scene-chip.is-live:hover,
+.scene-dlq.is-live:hover,
+.scene-add:hover {
+  border-color: var(--ink-soft);
+}
+
+.scene-net {
+  grid-column: 2 / 5;
+  grid-row: 1;
+  align-self: start;
+  justify-self: center;
+}
+
+.scene-auth,
+.scene-idem {
+  grid-row: 3;
+  align-self: start;
+  justify-self: center;
+  max-width: 100%;
+}
+
+.scene-auth {
+  grid-column: 1;
+}
+
+.scene-idem {
+  grid-column: 5;
+}
+
+/* Icons give way to the words where the tiles are narrow. */
+@container scene (max-width: 559px) {
+  .scene-auth,
+  .scene-idem {
+    padding: 3px 6px;
+    border-radius: 10px;
+    font-size: 11.5px;
+  }
+}
+
+.scene-under {
+  display: grid;
+  grid-column: 2 / 5;
+  grid-row: 3;
+  align-self: start;
+  justify-items: center;
+  gap: 6px;
+}
+
+.scene-add {
+  border-color: var(--coral);
+  border-style: dashed;
+  color: var(--coral-text);
+  cursor: pointer;
+}
+
+.scene-dlq {
+  color: var(--cat-functions);
+  animation: scene-in 260ms var(--ease-out) both;
+}
+
+/* Now and then a bad message leaves the queue for the dead letters. */
+.scene-drop {
+  position: relative;
+  width: 2px;
+  height: 26px;
+  margin-top: -10px;
+  background: var(--line-strong);
+}
+
+.scene-drop .scene-dot {
+  top: 0;
+  left: -3px;
+  width: 8px;
+  height: 8px;
+  background: var(--cat-functions);
+  box-shadow: none;
+  animation: scene-drop calc(4.8s / var(--flow-speed)) ease-in infinite;
+}
+
+@keyframes scene-drop {
+  0%,
+  60% {
+    opacity: 0;
+    transform: none;
+  }
+
+  68% {
+    opacity: 1;
+  }
+
+  92% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+
+.scene.is-paused .scene-stage *,
+.scene.is-paused .scene-stage ::after,
+.scene.is-paused .scene-progress {
+  animation-play-state: paused;
+}
+
+/* Room for the longest caption, so the page below stays put between phases. */
+.scene-note {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-height: 5.6em;
+  margin-top: 12px;
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+
+@container scene (min-width: 560px) {
+  .scene-note {
+    min-height: 4.65em;
+  }
+}
+
+.scene-note-text {
+  animation: card-in 280ms var(--ease-out) both;
+}
+
+.scene-hint {
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+/* ---------------------------------------------------------------- Simulator and cases */
+
+.flow-lab {
+  display: grid;
+  gap: 16px;
+}
+
+.flow-lab > * {
+  min-width: 0;
+}
+
+/* On phones the picture comes first in the simulator, and the brief first in a case. */
+.sap-sim-controls.flow-lab-form {
+  order: 1;
+  align-content: start;
+}
+
+.sap-sim-controls.flow-lab-form ~ .flow-lab-review {
+  order: 2;
+}
+
+@media (min-width: 1024px) {
+  .flow-lab {
+    grid-template-columns: minmax(300px, 360px) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    align-items: start;
+  }
+
+  .flow-lab > .flow-lab-form {
+    grid-row: 1 / 3;
+    grid-column: 1;
+    order: 0;
+  }
+
+  .flow-lab > .flow-lab-scene,
+  .flow-lab > .flow-lab-review {
+    grid-column: 2;
+    order: 0;
+  }
+}
+
+.flow-form {
+  display: grid;
+  gap: 14px;
+}
+
+.flow-form .sim-field {
+  display: grid;
+  gap: 4px;
+}
+
+.gcp-ch-brief .flow-form {
+  margin: 16px 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.flow-form-title,
+.flow-fixed p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.flow-fixed ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.flow-fixed li {
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--pill);
+  background: var(--page);
+  font-size: 12.5px;
+}
+
+.int-route {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+.int-route-field {
+  position: relative;
+  display: grid;
+  grid-column: 1;
+  grid-template-columns: 38px auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+
+.int-route-label {
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.int-route-field select {
+  width: 100%;
+  height: 40px;
+  padding: 0 34px 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background-color: var(--page);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  text-overflow: ellipsis;
+}
+
+.int-route-swap {
+  grid-row: 1 / 3;
+  grid-column: 2;
+  transition: rotate 260ms var(--ease-out), background-color 150ms ease;
+  rotate: 90deg;
+}
+
+.int-route-swap:active {
+  rotate: 270deg;
+}
+
+.seg.seg-styles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.seg-styles label {
+  gap: 7px;
+  min-height: 38px;
+}
+
+.switches {
+  display: grid;
+}
+
+.switch-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+}
+
+.switch-row:last-child {
+  border-bottom: 0;
+}
+
+.switch-label,
+.switch-hint {
+  display: block;
+}
+
+.switch-label {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.switch-hint {
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.switch-row.is-idle .switch-label {
+  color: var(--ink-soft);
+}
+
+.switch-row input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.switch-track {
+  position: relative;
+  width: 38px;
+  height: 22px;
+  border-radius: var(--pill);
+  background: var(--line-strong);
+  transition: background-color 180ms ease;
+}
+
+.switch-track::after {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 30%);
+  content: '';
+  transition: translate 200ms var(--ease-out), width 120ms ease;
+}
+
+.switch-row:active .switch-track::after {
+  width: 19px;
+}
+
+.switch-row input:checked + .switch-track {
+  background: var(--coral);
+}
+
+.switch-row input:checked + .switch-track::after {
+  translate: 16px 0;
+}
+
+.switch-row:active input:checked + .switch-track::after {
+  translate: 13px 0;
+}
+
+.switch-row:has(input:focus-visible) {
+  outline: 2px solid var(--coral);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.predict {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.predict-q {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+
+.predict-q[role='status'] {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+}
+
+.predict-q svg {
+  margin-top: 2px;
+}
+
+.predict-q.is-right svg {
+  color: var(--green);
+}
+
+.predict-q.is-wrong svg {
+  color: var(--coral-text);
+}
+
+.predict-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.flow-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin: 0 0 12px;
+}
+
+.flow-facts > div {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.flow-facts dt {
+  color: var(--ink-soft);
+  font-size: 12.5px;
+}
+
+.flow-facts dd {
+  margin: 4px 0 0;
+  font-size: 14.5px;
+  font-weight: 500;
+  line-height: 1.35;
+  animation: flow-bump 420ms var(--ease-out);
+}
+
+.flow-facts .is-good dd {
+  color: var(--green);
+}
+
+.flow-facts .is-warn dd {
+  color: var(--cat-functions);
+}
+
+.flow-facts .is-bad dd {
+  color: var(--coral-text);
+}
+
+@keyframes flow-bump {
+  from {
+    opacity: 0.2;
+    transform: translateY(5px);
+  }
+}
+
+.flow-review.sim-results {
+  margin-top: 0;
+}
+
+.flow-review-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.flow-review-head h4 {
+  margin: 0;
+}
+
+.flow-score {
+  padding: 2px 10px;
+  border-radius: var(--pill);
+  background: var(--coral-wash);
+  color: var(--coral-text);
+  font-size: 12.5px;
+  font-weight: 600;
+  animation: scene-in 260ms var(--ease-out);
+}
+
+.flow-score.is-clear {
+  background: color-mix(in srgb, var(--green) 16%, transparent);
+  color: var(--green);
+}
+
+.flow-change {
+  min-height: 1.5em;
+  margin: 6px 0 12px;
+  color: var(--ink-soft);
+  font-size: 13.5px;
+}
+
+.flow-change-text {
+  display: block;
+  animation: card-in 280ms var(--ease-out) both;
+}
+
+.flow-change .is-good {
+  color: var(--green);
+}
+
+.flow-change .is-bad {
+  color: var(--coral-text);
+}
+
+.flow-fix {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  margin-top: 8px;
+  padding: 3px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--pill);
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  transition: border-color 150ms ease, scale 120ms var(--ease-out);
+}
+
+.flow-fix:hover {
+  border-color: var(--ink);
+}
+
+.flow-fix:active {
+  scale: 0.97;
+}
+
+/* ---------------------------------------------------------------- Stories and fixes */
+
+.case-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-bottom: 16px;
+}
+
+.case-head .gcp-tabs {
+  flex: 1 1 260px;
+  margin: 0;
+}
+
+.case-progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--ink-soft);
+  font-size: 13.5px;
+}
+
+.case-progress progress,
+.quiz progress {
+  width: 160px;
+  height: 6px;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--pill);
+  background: var(--line-strong);
+  appearance: none;
+}
+
+.case-progress progress::-webkit-progress-bar,
+.quiz progress::-webkit-progress-bar {
+  background: var(--line-strong);
+}
+
+.case-progress progress::-webkit-progress-value,
+.quiz progress::-webkit-progress-value {
+  border-radius: var(--pill);
+  background: var(--green);
+  transition: inline-size 300ms var(--ease-out);
+}
+
+.case-progress progress::-moz-progress-bar,
+.quiz progress::-moz-progress-bar {
+  border-radius: var(--pill);
+  background: var(--green);
+}
+
+.case-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+}
+
+.case-level {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.case-level-dots {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.case-level-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--line-strong);
+}
+
+.case-level-dots .is-on {
+  background: var(--ink-soft);
+}
+
+.case-done {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--green);
+}
+
+.case-list .is-solved {
+  border-color: color-mix(in srgb, var(--green) 45%, var(--line));
+}
+
+.case-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  margin-bottom: 10px;
+  color: var(--coral-text);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.case-back svg {
+  transition: translate 180ms var(--ease-out);
+}
+
+.case-back:hover svg {
+  translate: -3px 0;
+}
+
+.flow-lab .gcp-ch-brief .gcp-ch-checks {
+  margin-top: 14px;
+}
+
+.gcp-ch-brief h2:focus {
+  outline: none;
+}
+
+.case-mark {
+  animation: scene-in 260ms var(--ease-out);
+}
+
+.case-hint {
+  display: block;
+  padding: 2px 0;
+  font-size: 13px;
+}
+
+.case-solved {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--green) 45%, var(--line));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--green) 7%, transparent);
+}
+
+.case-solved p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+
+.case-solved .case-solved-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--green);
+  font-weight: 600;
+}
+
+.case-solved table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.case-solved th,
+.case-solved td {
+  padding: 6px 8px 6px 0;
+  border-top: 1px solid var(--line);
+  font-weight: 400;
+  text-align: left;
+  vertical-align: top;
+}
+
+.case-solved thead th {
+  border-top: 0;
+  color: var(--ink-soft);
+}
+
+.case-solved td:last-child {
+  font-weight: 600;
+}
+
+.case-solved .button {
+  height: auto;
+  min-height: 40px;
+  padding: 8px 18px;
+  text-align: left;
+  white-space: normal;
+}
+
+.case-solved a:not(.button),
+.quiz li a {
+  color: var(--coral-text);
+}
+
+/* ---------------------------------------------------------------- Ready-made routes */
+
+.pair-list {
+  display: grid;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.pair-card .gcp-pattern-tag a {
+  color: inherit;
+  text-decoration-color: color-mix(in srgb, currentcolor 40%, transparent);
+  text-underline-offset: 3px;
+}
+
+.pair-card .pair-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pair-facts li {
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--pill);
+  background: var(--page);
+  font-size: 12.5px;
+}
+
+.pair-card summary {
+  min-height: 28px;
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.pair-card details .gcp-bp {
+  margin: 8px 0;
+}
+
+.pair-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+
+.pair-card-foot .button {
+  margin: 0;
+}
+
+/* ---------------------------------------------------------------- Styles and practice */
+
+.style-picture {
+  margin: 16px 0;
+}
+
+.style-picture .scene {
+  padding: 0;
+  border: 0;
+}
+
+.style-picture .scene-stage {
+  grid-template-rows: 12px auto minmax(56px, auto);
+}
+
+.style-picture > .button {
+  margin-top: 4px;
+}
+
+.style-down {
+  height: 36px;
+  padding: 0 16px;
+  font-size: 14px;
+}
+
+.quiz progress {
+  width: 100%;
+  margin: 8px 0 16px;
+}
+
+.quiz-situation {
+  margin: 12px 0 16px;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: var(--page);
+  font-size: 17px;
+  line-height: 1.5;
+  animation: card-in 280ms var(--ease-out) both;
+}
+
+.quiz-options {
+  display: grid;
+  gap: 8px;
+}
+
+@media (min-width: 1200px) {
+  .quiz-options {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.quiz-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 48px;
+  padding: 10px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 15px;
+  text-align: left;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    opacity 150ms ease,
+    scale 120ms var(--ease-out);
+}
+
+.quiz-option:hover {
+  border-color: var(--ink-soft);
+}
+
+.quiz-option:active {
+  scale: 0.98;
+}
+
+.quiz-option[aria-disabled='true'] {
+  cursor: default;
+  scale: none;
+}
+
+.quiz-option.is-right {
+  border-color: var(--green);
+  background: color-mix(in srgb, var(--green) 12%, transparent);
+}
+
+.quiz-option.is-right svg {
+  color: var(--green);
+}
+
+.quiz-option.is-wrong {
+  border-color: var(--coral);
+  background: var(--coral-wash);
+}
+
+.quiz-option.is-wrong svg {
+  color: var(--coral-text);
+}
+
+.quiz-option.is-off {
+  opacity: 0.55;
+}
+
+.quiz-why {
+  margin-top: 16px;
+}
+
+.quiz-why p {
+  margin: 0 0 10px;
+  line-height: 1.55;
+}
+
+.quiz .gcp-ch-actions {
+  margin-top: 16px;
+}
+
+/* ---------------------------------------------------------------- Input and motion preferences */
+
+@media (pointer: coarse) {
+  .scene-phases button,
+  .scene-chip.is-live,
+  .scene-dlq.is-live,
+  .scene-add,
+  .flow-fix {
+    min-height: 40px;
+  }
+}
+
+/* Without motion the phases are chosen by hand; colours, counts and captions still tell the story. */
+@media (prefers-reduced-motion: reduce) {
+  .scene *,
+  .scene ::after,
+  .flow-facts dd,
+  .flow-score,
+  .flow-change-text,
+  .case-mark,
+  .quiz-situation {
+    animation: none !important;
+  }
+
+  .scene .scene-dot {
+    display: none;
+  }
+
+  .scene[data-phase='down'] .scene-pile i {
+    opacity: 1;
+  }
+
+  .int-route-swap,
+  .int-route-swap:active {
+    transition: none;
+    rotate: 90deg;
+  }
+}
+
+/* ---------------------------------------------------------------- Style guides */
+
+.style-part {
+  min-width: 0;
+  margin-top: 16px;
+}
+
+.style-run-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.style-table th[scope='row'] {
+  min-width: 130px;
+}
+
+.style-table td {
+  min-width: 120px;
+}
+
+.style-table a {
+  color: var(--coral-text);
+}
+
+@media (max-width: 640px) {
+  .style-table th[scope='row'],
+  .style-table td {
+    min-width: 84px;
+  }
+
+  .style-table:not(.is-pinned) :is(th, td) {
+    padding-inline: 6px;
+  }
+}
+
+.style-table.is-pinned th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--surface);
+  box-shadow: inset 0 -1px var(--line);
+}
+
+.style-table th[scope='row'] code {
+  font-size: 12.5px;
+  white-space: normal;
+}
+
+.style-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+
+.style-links .sim-doc {
+  margin: 0;
+}
+
+.style-decide {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+.style-decide > div {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--page);
+}
+
+.style-decide dt {
+  font-weight: 600;
+}
+
+.style-decide dd {
+  margin: 4px 0 0;
+  font-size: 14.5px;
+}
+
+.gcp-detail .style-mistakes,
+.gcp-detail .style-checks,
+.gcp-detail .style-layers {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gcp-detail .style-mistakes li,
+.gcp-detail .style-checks li,
+.gcp-detail .style-layers li {
+  margin: 0;
+}
+
+.style-mistakes li {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.style-mistakes p {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+}
+
+.style-mistakes p + p {
+  margin-top: 6px;
+}
+
+.style-mistakes svg {
+  flex: none;
+  margin-top: 4px;
+  color: var(--coral-text);
+}
+
+.style-mistakes p + p svg {
+  color: var(--green);
+}
+
+.style-layers {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+  counter-reset: layer;
+}
+
+.style-layers li {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--coral);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  counter-increment: layer;
+}
+
+.style-layers strong::before {
+  content: counter(layer) '. ';
+}
+
+.style-layers span {
+  color: var(--ink-soft);
+}
+
+.style-checks label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 28px;
+  cursor: pointer;
+}
+
+.style-checks input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 3px 0 0;
+  accent-color: var(--coral);
+}
+
+.style-progress {
+  width: 100%;
+  margin-bottom: 12px;
+}
+
+.style-next {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}

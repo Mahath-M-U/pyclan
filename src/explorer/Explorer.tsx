@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react'
 import { clearPattern, peekPattern } from '../lib/handoff'
 import { PageMeta } from '../components/PageMeta'
 import { Challenges } from './Challenges'
-import { Learn, Reference } from './Learn'
+import { Learn } from './Learn'
+import { Reference } from './Reference'
 import { PlatformContext } from './platform'
 import type { Platform, Scenario } from './platform'
 import { Simulator } from './Simulator'
@@ -121,7 +122,7 @@ export function Explorer({ platform }: { platform: Platform }) {
               </p>
             </div>
             <ScenarioPicker open={picking} onClose={() => setPicking(false)} onPick={openScenario} />
-            <Simulator graph={graph} onChange={setGraph} title="Simulator" />
+            <Simulator graph={graph} onChange={setGraph} title="Simulator" canFix />
             <p className="gcp-wide-note">The simulator works best on a wide screen. On a phone, scroll the canvas sideways.</p>
           </div>
         )}

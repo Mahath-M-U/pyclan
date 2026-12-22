@@ -48,10 +48,11 @@ export function pathParts(): string[] {
 }
 
 /** Opens a page of the site, such as "/gcp/simulator", without reloading. */
-export function navigate(to: string) {
+export function navigate(to: string, { replace = false } = {}) {
   const url = new URL(to, window.location.origin)
   if (url.href === window.location.href) return
-  window.history.pushState(null, '', url)
+  if (replace) window.history.replaceState(null, '', url)
+  else window.history.pushState(null, '', url)
   window.dispatchEvent(new Event(NAVIGATE))
 }
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
-import { COST_NOTES, GUIDE, JOB, JOB_KINDS, NOT_YET, isJob } from '../compare/guide'
+import { ALSO, COST_NOTES, GUIDE, JOB, JOB_KINDS, NOT_YET, inBrief, isJob } from '../compare/guide'
 import type { JobKind } from '../compare/guide'
 import { USER_REPORTS } from '../data/userReports'
 import { KindIcon } from '../explorer/KindIcon'
@@ -9,18 +9,19 @@ import { ASSUMPTIONS, CALCULATORS, TRAFFIC_LEVELS, formatUsd, monthlyCost } from
 import type { MonthlyCost, PlatformKey, Traffic } from '../explorer/pricing'
 import type { Kind } from '../explorer/types'
 import { ItemLayout } from '../layout/ItemLayout'
+import { ToggleGroup } from './ToggleGroup'
 import { TabIcon } from '../layout/TabIcon'
 import { navigate, onNavigate, pathParts } from '../lib/router'
-import { ActiveMark, StaggerItem, TabPanel } from '../motion/Motion'
+import { ActiveMark, TabPanel } from '../motion/Motion'
 import { CATALOG as AWS } from '../platforms/aws/catalog'
 import { CATALOG as AZURE } from '../platforms/azure/catalog'
 import { CATALOG as GCP, CATEGORY_ORDER } from '../platforms/gcp/catalog'
-import { Choice } from './Choice'
 import { PageMeta } from './PageMeta'
+import { StopSlider } from './StopSlider'
 
 /**
  * Compare cloud services: the same job across Google Cloud, AWS and Azure,
- * or several services of one platform side by side. Facts come from the
+ * or several services of one cloud side by side. Facts come from the
  * explorers' catalogues, which link to each provider's documents, and the
  * advice on choosing restates them. What users report is kept in its own
  * section, each with a source and date. The address holds what is open, so
@@ -43,10 +44,10 @@ const byCategory = CATEGORY_ORDER.map((cat) => ({ cat, kinds: JOB_KINDS.filter((
 
 type Tab = 'jobs' | 'cost' | 'within' | 'all'
 const TABS: { id: Tab; label: string }[] = [
-  { id: 'jobs', label: 'By job' },
-  { id: 'cost', label: 'Cost' },
-  { id: 'within', label: 'Within one platform' },
-  { id: 'all', label: 'All services' },
+  { id: 'all', label: 'Find a service' },
+  { id: 'jobs', label: 'Side by side' },
+  { id: 'cost', label: 'Monthly cost' },
+  { id: 'within', label: 'Within one cloud' },
 ]
 
 const MAX_PICKS = 3
@@ -58,7 +59,7 @@ interface View {
   picked: JobKind[]
 }
 
-const START: View = { tab: 'jobs', kind: 'run', platform: 'gcp', picked: ['run', 'functions', 'gke'] }
+const START: View = { tab: 'all', kind: 'run', platform: 'gcp', picked: ['run', 'functions', 'gke'] }
 
 /** What the address asks for. Parts it leaves out keep their last value, so moving between tabs keeps the job. */
 function readPath(last: View): View {
@@ -106,16 +107,29 @@ function List({ items }: { items: ReactNode[] }) {
 /** Which clouds to show. The last one left stays on. */
 function PlatformToggles({ shown, onToggle }: { shown: PlatformKey[]; onToggle: (p: PlatformKey) => void }) {
   return (
-    <div className="cmp-toggles" role="group" aria-label="Clouds to show">
-      {PLATFORMS.map((p) => {
-        const on = shown.includes(p.id)
-        const last = on && shown.length === 1
-        return (
-          <button key={p.id} type="button" className="chip" aria-pressed={on} disabled={last} title={last ? 'At least one cloud stays on' : undefined} onClick={() => onToggle(p.id)}>
-            {p.name}
-          </button>
-        )
-      })}
+    <ToggleGroup
+      label="Clouds to show"
+      options={PLATFORMS.map((p) => ({ id: p.id, label: p.name }))}
+      on={shown}
+      onToggle={onToggle}
+      locked={(id) => (shown.length === 1 && shown[0] === id ? 'At least one cloud stays on' : undefined)}
+    />
+  )
+}
+
+/** The top of a service's card: its icon, its cloud and its name. */
+function CardHead({ p, kind }: { p: PlatformInfo; kind: JobKind }) {
+  return (
+    <div className="cmp-card-head">
+      <span className="lib-tile-icon" aria-hidden="true">
+        <KindIcon kind={kind} size={20} />
+      </span>
+      <div>
+        <p className="cmp-eyebrow">{p.name}</p>
+        <h3>
+          <a href={explorerPath(p.id, kind)}>{p.catalog[kind].name}</a>
+        </h3>
+      </div>
     </div>
   )
 }
@@ -131,11 +145,8 @@ function Guidance({ kind, platforms }: { kind: JobKind; platforms: PlatformInfo[
       </p>
       <ul className="cmp-cards">
         {platforms.map((p) => (
-          <li key={p.id} className="cmp-card">
-            <p className="cmp-eyebrow">{p.name}</p>
-            <h3>
-              <a href={explorerPath(p.id, kind)}>{p.catalog[kind].name}</a>
-            </h3>
+          <li key={p.id} className="cmp-card" data-cat={p.catalog[kind].category}>
+            <CardHead p={p} kind={kind} />
             <p>
               <span className="cmp-when">Choose this when</span>
               {g.choose[p.id]}
@@ -193,7 +204,10 @@ function AspectTable({ caption, columns }: { caption: string; columns: { key: st
           {columns.map((c) => (
             <th key={c.key} scope="col">
               {c.sub && <span className="cmp-eyebrow">{c.sub}</span>}
-              <a href={c.href}>{c.heading}</a>
+              <span className="cmp-col-name" data-cat={c.info.category}>
+                <KindIcon kind={c.info.kind} size={18} />
+                <a href={c.href}>{c.heading}</a>
+              </span>
             </th>
           ))}
         </tr>
@@ -264,11 +278,8 @@ function CostView({ kind, platforms, traffic }: { kind: JobKind; platforms: Plat
 
       <ul className="cmp-cards cmp-cost-cards">
         {costs.map(({ p, cost }) => (
-          <li key={p.id} className="cmp-card">
-            <p className="cmp-eyebrow">{p.name}</p>
-            <h3>
-              <a href={explorerPath(p.id, kind)}>{p.catalog[kind].name}</a>
-            </h3>
+          <li key={p.id} className="cmp-card" data-cat={p.catalog[kind].category}>
+            <CardHead p={p} kind={kind} />
             <p>
               <span className="cmp-when">How it is billed</span>
               {p.catalog[kind].pricingModel}
@@ -316,7 +327,7 @@ function CostView({ kind, platforms, traffic }: { kind: JobKind; platforms: Plat
   )
 }
 
-/** What users report, after the documented facts and folded away until someone wants it. */
+/** What users report, at the top of a comparison and folded away until someone wants it. */
 function Reports({ keys }: { keys: string[] }) {
   const reports = USER_REPORTS.filter((r) => r.about.some((a) => keys.includes(a)))
   if (reports.length === 0) return null
@@ -369,7 +380,7 @@ function Reports({ keys }: { keys: string[] }) {
   )
 }
 
-/** Several services of one platform side by side. */
+/** Several services of one cloud side by side. */
 function Within({ view, go }: { view: View; go: (v: Partial<View>) => void }) {
   const { platform, picked } = view
   const current = PLATFORMS.find((p) => p.id === platform)!
@@ -377,30 +388,33 @@ function Within({ view, go }: { view: View; go: (v: Partial<View>) => void }) {
   const toggle = (k: JobKind) => go({ picked: picked.includes(k) ? picked.filter((x) => x !== k) : [...picked, k] })
   return (
     <>
+      <h2 className="gcp-h2">Compare services within one cloud</h2>
+      <p className="gcp-section-lede">Choose a cloud, then up to three of its services to see side by side.</p>
+      <Reports keys={[platform, ...picked.map((k) => `${platform}:${k}`)]} />
       <div className="cmp-within">
-        <Choice<PlatformKey> label="Platform" value={platform} options={PLATFORMS.map((p) => [p.id, p.name])} onChange={(v) => go({ platform: v })} />
-        <fieldset className="cmp-picks">
-          <legend>Pick up to three services</legend>
-          <p className="sim-note" role="status">
-            {full ? 'Three picked. Remove one to choose another.' : `${picked.length} of ${MAX_PICKS} picked.`}
-          </p>
+        <ToggleGroup label="Cloud" options={PLATFORMS.map((p) => ({ id: p.id, label: p.name }))} on={[platform]} onToggle={(v) => go({ platform: v })} />
+        <p className="cmp-picked">
+          <span role="status">{full ? 'Three services picked. Remove one to choose another.' : `${picked.length} of ${MAX_PICKS} services picked.`}</span>
+          {picked.length > 0 && (
+            <button type="button" className="text-button" onClick={() => go({ picked: [] })}>
+              Clear
+            </button>
+          )}
+        </p>
+        <div className="cmp-picks">
           {byCategory.map((g) => (
             <div key={g.cat} className="cmp-pick-group">
-              <p className="cmp-eyebrow">{g.cat}</p>
-              <div className="cmp-pick-options">
-                {g.kinds.map((k) => {
-                  const on = picked.includes(k)
-                  return (
-                    <label key={k} className="cmp-pick">
-                      <input type="checkbox" checked={on} disabled={full && !on} onChange={() => toggle(k)} />
-                      {current.catalog[k].name}
-                    </label>
-                  )
-                })}
-              </div>
+              <p className="cmp-pick-cat">{g.cat}</p>
+              <ToggleGroup
+                label={g.cat}
+                options={g.kinds.map((k) => ({ id: k, label: current.catalog[k].name, icon: <KindIcon kind={k} size={16} /> }))}
+                on={picked}
+                onToggle={toggle}
+                locked={(k) => (full && !picked.includes(k) ? 'Three services picked. Remove one first.' : undefined)}
+              />
             </div>
           ))}
-        </fieldset>
+        </div>
       </div>
       {picked.length === 0 ? (
         <p className="cmp-empty">Pick at least one service to see it here.</p>
@@ -410,96 +424,154 @@ function Within({ view, go }: { view: View; go: (v: Partial<View>) => void }) {
           columns={picked.map((k) => ({ key: k, heading: current.catalog[k].name, sub: JOB[k], href: explorerPath(platform, k), info: current.catalog[k] }))}
         />
       )}
-      <Reports keys={[platform, ...picked.map((k) => `${platform}:${k}`)]} />
     </>
   )
 }
 
-/** Every job as a tile, found by its name or by any provider's name for it. */
-function AllServices({ onOpen }: { onOpen: (k: JobKind) => void }) {
+interface ServiceRow {
+  id: string
+  /** Set when the job can be compared; the rest have a short description only. */
+  kind?: JobKind
+  icon: ReactNode
+  job: string
+  cat: string
+  also: string
+  names: Record<PlatformKey, string>
+  /** One sentence on each cloud’s service. */
+  about: Record<PlatformKey, string>
+}
+
+const ROWS: ServiceRow[] = [
+  ...JOB_KINDS.map((k) => ({
+    id: k,
+    kind: k,
+    icon: <KindIcon kind={k} size={20} />,
+    job: JOB[k],
+    cat: GCP[k].category as string,
+    also: ALSO[k] ?? '',
+    names: { gcp: GCP[k].name, aws: AWS[k].name, azure: AZURE[k].name },
+    about: { gcp: inBrief('gcp', k, GCP[k].summary), aws: inBrief('aws', k, AWS[k].summary), azure: inBrief('azure', k, AZURE[k].summary) },
+  })),
+  ...NOT_YET.map(({ job, cat, also, icon: Icon, names, about }) => ({ id: job, icon: <Icon size={20} strokeWidth={1.8} />, job, cat, also: also ?? '', names, about })),
+]
+const ROW_CATS: string[] = [...CATEGORY_ORDER, 'Monitoring'].filter((c) => ROWS.some((r) => r.cat === c))
+
+/** The words that were searched for, marked where they appear. */
+function Marked({ text, words }: { text: string; words: string[] }) {
+  if (words.length === 0) return text
+  const parts = text.split(new RegExp(`(${words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'gi'))
+  // Splitting on a group leaves the matches at the odd places.
+  return parts.map((part, i) => (i % 2 ? <mark key={i}>{part}</mark> : part))
+}
+
+/** Every job as a row of cards: each cloud’s service for it, with a sentence on what it does. */
+function AllServices() {
   const [query, setQuery] = useState('')
+  const [cat, setCat] = useState<string | null>(null)
   const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean)
-  const matches = (text: string) => words.every((w) => text.toLowerCase().includes(w))
-  const groups = byCategory
-    .map((g) => ({ ...g, kinds: g.kinds.filter((k) => matches([JOB[k], g.cat, ...PLATFORMS.map((p) => p.catalog[k].name)].join(' '))) }))
-    .filter((g) => g.kinds.length)
-  const notYet = NOT_YET.filter((r) => matches(Object.values(r).join(' ')))
-  const count = groups.reduce((n, g) => n + g.kinds.length, 0) + notYet.length
+  const found = ROWS.filter((r) => {
+    const text = [r.job, r.cat, r.also, ...Object.values(r.names)].join(' ').toLowerCase()
+    return words.every((w) => text.includes(w))
+  })
+  const shown = cat ? found.filter((r) => r.cat === cat) : found
+  const reset = () => {
+    setQuery('')
+    setCat(null)
+  }
   return (
-    <div className="lib-grid-wrap">
-      <label className="sim-field cmp-search">
-        <span>Search services</span>
-        <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Lambda, queue, Cosmos DB, DNS…" />
-      </label>
+    <section aria-labelledby="cmp-all-title">
+      <h2 id="cmp-all-title" className="gcp-h2">
+        Find the same service on another cloud
+      </h2>
+      <div className="cmp-find">
+        <label className="sim-field">
+          <span>Search by service or job</span>
+          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Lambda, S3, queue, Redis…" />
+        </label>
+        <div className="cmp-toggles" role="group" aria-label="Kind of service">
+          <button type="button" className="chip" aria-pressed={!cat} onClick={() => setCat(null)}>
+            All <span className="chip-count">{found.length}</span>
+          </button>
+          {ROW_CATS.map((c) => {
+            const n = found.filter((r) => r.cat === c).length
+            return (
+              <button key={c} type="button" className="chip" aria-pressed={cat === c} disabled={n === 0 && cat !== c} onClick={() => setCat(cat === c ? null : c)}>
+                {c} <span className="chip-count">{n}</span>
+              </button>
+            )
+          })}
+        </div>
+      </div>
       <p className="visually-hidden" role="status">
-        {count} jobs shown
+        {shown.length === 1 ? '1 job shown' : `${shown.length} jobs shown`}
       </p>
-      {count === 0 && (
-        <p className="sim-note">
-          No services match.{' '}
-          <button type="button" className="text-button" onClick={() => setQuery('')}>
+      {shown.length === 0 ? (
+        <p className="cmp-empty">
+          No service matches{query.trim() && ` “${query.trim()}”`}
+          {cat && ` in ${cat}`}.{' '}
+          <button type="button" className="text-button" onClick={reset}>
             Show all services
           </button>
         </p>
-      )}
-      {groups.map((g) => (
-        <section key={g.cat} className="lib-group" aria-label={g.cat}>
-          <h2 className="lib-group-title">
-            {g.cat} <span className="sim-count">{g.kinds.length}</span>
-          </h2>
-          <ul className="lib-grid">
-            {g.kinds.map((k, i) => (
-              <StaggerItem key={k} index={i}>
-                <button type="button" className="lib-tile" data-cat={g.cat} onClick={() => onOpen(k)}>
-                  <span className="lib-tile-icon" aria-hidden="true">
-                    <KindIcon kind={k} size={20} />
-                  </span>
-                  <span className="lib-tile-text">
-                    <span className="lib-tile-name">{JOB[k]}</span>
-                    <span className="lib-tile-sum">{PLATFORMS.map((p) => p.catalog[k].name).join(' · ')}</span>
-                  </span>
-                </button>
-              </StaggerItem>
-            ))}
-          </ul>
-        </section>
-      ))}
-      {notYet.length > 0 && (
-        <section className="lib-group" aria-labelledby="cmp-notyet-title">
-          <h2 id="cmp-notyet-title" className="lib-group-title">
-            Not in the explorers yet <span className="sim-count">{notYet.length}</span>
-          </h2>
-          <p className="gcp-section-lede">The same jobs on each platform, by name only.</p>
-          <table className="cmp-table cmp-names" style={{ '--cmp-cols': PLATFORMS.length } as CSSProperties}>
-            <thead>
-              <tr>
-                <th scope="col">Job</th>
-                {PLATFORMS.map((p) => (
-                  <th key={p.id} scope="col">
-                    {p.name}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {notYet.map((r) => (
-                <tr key={r.job}>
-                  <th scope="row">{r.job}</th>
-                  {PLATFORMS.map((p) => (
-                    <td key={p.id}>
-                      <span className="cmp-cell-label" aria-hidden="true">
-                        {p.name}
-                      </span>
-                      {r[p.id]}
-                    </td>
-                  ))}
-                </tr>
+      ) : (
+        ROW_CATS.map((c) => {
+          const rows = shown.filter((r) => r.cat === c)
+          if (rows.length === 0) return null
+          return (
+            <section key={c} className="svc-cat" data-cat={c} aria-label={c}>
+              <h3 className="svc-cat-title">
+                {c} <span className="sim-count">{rows.length}</span>
+              </h3>
+              {rows.map((r) => (
+                <div key={r.id} className="svc-job">
+                  <div className="svc-job-head">
+                    <h4>
+                      <Marked text={r.job} words={words} />
+                    </h4>
+                    {r.kind ? (
+                      <a href={`/compare/jobs/${r.kind}`}>
+                        Compare side by side<span className="visually-hidden">: {r.job}</span>
+                      </a>
+                    ) : (
+                      <span>No full comparison yet</span>
+                    )}
+                  </div>
+                  <ul className="svc-cards">
+                    {PLATFORMS.map((p) => {
+                      const inside = (
+                        <>
+                          <span className="lib-tile-icon" aria-hidden="true">
+                            {r.icon}
+                          </span>
+                          <span className="lib-tile-text">
+                            <span className="sd-tag">{p.name}</span>
+                            <span className="lib-tile-name">
+                              <Marked text={r.names[p.id]} words={words} />
+                            </span>
+                            <span className="lib-tile-sum">{r.about[p.id]}</span>
+                          </span>
+                        </>
+                      )
+                      return (
+                        <li key={p.id}>
+                          {r.kind ? (
+                            <a className="lib-tile" href={explorerPath(p.id, r.kind)}>
+                              {inside}
+                            </a>
+                          ) : (
+                            <div className="lib-tile">{inside}</div>
+                          )}
+                        </li>
+                      )
+                    })}
+                  </ul>
+                </div>
               ))}
-            </tbody>
-          </table>
-        </section>
+            </section>
+          )
+        })
       )}
-    </div>
+    </section>
   )
 }
 
@@ -522,7 +594,7 @@ export function ComparePage() {
           <h1 id="compare-title">Compare cloud services</h1>
         </div>
         <PageMeta topic="This comparison">
-          Facts come from the cloud explorers, which follow each provider’s documentation and link to it. Prices change and depend on region and usage. The Cost tab shows only prices read from each provider’s own pages and price lists, with the date they were read; check the provider’s pricing page before deciding. Google Cloud, AWS and Azure are trademarks of their owners; pyclan is not affiliated with them.
+          Facts come from the cloud explorers, which follow each provider’s documentation and link to it. Prices change and depend on region and usage. The Monthly cost tab shows only prices read from each provider’s own pages and price lists, with the date they were read; check the provider’s pricing page before deciding. Google Cloud, AWS and Azure are trademarks of their owners; pyclan is not affiliated with them.
         </PageMeta>
       </header>
 
@@ -552,6 +624,7 @@ export function ComparePage() {
               <h2 className="gcp-h2">{JOB[kind]}</h2>
               <PlatformToggles shown={shown} onToggle={toggle} />
             </div>
+            <Reports key={kind} keys={[...shown, ...shown.map((p) => `${p}:${kind}`)]} />
             {tab === 'jobs' ? (
               <>
                 <Guidance kind={kind} platforms={platforms} />
@@ -563,22 +636,21 @@ export function ComparePage() {
             ) : (
               <>
                 {hasPrice(kind) && (
-                  <Choice
+                  <StopSlider
                     label="Requests to your system"
-                    className="sim-field cmp-traffic"
-                    value={String(requests)}
-                    options={TRAFFIC_LEVELS.map((l) => [String(l.requests), l.label] as [string, string])}
-                    onChange={(v) => setRequests(Number(v))}
+                    className="cmp-traffic"
+                    value={requests}
+                    stops={TRAFFIC_LEVELS.map((l) => ({ value: l.requests, short: l.short, label: l.label }))}
+                    onChange={setRequests}
                   />
                 )}
                 <CostView kind={kind} platforms={platforms} traffic={{ requests }} />
               </>
             )}
-            <Reports keys={[...shown, ...shown.map((p) => `${p}:${kind}`)]} />
           </ItemLayout>
         )}
         {tab === 'within' && <Within view={view} go={go} />}
-        {tab === 'all' && <AllServices onOpen={(k) => go({ tab: 'jobs', kind: k })} />}
+        {tab === 'all' && <AllServices />}
       </TabPanel>
     </article>
   )

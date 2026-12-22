@@ -1,9 +1,12 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import type { DragEvent, KeyboardEvent, PointerEvent, ReactNode } from 'react'
+import type { DragEvent, KeyboardEvent, MouseEvent, PointerEvent, ReactNode } from 'react'
 import { formatMs, outageZones, runSimulation, storageClassOf, zoneOf } from './engine'
-import type { Continent, RunResult, Step } from './engine'
+import type { Continent, RunResult } from './engine'
+import { ADD_MENU, AddMenu } from './AddMenu'
+import { canConnect, targetsOf } from './connections'
+import { freeSpot, repair } from './repair'
 import { KindIcon } from './KindIcon'
-import { Layers as LayersIcon, Maximize, Redo2, Undo2, ZoomIn, ZoomOut } from 'lucide-react'
+import { Eye, EyeOff, Layers as LayersIcon, ListOrdered, Maximize, Plus, Redo2, Undo2, Workflow, X, ZoomIn, ZoomOut } from 'lucide-react'
 import { TrafficCost } from './TrafficCost'
 import type { PlatformKey, Traffic } from './pricing'
 import { CATALOG as AWS_CATALOG } from '../platforms/aws/catalog'
@@ -12,20 +15,27 @@ import { CATALOG as GCP_CATALOG } from '../platforms/gcp/catalog'
 import { nodeMaker, usePlatform } from './platform'
 import type { Platform, SettingKey } from './platform'
 import type { ActionId, Category, Graph, Kind, NodeConfig, PrincipalId, RoleId, SimNode, StorageClass } from './types'
+import { runTrace } from './stepTrace'
+import type { Sent } from './stepTrace'
 import { Choice } from '../components/Choice'
+import { SequenceFlow, StepTrace } from '../components/StepTrace'
+import { ToggleGroup } from '../components/ToggleGroup'
+import { FlowSpeed } from '../components/FlowSpeed'
+import { useFlowSpeed } from '../lib/flowSpeed'
 import { ResizeHandle } from '../layout/ResizeHandle'
 import { AnimatePresence } from 'motion/react'
 import * as m from 'motion/react-m'
-import { ActiveMark, Collapse, StaggerItem, TabPanel } from '../motion/Motion'
+import { ActiveMark, Collapse, TabPanel } from '../motion/Motion'
 import { EASE_OUT, from } from '../motion/ready'
 
-type PanelTab = 'config' | 'io' | 'logs' | 'trace' | 'cost' | 'traffic'
+type PanelTab = 'request' | 'config' | 'io' | 'logs' | 'trace' | 'cost' | 'traffic'
 /** Three main tabs; the run's results share one tab with sub-tabs. */
 const PANEL_GROUPS: { id: string; label: string; tabs: { id: PanelTab; label: string }[] }[] = [
+  { id: 'request', label: 'Request', tabs: [{ id: 'request', label: 'Request' }] },
   { id: 'configure', label: 'Configure', tabs: [{ id: 'config', label: 'Configure' }] },
   {
     id: 'run',
-    label: 'Run results',
+    label: 'Results',
     tabs: [
       { id: 'io', label: 'Input & output' },
       { id: 'logs', label: 'Logs' },
@@ -33,7 +43,7 @@ const PANEL_GROUPS: { id: string; label: string; tabs: { id: PanelTab; label: st
       { id: 'cost', label: 'Cost' },
     ],
   },
-  { id: 'traffic', label: 'Traffic & review', tabs: [{ id: 'traffic', label: 'Traffic, cost & review' }] },
+  { id: 'traffic', label: 'Traffic', tabs: [{ id: 'traffic', label: 'Traffic, cost & review' }] },
 ]
 /** A panel width that grows with the window, between a readable minimum and a cap. */
 const fitWidth = (share: number, min: number, max: number) =>
@@ -64,6 +74,9 @@ function edgePath(a: SimNode, b: SimNode): string {
   return `M${x1} ${y1} C${x1 + bend} ${y1}, ${x2 - bend} ${y2}, ${x2} ${y2}`
 }
 
+/** The middle of that curve, where its disconnect button sits. */
+const edgeMiddle = (a: SimNode, b: SimNode) => ({ x: (a.x + W + b.x) / 2, y: (a.y + b.y + H) / 2 })
+
 /** A component pulses when the request reaches it, and shakes when it refuses or fails. */
 const NODE_MOTION = {
   hidden: { opacity: 0, scale: 0.85 },
@@ -77,6 +90,8 @@ interface SimulatorProps {
   onChange: (graph: Graph) => void
   /** Optional heading shown above the canvas. */
   title?: string
+  /** Offers to add what a failed request was missing. Off in challenges, where that is the exercise. */
+  canFix?: boolean
 }
 
 function useReducedMotion(): boolean {
@@ -122,22 +137,7 @@ function nodeSubtitle(p: Platform, n: SimNode): string {
   return parts.join(' · ')
 }
 
-function stepIcon(status: Step['status']): string {
-  switch (status) {
-    case 'ok':
-      return '✓'
-    case 'denied':
-      return '⛔'
-    case 'failed':
-      return '✕'
-    case 'warning':
-      return '!'
-    default:
-      return 'i'
-  }
-}
-
-export function Simulator({ graph, onChange, title }: SimulatorProps) {
+export function Simulator({ graph, onChange, title, canFix }: SimulatorProps) {
   const p = usePlatform()
   const markId = useId()
   const { catalog: CATALOG, categoryOrder: CATEGORY_ORDER, actions: ACTIONS, principals: PRINCIPALS } = p
@@ -148,6 +148,17 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
   const canvasRef = useRef<HTMLDivElement>(null)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [connectFrom, setConnectFrom] = useState<string | null>(null)
+  /** The design as a picture, or the last request as messages in order. */
+  const [view, setView] = useState<'flow' | 'sequence'>('flow')
+  const [selectedEdge, setSelectedEdge] = useState<string | null>(null)
+  const [hoveredEdge, setHoveredEdge] = useState<string | null>(null)
+  // A connection being dragged out of a handle, and where its loose end is.
+  const link = useRef<{ from: string; x: number; y: number; moved: boolean } | null>(null)
+  const [linkEnd, setLinkEnd] = useState<{ x: number; y: number } | null>(null)
+  // The list of components to add: where the new one goes, and what will call it.
+  const [menu, setMenu] = useState<{ x: number; y: number; left: number; top: number; from?: string } | null>(null)
+  // Why the last attempted connection was not made.
+  const [refusal, setRefusal] = useState<{ text: string; doc?: { label: string; url: string } } | null>(null)
   const [paletteQuery, setPaletteQuery] = useState('')
   const [runAs, setRunAs] = useState<PrincipalId>('user:asha')
   const [continent, setContinent] = useState<Continent>('Americas')
@@ -155,9 +166,12 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
   const [question, setQuestion] = useState('How long do I have to return an item?')
   const [startChoice, setStartChoice] = useState('')
   const [result, setResult] = useState<RunResult | null>(null)
-  const [runInput, setRunInput] = useState('')
+  const [sent, setSent] = useState<Sent | null>(null)
+  /** The step whose details are open; null shows the overview. */
+  const [step, setStep] = useState<number | null>(null)
   const [shown, setShown] = useState(0)
-  const [tab, setTab] = useState<PanelTab>('config')
+  const [speed, setSpeed] = useFlowSpeed()
+  const [tab, setTab] = useState<PanelTab>('request')
   const [traffic, setTraffic] = useState<Traffic>({ requests: 1_000_000 })
   const [hiddenCats, setHiddenCats] = useState<Set<Category>>(new Set())
   const [hiddenOn, setHiddenOn] = useState<Set<PlatformKey>>(new Set())
@@ -192,13 +206,18 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
   // Playback: reveal steps one by one at the stepped scale, never in real time.
   useEffect(() => {
     if (!result || shown >= result.steps.length) return
-    const delay = reduced ? 0 : result.steps[shown].animMs
+    const delay = reduced ? 0 : result.steps[shown].animMs / speed
     const timer = window.setTimeout(() => setShown((s) => s + 1), delay)
     return () => window.clearTimeout(timer)
-  }, [result, shown, reduced])
+  }, [result, shown, reduced, speed])
 
   const playing = !!result && shown < result.steps.length
-  const current = result && shown > 0 ? result.steps[Math.min(shown, result.steps.length) - 1] : undefined
+  const trace = useMemo(() => (result && sent ? runTrace(p, graph, result, sent) : undefined), [p, graph, result, sent])
+  const openStep = (i: number | null) => {
+    setStep(i)
+    setTab('io')
+  }
+  const current = result && step !== null ? result.steps[step] : result && shown > 0 ? result.steps[Math.min(shown, result.steps.length) - 1] : undefined
 
   // Graphs this editor made itself; any other graph (a new scenario) is fitted to the canvas.
   const own = useRef<Graph | null>(null)
@@ -243,47 +262,213 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
     })
   }
 
-  const addNode = (kind: Kind, x?: number, y?: number) => {
-    const id = newId(kind, graph)
-    const count = graph.nodes.length
-    const px = x ?? 40 + ((count * 190) % 760)
-    const py = y ?? 40 + Math.floor((count * 190) / 760) * 110
-    change({ ...graph, nodes: [...graph.nodes, makeNode(id, kind, Math.max(0, snapped(px)), Math.max(0, snapped(py)))] })
+  const select = (id: string | null) => {
     setSelectedId(id)
+    setSelectedEdge(null)
+  }
+
+  /** Adds a component, connected to its caller if one is given, as a single undo step. */
+  const addNode = (kind: Kind, x?: number, y?: number, caller?: string) => {
+    const id = newId(kind, graph)
+    const canvas = canvasRef.current
+    // Without a given place: the first free one in the part of the canvas on show.
+    const at =
+      x === undefined || y === undefined
+        ? freeSpot(graph.nodes, snapped((canvas?.scrollLeft ?? 0) / zoom + GRID * 2), snapped((canvas?.scrollTop ?? 0) / zoom + GRID), ((canvas?.scrollTop ?? 0) + (canvas?.clientHeight ?? 480)) / zoom - H - GRID)
+        : { x: Math.max(0, snapped(x)), y: Math.max(0, snapped(y)) }
+    change({
+      nodes: [...graph.nodes, makeNode(id, kind, at.x, at.y)],
+      edges: caller ? [...graph.edges, { id: `${caller}->${id}`, from: caller, to: id }] : graph.edges,
+    })
+    select(id)
+    setTab('config')
+    setView('flow')
+    requestAnimationFrame(() => canvas?.querySelector(`[data-node="${id}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' }))
   }
 
   const removeNode = (id: string) => {
     change({ nodes: graph.nodes.filter((n) => n.id !== id), edges: graph.edges.filter((e) => e.from !== id && e.to !== id) })
-    setSelectedId(null)
+    select(null)
+  }
+
+  /** Starts, changes or (with null) leaves connect mode. */
+  const startConnect = (id: string | null) => {
+    setConnectFrom(id)
+    setRefusal(null)
   }
 
   const connect = (from: string, to: string) => {
-    if (from === to || graph.edges.some((e) => e.from === from && e.to === to)) return
-    const target = byId.get(to)
-    if (target?.kind === 'iam' || target?.kind === 'client') return
+    const a = byId.get(from)
+    const b = byId.get(to)
+    if (!a || !b || from === to) return startConnect(null)
+    if (!canConnect(home, a.kind, b.kind)) {
+      const source = CATALOG[a.kind]
+      const target = CATALOG[b.kind].name
+      const allowed = targetsOf(home, a.kind)
+      const why = canConnect(home, b.kind, a.kind)
+        ? `The call goes the other way: connect from ${target} to ${source.name}.`
+        : `${source.name} cannot call ${target}. ${allowed.length > 6 ? 'Choose a highlighted component' : `It can only send to ${allowed.map((k) => CATALOG[k].name).join(', ')}`}, or press Escape.`
+      setRefusal({ text: why, doc: a.kind === 'client' ? undefined : source.docs[0] })
+      return
+    }
+    startConnect(null)
+    if (graph.edges.some((e) => e.from === from && e.to === to)) return
     change({ ...graph, edges: [...graph.edges, { id: `${from}->${to}`, from, to }] })
   }
 
-  const removeEdge = (id: string) => change({ ...graph, edges: graph.edges.filter((e) => e.id !== id) })
+  const removeEdge = (id: string) => {
+    change({ ...graph, edges: graph.edges.filter((e) => e.id !== id) })
+    setSelectedEdge(null)
+    setHoveredEdge(null)
+  }
 
-  const run = () => {
-    if (!startId) return
-    const res = runSimulation(p, graph, {
-      startId,
-      runAs,
-      userContinent: continent,
-      zoneOutage: outage || null,
-      question: question.trim() || 'How long do I have to return an item?',
+  /** A point on the screen as a point in the design. */
+  const toDesign = (clientX: number, clientY: number) => {
+    const canvas = canvasRef.current!
+    const box = canvas.getBoundingClientRect()
+    return { x: (clientX - box.left - canvas.clientLeft + canvas.scrollLeft) / zoom, y: (clientY - box.top - canvas.clientTop + canvas.scrollTop) / zoom }
+  }
+
+  /** Opens the list of components for a point in the design, kept inside the visible canvas. */
+  const openMenu = (x: number, y: number, caller?: string) => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+    const within = (v: number, start: number, size: number, menuSize: number) => Math.max(start + 8, Math.min(v, start + size - menuSize - 8))
+    setMenu({
+      x,
+      y,
+      left: within(x * zoom, canvas.scrollLeft, canvas.clientWidth, ADD_MENU.width),
+      top: within(y * zoom, canvas.scrollTop, canvas.clientHeight, ADD_MENU.height),
+      from: caller,
     })
+  }
+
+  const closeMenu = () => {
+    setMenu(null)
+    startConnect(null)
+  }
+
+  const free = (x: number, y: number) => !graph.nodes.some((n) => Math.abs(n.x - x) < W + GRID && Math.abs(n.y - y) < H + GRID)
+
+  /** Opens the list beside a component, for a new one it will call. */
+  const openMenuBeside = (n: SimNode) => {
+    const x = n.x + W + GRID * 3
+    let y = n.y
+    while (!free(x, y)) y += GRID
+    startConnect(n.id)
+    openMenu(x, y + H / 2, n.id)
+  }
+
+  /** Opens the full list in the middle of what is visible. */
+  const openMenuCentre = () => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+    startConnect(null)
+    const x = (canvas.scrollLeft + canvas.clientWidth / 2) / zoom
+    let y = (canvas.scrollTop + canvas.clientHeight / 2) / zoom
+    while (!free(x - W / 2, y - H / 2)) y += GRID
+    openMenu(x, y)
+  }
+
+  const pickFromMenu = (kind: Kind) => {
+    if (!menu) return
+    // Beside its caller the new component starts at the point; elsewhere it is centred on it.
+    addNode(kind, menu.from ? menu.x : menu.x - W / 2, menu.y - H / 2, menu.from)
+    closeMenu()
+    canvasRef.current?.focus({ preventScroll: true })
+  }
+
+  // ---- dragging a connection out of a handle
+
+  const onHandleDown = (e: PointerEvent<HTMLButtonElement>, n: SimNode) => {
+    e.stopPropagation()
+    if (e.button !== 0) return
+    link.current = { from: n.id, x: e.clientX, y: e.clientY, moved: false }
+    e.currentTarget.setPointerCapture(e.pointerId)
+  }
+
+  const onHandleMove = (e: PointerEvent<HTMLButtonElement>) => {
+    const l = link.current
+    if (!l || !e.currentTarget.hasPointerCapture(e.pointerId)) return
+    if (!l.moved) {
+      if (Math.hypot(e.clientX - l.x, e.clientY - l.y) < 5) return
+      l.moved = true
+      startConnect(l.from)
+    }
+    setLinkEnd(toDesign(e.clientX, e.clientY))
+  }
+
+  const onHandleUp = (e: PointerEvent<HTMLButtonElement>) => {
+    e.stopPropagation()
+    const l = link.current
+    if (!l?.moved) return
+    setLinkEnd(null)
+    const under = document.elementFromPoint(e.clientX, e.clientY)
+    const target = under?.closest<HTMLElement>('[data-node]')?.dataset.node
+    if (target) connect(l.from, target)
+    else if (under && canvasRef.current?.contains(under)) {
+      const at = toDesign(e.clientX, e.clientY)
+      openMenu(at.x, at.y, l.from)
+    } else startConnect(null)
+  }
+
+  const onHandleClick = (e: MouseEvent<HTMLButtonElement>, n: SimNode) => {
+    e.stopPropagation()
+    const dragged = link.current?.moved
+    link.current = null
+    // The click that ends a drag has already been dealt with.
+    if (dragged) return
+    if (connectFrom && connectFrom !== n.id) connect(connectFrom, n.id)
+    else startConnect(connectFrom === n.id ? null : n.id)
+  }
+
+  /** Puts another kind of component in the same place, with the same connections. */
+  const swapNode = (n: SimNode, kind: Kind) => {
+    const next = makeNode(n.id, kind, n.x, n.y)
+    if (next.config.region && n.config.region) {
+      next.config = { ...next.config, region: n.config.region, ...(next.config.zone ? { zone: p.zoneId(n.config.region, 0) } : {}) }
+    }
+    change({
+      ...graph,
+      nodes: graph.nodes.map((x) => {
+        if (x.id === n.id) return next
+        // An action aimed at the old component has nothing to act on any more.
+        const act = x.config.action
+        return act && act !== 'ask' && ACTIONS[act]?.kind === n.kind ? { ...x, config: { ...x.config, action: 'ask' } } : x
+      }),
+    })
+  }
+
+  /** Components of the same category that every present connection would also allow. */
+  const swapsFor = (n: SimNode): Kind[] =>
+    (Object.keys(CATALOG) as Kind[]).filter(
+      (k) =>
+        k !== n.kind &&
+        CATALOG[k].category === CATALOG[n.kind].category &&
+        graph.edges.every((e) => {
+          const other = byId.get(e.from === n.id ? e.to : e.from)
+          if (!other || (e.from !== n.id && e.to !== n.id)) return true
+          return e.from === n.id ? canConnect(home, k, other.kind) : canConnect(home, other.kind, k)
+        }),
+    )
+
+  const runOptions = () => ({
+    startId,
+    runAs,
+    userContinent: continent,
+    zoneOutage: outage || null,
+    question: question.trim() || 'How long do I have to return an item?',
+  })
+
+  // What would let a refused or failed request through.
+  const fix = canFix && result && !playing && startId && (result.outcome !== 'success' || result.denied.length > 0) ? repair(p, graph, runOptions()) : null
+
+  const run = (design: Graph = graph) => {
+    if (!startId) return
+    const res = runSimulation(p, design, runOptions())
     setResult(res)
-    const act = byId.get(startId)?.config.action ?? 'ask'
-    const what =
-      byId.get(startId)?.kind === 'storage'
-        ? 'Upload of handbook.pdf'
-        : act === 'ask'
-          ? `“${question.trim() || 'How long do I have to return an item?'}”`
-          : `${CATALOG[ACTIONS[act].kind].name}: ${ACTIONS[act].title}`
-    setRunInput(`${what} · ${PRINCIPALS.find((x) => x.id === runAs)?.label}, users in ${continent}${outage ? ` · ${outage} down` : ''}`)
+    setSent({ question: question.trim() || 'How long do I have to return an item?', action: byId.get(startId)?.config.action ?? 'ask', startId, runAs: PRINCIPALS.find((x) => x.id === runAs)?.label ?? runAs, continent, outage })
+    setStep(null)
     setShown(reduced ? res.steps.length : 0)
     setTab('io')
   }
@@ -291,7 +476,7 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
   // ---- canvas interactions
 
   const onNodePointerDown = (e: PointerEvent<HTMLDivElement>, n: SimNode) => {
-    if ((e.target as HTMLElement).closest('button.sim-handle')) return
+    if ((e.target as HTMLElement).closest('button.sim-handle, button.sim-delete')) return
     const rect = e.currentTarget.getBoundingClientRect()
     drag.current = { id: n.id, dx: (e.clientX - rect.left) / zoom, dy: (e.clientY - rect.top) / zoom, moved: false }
     e.currentTarget.setPointerCapture(e.pointerId)
@@ -322,10 +507,9 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
     if (d?.moved) return
     if (connectFrom && connectFrom !== n.id) {
       connect(connectFrom, n.id)
-      setConnectFrom(null)
       return
     }
-    setSelectedId(n.id)
+    select(n.id)
     setTab('config')
   }
 
@@ -345,7 +529,7 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
       e.preventDefault()
       onNodePointerUp(n)
     } else if (e.key === 'Escape') {
-      setConnectFrom(null)
+      startConnect(null)
     }
   }
 
@@ -376,6 +560,7 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
   useEffect(() => {
     if (graph === own.current) return
     own.current = graph
+    setView('flow')
     const id = requestAnimationFrame(() => {
       const canvas = canvasRef.current
       if (!canvas || !graph.nodes.length) return
@@ -393,7 +578,7 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
     if (!n) return
     const copy = makeNode(newId(n.kind, graph), n.kind, n.x + GRID * 2, n.y + GRID * 2)
     change({ ...graph, nodes: [...graph.nodes, { ...copy, config: { ...n.config, bindings: n.config.bindings?.map((b) => ({ ...b })) } }] })
-    setSelectedId(copy.id)
+    select(copy.id)
   }
 
   // Keyboard shortcuts while focus is anywhere in this simulator.
@@ -407,11 +592,13 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
     else if (mod && ((key === 'z' && e.shiftKey) || key === 'y')) redo()
     else if (mod && key === 'd' && selected) duplicate(selected.id)
     else if (mod || e.altKey) handled = false
+    else if ((key === 'delete' || key === 'backspace') && graph.edges.some((x) => x.id === selectedEdge)) removeEdge(selectedEdge!)
     else if ((key === 'delete' || key === 'backspace') && selected) removeNode(selected.id)
     else if (key === 'escape') {
-      if (connectFrom) setConnectFrom(null)
-      else setSelectedId(null)
-    } else if (key === 'c' && selected && selected.kind !== 'iam') setConnectFrom(selected.id)
+      if (connectFrom) startConnect(null)
+      else select(null)
+    } else if (key === 'a') openMenuCentre()
+    else if (key === 'c' && selected && targetsOf(home, selected.kind).length) startConnect(selected.id)
     else if (key === 'f') fit()
     else if (key === '+' || key === '=') setZoomTo(zoom + 0.1)
     else if (key === '-' || key === '_') setZoomTo(zoom - 0.1)
@@ -426,6 +613,26 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
     }
   }
 
+  const drawnEdges = graph.edges.flatMap((e) => {
+    const a = byId.get(e.from)
+    const b = byId.get(e.to)
+    return a && b && shownIds.has(a.id) && shownIds.has(b.id) ? [{ e, a, b }] : []
+  })
+  const viewToggle = (
+    <ToggleGroup
+      label="View"
+      options={[
+        { id: 'flow', label: 'Flow', icon: <Workflow size={15} aria-hidden="true" /> },
+        { id: 'sequence', label: 'Sequence', icon: <ListOrdered size={15} aria-hidden="true" /> },
+      ]}
+      on={[view]}
+      onToggle={(v) => {
+        startConnect(null)
+        setMenu(null)
+        setView(v)
+      }}
+    />
+  )
   const activeNode = playing || current ? current?.nodeId : undefined
   const activeEdge = current?.fromId ? `${current.fromId}->${current.nodeId}` : undefined
   // The request itself: a dot that travels the active connection while its step plays.
@@ -433,7 +640,7 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
   const packetTo = current ? byId.get(current.nodeId) : undefined
   const packet =
     packetFrom && packetTo && shownIds.has(packetFrom.id) && shownIds.has(packetTo.id) && graph.edges.some((e) => e.id === activeEdge) ? edgePath(packetFrom, packetTo) : undefined
-  const packetTime = Math.min(result?.steps[shown]?.animMs ?? 600, 1200) / 1000
+  const packetTime = Math.min(result?.steps[shown]?.animMs ?? 600, 1200) / 1000 / speed
   const reachedNodes = new Set(result ? result.steps.slice(0, shown).map((s) => s.nodeId) : [])
 
   const needle = paletteQuery.trim().toLowerCase()
@@ -444,6 +651,22 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
 
   return (
     <section className="sim" aria-label={title ?? 'Simulator'} onKeyDown={onSimKeyDown}>
+      <div className="sim-topbar">
+        {!reduced && <FlowSpeed className="sim-field" value={speed} onChange={setSpeed} />}
+        {playing && (
+          <button type="button" className="button button-outline" onClick={() => setShown(result!.steps.length)}>
+            Skip to end
+          </button>
+        )}
+        {result && !playing && (
+          <button type="button" className="button button-outline" onClick={() => { setStep(null); setShown(0) }}>
+            Replay
+          </button>
+        )}
+        <button type="button" className="button button-accent" onClick={() => run()} disabled={!startId}>
+          Send request
+        </button>
+      </div>
       <div className="sim-layout" style={{ ['--pal-w' as string]: `${palW}px`, ['--insp-w' as string]: `${inspW}px` }}>
         {/* ---------------------------------------------------- palette */}
         <aside className="sim-palette" aria-label="Components">
@@ -492,10 +715,40 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
 
         {/* ---------------------------------------------------- canvas */}
         <div className="sim-centre">
-          <p className="sim-help" aria-live="polite">
-            {connectFrom
-              ? `Connecting from ${CATALOG[byId.get(connectFrom)?.kind ?? 'client'].name}: select the service it calls, or press Escape.`
-              : 'Add components with + (or drag them in), move them, and use the ● handle to connect a caller to the service it calls. Select a component to configure it.'}
+          {view === 'sequence' && (
+            <>
+              <p className="sim-help">Every message of the last request, from top to bottom. Choose one to see its details.</p>
+              <div className="sim-toolbar">{viewToggle}</div>
+              {trace && shown > 0 ? (
+                <div className="sim-sequence">
+                  <SequenceFlow trace={trace} at={step} onAt={openStep} shown={shown} />
+                </div>
+              ) : (
+                <div className="sim-sequence is-empty">
+                  <p>No request yet for this design.</p>
+                  <button type="button" className="button button-accent" onClick={() => run()} disabled={!startId}>
+                    Send request
+                  </button>
+                </div>
+              )}
+            </>
+          )}
+          {view === 'flow' && (
+            <>
+          <p className={`sim-help${refusal ? ' is-refused' : ''}`} aria-live="polite">
+            {refusal ? (
+              <>
+                {refusal.text}{' '}
+                {refusal.doc && (
+                  <a href={refusal.doc.url} target="_blank" rel="noreferrer">
+                    {refusal.doc.label}
+                    <span className="visually-hidden"> (opens in a new tab)</span>
+                  </a>
+                )}
+              </>
+            ) : connectFrom
+              ? `Connecting from ${CATALOG[byId.get(connectFrom)?.kind ?? 'client'].name}: select a highlighted component, click an empty spot to add a new one, or press Escape.`
+              : 'Double-click the canvas to add a component. Drag from a ● handle to connect it, or to an empty spot to add the next one. Select a line and press × to disconnect it.'}
             {selected && !connectFrom && <span className="sim-help-below"> Settings for {CATALOG[selected.kind].name} are below.</span>}
           </p>
           <Layers
@@ -512,13 +765,16 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
             hiddenCount={hiddenCount}
             tools={
               <>
-                <button type="button" className="button button-outline sim-tool" onClick={undo} disabled={!hist.past.length}>
-                  <Undo2 aria-hidden="true" />
-                  Undo
+                {viewToggle}
+                <button type="button" className="button button-outline sim-tool" onClick={openMenuCentre}>
+                  <Plus aria-hidden="true" />
+                  Add component
                 </button>
-                <button type="button" className="button button-outline sim-tool" onClick={redo} disabled={!hist.future.length}>
+                <button type="button" className="button button-outline sim-tool" onClick={undo} disabled={!hist.past.length} aria-label="Undo" title="Undo">
+                  <Undo2 aria-hidden="true" />
+                </button>
+                <button type="button" className="button button-outline sim-tool" onClick={redo} disabled={!hist.future.length} aria-label="Redo" title="Redo">
                   <Redo2 aria-hidden="true" />
-                  Redo
                 </button>
                 <label className="sim-snap">
                   <input type="checkbox" checked={snap} onChange={(e) => setSnap(e.target.checked)} />
@@ -547,6 +803,7 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
             tabIndex={0}
             aria-label="Canvas. Press ? for keyboard shortcuts."
             className={`sim-canvas${connectFrom ? ' is-connecting' : ''}`}
+            style={{ ['--flow-speed' as string]: speed }}
             onDragOver={(e) => {
               if (e.dataTransfer.types.includes('application/x-pyclan-kind')) e.preventDefault()
             }}
@@ -554,8 +811,10 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
             onClick={(e) => {
               const cls = (e.target as HTMLElement).classList
               if (e.target === e.currentTarget || cls.contains('sim-plane') || cls.contains('sim-zoom')) {
-                setSelectedId(null)
-                setConnectFrom(null)
+                const at = toDesign(e.clientX, e.clientY)
+                if (connectFrom) openMenu(at.x, at.y, connectFrom)
+                else if (e.detail === 2) openMenu(at.x, at.y)
+                select(null)
               }
             }}
           >
@@ -580,7 +839,7 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
                     <m.path
                       key={e.id}
                       d={edgePath(a, b)}
-                      className={`sim-edge${active ? ' is-active' : ''}`}
+                      className={`sim-edge${active ? ' is-active' : ''}${selectedEdge === e.id || hoveredEdge === e.id ? ' is-picked' : ''}`}
                       markerEnd={active ? 'url(#sim-arrow-active)' : 'url(#sim-arrow)'}
                       initial={from({ opacity: 0 })}
                       animate={{ opacity: 1 }}
@@ -590,6 +849,23 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
                   )
                 })}
                 </AnimatePresence>
+                {drawnEdges.map(({ e, a, b }) => (
+                  <path
+                    key={e.id}
+                    d={edgePath(a, b)}
+                    className="sim-edge-hit"
+                    onPointerEnter={() => setHoveredEdge(e.id)}
+                    onPointerLeave={() => setHoveredEdge(null)}
+                    onClick={() => {
+                      setSelectedId(null)
+                      setSelectedEdge(e.id)
+                      canvasRef.current?.focus({ preventScroll: true })
+                    }}
+                  />
+                ))}
+                {linkEnd && connectFrom && byId.has(connectFrom) && (
+                  <path className="sim-edge is-loose" d={edgePath(byId.get(connectFrom)!, { ...byId.get(connectFrom)!, x: linkEnd.x, y: linkEnd.y - H / 2 })} markerEnd="url(#sim-arrow)" />
+                )}
               </svg>
               {packet && !reduced && (
                 <m.span
@@ -605,10 +881,13 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
               <AnimatePresence>
               {nodes.map((n) => {
                 const info = CATALOG[n.kind]
+                const source = connectFrom ? byId.get(connectFrom) : undefined
+                const connectable = !!source && source.id !== n.id && canConnect(home, source.kind, n.kind)
                 const status = result ? result.steps.slice(0, shown).filter((s) => s.nodeId === n.id).at(-1)?.status : undefined
                 return (
                   <m.div
                     key={n.id}
+                    data-node={n.id}
                     variants={NODE_MOTION}
                     initial={from('hidden')}
                     animate={activeNode !== n.id ? 'idle' : status === 'denied' || status === 'failed' ? 'refused' : 'active'}
@@ -625,6 +904,7 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
                       reachedNodes.has(n.id) && 'is-reached',
                       status && `is-${status}`,
                       n.config.fail && 'is-failing',
+                      source && source.id !== n.id && (connectable ? 'is-target' : 'is-blocked'),
                     ]
                       .filter(Boolean)
                       .join(' ')}
@@ -648,91 +928,95 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
                         {PLATFORM_NAMES[n.config.on].label}
                       </span>
                     )}
-                    {n.kind !== 'iam' && (
+                    <button
+                      type="button"
+                      className="sim-delete"
+                      aria-label={`Delete ${info.name}`}
+                      title={`Delete ${info.name}`}
+                      onPointerUp={(e) => e.stopPropagation()}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') e.stopPropagation()
+                      }}
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        if (connectFrom === n.id) startConnect(null)
+                        removeNode(n.id)
+                        // Keep keyboard shortcuts (undo) working once the button is gone.
+                        canvasRef.current?.focus({ preventScroll: true })
+                      }}
+                    >
+                      <X size={12} aria-hidden="true" />
+                    </button>
+                    {targetsOf(home, n.kind).length > 0 && (
                       <button
                         type="button"
                         className={`sim-handle${connectFrom === n.id ? ' is-on' : ''}`}
                         aria-label={`Connect ${info.name} to a service it calls`}
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          setConnectFrom(connectFrom === n.id ? null : n.id)
+                        title="Drag to a component to connect, or to an empty spot to add one"
+                        onPointerDown={(e) => onHandleDown(e, n)}
+                        onPointerMove={onHandleMove}
+                        onPointerUp={onHandleUp}
+                        onPointerCancel={() => {
+                          link.current = null
+                          setLinkEnd(null)
+                          startConnect(null)
                         }}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') e.stopPropagation()
+                        }}
+                        onClick={(e) => onHandleClick(e, n)}
                       />
                     )}
                   </m.div>
                 )
               })}
               </AnimatePresence>
+              {drawnEdges.map(({ e, a, b }) => {
+                const mid = edgeMiddle(a, b)
+                const what = `Disconnect ${CATALOG[a.kind].name} from ${CATALOG[b.kind].name}`
+                return (
+                  <button
+                    key={e.id}
+                    type="button"
+                    className={`sim-delete sim-disconnect${selectedEdge === e.id || hoveredEdge === e.id ? ' is-on' : ''}`}
+                    style={{ left: mid.x, top: mid.y }}
+                    aria-label={what}
+                    title={what}
+                    onPointerEnter={() => setHoveredEdge(e.id)}
+                    onPointerLeave={() => setHoveredEdge(null)}
+                    onClick={(ev) => {
+                      ev.stopPropagation()
+                      removeEdge(e.id)
+                      canvasRef.current?.focus({ preventScroll: true })
+                    }}
+                  >
+                    <X size={13} aria-hidden="true" />
+                  </button>
+                )
+              })}
               {graph.nodes.length === 0 && (
-                <p className="sim-empty">Drag a component here, or press + in the list. Start with Users.</p>
+                <p className="sim-empty">Double-click here to add a component, or press + in the list. Start with Users.</p>
               )}
             </div>
+            {menu && (
+              <AddMenu
+                title={menu.from ? `Add what ${CATALOG[byId.get(menu.from)?.kind ?? 'client'].name} calls` : 'Add a component'}
+                kinds={menu.from ? targetsOf(home, byId.get(menu.from)?.kind ?? 'client') : (Object.keys(CATALOG) as Kind[])}
+                catalog={CATALOG}
+                categoryOrder={CATEGORY_ORDER}
+                left={menu.left}
+                top={menu.top}
+                onPick={pickFromMenu}
+                onClose={closeMenu}
+              />
+            )}
             </div>
           </div>
+            </>
+          )}
 
-          {/* ---------------------------------------------------- run bar */}
           <div className="sim-progress" aria-hidden="true">
             {result && <m.div className="sim-progress-bar" initial={{ scaleX: 0 }} animate={{ scaleX: result.steps.length ? shown / result.steps.length : 1 }} />}
-          </div>
-          <div className="sim-runbar">
-            <label className="sim-field">
-              <span>Start from</span>
-              <select value={startId} onChange={(e) => setStartChoice(e.target.value)} disabled={!starts.length}>
-                {starts.length === 0 && <option value="">Add Users or a bucket</option>}
-                {starts.map((n) => (
-                  <option key={n.id} value={n.id}>
-                    {n.kind === 'client' ? 'Users send a question' : `Upload to ${n.id}`}
-                  </option>
-                ))}
-              </select>
-            </label>
-            {startNode?.kind === 'client' && (
-              <label className="sim-field">
-                <span>Action</span>
-                <select value={startAction} onChange={(e) => updateNode(startNode.id, { action: e.target.value as ActionId })}>
-                  <option value="ask">Ask the app a question</option>
-                  {availableActions.map((a) => (
-                    <option key={a.id} value={a.id}>
-                      {CATALOG[a.kind].name}: {a.title}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
-            <Choice
-              label="Run as"
-              value={runAs}
-              options={PRINCIPALS.filter((p) => p.kind === 'user').map((p) => [p.id, p.label] as [PrincipalId, string])}
-              onChange={setRunAs}
-            />
-            <Choice<Continent> label="Users are in" value={continent} options={[['Americas', 'Americas'], ['Europe', 'Europe'], ['Asia', 'Asia']]} onChange={setContinent} />
-            <Choice
-              label="Zone outage"
-              value={zones.includes(outage) ? outage : ''}
-              options={[['', 'None'], ...zones.map((z) => [z, `${z} down`] as [string, string])]}
-              onChange={setOutage}
-            />
-            {startNode?.kind === 'client' && startAction === 'ask' && (
-              <label className="sim-field sim-field-wide">
-                <span>Question</span>
-                <input value={question} onChange={(e) => setQuestion(e.target.value)} maxLength={120} />
-              </label>
-            )}
-            <div className="sim-run-actions">
-              <button type="button" className="button button-accent" onClick={run} disabled={!startId}>
-                Run
-              </button>
-              {playing && (
-                <button type="button" className="button button-outline" onClick={() => setShown(result!.steps.length)}>
-                  Skip to end
-                </button>
-              )}
-              {result && !playing && (
-                <button type="button" className="button button-outline" onClick={() => setShown(0)}>
-                  Replay
-                </button>
-              )}
-            </div>
           </div>
         </div>
 
@@ -766,16 +1050,55 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
           )}
           <TabPanel id={tab} order={PANEL_ORDER}>
           {tab === 'traffic' && <TrafficCost platform={p} graph={graph} traffic={traffic} onTraffic={setTraffic} onConfig={updateNode} />}
-          {tab !== 'config' && tab !== 'traffic' && !result && (
-            <p className="sim-note">Press Run to send a request through the design. Its input, output, logs, trace and cost appear here.</p>
+          {tab === 'request' && (
+            <div className="sim-request">
+              <label className="sim-field">
+                <span>Start from</span>
+                <select value={startId} onChange={(e) => setStartChoice(e.target.value)} disabled={!starts.length}>
+                  {starts.length === 0 && <option value="">Add Users or a bucket</option>}
+                  {starts.map((n) => (
+                    <option key={n.id} value={n.id}>
+                      {n.kind === 'client' ? 'Users send a question' : `Upload to ${n.id}`}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {startNode?.kind === 'client' && (
+                <label className="sim-field">
+                  <span>Action</span>
+                  <select value={startAction} onChange={(e) => updateNode(startNode.id, { action: e.target.value as ActionId })}>
+                    <option value="ask">Ask the app a question</option>
+                    {availableActions.map((a) => (
+                      <option key={a.id} value={a.id}>
+                        {CATALOG[a.kind].name}: {a.title}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              <Choice
+                label="Run as"
+                value={runAs}
+                options={PRINCIPALS.filter((p) => p.kind === 'user').map((p) => [p.id, p.label] as [PrincipalId, string])}
+                onChange={setRunAs}
+              />
+              <Choice<Continent> label="Users are in" value={continent} options={[['Americas', 'Americas'], ['Europe', 'Europe'], ['Asia', 'Asia']]} onChange={setContinent} />
+              <Choice
+                label="Zone outage"
+                value={zones.includes(outage) ? outage : ''}
+                options={[['', 'None'], ...zones.map((z) => [z, `${z} down`] as [string, string])]}
+                onChange={setOutage}
+              />
+              {startNode?.kind === 'client' && startAction === 'ask' && (
+                <label className="sim-field sim-field-wide">
+                  <span>Question</span>
+                  <input value={question} onChange={(e) => setQuestion(e.target.value)} maxLength={120} />
+                </label>
+              )}
+            </div>
           )}
-          {tab === 'io' && result && (
-            <dl className="sim-io">
-              <div>
-                <dt>Input</dt>
-                <dd>{runInput}</dd>
-              </div>
-            </dl>
+          {tab !== 'request' && tab !== 'config' && tab !== 'traffic' && !result && (
+            <p className="sim-note">Press Send request to send one through the design. Its input, output, logs, trace and cost appear here.</p>
           )}
           {tab === 'io' && result && (
             <>
@@ -785,44 +1108,33 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
               <p className="sim-summary-meta">
                 Response in {formatMs(result.responseMs)}
                 {result.totalMs > result.responseMs && ` · background work finishes at ${formatMs(result.totalMs)}`}
-                {result.answer && (
-                  <>
-                    <br />
-                    <span className="sim-answer">Answer: {result.answer}</span>
-                  </>
-                )}
               </p>
             )}
           </div>
+          {fix && (
+            <div className="sim-fix">
+              <p>To let this request through:</p>
+              <ul>
+                {fix.changes.map((c) => (
+                  <li key={c}>{c}</li>
+                ))}
+              </ul>
+              <button
+                type="button"
+                className="button button-accent"
+                onClick={() => {
+                  change(fix.graph)
+                  run(fix.graph)
+                }}
+              >
+                Fix and send again
+              </button>
+            </div>
+          )}
 
             </>
           )}
-          {tab === 'io' && result && (
-            <ol className="sim-steps">
-              {result.steps.slice(0, shown).map((s) => (
-                <StaggerItem key={s.id} className={`sim-step is-${s.status}${s.async ? ' is-async' : ''}`}>
-                  <span className="sim-step-icon" aria-hidden="true">
-                    {stepIcon(s.status)}
-                  </span>
-                  <div>
-                    <p className="sim-step-title">
-                      <strong>{CATALOG[byId.get(s.nodeId)?.kind ?? 'client'].name}:</strong> {s.title}
-                      <span className="sim-step-time">{s.realLabel}</span>
-                      {s.async && <span className="sim-step-tag">background</span>}
-                    </p>
-                    <p className="sim-step-why">{s.why}</p>
-                    {s.simplified && <p className="sim-step-simplified">Simplified: {s.simplified}</p>}
-                    {s.doc && (
-                      <a className="sim-doc" href={s.doc.url} target="_blank" rel="noreferrer">
-                        {s.doc.label}
-                        <span className="visually-hidden"> (opens in a new tab)</span>
-                      </a>
-                    )}
-                  </div>
-                </StaggerItem>
-              ))}
-            </ol>
-          )}
+          {tab === 'io' && trace && <StepTrace trace={trace} at={step} onAt={openStep} shown={shown} />}
 
           {tab === 'logs' && result && (
             <div className="sim-logs" role="log">
@@ -922,10 +1234,16 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
               key={selected.id}
               node={selected}
               graph={graph}
+              canCall={targetsOf(home, selected.kind).length > 0}
               onConfig={(c) => updateNode(selected.id, c)}
               onRemove={() => removeNode(selected.id)}
               onRemoveEdge={removeEdge}
-              onConnect={() => setConnectFrom(selected.id)}
+              onConnect={() => startConnect(selected.id)}
+              onAddCalled={() => openMenuBeside(selected)}
+              callers={graph.nodes.filter((n) => n.id !== selected.id && canConnect(home, n.kind, selected.kind))}
+              onConnectFrom={(id) => connect(id, selected.id)}
+              swaps={swapsFor(selected)}
+              onSwap={(k) => swapNode(selected, k)}
             />
           ) : (
             <div className="sim-inspector-empty">
@@ -940,7 +1258,6 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
           </TabPanel>
         </aside>
       </div>
-
     </section>
   )
 }
@@ -950,9 +1267,19 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
 interface InspectorProps {
   node: SimNode
   graph: Graph
+  /** Whether this kind of component can call another. */
+  canCall: boolean
   onConfig: (c: Partial<NodeConfig>) => void
   onRemove: () => void
   onRemoveEdge: (id: string) => void
+  /** Opens the list of new components this one can call. */
+  onAddCalled: () => void
+  /** Components in the design that may call this one. */
+  callers: SimNode[]
+  onConnectFrom: (id: string) => void
+  /** Components that could take this one's place. */
+  swaps: Kind[]
+  onSwap: (k: Kind) => void
   onConnect: () => void
 }
 
@@ -1004,34 +1331,35 @@ function Layers({ open, onToggle, graph, home, categoryOf, categoryOrder, hidden
       </div>
       <Collapse open={open}>
         <div id="sim-layers-panel" className="sim-layers-panel">
-          <fieldset>
-            <legend>Platform</legend>
+          <div className="sim-layer-row" role="group" aria-label="Platform">
+            <span className="sim-layer-title">Platform</span>
             {platforms.map((k) => (
-              <label key={k} className="sim-layer">
-                <input type="checkbox" checked={!hiddenOn.has(k)} onChange={() => flip(hiddenOn, k, onOn)} />
-                {PLATFORM_NAMES[k].label}
-                {k === home && ' (this simulator)'} <span className="sim-count">{count(onOf, k)}</span>
-              </label>
+              <button key={k} type="button" className="sim-layer" aria-pressed={!hiddenOn.has(k)} onClick={() => flip(hiddenOn, k, onOn)}>
+                {hiddenOn.has(k) ? <EyeOff size={15} aria-hidden="true" /> : <Eye size={15} aria-hidden="true" />}
+                {PLATFORM_NAMES[k].label} <span className="sim-count">{count(onOf, k)}</span>
+              </button>
             ))}
-            {platforms.length === 1 && <p className="sim-note">To plan a component on another platform, use Plan on in the Traffic, cost and review tab.</p>}
-          </fieldset>
-          <fieldset>
-            <legend>Kind of service</legend>
+          </div>
+          <div className="sim-layer-row" role="group" aria-label="Kind of service">
+            <span className="sim-layer-title">Kind of service</span>
             {cats.map((c) => (
-              <label key={c} className="sim-layer">
-                <input type="checkbox" checked={!hiddenCats.has(c)} onChange={() => flip(hiddenCats, c, onCats)} />
+              <button key={c} type="button" className="sim-layer" aria-pressed={!hiddenCats.has(c)} onClick={() => flip(hiddenCats, c, onCats)}>
+                {hiddenCats.has(c) ? <EyeOff size={15} aria-hidden="true" /> : <Eye size={15} aria-hidden="true" />}
                 {c} <span className="sim-count">{count((n) => categoryOf(n.kind), c)}</span>
-              </label>
+              </button>
             ))}
-          </fieldset>
-          <p className="sim-note">Hiding only changes what you see. Runs, costs and the review still use the whole design.</p>
+          </div>
+          <p className="sim-note">
+            Hiding only changes what you see. Runs, costs and the review still use the whole design.
+            {platforms.length === 1 && ' To plan a component on another platform, use Plan on in the Traffic tab.'}
+          </p>
         </div>
       </Collapse>
     </div>
   )
 }
 
-function Inspector({ node, graph, onConfig, onRemove, onRemoveEdge, onConnect }: InspectorProps) {
+function Inspector({ node, graph, canCall, onConfig, onRemove, onRemoveEdge, onConnect, onAddCalled, callers, onConnectFrom, swaps, onSwap }: InspectorProps) {
   const p = usePlatform()
   const { catalog: CATALOG, regions: REGIONS, principals: PRINCIPALS, roles: ROLES } = p
   const info = CATALOG[node.kind]
@@ -1042,6 +1370,7 @@ function Inspector({ node, graph, onConfig, onRemove, onRemoveEdge, onConnect }:
   const label = (key: SettingKey, fallback: string) => p.ui.labels[key] ?? fallback
   const on = (key: SettingKey) => shows(p, node.kind, key)
   const out = graph.edges.filter((e) => e.from === node.id)
+  const into = graph.edges.filter((e) => e.to === node.id)
   const name = (id: string) => CATALOG[graph.nodes.find((n) => n.id === id)?.kind ?? 'client'].name
 
   const select = <T extends string>(label: string, value: T, options: [T, string][], set: (v: T) => void) => (
@@ -1053,6 +1382,19 @@ function Inspector({ node, graph, onConfig, onRemove, onRemoveEdge, onConnect }:
       <p className="sim-inspect-cat">{info.category}</p>
       <h3>{info.name}</h3>
       <p className="sim-inspect-summary">{info.summary}</p>
+      {swaps.length > 0 && (
+        <label className="sim-field sim-swap">
+          <span>Try another approach</span>
+          <select value={node.kind} onChange={(e) => onSwap(e.target.value as Kind)}>
+            <option value={node.kind}>{info.name}</option>
+            {swaps.map((k) => (
+              <option key={k} value={k}>
+                Swap for {CATALOG[k].name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
 
       <div className="sim-inspect-fields">
         {c.region !== undefined &&
@@ -1143,7 +1485,37 @@ function Inspector({ node, graph, onConfig, onRemove, onRemoveEdge, onConnect }:
         </div>
       )}
 
-      {node.kind !== 'iam' && (
+      {node.kind !== 'iam' && node.kind !== 'client' && (
+        <div className="sim-calls">
+          <h4>Called by</h4>
+          {into.length === 0 ? (
+            <p className="sim-note">{callers.length ? 'Nothing yet, so a request never reaches it. Connect it from:' : 'Nothing yet, and nothing in this design can call it.'}</p>
+          ) : (
+            <ul>
+              {into.map((e) => (
+                <li key={e.id}>
+                  <span>← {name(e.from)}</span>
+                  <button type="button" className="sim-link-button" onClick={() => onRemoveEdge(e.id)}>
+                    Disconnect
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className="sim-calls-actions">
+            {callers
+              .filter((n) => !into.some((e) => e.from === n.id))
+              .map((n) => (
+                <button key={n.id} type="button" className="sim-layer" aria-label={`Connect from ${CATALOG[n.kind].name}`} onClick={() => onConnectFrom(n.id)}>
+                  <Plus size={14} aria-hidden="true" />
+                  {CATALOG[n.kind].name}
+                </button>
+              ))}
+          </div>
+        </div>
+      )}
+
+      {(canCall || out.length > 0) && (
         <div className="sim-calls">
           <h4>Calls</h4>
           {out.length === 0 ? (
@@ -1154,15 +1526,22 @@ function Inspector({ node, graph, onConfig, onRemove, onRemoveEdge, onConnect }:
                 <li key={e.id}>
                   <span>→ {name(e.to)}</span>
                   <button type="button" className="sim-link-button" onClick={() => onRemoveEdge(e.id)}>
-                    Remove
+                    Disconnect
                   </button>
                 </li>
               ))}
             </ul>
           )}
-          <button type="button" className="button button-outline" onClick={onConnect}>
-            Connect to…
-          </button>
+          {canCall && (
+            <div className="sim-calls-actions">
+              <button type="button" className="button button-outline" onClick={onConnect}>
+                Connect to…
+              </button>
+              <button type="button" className="button button-outline" onClick={onAddCalled}>
+                Add and connect…
+              </button>
+            </div>
+          )}
         </div>
       )}
 

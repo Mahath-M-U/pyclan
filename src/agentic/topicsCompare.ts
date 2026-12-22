@@ -1,0 +1,177 @@
+import { SRC } from './sources'
+import type { TopicText } from './topics'
+
+/** Words people mix up, side by side: which kind of AI is which, and which way of connecting. */
+export const COMPARE_TOPICS: TopicText[] = [
+  {
+    id: 'ai-family',
+    title: 'AI, machine learning, deep learning and generative AI',
+    summary: 'They sit inside each other: machine learning is one way to do AI, deep learning is one kind of machine learning, and today’s generative AI is built with deep learning.',
+    body: [
+      'Artificial intelligence is the widest word. It covers any system that does work we would call intelligent, even one made only of hand-written rules. Machine learning is the part that learns its rules from examples. Deep learning is machine learning with neural networks of many layers, which can work from raw text, images or sound.',
+      'Generative AI names what a model does, not how it is built: it makes new content. The large language models behind chat assistants are deep learning models that generate text. A model that only sorts emails into spam and not spam can be deep learning too, but it is not generative.',
+      'So “we use AI” says very little. Ask three things: does it follow rules or learn from data, what data did it learn from, and does it produce a score, a label or new content?',
+    ],
+    compare: {
+      caption: 'AI, machine learning, deep learning and generative AI compared',
+      columns: [['code', 'AI'], ['score', 'Machine learning'], ['vector', 'Deep learning', 'transformer'], ['model', 'Generative AI', 'next-token']],
+      rows: [
+        ['What it means', 'Any system that does tasks we link with intelligence', 'AI that learns patterns from examples', 'Machine learning with many-layered neural networks', 'Models that make new content'],
+        ['Where it sits', 'The whole field', 'Inside AI', 'Inside machine learning', 'Mostly built with deep learning'],
+        ['What you supply', 'Rules, data or both', 'Examples, often with chosen features', 'Many examples, often raw', 'A prompt and context; the model is already trained'],
+        ['Example', 'A rule that blocks orders over a credit limit', 'A score for how likely a customer is to pay late', 'Finding scratches in photos of parts', 'Drafting a payment reminder'],
+      ],
+    },
+    terms: [
+      ['Artificial intelligence (AI)', 'The whole field of making machines do tasks we link with intelligence, by rules or by learning.'],
+      ['Machine learning (ML)', 'AI that learns patterns from examples instead of following only hand-written rules.'],
+      ['Deep learning', 'Machine learning that uses neural networks with many layers.'],
+      ['Neural network', 'A model made of layers of simple connected units whose strengths are learned from data.'],
+      ['Generative AI', 'AI that produces new content, such as text, images, code or audio, from a prompt.'],
+    ],
+    pitfalls: ['Using a language model for a job that a rule or a small trained model does better. Name the job first, then the kind of AI.', 'Calling everything “AI” in a business case. Say which kind, because cost, risk and testing differ.'],
+    sources: [SRC.ibmAiFamily, SRC.ibmGenerativePredictive],
+  },
+  {
+    id: 'generative-vs-predictive',
+    title: 'Generative AI or predictive AI?',
+    summary: 'Predictive AI estimates what is likely, such as a number or a label; generative AI writes or draws something new.',
+    body: [
+      'Predictive AI combines statistics and machine learning to find patterns in past data and forecast what comes next: demand for a part, the chance that a machine fails, whether a payment looks like fraud. You can check it later against what really happened.',
+      'Generative AI answers a prompt with new content. There is often no single right answer, so you judge it with examples, rubrics and people.',
+      'They work well together. A forecast model finds the 20 orders most likely to be late, and a language model writes a clear note about each. Do not ask the language model to invent the forecast: it will give you a confident number with no tested model behind it.',
+    ],
+    compare: {
+      caption: 'Predictive and generative AI compared',
+      columns: [['score', 'Predictive AI'], ['model', 'Generative AI', 'next-token']],
+      rows: [
+        ['Question it answers', 'What is likely to happen, or which group is this?', 'Can you write, draw, summarise or explain this?'],
+        ['Output', 'A number, a label or a ranking', 'Text, an image, code or audio'],
+        ['Learns from', 'Your own past records, usually tables', 'A huge general collection, plus the context you send'],
+        ['How you test it', 'Compare with what really happened', 'Score against examples and rubrics, with people checking'],
+        ['Typical failure', 'It goes stale when the world changes', 'It writes something fluent that is not true'],
+        ['Example', 'Which invoices will be paid late?', 'Write a polite reminder for this invoice'],
+      ],
+    },
+    terms: [['Predictive AI', 'AI that uses past data to estimate a number, a label or a future event.']],
+    useWhen: ['Predictive: you have past records with known outcomes and need a number or a label.', 'Generative: the result is language, code or images, or the input is messy text.', 'Both: a score picks the cases and a model explains or drafts.'],
+    avoidWhen: ['Generative AI for totals and forecasts that code or a trained model can calculate.', 'Predictive AI where you have no history to learn from.'],
+    pitfalls: ['Asking a chat model for a sales forecast. Let it call a forecast tool and explain the result.', 'Replacing a working fraud model because generative AI is newer. Compare both on the same past cases first.'],
+    sources: [SRC.ibmGenerativePredictive],
+  },
+  {
+    id: 'generative-vs-agentic',
+    title: 'Generative AI, AI agent or agentic AI?',
+    summary: 'Generative AI makes content when asked, an AI agent uses tools to finish a task, and agentic AI is the wider approach in which systems work towards a goal, often with several agents.',
+    body: [
+      'Take one request: “Supplier X is late, sort it out.” Generative AI writes a good email for you to send. An AI agent looks up the order, reads the contract, drafts the email and updates the delivery date once you approve. An agentic system goes further: one agent watches deliveries, another checks stock, a third compares other suppliers, and a coordinator brings you one plan.',
+      'They are layers, not rivals. An agent usually has a generative model inside it, which writes the next step instead of an essay. An agentic system is built from agents, tools, memory and rules about who decides.',
+      'Be careful: people do not agree on “agentic AI”. Google Cloud calls agents the building blocks of agentic AI, and Sapkota et al. use the term for several agents that share work and memory. Anthropic uses “agentic systems” for fixed workflows and single agents too. IBM stresses the goal: planning, deciding and carrying out steps with varying autonomy. When someone uses the word, ask what the system may do without a person.',
+    ],
+    compare: {
+      caption: 'Generative AI, an AI agent and agentic AI compared',
+      columns: [['model', 'Generative AI', 'next-token'], ['agent', 'AI agent', 'what-is-an-agent'], ['lead', 'Agentic AI', 'multi-agent']],
+      rows: [
+        ['Main job', 'Make content', 'Finish a task', 'Reach a goal across many tasks'],
+        ['Starts when', 'You send a prompt', 'You give it a task, or an event does', 'A goal is set; it may then react to events'],
+        ['Who picks the steps', 'You do, prompt by prompt', 'The agent, within its tools and limits', 'A coordinator and its agents, within shared rules'],
+        ['Acts in other systems', 'No, it only answers', 'Yes, through tools', 'Yes, often in several systems'],
+        ['Memory', 'What is in the prompt', 'The task so far, sometimes notes', 'Shared state across agents and days'],
+        ['Main risk', 'Wrong or invented text', 'A wrong action', 'Errors that spread between agents, and cost'],
+        ['Late supplier', 'Writes the email', 'Checks the order, drafts, updates the date after approval', 'Watches all deliveries, checks stock and options, proposes a plan'],
+      ],
+    },
+    terms: [
+      ['Agentic AI', 'Systems that work towards a goal by planning, deciding and acting with some autonomy. Many people use it for several agents working together.'],
+      ['Agentic system', 'In Anthropic’s guide, the common name for both fixed workflows and agents that use language models and tools.'],
+    ],
+    useWhen: ['Generative AI: a person will read the result and use it.', 'AI agent: one task needs live data or an action, and the steps vary.', 'Agentic AI with several agents: the parts need different tools, rights or knowledge, and one agent has proved too small.'],
+    avoidWhen: ['The steps never change. A plain workflow is cheaper and easier to test.', 'Nobody has decided what the system may do on its own.'],
+    pitfalls: ['Buying “agentic AI” by its name. Ask to see which steps it chooses itself, which tools it calls and where a person approves.', 'Jumping from a chat tool to many agents. Prove one agent on one task first.'],
+    sources: [SRC.agentTaxonomy, SRC.ibmAgenticGenerative, SRC.googleAgentic, SRC.anthropicAgents],
+  },
+  {
+    id: 'chatbot-vs-agent',
+    title: 'Chatbot, assistant, copilot or agent?',
+    summary: 'The difference is who decides: a rule-based bot follows a script, an assistant or copilot suggests while you decide, and an agent decides its own steps within limits.',
+    body: [
+      'The screen can look the same, a box to type in, so judge by what happens behind it. Google Cloud’s page puts them in order of autonomy: bots follow set rules, assistants recommend while the user decides, and agents work towards a goal on their own.',
+      '“Copilot” is mostly a product word for an assistant built into the tool you already use, such as an editor or a spreadsheet. Some products with that name now contain agents as well, so read what a product does, not what it is called.',
+      'More autonomy is not a better grade. A bot that resets passwords correctly every time beats an agent that does it in a new way each time.',
+    ],
+    compare: {
+      caption: 'Rule-based chatbot, assistant or copilot, and agent compared',
+      columns: [['app', 'Rule-based chatbot'], ['human', 'Assistant or copilot'], ['agent', 'AI agent', 'what-is-an-agent']],
+      rows: [
+        ['Who decides', 'The script', 'You, after its suggestion', 'The agent, within limits you set'],
+        ['Understands', 'Expected words and buttons', 'Free text and the file or screen you share', 'A goal, plus what its tools return'],
+        ['Can act', 'Only fixed actions', 'Usually after you accept', 'Yes, with approval for risky steps'],
+        ['When it is wrong', 'It gets stuck or repeats', 'You see a bad suggestion and reject it', 'A wrong action may already be done'],
+        ['Good for', 'Opening hours, order status, password resets', 'Writing, coding, analysis', 'Multi-step cases with varied paths'],
+      ],
+    },
+    terms: [
+      ['Chatbot', 'A program you talk to in messages. It may follow a script or use a language model.'],
+      ['AI assistant', 'An AI application that works with a user and suggests, while the user decides.'],
+      ['Copilot', 'A common product name for an assistant built into a tool people already use.'],
+    ],
+    useWhen: ['Chatbot: few questions, fixed answers, high volume.', 'Assistant: an expert does the work and wants to go faster.', 'Agent: the work crosses several systems and a person only needs to approve the result.'],
+    pitfalls: ['Renaming a chatbot an agent. If it cannot choose a step or use a tool, people will expect too much.', 'Assuming a person checks every suggestion. People get used to pressing Accept, so test the quality too.'],
+    sources: [SRC.googleAgents],
+  },
+  {
+    id: 'agent-vs-automation',
+    title: 'Agent, workflow or RPA?',
+    summary: 'RPA repeats clicks and keystrokes, a workflow runs steps you fixed in advance, and an agent chooses its steps. Use the most predictable one that does the job.',
+    body: [
+      'RPA (robotic process automation) uses software robots for repetitive office work such as copying data, filling in forms and moving files. It suits old systems without an API, and it can break when a screen changes. IBM puts the difference like this: RPA is driven by the process, AI by data.',
+      'A workflow joins systems along a path written in advance. Some steps can call a language model, for example to read an email, but the order stays fixed. In an agent, the model directs the process and picks the tools itself.',
+      'Most good designs mix them: a workflow holds the process together, a model reads messy input, an agent handles the exceptions, and RPA reaches the one system that has no API.',
+    ],
+    compare: {
+      caption: 'RPA, a workflow and an AI agent compared',
+      columns: [['tool', 'RPA'], ['router', 'Workflow', 'prompt-chaining'], ['agent', 'AI agent', 'what-is-an-agent']],
+      rows: [
+        ['Who sets the steps', 'You record or script them', 'You write the path in advance', 'The model chooses as it goes'],
+        ['Input it handles', 'Fixed screens and forms', 'Known formats; free text if a step uses a model', 'Mixed and unexpected input'],
+        ['Connects through', 'The user interface', 'APIs and events', 'Tools, which often call APIs'],
+        ['Same input, same path?', 'Yes', 'Yes, though a model step may word things differently', 'Not always'],
+        ['Breaks when', 'A screen changes', 'A case was not foreseen', 'It misjudges a step or a tool is unclear'],
+        ['Example', 'Copy totals from an old system into a form', 'Match invoice, order and receipt, then post', 'Find out why this invoice does not match'],
+      ],
+    },
+    terms: [
+      ['RPA (robotic process automation)', 'Software robots that repeat a person’s clicks and typing in existing applications.'],
+      ['Intelligent automation', 'RPA combined with AI, such as machine learning or language processing, to handle less regular work.'],
+      ['Deterministic', 'The same input always gives the same result.'],
+    ],
+    useWhen: ['RPA: stable screens, no API, simple repeated steps.', 'Workflow: known steps, high volume, a need for audit.', 'Agent: exceptions where the next step depends on what was just found.'],
+    avoidWhen: ['An agent for steps you could list on paper.', 'RPA for a system that has a supported API.'],
+    pitfalls: ['Replacing a stable workflow with an agent. Add the agent only for the cases the workflow rejects.', 'Letting an agent post entries directly. Let it propose, and let the workflow check and post.'],
+    sources: [SRC.ibmRpa, SRC.anthropicAgents],
+  },
+  {
+    id: 'api-vs-mcp',
+    title: 'API, tool calling, MCP or A2A?',
+    summary: 'An API is how programs talk, tool calling is how a model asks for one, MCP is a standard way to offer tools to AI apps, and A2A is how agents talk to each other.',
+    body: [
+      'These are layers that stack, not four choices for one job. The ERP offers an API. An MCP server wraps that API and describes it as tools. The model uses tool calling to ask for one. If the answer belongs to another company’s agent, A2A carries the task there.',
+      'You can stop at any layer. One app with three tools of its own needs only tool calling. MCP pays off when several AI apps should share the same tools. A2A pays off when the other side is an agent you do not control.',
+      'None of them grants permission by itself. Whichever you use, the system behind it must still check who is asking and what they may do.',
+    ],
+    compare: {
+      caption: 'API, tool calling, MCP and A2A compared',
+      columns: [['code', 'API'], ['tool', 'Tool calling', 'tool-calling'], ['server', 'MCP', 'mcp'], ['agent', 'A2A', 'a2a']],
+      rows: [
+        ['Connects', 'A program to a program', 'A model to your code', 'An AI app to tools and data', 'An agent to another agent'],
+        ['Who chooses the call', 'The developer, in code', 'The model, from your list', 'The model, from what the server offers', 'An agent, from the other’s Agent Card'],
+        ['What you write', 'Endpoints and their docs', 'A description and a schema for each tool', 'An MCP server', 'An Agent Card and a task endpoint'],
+        ['Use it for', 'Fixed calls between systems', 'One app with a few tools', 'Tools shared by several AI apps', 'Work across teams or companies'],
+      ],
+    },
+    useWhen: ['API alone: the call is always the same and no model has to choose.', 'Tool calling: one application, tools you own.', 'MCP: the same tools in a chat app, an editor and an agent.', 'A2A: the partner has its own agent with private tools and data.'],
+    avoidWhen: ['MCP for one script that calls one API.', 'A2A between two functions in the same program.'],
+    pitfalls: ['Turning every API endpoint into a tool. Offer a few tools shaped around tasks.', 'Thinking MCP replaces APIs. Usually it sits on top of them.'],
+    sources: [SRC.mcp, SRC.a2a, SRC.toolWriting],
+  },
+]

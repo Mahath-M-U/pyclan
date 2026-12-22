@@ -1,4 +1,4 @@
-import { ActiveMark, StaggerItem, TabPanel } from '../motion/Motion'
+import { ActiveMark, TabPanel } from '../motion/Motion'
 import { navigate, onNavigate, pathParts } from '../lib/router'
 import { useEffect, useState } from 'react'
 import { PageMeta } from '../components/PageMeta'
@@ -7,9 +7,12 @@ import type { LayoutGroup } from '../layout/items'
 import type { DocLink } from '../explorer/types'
 import { AUTH_CHALLENGES, runCase } from './challenges'
 import type { AuthCase, AuthQuestion } from './challenges'
-import { ACTOR_LABEL, AUTH_DOCS, METHODS, methodById } from './methods'
+import { AUTH_DOCS, METHODS, methodById } from './methods'
 import type { AuthMethod, Flow, Settings } from './methods'
 import { TabIcon } from '../layout/TabIcon'
+import { RunTabs } from '../components/StepTrace'
+import { useTracePlayer } from '../lib/useTracePlayer'
+import { authTrace } from './trace'
 import { Choice } from '../components/Choice'
 import { ResizeHandle } from '../layout/ResizeHandle'
 import { Cookie, Fingerprint, IdCard, Key, KeyRound, FileKey, ShieldCheck, Ticket } from 'lucide-react'
@@ -40,60 +43,13 @@ function Doc({ doc }: { doc?: DocLink }) {
   )
 }
 
-// ---------------------------------------------------------------- sequence diagram
-
-const COL = 150
-const ROW = 46
-
-function Sequence({ flow }: { flow: Flow }) {
-  const x = (a: string) => 75 + flow.actors.indexOf(a as never) * COL
-  const width = flow.actors.length * COL
-  const height = 50 + flow.messages.length * ROW + 10
-  return (
-    <div className="auth-seq-scroll">
-      <svg width={width} height={height} role="img" aria-label="Sequence of messages; the same steps are listed below">
-        {flow.actors.map((a) => (
-          <g key={a}>
-            <rect x={x(a) - 62} y={4} width={124} height={28} rx={8} className="auth-actor" />
-            <text x={x(a)} y={23} textAnchor="middle" className="auth-actor-label">
-              {ACTOR_LABEL[a]}
-            </text>
-            <line x1={x(a)} y1={32} x2={x(a)} y2={height} className="auth-life" />
-          </g>
-        ))}
-        {flow.messages.map((m, i) => {
-          const y = 60 + i * ROW
-          const x1 = x(m.from)
-          const x2 = x(m.to)
-          if (x1 === x2)
-            return (
-              <g key={i} className={`auth-msg is-${m.status}`}>
-                <path d={`M${x1},${y - 6} h26 v14 h-26`} className="auth-arrow" />
-                <text x={x1 + 32} y={y + 4} className="auth-msg-label">
-                  {m.label}
-                </text>
-              </g>
-            )
-          const dir = x2 > x1 ? 1 : -1
-          return (
-            <g key={i} className={`auth-msg is-${m.status}`}>
-              <line x1={x1} y1={y} x2={x2 - dir * 6} y2={y} className="auth-arrow" />
-              <path d={`M${x2},${y} l${-dir * 8},-5 v10 z`} className="auth-head" />
-              <text x={(x1 + x2) / 2} y={y - 7} textAnchor="middle" className="auth-msg-label">
-                {m.label.length > 44 ? `${m.label.slice(0, 42)}…` : m.label}
-              </text>
-            </g>
-          )
-        })}
-      </svg>
-    </div>
-  )
-}
+// ---------------------------------------------------------------- one exchange
 
 const OUTCOME: Record<Flow['outcome'], string> = { allowed: 'Allowed', denied: 'Refused', breached: 'Breached' }
-const ICON = { ok: '✓', fail: '✕', warn: '!', attack: '☠' } as const
 
-function FlowView({ flow }: { flow: Flow }) {
+function FlowView({ method, settings, flow }: { method: AuthMethod; settings: Settings; flow: Flow }) {
+  const trace = authTrace(method, settings, flow)
+  const player = useTracePlayer(method.id + JSON.stringify(settings), trace.steps.length)
   return (
     <section className="sim-results auth-results" aria-label="Simulated exchange">
       <div className={`sim-summary${flow.outcome === 'breached' ? ' is-failed' : ''}`} aria-live="polite">
@@ -108,28 +64,7 @@ function FlowView({ flow }: { flow: Flow }) {
           ))}
         </ul>
       )}
-      <Sequence flow={flow} />
-      <ol className="sim-steps">
-        {flow.messages.map((m, i) => (
-          <StaggerItem key={i} index={i} className={`sim-step is-${m.status === 'ok' ? 'ok' : m.status === 'warn' ? 'warning' : 'failed'}`}>
-            <span className="sim-step-icon" aria-hidden="true">
-              {ICON[m.status]}
-            </span>
-            <div>
-              <p className="sim-step-title">
-                <strong>
-                  {ACTOR_LABEL[m.from]} → {ACTOR_LABEL[m.to]}:
-                </strong>{' '}
-                {m.label}
-                {m.status === 'attack' && <span className="sim-step-tag">attack</span>}
-              </p>
-              {m.detail && <p className="auth-detail"><code>{m.detail}</code></p>}
-              {m.why && <p className="sim-step-why">{m.why}</p>}
-              <Doc doc={m.doc} />
-            </div>
-          </StaggerItem>
-        ))}
-      </ol>
+      <RunTabs trace={trace} player={player} label="Play the exchange" />
     </section>
   )
 }
@@ -324,7 +259,7 @@ function Simulator({ methodId, setMethodId }: { methodId: string; setMethodId: (
         </button>
         <p className="sim-note">The exchange updates as you change a setting. Values such as tokens are shortened.</p>
       </div>
-      <FlowView flow={method.run(s)} />
+      <FlowView method={method} settings={s} flow={method.run(s)} />
     </div>
   )
 }
@@ -405,7 +340,7 @@ function CaseView({ ch, onSolved }: { ch: AuthCase; onSolved: () => void }) {
           ))}
         </p>
       </section>
-      <FlowView flow={flow} />
+      <FlowView method={method} settings={s} flow={flow} />
     </>
   )
 }

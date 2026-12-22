@@ -1,23 +1,28 @@
-import { Banknote, FileCheck2, PackageCheck, Receipt, ShieldAlert, ShoppingCart } from 'lucide-react'
+import { Banknote, CalendarCheck, FileCheck2, FileSignature, HandCoins, PackageCheck, Receipt, ShieldAlert, ShoppingCart } from 'lucide-react'
 import type { DesignCategoryInfo, ProcessDesign } from '../components/ProcessDesigns'
-import { DEFAULT_O2C, DEFAULT_P2P } from './engine'
-import type { O2CSettings, P2PSettings } from './engine'
+import { DEFAULT_O2C, DEFAULT_P2P, DEFAULT_R2R, DEFAULT_S2P } from './engine'
+import type { O2CSettings, P2PSettings, R2RSettings, S2PSettings } from './engine'
 
 /** Starter designs for the Infor LN simulator, from one step on its own to a whole procedure. */
 
-export type LnStart = { process: 'o2c'; settings: O2CSettings } | { process: 'p2p'; settings: P2PSettings }
+export type LnStart = { process: 'o2c'; settings: O2CSettings } | { process: 'p2p'; settings: P2PSettings } | { process: 's2p'; settings: S2PSettings } | { process: 'r2r'; settings: R2RSettings }
 export type LnDesign = ProcessDesign<LnStart>
 
 const sell = (s: Partial<O2CSettings> = {}): LnStart => ({ process: 'o2c', settings: { ...DEFAULT_O2C, ...s } })
 const buy = (s: Partial<P2PSettings> = {}): LnStart => ({ process: 'p2p', settings: { ...DEFAULT_P2P, ...s } })
+const source = (s: Partial<S2PSettings> = {}): LnStart => ({ process: 's2p', settings: { ...DEFAULT_S2P, ...s } })
+const report = (s: Partial<R2RSettings> = {}): LnStart => ({ process: 'r2r', settings: { ...DEFAULT_R2R, ...s } })
 
 export const LN_DESIGN_CATEGORIES: DesignCategoryInfo[] = [
   { name: 'Sales orders', icon: ShoppingCart, color: 'var(--coral-text)' },
   { name: 'Credit holds', icon: ShieldAlert, color: 'var(--cat-projects)' },
   { name: 'Invoicing and history', icon: Receipt, color: 'var(--cat-oop)' },
+  { name: 'Returns and receipts', icon: HandCoins, color: 'var(--cat-basics)' },
+  { name: 'Quotations and contracts', icon: FileSignature, color: 'var(--cat-oop)' },
   { name: 'Receiving and matching', icon: PackageCheck, color: 'var(--cat-functions)' },
   { name: 'Price differences', icon: FileCheck2, color: 'var(--cat-files)' },
   { name: 'Payment approval', icon: Banknote, color: 'var(--cat-data)' },
+  { name: 'Closing a period', icon: CalendarCheck, color: 'var(--cat-projects)' },
 ]
 
 export const LN_SIZES = {
@@ -286,7 +291,7 @@ export const LN_DESIGNS: LnDesign[] = [
     size: 'full',
     summary: 'A small price difference passes within tolerance, so people spend their time on one decision: authorizing the payment.',
     tryThis: 'Raise the price above tolerance and count the decisions now.',
-    practices: ['Let the tolerance handle the routine cases and people the exceptions.', 'Review both settings together: a loose tolerance makes payment approval more important.'],
+    practices: ['Let the tolerance handle the routine cases and people the exceptions.', 'Review the tolerance and the approval rule together: a loose tolerance makes payment approval more important.'],
     uses: ['authorized'],
     start: buy({ invoicePrice: 'within', paymentApproval: 'required', authorized: true }),
   },
@@ -300,5 +305,208 @@ export const LN_DESIGNS: LnDesign[] = [
     practices: ['Use two different people for the two approvals.', 'Measure how long invoices wait at each one.'],
     uses: ['price-approved', 'authorized'],
     start: buy({ invoicePrice: 'over', priceApproved: true, paymentApproval: 'required', authorized: true }),
+  },
+
+  // Sales orders with exceptions
+  {
+    id: 'direct-delivery',
+    title: 'Supplier ships to the customer',
+    category: 'Sales orders',
+    size: 'group',
+    summary: 'The sales order line becomes a purchase order, the supplier ships, and your warehouse never sees the goods.',
+    tryThis: 'Compare the lanes in the picture with a normal sale: the warehouse stays empty.',
+    practices: ['Tell the supplier to use your delivery note, not theirs.', 'Check the supplier’s date before you promise one to the customer.'],
+    start: sell({ item: 'direct' }),
+  },
+  {
+    id: 'sales-backorder',
+    title: 'Short stock with a backorder',
+    category: 'Sales orders',
+    size: 'group',
+    summary: '6 of 10 units ship and are invoiced. The other 4 stay open as a backorder, so the order cannot go to history.',
+    tryThis: 'Ship the backorder, then cancel it, and compare how the order ends.',
+    practices: ['Give every backorder a date that somebody has checked.', 'Cancel backorders the customer no longer wants, or they block stock for years.'],
+    start: sell({ stock: 'short' }),
+  },
+  {
+    id: 'mapping-error',
+    title: 'Shipped, but not in the ledger',
+    category: 'Sales orders',
+    size: 'group',
+    summary: 'The goods are gone and the invoice is posted, but the mapping scheme had no account for their cost.',
+    tryThis: 'Correct the mapping scheme and see the last step change.',
+    practices: ['Check integration transactions for errors every day, not at the end of the month.', 'Test the mapping scheme whenever a new item group is created.'],
+    start: sell({ mapping: 'error' }),
+  },
+
+  // Returns and receipts
+  {
+    id: 'return-credit',
+    title: 'Return order and credit note',
+    category: 'Returns and receipts',
+    size: 'group',
+    summary: 'Two damaged units come back on a return order with negative quantities, and Invoicing turns it into a credit note.',
+    tryThis: 'Leave out the credit and see what the customer still owes.',
+    practices: ['Copy the return from the original order, so that price and quantity are right.', 'Do not process an order to history while a return is expected.'],
+    start: sell({ returned: 'credited' }),
+  },
+  {
+    id: 'no-invoice-number',
+    title: 'A receipt without an invoice number',
+    category: 'Returns and receipts',
+    size: 'single',
+    summary: 'The money is entered as an unallocated receipt, so the invoice still looks unpaid.',
+    tryThis: 'Assign the receipt and watch the invoice close.',
+    practices: ['Assign unallocated receipts before reminders are printed.', 'Ask customers to put the invoice number in the payment text.'],
+    start: sell({ receipt: 'unallocated' }),
+  },
+  {
+    id: 'never-paid',
+    title: 'From reminder to bad debt',
+    category: 'Returns and receipts',
+    size: 'full',
+    summary: 'A held order is released, shipped and invoiced, and then the customer does not pay. The debt is written off with a second approval.',
+    tryThis: 'Leave the credit hold in place and see what would have been saved.',
+    practices: ['Compare written-off debts with the credit holds that were released for the same customer.', 'Keep the limit for writing off low, and different from the limit for releasing orders.'],
+    uses: ['firm-release'],
+    start: sell({ credit: 'over', release: 'firm', receipt: 'badDebt' }),
+  },
+
+  // Quotations and contracts
+  {
+    id: 'all-decline',
+    title: 'Every bidder declines',
+    category: 'Quotations and contracts',
+    size: 'single',
+    summary: 'Three bidders answer No Bid, so there is nothing to compare or convert.',
+    tryThis: 'Let one bidder stay silent instead, and go on with two.',
+    practices: ['Ask why: an impossible date is easier to change than a price.', 'Record No Bid, so that nobody chases an answer that has already come.'],
+    start: source({ responses: 'noBids' }),
+  },
+  {
+    id: 'contract-inactive',
+    title: 'A contract that cannot be activated',
+    category: 'Quotations and contracts',
+    size: 'single',
+    summary: 'The price was entered, but its revision is not active. Orders cannot use the contract.',
+    tryThis: 'Activate the price revision and follow the first order.',
+    practices: ['Check the price revision, the expiry date and the confirmation before you tell people about a contract.', 'Give new prices a start date instead of changing old ones.'],
+    start: source({ activation: 'noPrice' }),
+  },
+  {
+    id: 'contract-call-off',
+    title: 'Order against a contract',
+    category: 'Quotations and contracts',
+    size: 'group',
+    summary: 'LN finds the active contract, and the order takes its price and adds to the called-off quantity.',
+    tryThis: 'Order slightly above the maximum, then far above it, and compare the messages.',
+    practices: ['Set a tolerance that allows a full pallet but not a second contract.', 'Look at the contract evaluation every quarter.'],
+    start: source({ need: 'contract' }),
+  },
+  {
+    id: 'contract-behind',
+    title: 'A contract that is hardly used',
+    category: 'Quotations and contracts',
+    size: 'group',
+    summary: 'After nine months only 30 of 100 units have been ordered, although the supplier gave its price for 100.',
+    tryThis: 'Compare it with a contract that is almost used up.',
+    practices: ['Find out where the need went before you talk to the supplier.', 'Do not promise quantities you only hope to reach.'],
+    start: source({ need: 'contract', review: 'behind' }),
+  },
+  {
+    id: 'quotation-to-payment',
+    title: 'From a request to a paid order',
+    category: 'Quotations and contracts',
+    size: 'full',
+    summary: 'Requisition, three responses, one accepted, a contract, its first order, the payment and the evaluation.',
+    tryThis: 'Convert the response to a price book instead, and see which steps go away.',
+    practices: ['Decide how responses will be ranked before they arrive.', 'Write to the bidders who did not win.'],
+    uses: ['contract-call-off'],
+    start: source(),
+  },
+
+  // More on receiving and matching
+  {
+    id: 'too-many',
+    title: 'Too much delivered',
+    category: 'Receiving and matching',
+    size: 'single',
+    summary: '12 units arrive for an order of 10, and Hard Stop on Quantity is set to Block.',
+    tryThis: 'Set it to Warn and to No, and see who has to notice.',
+    practices: ['Use Block for expensive goods and Warn where a few more do no harm.', 'Agree with suppliers what happens to units nobody ordered.'],
+    start: buy({ receipt: 'over', hardStop: 'block' }),
+  },
+  {
+    id: 'rejected-goods',
+    title: 'Goods rejected at inspection',
+    category: 'Receiving and matching',
+    size: 'group',
+    summary: 'Two units fail the inspection and go back on a return order. The invoice is matched together with a credit note.',
+    tryThis: 'Destroy the units instead and compare what is paid.',
+    practices: ['Keep rejected goods where nobody can pick them.', 'Tell the buyer on the same day, while the supplier can still replace the goods.'],
+    start: buy({ inspection: 'returned' }),
+  },
+
+  // Closing a period
+  {
+    id: 'wrong-journal',
+    title: 'Reverse a finalized entry',
+    category: 'Closing a period',
+    size: 'single',
+    summary: 'Rent is on the wrong account. The finalized entry is reversed once and entered again.',
+    tryThis: 'Read the reason: an entry that is not finalized cannot be reversed, only changed.',
+    practices: ['Finalize batches every day, so that errors show early.', 'Give a reason with each reversal.'],
+    start: report({ entry: 'reversed' }),
+  },
+  {
+    id: 'ledger-first',
+    title: 'Closing in the wrong order',
+    category: 'Closing a period',
+    size: 'single',
+    summary: 'The General Ledger is closed before the modules that feed it, and LN refuses.',
+    tryThis: 'Watch the order in which the modules are closed after that.',
+    practices: ['Write the closing order into the calendar.', 'Close logistics on the last evening, so that finance starts with complete data.'],
+    start: report({ order: 'ledgerFirst' }),
+  },
+  {
+    id: 'grni-gap',
+    title: 'Goods received, not invoiced, do not agree',
+    category: 'Closing a period',
+    size: 'group',
+    summary: 'The ledger shows 460 and logistics 400, because somebody posted to the account by hand.',
+    tryThis: 'Correct it and see the period close.',
+    practices: ['Block accounts that logistics fills for manual entries.', 'Compare the two every month, while people still remember.'],
+    start: report({ grni: 'differs' }),
+  },
+  {
+    id: 'late-receipt',
+    title: 'A receipt that arrives after the close',
+    category: 'Closing a period',
+    size: 'group',
+    summary: 'The period is closed, so Closed Period Handling posts the late transaction in the next open one.',
+    tryThis: 'Reopen the period instead, and think about who has already seen the figures.',
+    practices: ['Agree the policy for late postings with finance and the auditor.', 'Reopen a period only for amounts that change a decision.'],
+    start: report({ late: 'nextPeriod' }),
+  },
+  {
+    id: 'period-close',
+    title: 'A normal period close',
+    category: 'Closing a period',
+    size: 'full',
+    summary: 'Journals, integration transactions, bank, depreciation and goods not invoiced are checked, then the period is closed.',
+    tryThis: 'Add one error at a time and read what still stands in the way.',
+    practices: ['Learn this clean run first.', 'Move every check that can run earlier out of the last day.'],
+    start: report(),
+  },
+  {
+    id: 'year-close',
+    title: 'Year end with everything in it',
+    category: 'Closing a period',
+    size: 'full',
+    summary: 'Errors in posting, bank and goods not invoiced are solved, a period is reopened, and the year is finally closed and consolidated.',
+    tryThis: 'Stop at the provisional closing and see what is still possible.',
+    practices: ['Close the year provisionally as early as you can: new orders need opening balances.', 'Close finally only after the audit, because nobody can undo it.'],
+    uses: ['grni-gap'],
+    start: report({ integration: 'mappingFixed', bank: 'unmatchedFixed', grni: 'differsFixed', currency: 'differences', late: 'reopened', yearEnd: 'final', group: true }),
   },
 ]

@@ -1,4 +1,4 @@
-import { BookOpen, Bot, Brain, Cloud, Coins, Columns3, Cpu, LayoutGrid, SlidersHorizontal, CircleCheck, Compass, Dumbbell, FlaskConical, Footprints, Layers, LayoutTemplate, Table2, MessagesSquare, Target, TriangleAlert } from 'lucide-react'
+import { BookOpen, Bot, Brain, Cable, Cloud, Coins, Columns3, Search, SlidersHorizontal, CircleCheck, Compass, Dumbbell, FlaskConical, Footprints, Layers, LayoutTemplate, Table2, MessagesSquare, Target, TriangleAlert } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
 const ICONS: Record<string, LucideIcon> = {
@@ -7,6 +7,7 @@ const ICONS: Record<string, LucideIcon> = {
   reference: Table2,
   simulator: FlaskConical,
   challenges: Target,
+  connect: Cable,
   explore: Compass,
   styles: Layers,
   stories: MessagesSquare,
@@ -15,14 +16,13 @@ const ICONS: Record<string, LucideIcon> = {
   mistakes: TriangleAlert,
   practice: Dumbbell,
   check: CircleCheck,
-  models: Cpu,
   agents: Bot,
   chooser: SlidersHorizontal,
   scenarios: MessagesSquare,
   jobs: Columns3,
   cost: Coins,
   within: Cloud,
-  all: LayoutGrid,
+  all: Search,
 }
 
 /** The icon beside a section tab, by the tab's id; nothing for an unknown id. */

@@ -1,0 +1,721 @@
+/* A run of any simulator, step by step: overview, step details, and the message diagram. */
+
+.st {
+  container-type: inline-size;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.st-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  background: var(--surface);
+}
+
+.st-head h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.st .button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 14px;
+  font-size: 13.5px;
+}
+
+.st-body {
+  padding: 14px;
+}
+
+.st-count {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  color: var(--coral-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.st-body h3 {
+  margin: 4px 0 0;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.st-sub {
+  margin: 2px 0 0;
+  color: var(--ink-soft);
+  font-size: 14.5px;
+}
+
+.st-text {
+  margin: 10px 0 12px;
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+
+/* ---- One message */
+
+.st-wire,
+.st-payload {
+  margin: 0;
+  padding: 0 0 10px;
+}
+
+/* A hairline between messages is enough; they need no boxes of their own. */
+.st-wire + .st-wire,
+.st-payload + .st-payload {
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.st-rows {
+  margin: 4px 0 0;
+}
+
+.st-rows > div {
+  display: grid;
+  grid-template-columns: minmax(84px, 32%) minmax(0, 1fr);
+  gap: 10px;
+  padding: 2px 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.st-rows dt {
+  color: var(--ink-soft);
+}
+
+.st-rows dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.st-full {
+  font-size: 12.5px;
+}
+
+.st-full summary {
+  width: fit-content;
+  padding: 2px 0;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.st-full summary:hover {
+  color: var(--ink);
+}
+
+.st-wire-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 0;
+}
+
+.st-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.st-tag svg {
+  color: var(--ink-soft);
+}
+
+.st-route {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.st-route svg {
+  flex: none;
+  color: var(--ink-soft);
+}
+
+.st-code {
+  padding: 1px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 5px;
+  color: var(--ink-soft);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.st-wire-head .st-code {
+  margin-left: auto;
+}
+
+.st-code.is-ok {
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.st-code.is-warn {
+  border-color: var(--cat-functions);
+  color: var(--cat-functions);
+}
+
+.st-code.is-bad {
+  border-color: var(--coral);
+  color: var(--coral-text);
+}
+
+.st-wire pre,
+.st-payload pre {
+  max-height: 300px;
+  margin: 8px 0 0;
+  overflow: auto;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.st-meta {
+  margin: 8px 0 0;
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+/* ---- Facts, as in a packet list */
+
+.st-facts {
+  margin: 2px 0 10px;
+}
+
+.st-facts > div {
+  display: grid;
+  grid-template-columns: minmax(96px, 34%) minmax(0, 1fr);
+  gap: 10px;
+  padding: 9px 2px;
+  border-top: 1px solid var(--line);
+  font-size: 13.5px;
+}
+
+.st-facts > div:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.st-facts dt {
+  font-weight: 600;
+}
+
+.st-facts dd {
+  margin: 0;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.st .sim-doc {
+  display: block;
+  width: fit-content;
+}
+
+.st-nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.st-nav progress {
+  flex: 1;
+  min-width: 0;
+  height: 4px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--line-strong);
+  accent-color: var(--coral);
+  appearance: none;
+}
+
+.st-nav progress::-webkit-progress-bar {
+  border-radius: 2px;
+  background: var(--line-strong);
+}
+
+.st-nav progress::-webkit-progress-value {
+  border-radius: 2px;
+  background: var(--coral);
+}
+
+.st-nav progress::-moz-progress-bar {
+  border-radius: 2px;
+  background: var(--coral);
+}
+
+/* ---- Overview */
+
+.st-list {
+  display: grid;
+  gap: 2px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.st-row {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.st-row:hover {
+  background: var(--page);
+}
+
+.st-num {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.st-row.is-ok .st-num {
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.st-row.is-warn .st-num {
+  border-color: var(--cat-functions);
+  color: var(--cat-functions);
+}
+
+.st-row.is-bad .st-num {
+  border-color: var(--coral);
+  color: var(--coral-text);
+}
+
+.st-row-text strong,
+.st-row-text small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.st-row-text strong {
+  font-size: 14px;
+  font-weight: 550;
+  line-height: 1.35;
+}
+
+.st-row-text small {
+  color: var(--ink-soft);
+  font-size: 12.5px;
+}
+
+@container (max-width: 330px) {
+  .st-row {
+    grid-template-columns: 26px minmax(0, 1fr);
+  }
+
+  .st-row .st-code {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+
+.st-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+/* ---- Every message in order */
+
+.sq {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.sq-actors {
+  display: grid;
+  border-bottom: 1px solid var(--line);
+}
+
+.sq-actors > span {
+  display: grid;
+  place-items: center;
+  padding: 10px 6px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.sq-body {
+  position: relative;
+  padding: 6px 0 12px;
+}
+
+.sq-lines {
+  position: absolute;
+  inset: 0;
+  display: grid;
+}
+
+.sq-lines i {
+  justify-self: center;
+  width: 0;
+  border-left: 1px dashed var(--line-strong);
+}
+
+.sq-body ol {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sq-row {
+  --mark: var(--ink-soft);
+  display: grid;
+  width: 100%;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.sq-row.is-ok {
+  --mark: var(--green);
+}
+
+.sq-row.is-warn {
+  --mark: var(--cat-functions);
+}
+
+.sq-row.is-bad {
+  --mark: var(--coral-text);
+}
+
+.sq-row:hover,
+.sq-row[aria-pressed='true'] {
+  background: var(--coral-wash);
+}
+
+.sq-arrow {
+  align-self: end;
+  min-width: 0;
+  padding-bottom: 8px;
+}
+
+.sq-label {
+  display: block;
+  overflow: hidden;
+  padding: 0 10px 3px;
+  font-family: var(--mono);
+  font-size: 12px;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sq-arrow i {
+  position: relative;
+  display: block;
+  height: 2px;
+  background: var(--mark);
+}
+
+.sq-arrow i::after {
+  position: absolute;
+  top: -4px;
+  right: 0;
+  border: 5px solid transparent;
+  border-right: 0;
+  border-left: 8px solid var(--mark);
+  content: '';
+}
+
+.sq-arrow.is-back i::after {
+  right: auto;
+  left: 0;
+  border: 5px solid transparent;
+  border-right: 8px solid var(--mark);
+  border-left: 0;
+}
+
+.sq-self {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: 5px 6px;
+}
+
+.sq-self > span {
+  max-width: 100%;
+  overflow: hidden;
+  padding: 3px 9px;
+  border: 1px solid var(--mark);
+  border-radius: 6px;
+  background: var(--surface);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.st-action {
+  margin-top: 14px;
+}
+
+.st .st-body h3 {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: normal;
+}
+
+.st {
+  scroll-margin-top: 90px;
+}
+
+.st:focus {
+  outline: none;
+}
+
+.st-run {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.st-tabbed {
+  min-width: 0;
+}
+
+/* The tabs of a run go to a second line rather than out of sight. */
+.st-tabbed > .sim-tabs,
+.sim-results > .sim-tabs {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+
+/* The chart, with the chosen step beside it where there is room. */
+.st-split {
+  container: st-split / inline-size;
+  min-width: 0;
+}
+
+.st-split > .sim-note {
+  margin: 0 0 10px;
+}
+
+.st-split-in {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.st-split-side {
+  display: none;
+}
+
+@container st-split (min-width: 860px) {
+  .st-split-in {
+    grid-template-columns: minmax(0, 1.4fr) minmax(360px, 1fr);
+    align-items: start;
+  }
+
+  .st-split-side {
+    position: sticky;
+    top: var(--st-top, 90px);
+    display: block;
+    min-width: 0;
+  }
+
+  .st-split-side .st {
+    max-height: calc(100vh - var(--st-top, 90px) - 20px);
+    overflow-y: auto;
+  }
+}
+
+.st-also {
+  margin: 12px 0;
+  font-size: 14px;
+}
+
+.st-also summary {
+  padding: 6px 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.st .st-body h3.st-list-title {
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+
+.st-list-title + .st-list {
+  margin-top: 4px;
+}
+
+/* In the simulator's side panel the panel itself is the box, and height is short. */
+.sim-inspector .st {
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.sim-inspector .st-head {
+  position: static;
+  padding: 6px 0 4px;
+  border-top: 1px solid var(--line);
+  border-bottom: 0;
+  border-radius: 0;
+}
+
+.sim-inspector .st-head h2 {
+  font-size: 14px;
+}
+
+.sim-inspector .st-head .button {
+  height: 28px;
+  min-height: 28px;
+  padding: 2px 10px;
+  font-size: 12.5px;
+}
+
+.sim-inspector .st-body {
+  padding: 0;
+}
+
+.sim-inspector .st-body h3:not(.st-list-title) {
+  font-size: 16px;
+}
+
+.sim-inspector .st-sub,
+.sim-inspector .st-text {
+  font-size: 13.5px;
+}
+
+.sim-inspector .st-text {
+  margin: 6px 0 10px;
+  line-height: 1.5;
+}
+
+.sim-inspector .st-list {
+  gap: 0;
+}
+
+.sim-inspector .st-wire,
+.sim-inspector .st-payload {
+  padding-bottom: 6px;
+}
+
+.sim-inspector .st-wire + .st-wire,
+.sim-inspector .st-payload + .st-payload,
+.sim-inspector .st-body h3.st-list-title {
+  padding-top: 7px;
+}
+
+.sim-inspector .st-row {
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  gap: 0 8px;
+  min-height: 0;
+  padding: 3px 0;
+}
+
+.sim-inspector .st-row .st-num {
+  width: 22px;
+  height: 22px;
+  font-size: 11px;
+}
+
+.sim-inspector .st-row strong {
+  font-size: 13px;
+}
+
+.sim-inspector .st-row small {
+  font-size: 11.5px;
+}
+
+.sim-inspector .st-row .st-code {
+  grid-area: 2 / 3;
+  justify-self: end;
+  padding: 0 6px;
+  font-size: 11px;
+}
+
+/* The title has the full width; the status stands beside the small line under it. */
+.sim-inspector .st-row-text {
+  display: contents;
+}
+
+.sim-inspector .st-row strong {
+  grid-area: 1 / 2 / 2 / 4;
+}
+
+.sim-inspector .st-row small {
+  grid-area: 2 / 2;
+}
+
+.sim-inspector .st-row .st-num {
+  grid-area: 1 / 1 / 3 / 2;
+}
+
+.sim-inspector .st-rows > div {
+  padding: 1px 0;
+}
+
+@media (pointer: coarse) {
+  .sim-inspector .st-row,
+  .sim-inspector .st-head .button {
+    height: auto;
+    min-height: 44px;
+  }
+}

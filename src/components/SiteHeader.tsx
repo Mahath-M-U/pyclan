@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import type { Theme } from '../lib/theme'
 import type { Route } from '../lib/router'
 import { FEATURES } from '../config/features'
+import { isLearnRoute } from '../config/sections'
 import { BrandMark } from './BrandMark'
 import { ShortcutsHelp } from './ShortcutsHelp'
 
@@ -55,8 +56,8 @@ export function SiteHeader({
       </a>
 
       <nav className="masthead-nav" aria-label="Main">
-        <a className="masthead-link" href="/courses" aria-current={route === 'courses' ? 'page' : undefined}>
-          Courses
+        <a className="masthead-link" href="/courses" aria-current={isLearnRoute(route) ? 'page' : undefined}>
+          Learn
         </a>
         <a className="masthead-link" href="/skills" aria-current={route === 'skills' ? 'page' : undefined}>
           Skills

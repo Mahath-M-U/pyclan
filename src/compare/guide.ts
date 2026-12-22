@@ -1,5 +1,7 @@
+import { Activity, Combine, LockKeyhole, LogIn, Mic, Network, Package, Signpost } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import type { PlatformKey } from '../explorer/pricing'
-import type { Kind } from '../explorer/types'
+import type { Category, Kind } from '../explorer/types'
 
 /**
  * What the Compare page adds to the explorers' catalogues: a name for each
@@ -236,17 +238,155 @@ export const COST_NOTES: Partial<Record<JobKind, string>> = {
   embeddings: 'The models differ in quality and vector size, so test them on your own documents before comparing price alone.',
 }
 
+/** Everyday words people search with that the job and service names leave out. */
+export const ALSO: Partial<Record<JobKind, string>> = {
+  iam: 'permissions roles policies identity rbac entra',
+  lb: 'alb elb traffic https',
+  cdn: 'cache edge static',
+  apigw: 'rest endpoint',
+  run: 'docker container ecs serverless',
+  functions: 'serverless faas cloud functions',
+  gke: 'k8s containers',
+  gce: 'vm server instance',
+  storage: 'bucket file blob s3 gcs',
+  sql: 'postgres postgresql mysql sql server rds',
+  firestore: 'nosql mongodb',
+  memorystore: 'redis valkey memcached',
+  bigquery: 'analytics reporting',
+  pubsub: 'messaging topic pub/sub',
+  tasks: 'messaging jobs',
+  workflows: 'pipeline state machine',
+  secret: 'password api key vault',
+  gemini: 'llm ai gpt claude nova bedrock',
+  embeddings: 'rag vectors',
+  vectorsearch: 'rag database',
+  agent: 'agentic ai',
+  docai: 'ocr pdf invoice',
+}
+
+/** One sentence on a service where the first sentence of its catalogue summary says too little. */
+const BRIEF: Partial<Record<`${PlatformKey}:${JobKind}`, string>> = {
+  'gcp:pubsub': 'Messaging between services: publishers send to a topic, and subscribers process the message later.',
+  'gcp:firestore': 'Serverless document database, a good fit for chat history and agent session state.',
+  'aws:tasks': 'Message queues that consumers pull from; a message that is not deleted in time appears again.',
+  'aws:gke': 'Managed Kubernetes: AWS runs the control plane, and you choose where the worker nodes run.',
+  'aws:storage': 'Object storage for files, in buckets, where most classes return data in milliseconds.',
+  'azure:tasks': 'Enterprise message queues and topics, where a receiver locks a message while working on it.',
+  'azure:gke': 'Managed Kubernetes: Microsoft runs the control plane, and you choose how node pools use zones.',
+  'azure:sql': 'Managed PostgreSQL that can keep a standby in another zone.',
+}
+
+/** The first sentence of a catalogue summary, or the one written for it above. */
+export const inBrief = (p: PlatformKey, k: JobKind, summary: string): string => BRIEF[`${p}:${k}`] ?? summary.match(/^.*?[.](?=\s|$)/)?.[0] ?? summary
+
+interface NotYet {
+  job: string
+  cat: Category | 'Monitoring'
+  also?: string
+  icon: LucideIcon
+  names: Record<PlatformKey, string>
+  about: Record<PlatformKey, string>
+}
+
 /**
  * Jobs that every platform covers but the explorers and simulators do not model
- * yet. Names only: the same job, as each provider names its service.
+ * yet: the service each provider has for it, and a sentence on what it does.
  */
-export const NOT_YET: { job: string; gcp: string; aws: string; azure: string }[] = [
-  { job: 'Monitoring and logs', gcp: 'Cloud Monitoring and Cloud Logging', aws: 'Amazon CloudWatch', azure: 'Azure Monitor' },
-  { job: 'DNS', gcp: 'Cloud DNS', aws: 'Amazon Route 53', azure: 'Azure DNS' },
-  { job: 'Private network', gcp: 'Virtual Private Cloud (VPC)', aws: 'Amazon VPC', azure: 'Azure Virtual Network' },
-  { job: 'Container images', gcp: 'Artifact Registry', aws: 'Amazon ECR', azure: 'Azure Container Registry' },
-  { job: 'Encryption keys', gcp: 'Cloud Key Management Service', aws: 'AWS Key Management Service', azure: 'Azure Key Vault (keys)' },
-  { job: 'Sign-in for your app’s users', gcp: 'Identity Platform', aws: 'Amazon Cognito', azure: 'Microsoft Entra External ID' },
-  { job: 'Data integration (ETL)', gcp: 'Cloud Data Fusion', aws: 'AWS Glue', azure: 'Azure Data Factory' },
-  { job: 'Speech to text', gcp: 'Speech-to-Text', aws: 'Amazon Transcribe', azure: 'Azure AI Speech' },
+export const NOT_YET: NotYet[] = [
+  {
+    job: 'Speech to text',
+    cat: 'Agentic AI',
+    also: 'transcription audio',
+    icon: Mic,
+    names: { gcp: 'Speech-to-Text', aws: 'Amazon Transcribe', azure: 'Azure AI Speech' },
+    about: {
+      gcp: 'Turns recorded or live audio into text.',
+      aws: 'Turns recorded or streaming speech into text.',
+      azure: 'Turns speech into text, and also offers text to speech and speech translation.',
+    },
+  },
+  {
+    job: 'Container images',
+    cat: 'Compute',
+    also: 'docker registry',
+    icon: Package,
+    names: { gcp: 'Artifact Registry', aws: 'Amazon ECR', azure: 'Azure Container Registry' },
+    about: {
+      gcp: 'Stores container images and language packages, such as Python and npm packages.',
+      aws: 'Stores container images in private or public repositories.',
+      azure: 'Stores container images and related artifacts in a private registry.',
+    },
+  },
+  {
+    job: 'DNS',
+    cat: 'Networking',
+    also: 'domain names',
+    icon: Signpost,
+    names: { gcp: 'Cloud DNS', aws: 'Amazon Route 53', azure: 'Azure DNS' },
+    about: {
+      gcp: 'Hosts public and private DNS zones on Google’s network.',
+      aws: 'Hosts DNS zones, registers domain names and can route traffic by health checks.',
+      azure: 'Hosts the DNS zones of your domains on Azure’s name servers.',
+    },
+  },
+  {
+    job: 'Private network',
+    cat: 'Networking',
+    also: 'vnet subnet',
+    icon: Network,
+    names: { gcp: 'Virtual Private Cloud (VPC)', aws: 'Amazon VPC', azure: 'Azure Virtual Network' },
+    about: {
+      gcp: 'A global private network whose subnets each belong to one region.',
+      aws: 'A private network in one Region, with each subnet in one Availability Zone.',
+      azure: 'A private network in one region, divided into subnets that can span its zones.',
+    },
+  },
+  {
+    job: 'Encryption keys',
+    cat: 'Security',
+    also: 'kms',
+    icon: LockKeyhole,
+    names: { gcp: 'Cloud Key Management Service', aws: 'AWS Key Management Service', azure: 'Azure Key Vault (keys)' },
+    about: {
+      gcp: 'Creates and controls encryption keys, in software or in hardware security modules.',
+      aws: 'Creates and controls the keys that encrypt data across AWS services.',
+      azure: 'Keeps encryption keys in the same vault service that stores secrets and certificates.',
+    },
+  },
+  {
+    job: 'Sign-in for your app’s users',
+    cat: 'Security',
+    also: 'login authentication',
+    icon: LogIn,
+    names: { gcp: 'Identity Platform', aws: 'Amazon Cognito', azure: 'Microsoft Entra External ID' },
+    about: {
+      gcp: 'Adds sign-in to your app with email, phone, social accounts, SAML or OpenID Connect.',
+      aws: 'User pools handle sign-up and sign-in; identity pools give users temporary AWS credentials.',
+      azure: 'Lets customers and partners sign in to your apps with an email or a social account.',
+    },
+  },
+  {
+    job: 'Data integration (ETL)',
+    cat: 'Data and analytics',
+    also: 'pipeline',
+    icon: Combine,
+    names: { gcp: 'Cloud Data Fusion', aws: 'AWS Glue', azure: 'Azure Data Factory' },
+    about: {
+      gcp: 'Builds data pipelines in a visual editor, based on the open-source CDAP project.',
+      aws: 'Serverless service that finds, prepares and moves data, with a shared Data Catalog.',
+      azure: 'Builds pipelines that copy and transform data between many sources.',
+    },
+  },
+  {
+    job: 'Monitoring and logs',
+    cat: 'Monitoring',
+    also: 'metrics alerts observability',
+    icon: Activity,
+    names: { gcp: 'Cloud Monitoring and Cloud Logging', aws: 'Amazon CloudWatch', azure: 'Azure Monitor' },
+    about: {
+      gcp: 'Collects metrics and logs from Google Cloud and your apps, and sends alerts.',
+      aws: 'Collects metrics and logs from AWS resources and your apps, and raises alarms.',
+      azure: 'Collects metrics and logs from Azure resources and your apps, and sends alerts.',
+    },
+  },
 ]

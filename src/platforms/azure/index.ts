@@ -1,3 +1,4 @@
+import { AZURE_REFERENCE } from './reference'
 import { withTaskChallenges } from '../../explorer/challengeKit'
 import { withSharedDesigns } from '../../explorer/designs'
 import type { CopyOverride, EngineDocKey, Platform } from '../../explorer/platform'
@@ -309,6 +310,7 @@ const base: Omit<Platform, 'challenges'> = withSharedDesigns({
   catalog: CATALOG,
   details: AZURE_DETAILS,
   categoryOrder: CATEGORY_ORDER,
+  reference: AZURE_REFERENCE,
   regions: REGIONS,
   zoneId: (region, i) => `${region}-${i + 1}`,
   regionOfZone: (zone) => zone.slice(0, zone.lastIndexOf('-')),

@@ -1,3 +1,4 @@
+import { AWS_REFERENCE } from './reference'
 import { withTaskChallenges } from '../../explorer/challengeKit'
 import { withSharedDesigns } from '../../explorer/designs'
 import type { CopyOverride, EngineDocKey, Platform } from '../../explorer/platform'
@@ -289,6 +290,7 @@ const base: Omit<Platform, 'challenges'> = withSharedDesigns({
   catalog: CATALOG,
   details: AWS_DETAILS,
   categoryOrder: CATEGORY_ORDER,
+  reference: AWS_REFERENCE,
   regions: REGIONS,
   zoneId: (region, i) => `${region}${'abc'[i]}`,
   regionOfZone: (zone) => zone.slice(0, -1),

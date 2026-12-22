@@ -43,6 +43,7 @@ export function CheatSheet({ query, onClearQuery }: CheatSheetProps) {
 
   return (
     <article className="cheatsheet" aria-labelledby="cheatsheet-title">
+      <PageActions markdownName="python-cheat-sheet.md" toMarkdown={cheatSheetMarkdown} />
       <header className="page-head">
         <div>
           <p className="eyebrow">Reference</p>
@@ -53,7 +54,6 @@ export function CheatSheet({ query, onClearQuery }: CheatSheetProps) {
           <p className="page-lede">{SITE_INTRO}</p>
         </div>
         <div className="page-side">
-          <PageActions markdownName="python-cheat-sheet.md" toMarkdown={cheatSheetMarkdown} />
           <PageMeta topic="This cheat sheet" report={false} />
         </div>
       </header>

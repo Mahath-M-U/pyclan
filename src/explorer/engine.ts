@@ -32,6 +32,22 @@ export interface Step {
   doc?: DocLink
   simplified?: string
   async?: boolean
+  /** The call this step answers, for the messages shown in its details. */
+  call?: StepCall
+}
+
+export interface StepCall {
+  /** Who calls: a component’s id. Absent for the start of a run. */
+  from?: string
+  /** The identity the call runs as. */
+  caller: string
+  /** Whether that identity is a person, the app, or the provider’s own service. */
+  who: 'person' | 'app' | 'service' | 'network'
+  /** What it asks for: read, write, plan, hit. */
+  op: string
+  action?: ActionId
+  /** The roles the target wants, by name. Empty when it checks none. */
+  needs: string[]
 }
 
 export interface LogEntry {
@@ -310,6 +326,29 @@ class Runner {
     this.logs.push({ t: s.t, severity, resource: this.p.resource[this.node(s.nodeId).kind], message: s.title })
   }
 
+  /** Notes who made the call, on the steps a component recorded about it. */
+  private mark(since: number, id: string, ctx: Ctx, op: string, roles: RoleId[][] | null | undefined, action?: ActionId) {
+    const c = ctx.caller
+    const call: StepCall = {
+      from: ctx.parentId,
+      caller: principalLabel(this.p, c),
+      who: c === 'sa:app' ? 'app' : c === 'service-agent' ? 'service' : c === 'network' ? 'network' : 'person',
+      op,
+      action,
+      needs: (roles ?? []).map((g) => this.p.roles.find((x) => x.id === g[0])?.title ?? roleTitle(g[0])),
+    }
+    for (const s of this.steps.slice(since)) if (!s.call && s.nodeId === id && (s.fromId === ctx.parentId || !s.fromId)) s.call = call
+  }
+
+  /** What a visit asks a component to do. */
+  private opOf(n: SimNode, mode: Mode): string {
+    if (n.kind === 'storage') return mode === 'upload' ? 'write' : 'read'
+    if (n.kind === 'gemini') return mode === 'plan' ? 'plan' : 'read'
+    if (n.kind === 'vectorsearch') return this.ingest ? 'write' : 'read'
+    if (n.kind === 'memorystore') return n.config.cache === 'hit' ? 'hit' : 'read'
+    return n.kind === 'pubsub' || n.kind === 'tasks' ? 'write' : 'read'
+  }
+
   log(t: number, severity: LogEntry['severity'], nodeId: string, message: string) {
     this.logs.push({ t, severity, resource: this.p.resource[this.node(nodeId).kind], message })
   }
@@ -363,7 +402,9 @@ class Runner {
     const start = ctx.t
     let t = ctx.t
     const spanId = this.span(action.permission ?? action.title, target.id, start, ctx)
+    const since = this.steps.length
     const finish = (res: Res): Res => {
+      this.mark(since, target.id, action.rolesFor === 'app' ? { ...ctx, caller: 'sa:app' } : ctx, 'read', action.roles, action.id)
       const span = this.spans[spanId]
       span.duration = Math.max(res.ms, 1)
       if (!res.ok) span.status = 'error'
@@ -487,7 +528,9 @@ class Runner {
     const start = ctx.t
     let t = ctx.t
     const spanId = this.span(spanName(this.p, n, mode, this.ingest), id, start, ctx)
+    const since = this.steps.length
     const finish = (res: Res): Res => {
+      this.mark(since, id, ctx, this.opOf(n, mode), this.p.requiredRoles(n, mode === 'upload'))
       const span = this.spans[spanId]
       span.duration = Math.max(res.ms, 1)
       if (!res.ok) span.status = 'error'
@@ -549,7 +592,7 @@ class Runner {
       }
     }
     if (cacheMiss && this.answer) {
-      this.step({ nodeId: cacheMiss.id, fromId: n.id, status: 'ok', t: ctx.t + ms, realMs: 1, title: 'Stores the answer in the cache', why: 'The next user who asks the same question gets this answer from memory, skipping the model call.' })
+      this.step({ nodeId: cacheMiss.id, fromId: n.id, status: 'ok', t: ctx.t + ms, realMs: 1, call: { from: n.id, caller: principalLabel(this.p, 'sa:app'), who: 'app', op: 'write', needs: [] }, title: 'Stores the answer in the cache', why: 'The next user who asks the same question gets this answer from memory, skipping the model call.' })
       ms += 1
     }
     return { ok: true, ms }

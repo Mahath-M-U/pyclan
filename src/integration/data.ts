@@ -214,7 +214,7 @@ export const APPROACHES: Approach[] = [
     what: 'SAP’s integration platform on SAP BTP: Cloud Integration connects cloud and on-premise applications, API Management secures and monitors APIs, and Event Mesh carries real-time events between SAP and non-SAP applications.',
     points: ['SAP provides a large library of prebuilt integration flows (iFlows), APIs and connectors for SAP and third-party systems.', 'A common choice when SAP must exchange business documents with many partners, not only one cloud.'],
     cost: 'A subscription on SAP BTP; this page did not check its prices.',
-    source: { label: 'SAP Learning: API Management, Event Mesh and Cloud Integration', url: 'https://learning.sap.com/courses/administering-sap-integration-suite/exploring-api-management-event-mesh-and-cloud-integration' },
+    source: { label: 'SAP Learning: Understanding SAP Integration Suite', url: 'https://learning.sap.com/courses/sap-integration-suite-overview/understanding-the-sap-integration-suite_fa81c9f9-2663-46d4-988a-51c78156eed7' },
   },
   {
     id: 'infor-ion',
@@ -483,7 +483,7 @@ export function approachesFor(a: SystemId, b: SystemId): Approach[] {
 }
 
 export const styleOf = (id: StyleId) => STYLES.find((s) => s.id === id)!
-export const systemName = (id: SystemId) => SYSTEMS.find((s) => s.id === id)!.name
+export const systemName = (id: SystemId | 'other') => SYSTEMS.find((s) => s.id === id)?.name ?? 'Another system'
 
 /** Google Cloud practices that apply whichever system is on the other side. */
 export const GCP_PRACTICES: { title: string; detail: string; source: DocLink }[] = [

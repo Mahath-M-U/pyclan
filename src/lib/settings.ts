@@ -7,5 +7,5 @@ export function changedSettings(fields: Field[], settings: object, usual: object
   const changed = fields
     .filter((f) => now[f.key] !== before[f.key])
     .map((f) => `${f.label}: ${f.options.find(([v]) => v === String(now[f.key]))?.[1] ?? String(now[f.key])}`)
-  return changed.length ? changed : ['The usual settings, with nothing blocked']
+  return changed.length ? changed : ['The usual way, with nothing blocked']
 }

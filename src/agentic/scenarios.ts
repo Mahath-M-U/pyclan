@@ -1,32 +1,28 @@
-import type { Answers } from './chooser'
+import { FINANCE_SCENARIOS } from './scenariosFinance'
+import { OPERATIONS_SCENARIOS } from './scenariosOperations'
+import type { Scenario } from './scenarioTypes'
 
-/**
- * Worked scenarios: a situation, the design we would start with, why, and
- * what we ruled out. They are teaching examples, not reference architectures.
- */
-export interface Scenario {
-  id: string
-  area: 'Finance' | 'IT and operations' | 'Sales and service' | 'Engineering' | 'Legal and compliance'
-  title: string
-  situation: string
-  design: string[]
-  why: string
-  ruledOut: { option: string; why: string }[]
-  risks: string[]
-  /** Topic ids to read next. */
-  topics: string[]
-  /** Opens the method chooser with these answers. */
-  preset: Answers
-  /** Needs sign-off beyond the engineering team. */
-  review?: string
-}
+export type { Scenario } from './scenarioTypes'
 
-export const SCENARIOS: Scenario[] = [
+/** The first use cases, one for each way of building; the industry ones are in their own files. */
+const CORE_SCENARIOS: Scenario[] = [
   {
     id: 'policy-assistant',
-    area: 'Finance',
+    area: 'People and expenses',
+    shape: 'assistant',
     title: 'Travel and expense policy assistant',
     situation: 'Employees ask the same questions about a 40-page travel and expense policy all day. The policy changes once or twice a year.',
+    flow: {
+      start: [['user', 'Employee']],
+      stages: [
+        { name: 'Prepare', what: 'The whole policy is placed first in the prompt and marked for caching.', parts: [['doc', 'Travel policy'], ['cache', 'Prompt cache', 'prompt-caching']] },
+        { name: 'Ask', what: 'The question is added after the cached part.', parts: [['app', 'Chat window']] },
+        { name: 'Answer', what: 'The model answers from the policy and names the section.', parts: [['model', 'Language model', 'cag']] },
+        { name: 'Unsure', what: 'If the policy does not cover the case, it says so and names the finance team.', parts: [['gate', 'Covered?', 'guardrails']] },
+      ],
+      end: [['doc', 'Answer with section'], ['human', 'Finance team']],
+      links: 'a1>2.a 1.a>1.b 1.b>3.a 2.a>3.a 3.a>4.a 4.a>z1 4.a>z2',
+    },
     design: ['Put the whole policy first in the prompt, in a fixed order, marked for caching.', 'Add the question after the cached part.', 'Ask the model to quote the section number it relied on.', 'Rebuild the cache when the policy is updated.'],
     why: 'The policy fits easily in the context window, rarely changes and is read by every question, which is the case CAG was proposed for.',
     ruledOut: [
@@ -39,9 +35,22 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     id: 'invoice-extraction',
-    area: 'Finance',
+    area: 'Procure to pay',
+    shape: 'workflow',
+    ready: ['sapInvoicing', 'inforMatch', 'inforPayable'],
     title: 'Supplier invoice extraction and matching',
     situation: 'Accounts payable receives PDF invoices by email. Each must be read, matched to a purchase order and goods receipt, and posted or sent for review.',
+    flow: {
+      start: [['doc', 'Invoice by email']],
+      stages: [
+        { name: 'Extract', what: 'The model reads the fields into a fixed schema.', parts: [['model', 'Extract fields', 'structured-output']] },
+        { name: 'Check', what: 'Code checks lines, tax and total.', parts: [['code', 'Totals add up?', 'prompt-chaining']] },
+        { name: 'Match', what: 'Read-only tools fetch the order and the goods receipt, and rules compare them.', parts: [['erp', 'Order and receipt', 'tool-calling'], ['code', 'Tolerance rules']] },
+        { name: 'Approve', what: 'A person approves matched invoices. Differences go to a queue with the reason.', parts: [['human', 'Approver', 'guardrails'], ['queue', 'Review queue']] },
+      ],
+      end: [['erp', 'Posted invoice']],
+      links: 'a1>1.a 1.a>2.a 2.a>3.b 3.a>3.b 3.b>4.a 3.b>4.b 4.b>4.a 4.a>z1',
+    },
     design: ['Extract fields into a fixed JSON schema (prompt chaining step 1).', 'Check in code that line totals, tax and the grand total add up.', 'Look up the purchase order and goods receipt through a read-only tool.', 'Compare quantities and prices against tolerance rules in code.', 'Post matched invoices only after a person approves; send mismatches to a review queue with the reason.'],
     why: 'The steps are always the same, so a workflow with checks between steps is more reliable and easier to audit than a free agent.',
     ruledOut: [
@@ -55,9 +64,21 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     id: 'service-desk-triage',
-    area: 'IT and operations',
+    area: 'IT operations',
+    shape: 'workflow',
     title: 'IT service desk triage',
     situation: 'Thousands of tickets a week arrive by email and chat. Many are password resets; some are outages that must reach the on-call engineer quickly.',
+    flow: {
+      start: [['user', 'Tickets and chats']],
+      stages: [
+        { name: 'Backstop', what: 'Keyword rules catch words like “down” and “outage” first.', parts: [['code', 'Keyword rules']] },
+        { name: 'Classify', what: 'A small model picks a category and an urgency.', parts: [['model', 'Small model', 'routing']] },
+        { name: 'Route', what: 'Each category has its own path.', parts: [['router', 'Router']] },
+        { name: 'Handle', what: 'Resets are self-service; the rest goes to a queue or a person.', parts: [['app', 'Self-service link'], ['queue', 'Team queues'], ['human', 'Service desk']] },
+      ],
+      end: [['human', 'On-call engineer'], ['user', 'Solved ticket']],
+      links: 'a1>1.a 1.a>2.a 1.a>z1 2.a>3.a 3.a>4.a 3.a>4.b 3.a>4.c 3.a>z1 4.a>z2 4.b>z2 4.c>z2',
+    },
     design: ['Classify each ticket with a small, fast model into a fixed list of categories and an urgency.', 'Route: self-service links for resets, the right queue for the rest, a page to on-call for outages.', 'Send anything the classifier is unsure about to a person.', 'Review a sample of classifications every week.'],
     why: 'Routing keeps each path simple, and a small model is fast and cheap enough for every ticket.',
     ruledOut: [{ option: 'One large agent for every ticket', why: 'Slow and costly for simple tickets, and harder to test than a classifier with fixed outputs.' }],
@@ -67,9 +88,21 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     id: 'product-support',
-    area: 'Sales and service',
+    area: 'Customer service',
+    shape: 'assistant',
     title: 'Product support over thousands of manuals',
     situation: 'Customers and field engineers ask about thousands of product manuals and service bulletins, updated weekly. Some bulletins are internal only.',
+    flow: {
+      start: [['doc', 'Manuals and bulletins'], ['user', 'Customer or engineer']],
+      stages: [
+        { name: 'Index', what: 'Changed documents are chunked by heading and stored with product, version and audience.', parts: [['code', 'Chunk and embed', 'embeddings'], ['vector', 'Index with audience']] },
+        { name: 'Filter', what: 'The audience filter is part of the search itself.', parts: [['key', 'Who is asking?', 'identity']] },
+        { name: 'Search', what: 'Keywords find part numbers, vectors find meaning, a re-ranker keeps the best.', parts: [['search', 'Hybrid search', 'hybrid-search'], ['score', 'Re-rank']] },
+        { name: 'Answer', what: 'The model answers with the manual and section.', parts: [['model', 'Language model', 'rag']] },
+      ],
+      end: [['doc', 'Answer with sources']],
+      links: 'a1>1.a 1.a>1.b a2>2.a 2.a>3.a 1.b>3.a 3.a>3.b 3.b>4.a 4.a>z1',
+    },
     design: ['Chunk manuals by heading and table, with product, version and audience stored per chunk.', 'Use hybrid search: keywords for part numbers, vectors for meaning.', 'Filter by audience before retrieval, so customers never see internal bulletins.', 'Re-rank the top results and answer with citations to manual and section.', 'Re-index only changed documents each week.'],
     why: 'The knowledge is far larger than any context window, changes weekly and has access rules, which is where RAG fits best.',
     ruledOut: [{ option: 'CAG', why: 'The manuals do not fit in one prompt, and one cache cannot respect per-audience access.' }],
@@ -79,9 +112,22 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     id: 'order-status',
-    area: 'Sales and service',
+    area: 'Order to cash',
+    shape: 'assistant',
+    ready: ['sapSales', 'inforSalesOrder'],
     title: 'Order status for customers',
     situation: 'Customers ask where their order is. The answer lives in the ERP and changes during the day.',
+    flow: {
+      start: [['user', 'Customer']],
+      stages: [
+        { name: 'Ask', what: 'The signed-in customer asks about an order.', parts: [['app', 'Customer portal'], ['model', 'Language model', 'tool-calling']] },
+        { name: 'Check', what: 'Code confirms that the order belongs to this customer.', parts: [['key', 'Own order?', 'identity']] },
+        { name: 'Look up', what: 'One read-only tool gets the live status.', parts: [['tool', 'Order status tool', 'mcp'], ['erp', 'ERP']] },
+        { name: 'Reply', what: 'The reply uses only the tool result. “On hold” goes to a person.', parts: [['model', 'Write reply']] },
+      ],
+      end: [['user', 'Clear answer'], ['human', 'Service team']],
+      links: 'a1>1.a 1.a>1.b 1.b>2.a 2.a>3.a 3.a>3.b 3.a>4.a 4.a>z1 4.a>z2',
+    },
     design: ['Give the model one read-only tool that fetches order status by order number.', 'Check that the order belongs to the signed-in customer in code, before calling the ERP.', 'Answer from the tool result only; offer a person when the status is “on hold”.'],
     why: 'The data is live and structured, so it should be read from its system at question time.',
     ruledOut: [{ option: 'RAG over exported order data', why: 'An export is out of date within hours, and search is the wrong way to look up one record by ID.' }],
@@ -92,8 +138,20 @@ export const SCENARIOS: Scenario[] = [
   {
     id: 'code-review',
     area: 'Engineering',
+    shape: 'team',
     title: 'Automated first-pass code review',
     situation: 'A team wants every pull request checked for bugs, security issues and style before a person reviews it.',
+    flow: {
+      start: [['code', 'Pull request']],
+      stages: [
+        { name: 'Collect', what: 'Gather the diff, the changed files and the team’s conventions.', parts: [['doc', 'Diff and rules']] },
+        { name: 'Review', what: 'Three reviews run side by side, each with one job.', parts: [['agent', 'Correctness'], ['agent', 'Security'], ['agent', 'Style']] },
+        { name: 'Filter', what: 'An evaluator drops findings without a line and a reason.', parts: [['score', 'Evaluator', 'evaluator-optimizer']] },
+        { name: 'Decide', what: 'Comments are posted. A person approves the merge.', parts: [['human', 'Reviewer', 'guardrails']] },
+      ],
+      end: [['code', 'Merged change']],
+      links: 'a1>1.a 1.a>2.a 1.a>2.b 1.a>2.c 2.a>3.a 2.b>3.a 2.c>3.a 3.a>4.a 4.a>z1',
+    },
     design: ['Run three reviews in parallel: correctness, security, style.', 'Give each the diff, the changed files and the team’s written conventions.', 'Have an evaluator drop findings that do not point to a specific line with a reason.', 'Post findings as comments; a person still approves the merge.'],
     why: 'The checks are independent, so parallel calls are faster, and the evaluator cuts noisy comments that make people ignore the bot.',
     ruledOut: [{ option: 'Letting the bot approve and merge', why: 'Merging is an action that affects everyone; the bot advises, a person decides.' }],
@@ -104,8 +162,20 @@ export const SCENARIOS: Scenario[] = [
   {
     id: 'research-assistant',
     area: 'Engineering',
+    shape: 'team',
     title: 'Technical research assistant',
     situation: 'An architect asks open questions such as “which message queue fits our order events?” that need several sources compared.',
+    flow: {
+      start: [['user', 'Architect']],
+      stages: [
+        { name: 'Split', what: 'The orchestrator turns the question into sub-questions.', parts: [['lead', 'Orchestrator', 'orchestrator-workers']] },
+        { name: 'Research', what: 'Workers search and read side by side.', parts: [['agent', 'Worker 1'], ['agent', 'Worker 2'], ['agent', 'Worker 3']] },
+        { name: 'Read', what: 'Each worker keeps a source and date for every claim.', parts: [['search', 'Web and documents', 'agentic-rag']] },
+        { name: 'Join', what: 'Claims without a source are dropped, and gaps start another round.', parts: [['lead', 'Merge findings'], ['score', 'Run budget', 'cost']] },
+      ],
+      end: [['doc', 'Comparison with sources']],
+      links: 'a1>1.a 1.a>2.a 1.a>2.b 1.a>2.c 2.a>3.a 2.b>3.a 2.c>3.a 3.a>4.a 4.b>4.a 4.a>1.a 4.a>z1',
+    },
     design: ['An orchestrator splits the question into sub-questions after reading it.', 'Workers search and read sources in parallel, each with a complete brief.', 'The orchestrator combines findings, keeping each claim with its source and date.', 'The architect reviews the result; nothing is decided automatically.'],
     why: 'The sub-tasks cannot be known in advance, which is the case the orchestrator-workers pattern is for.',
     ruledOut: [{ option: 'A single long prompt', why: 'The sources do not exist yet; they must be found first.' }],
@@ -115,9 +185,22 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     id: 'contract-review',
-    area: 'Legal and compliance',
+    area: 'Procure to pay',
+    shape: 'workflow',
+    ready: ['sapContract', 'inforContract'],
     title: 'Contract clause checker',
     situation: 'The legal team wants supplier contracts checked against the company’s standard clause library before a lawyer reviews them.',
+    flow: {
+      start: [['doc', 'Supplier contract']],
+      stages: [
+        { name: 'Read', what: 'The whole contract fits in the context.', parts: [['doc', 'Full contract', 'long-context']] },
+        { name: 'Find standards', what: 'The matching standard clauses are retrieved from the library.', parts: [['search', 'Clause library', 'rag']] },
+        { name: 'Compare', what: 'The model lists standard wording, contract wording and the difference.', parts: [['model', 'Language model']] },
+        { name: 'Mark', what: 'Anything uncertain is marked for the lawyer.', parts: [['gate', 'Uncertain?', 'guardrails']] },
+      ],
+      end: [['human', 'Lawyer']],
+      links: 'a1>1.a 1.a>2.a 1.a>3.a 2.a>3.a 3.a>4.a 4.a>z1',
+    },
     design: ['Send the contract (long context) with the relevant standard clauses retrieved from the library (RAG).', 'Ask for a table: clause, standard wording, contract wording, difference, section reference.', 'Mark anything uncertain for the lawyer rather than guessing.', 'Keep the contract inside the company’s approved AI platform.'],
     why: 'The contract is one document that fits in the window; the clause library is large and is searched for the parts that matter.',
     ruledOut: [{ option: 'Fine-tuning on past contracts', why: 'Contracts are confidential and the clause library changes; retrieval keeps sources visible and current.' }],
@@ -126,4 +209,140 @@ export const SCENARIOS: Scenario[] = [
     preset: { size: 'large', change: 'rarely', reuse: false, cite: true, perUser: true, act: false, tabular: false, style: false },
     review: 'Needs the legal team’s approval of the process and the company’s approval of the AI platform; a lawyer reviews every result.',
   },
+  {
+    id: 'incident-swarm',
+    area: 'IT operations',
+    shape: 'team',
+    title: 'Major incident: a swarm of investigators',
+    situation: 'The online shop is failing and nobody knows why. The cause may be the network, a database, last night’s release or a supplier’s service, and every minute costs sales.',
+    flow: {
+      start: [['log', 'Alert']],
+      stages: [
+        { name: 'Open', what: 'A board is created with the first questions, one budget and a time limit.', parts: [['memory', 'Task board', 'shared-state'], ['score', 'Budget and time', 'cost']] },
+        { name: 'Scout', what: 'Agents claim tasks and look at different systems at the same time.', parts: [['agent', 'Network scout', 'swarm'], ['agent', 'Database scout'], ['agent', 'Release scout']] },
+        { name: 'Look', what: 'They use read-only tools and post findings with evidence.', parts: [['tool', 'Logs, metrics, changes', 'mcp']] },
+        { name: 'Follow up', what: 'New leads become new tasks until a cause is found or the budget ends.', parts: [['router', 'New lead?']] },
+        { name: 'Confirm', what: 'A checker tests the best explanation and the incident lead decides.', parts: [['score', 'Checker', 'debate'], ['human', 'Incident lead', 'guardrails']] },
+      ],
+      end: [['app', 'Rollback or fix']],
+      links: 'a1>1.a 1.b>1.a 1.a>2.a 1.a>2.b 1.a>2.c 2.a>3.a 2.b>3.a 2.c>3.a 3.a>4.a 4.a>1.a 4.a>5.a 5.a>5.b 5.b>z1',
+    },
+    design: ['Seed a shared board with the first questions and one budget for the whole swarm.', 'Let read-only agents claim tasks and post findings with a link to the evidence.', 'Turn new leads into new tasks, and ignore tasks already seen.', 'Have a separate checker test the leading explanation.', 'Give the incident lead the cause, the evidence and a proposed fix; a person carries it out.'],
+    why: 'The search is wide, its parts are independent, new leads appear on the way, and a quick answer is worth many times the token cost.',
+    ruledOut: [
+      { option: 'A fixed workflow', why: 'The next useful step depends on what the last one found.' },
+      { option: 'Agents that repair on their own', why: 'A wrong restart or rollback during an outage can make it worse.' },
+    ],
+    risks: ['Several agents supporting the same wrong idea. Ask the checker to look for evidence against it.', 'Heavy queries from many agents slowing the failing system further. Limit their rate.'],
+    topics: ['swarm', 'shared-state', 'observability'],
+    preset: { size: 'large', change: 'live', reuse: false, cite: true, perUser: false, act: false, tabular: true, style: false },
+  },
+  {
+    id: 'supplier-disruption',
+    area: 'Supply chain',
+    shape: 'team',
+    ready: ['sapPurchasing', 'sapSupplier', 'inforSupply', 'inforProcurement'],
+    title: 'A supplier fails: one lead, four specialists',
+    situation: 'A key supplier reports a fire. Buyers must find out which orders are affected, how long stock lasts, what the contract says and who else can deliver, across SAP and Infor LN.',
+    flow: {
+      start: [['queue', 'Supplier alert', 'event-driven']],
+      stages: [
+        { name: 'Lead', what: 'The lead agent works out which questions need an answer.', parts: [['lead', 'Lead agent', 'supervisor']] },
+        { name: 'Specialists', what: 'Four specialists work side by side, each with its own rights.', parts: [['agent', 'Stock agent'], ['agent', 'Order agent'], ['agent', 'Contract agent'], ['agent', 'Sourcing agent']] },
+        { name: 'Systems', what: 'Stock and orders come from the ERPs, clauses and approved suppliers from documents.', parts: [['erp', 'SAP and Infor LN', 'mcp'], ['search', 'Contracts', 'rag']] },
+        { name: 'Propose', what: 'The lead builds two or three options with cost, risk and evidence.', parts: [['lead', 'Compare options']] },
+        { name: 'Decide', what: 'The buyer picks one, and the integration layer posts it once.', parts: [['human', 'Buyer', 'guardrails'], ['key', 'Post once', 'reliability']] },
+      ],
+      end: [['erp', 'New purchase order']],
+      links: 'a1>1.a 1.a>2.a 1.a>2.b 1.a>2.c 1.a>2.d 2.a>3.a 2.b>3.a 2.c>3.b 2.d>3.b 3.a>4.a 3.b>4.a 4.a>5.a 5.a>5.b 5.b>z1',
+    },
+    design: ['Start the run from the supplier alert, not from a chat.', 'Let a lead agent brief stock, order, contract and sourcing specialists.', 'Give each specialist read-only access to its own systems.', 'Combine the results into two or three options with cost, date and evidence.', 'After the buyer chooses, post through the ERP’s API with a unique key.'],
+    why: 'The questions are independent, need different systems and rights, and one agent must own the final proposal.',
+    ruledOut: [
+      { option: 'One agent with every tool', why: 'Its context fills with stock lists and contract text, and it would need rights to everything.' },
+      { option: 'A swarm', why: 'The questions are known. A lead gives a clearer record and lower cost.' },
+    ],
+    risks: ['Different item numbers in the two ERPs. Map them in code, not in the model.', 'Stock figures from different times. Show when each was read.'],
+    topics: ['supervisor', 'event-driven', 'identity'],
+    preset: { size: 'large', change: 'live', reuse: false, cite: true, perUser: true, act: true, tabular: true, style: false },
+    review: 'Approval limits and the list of approved suppliers need sign-off from purchasing.',
+  },
+  {
+    id: 'month-end-close',
+    area: 'Record to report',
+    shape: 'team',
+    ready: ['sapClosing', 'inforFinancials', 'inforClose'],
+    title: 'Month-end close with teams of agents',
+    situation: 'A group of eight companies closes its books every month. Each has its own bank matching, accruals and stock values, and the controller chases open points by email.',
+    flow: {
+      start: [['user', 'Group controller']],
+      stages: [
+        { name: 'Plan', what: 'A fixed calendar decides what runs and in what order.', parts: [['code', 'Close calendar', 'prompt-chaining']] },
+        { name: 'Teams', what: 'A lead per area runs its own specialists.', parts: [['lead', 'Ledger lead', 'hierarchy'], ['lead', 'Stock lead']] },
+        { name: 'Specialists', what: 'Agents match, explain differences and draft postings.', parts: [['agent', 'Bank matching'], ['agent', 'Accrual drafts'], ['agent', 'Stock differences']] },
+        { name: 'Check', what: 'Code checks that debits equal credits and applies limits.', parts: [['gate', 'Accounting rules', 'guardrails']] },
+        { name: 'Sign off', what: 'An accountant releases postings, and the controller sees one status page.', parts: [['human', 'Accountant'], ['app', 'Status page', 'observability']] },
+      ],
+      end: [['erp', 'Closed ledger']],
+      links: 'a1>1.a 1.a>2.a 1.a>2.b 2.a>3.a 2.a>3.b 2.b>3.c 3.a>4.a 3.b>4.a 3.c>4.a 4.a>5.a 5.a>5.b 5.a>z1',
+    },
+    design: ['Keep the calendar and the order of steps in an ordinary workflow.', 'Use a lead per area with a few specialists.', 'Do all sums in code; agents explain differences and draft postings.', 'Check each draft against accounting rules before anyone sees it.', 'An accountant releases postings under their own name.'],
+    why: 'The steps are known, so a workflow leads. Agents add value where judgement is needed, such as explaining a difference.',
+    ruledOut: [{ option: 'Agents that post on their own', why: 'Preparing and releasing must stay separate duties, and auditors need a named person.' }],
+    risks: ['A likely-sounding explanation that is wrong. Link each one to the documents behind it.', 'Late changes after sign-off. Lock the period in the ERP.'],
+    topics: ['hierarchy', 'prompt-chaining', 'guardrails'],
+    preset: { size: 'large', change: 'daily', reuse: false, cite: true, perUser: true, act: true, tabular: true, style: false },
+    review: 'Finance, internal audit and the external auditor should agree the controls before use.',
+  },
+  {
+    id: 'fraud-alerts',
+    area: 'Treasury and risk',
+    shape: 'team',
+    title: 'Fraud alerts: two sides and a judge',
+    situation: 'A bank’s rules raise thousands of payment alerts a day, and most are harmless. Investigators spend their time clearing the easy ones.',
+    flow: {
+      start: [['log', 'Payment alert']],
+      stages: [
+        { name: 'Gather', what: 'Code collects the account history, device and earlier cases.', parts: [['code', 'Build case file'], ['data', 'Payment history']] },
+        { name: 'Argue', what: 'One agent looks for signs of fraud, another for an innocent reason.', parts: [['agent', 'Case for fraud', 'debate'], ['agent', 'Case against']] },
+        { name: 'Weigh', what: 'A judge compares both against written criteria.', parts: [['score', 'Judge', 'evaluation']] },
+        { name: 'Decide', what: 'An investigator sees one page with both cases, most urgent first.', parts: [['human', 'Investigator', 'guardrails']] },
+      ],
+      end: [['data', 'Decision and reasons']],
+      links: 'a1>1.a 1.b>1.a 1.a>2.a 1.a>2.b 2.a>3.a 2.b>3.a 3.a>4.a 4.a>z1',
+    },
+    design: ['Collect the case file in code, so both sides see the same facts.', 'Have two agents argue opposite sides, with a reference for every claim.', 'Let a judge order the cases by urgency against written criteria.', 'Leave the decision to block or release to an investigator.', 'Feed the decisions back into the test set.'],
+    why: 'There is no simple check for the right answer, mistakes are costly on both sides, and a second view is already part of the process.',
+    ruledOut: [{ option: 'Automatic blocking by the model', why: 'It affects customers directly and needs a person, a reason and a way to appeal.' }],
+    risks: ['Unfair treatment of some groups of customers. Test results by group.', 'Investigators who follow the judge without reading. Mix in cases with a known answer.'],
+    topics: ['debate', 'evaluation', 'governance'],
+    preset: { size: 'small', change: 'live', reuse: false, cite: true, perUser: true, act: false, tabular: true, style: false },
+    review: 'Needs approval from compliance, legal and data protection, and rules on how customers can object.',
+  },
+  {
+    id: 'telecom-service',
+    area: 'Customer service',
+    shape: 'team',
+    title: 'Customer service with hand-offs',
+    situation: 'A telecom company handles billing, technical faults and contract changes in one chat. Customers are often passed around and have to explain everything again.',
+    flow: {
+      start: [['user', 'Customer']],
+      stages: [
+        { name: 'Triage', what: 'The first agent identifies the customer and the need.', parts: [['agent', 'Triage agent', 'handoffs'], ['key', 'Sign-in', 'identity']] },
+        { name: 'Case note', what: 'A short note travels with every hand-off.', parts: [['memory', 'Case note', 'shared-state']] },
+        { name: 'Specialists', what: 'The right agent takes over and talks to the customer.', parts: [['agent', 'Billing agent'], ['agent', 'Fault agent'], ['agent', 'Contract agent']] },
+        { name: 'Act', what: 'Safe actions run at once; credits and contract changes need approval or the customer’s confirmation.', parts: [['tool', 'Line test'], ['gate', 'Limits and approval', 'guardrails']] },
+      ],
+      end: [['user', 'Solved'], ['human', 'Service team']],
+      links: 'a1>1.a 1.b>1.a 1.a>2.a 2.a>3.a 2.a>3.b 2.a>3.c 3.a>4.b 3.b>4.a 3.c>4.b 4.a>2.a 4.a>z1 4.b>z1 4.b>z2',
+    },
+    design: ['A triage agent signs the customer in and finds out what they need.', 'Every hand-off carries a case note: who, what, what was checked.', 'Each specialist has its own instructions, tools and limits.', 'Allow a set number of hand-offs, then bring in a person.', 'Offer a person at any time.'],
+    why: 'The areas are clear, each specialist should talk to the customer directly, and the note stops customers repeating themselves.',
+    ruledOut: [{ option: 'One agent for everything', why: 'Its instructions and tools for three departments get in each other’s way, and it would hold every right at once.' }],
+    risks: ['Customers going round in circles between two agents. Count hand-offs.', 'Pressure or tricks to get a credit. Keep the limit in code.'],
+    topics: ['handoffs', 'guardrails', 'rollout'],
+    preset: { size: 'small', change: 'live', reuse: true, cite: false, perUser: true, act: true, tabular: false, style: false },
+  },
 ]
+
+export const SCENARIOS: Scenario[] = [...CORE_SCENARIOS, ...FINANCE_SCENARIOS, ...OPERATIONS_SCENARIOS]
