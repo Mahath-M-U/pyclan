@@ -172,22 +172,29 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
   const playing = !!result && shown < result.steps.length
   const current = result && shown > 0 ? result.steps[Math.min(shown, result.steps.length) - 1] : undefined
 
-  const change = (next: Graph) => {
+  // Graphs this editor made itself; any other graph (a new scenario) is fitted to the canvas.
+  const own = useRef<Graph | null>(null)
+  const emit = (next: Graph) => {
+    own.current = next
     onChange(next)
+  }
+
+  const change = (next: Graph) => {
+    emit(next)
     setResult(null)
   }
 
   /** Change the graph without adding an undo step (the rest of a drag). */
   const quietly = (next: Graph) => {
     setHist((h) => ({ ...h, seen: next }))
-    onChange(next)
+    emit(next)
   }
 
   const undo = () => {
     const prev = hist.past.at(-1)
     if (!prev) return
     setHist({ past: hist.past.slice(0, -1), future: [graph, ...hist.future], seen: prev })
-    onChange(prev)
+    emit(prev)
     setResult(null)
   }
 
@@ -195,7 +202,7 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
     const next = hist.future[0]
     if (!next) return
     setHist({ past: [...hist.past, graph], future: hist.future.slice(1), seen: next })
-    onChange(next)
+    emit(next)
     setResult(null)
   }
 
@@ -277,7 +284,7 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
     const next = { ...graph, nodes: graph.nodes.map((m) => (m.id === d.id ? { ...m, x, y } : m)) }
     // The first move of a drag is one undo step; the rest join it.
     if (d.moved) quietly(next)
-    else onChange(next)
+    else emit(next)
     d.moved = true
   }
 
@@ -305,7 +312,7 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
     if (moves[e.key]) {
       e.preventDefault()
       const [dx, dy] = moves[e.key]
-      onChange({ ...graph, nodes: graph.nodes.map((m) => (m.id === n.id ? { ...m, x: Math.max(0, snapped(m.x + dx)), y: Math.max(0, snapped(m.y + dy)) } : m)) })
+      emit({ ...graph, nodes: graph.nodes.map((m) => (m.id === n.id ? { ...m, x: Math.max(0, snapped(m.x + dx)), y: Math.max(0, snapped(m.y + dy)) } : m)) })
     } else if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault()
       onNodePointerUp(n)
@@ -336,6 +343,22 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
     setZoom(Math.min(1.5, Math.max(0.4, Math.min(canvas.clientWidth / right, canvas.clientHeight / bottom))))
     canvas.scrollTo({ left: 0, top: 0 })
   }
+
+  // A new design opens fitted to the canvas, shrunk if needed but never enlarged.
+  useEffect(() => {
+    if (graph === own.current) return
+    own.current = graph
+    const id = requestAnimationFrame(() => {
+      const canvas = canvasRef.current
+      if (!canvas || !graph.nodes.length) return
+      const right = Math.max(...graph.nodes.map((n) => n.x + W)) + 20
+      const bottom = Math.max(...graph.nodes.map((n) => n.y + H)) + 20
+      const z = Math.min(1, canvas.clientWidth / right, canvas.clientHeight / bottom)
+      setZoom(Math.max(0.4, Math.floor(z * 10) / 10))
+      canvas.scrollTo({ left: 0, top: 0 })
+    })
+    return () => cancelAnimationFrame(id)
+  }, [graph])
 
   const duplicate = (id: string) => {
     const n = byId.get(id)
@@ -558,7 +581,7 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
                       <KindIcon kind={n.kind} size={20} />
                     </span>
                     <span className="sim-node-text">
-                      <span className="sim-node-name">{info.name}</span>
+                      <span className="sim-node-name" title={info.name}>{info.name}</span>
                       <span className="sim-node-sub">{nodeSubtitle(p, n)}</span>
                     </span>
                     {n.config.fail && <span className="sim-fail-badge">fails</span>}

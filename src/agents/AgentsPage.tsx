@@ -30,8 +30,23 @@ function AgentView({ a }: { a: Agent }) {
   const instructions = a.prompt.join('\n')
   return (
     <article key={a.id} className="gcp-pattern skill-card skill-detail ag-topic">
-      <p className="sim-inspect-cat">{a.group}</p>
-      <h2 className="skill-title">{a.title}</h2>
+      <div className="item-head">
+        <div>
+          <p className="sim-inspect-cat">{a.group}</p>
+          <h2 className="skill-title">{a.title}</h2>
+        </div>
+        {a.claudeTools ? (
+          <button type="button" className="button button-accent" onClick={() => downloadText(`${a.id}.md`, file)}>
+            <Download aria-hidden="true" />
+            Download {a.id}.md
+          </button>
+        ) : (
+          <button type="button" className="button button-accent" onClick={() => downloadText(`${a.id}-instructions.md`, instructions + '\n')}>
+            <Download aria-hidden="true" />
+            Download the instructions
+          </button>
+        )}
+      </div>
       <p className="ag-summary">{a.summary}</p>
       <dl className="skill-facts">
         <div>
@@ -84,12 +99,6 @@ function AgentView({ a }: { a: Agent }) {
           <p className="ag-body">
             Save it as <code>.claude/agents/{a.id}.md</code> in your project. The front matter names the agent, tells the main agent when to hand work to it, and lists the only tools it may use; the rest is its instructions. Other agent tools use the same instructions with their own format.
           </p>
-          <div className="skill-actions">
-            <button type="button" className="button button-accent" onClick={() => downloadText(`${a.id}.md`, file)}>
-              <Download aria-hidden="true" />
-              Download {a.id}.md
-            </button>
-          </div>
           <CodeBlock code={file.trimEnd().split('\n')} label={`.claude/agents/${a.id}.md`} plain />
         </>
       ) : (
@@ -98,12 +107,6 @@ function AgentView({ a }: { a: Agent }) {
           <p className="ag-body">
             This agent needs your own tools, named in the table above, connected to your systems: for example as an MCP server or as functions in your agent framework. Give each tool the narrowest access it needs.
           </p>
-          <div className="skill-actions">
-            <button type="button" className="button button-accent" onClick={() => downloadText(`${a.id}-instructions.md`, instructions + '\n')}>
-              <Download aria-hidden="true" />
-              Download the instructions
-            </button>
-          </div>
           <CodeBlock code={a.prompt} label="Instructions" plain />
         </>
       )}

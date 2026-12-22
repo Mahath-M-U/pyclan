@@ -384,7 +384,7 @@ function Learn({ onTry }: { onTry: () => void }) {
 function TcodeNote() {
   return (
     <p className="sim-note">
-      Transaction codes are the classic SAP GUI ones. MRBR is named by SAP Learning; the others are long-established codes that were not checked against SAP documentation for this page. In SAP Fiori the same steps have apps, such as Manage Documented Credit Decisions and Release Blocked Invoices.
+      Transaction codes are the classic SAP GUI ones. MRBR is named by SAP Learning, and ME21N and ME22N appear in the title of an SAP Help page. The others are long-established codes that could not be checked line by line against SAP documentation, so confirm them in your own system. In SAP Fiori the same steps have apps, such as Manage Documented Credit Decisions and Release Blocked Invoices.
     </p>
   )
 }

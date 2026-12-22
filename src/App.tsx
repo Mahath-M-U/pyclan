@@ -61,6 +61,33 @@ const TITLES: Record<Route, string> = {
   accessibility: 'Accessibility',
 }
 
+/** A one-line summary of each page, used as its description for search results and link previews. */
+const DESCRIPTIONS: Partial<Record<Route, string>> = {
+  cheatsheet: 'A Python cheat sheet with runnable examples: types, comprehensions, dataclasses, generators, async, typing, testing and more.',
+  idioms: 'Idiomatic Python: the clearer way to write common patterns, side by side with the version to avoid.',
+  courses: 'Short, hands-on Python courses for beginners, one small win at a time.',
+  compare: 'Compare equivalent Google Cloud, AWS and Azure services side by side, with sourced prices and dates.',
+  git: 'Practise Git in the browser: real stories, a terminal and a live view of the repository graph.',
+  auth: 'Learn sign-in and authorisation: OAuth 2.0, OpenID Connect, sessions, tokens and API keys, with a simulator.',
+  skills: 'Agent skill files (SKILL.md) for coding agents, ready to download: Python, FastAPI, testing and more.',
+  gcp: 'Explore Google Cloud: component library, starter designs, a design simulator with traffic and cost, and challenges.',
+  aws: 'Explore AWS: component library, starter designs, a design simulator with traffic and cost, and challenges.',
+  azure: 'Explore Azure: component library, starter designs, a design simulator with traffic and cost, and challenges.',
+  sap: 'Learn SAP S/4HANA: modules, order to cash and procure to pay, a process simulator and challenges.',
+  infor: 'Learn Infor LN: packages, sales and purchase procedures, a process simulator and challenges.',
+  integration: 'Connect clouds and ERP systems: documented integration approaches, styles, AI agents and ERP, and a simulator.',
+  blueprints: 'Enterprise reference designs across Google Cloud, AWS, Azure, SAP and Infor LN, stage by stage.',
+  agentic: 'Agentic AI explained: concepts and methods such as RAG, model families, a model chooser and scenarios.',
+  agents: 'Ready-made AI agents such as a code reviewer and test writer, with tools, guardrails and instructions to download.',
+  glossary: 'A glossary of cloud, ERP, business and delivery terms in plain words.',
+}
+const DEFAULT_DESCRIPTION =
+  'Free, hands-on learning for engineers: a Python cheat sheet, Git practice, and explorers for Google Cloud, AWS, Azure, SAP and Infor LN with design simulators, integration patterns and agentic AI.'
+
+function setMeta(selector: string, content: string) {
+  document.querySelector(selector)?.setAttribute('content', content)
+}
+
 function searchPlaceholder(route: Route): string | null {
   if (route === 'cheatsheet') return 'Search the cheat sheet'
   if (route === 'idioms') return 'Search idioms'
@@ -106,7 +133,14 @@ function App() {
 
   // Each page gets its own tab title; the home page keeps the short brand title.
   useEffect(() => {
-    document.title = route === 'cheatsheet' ? 'PyClan · Learn Python' : `${TITLES[route]} · PyClan`
+    const title = route === 'cheatsheet' ? 'PyClan Learn · Python, cloud and enterprise systems' : `${TITLES[route]} · PyClan Learn`
+    const description = DESCRIPTIONS[route] ?? DEFAULT_DESCRIPTION
+    document.title = title
+    setMeta('meta[name="description"]', description)
+    setMeta('meta[property="og:title"]', title)
+    setMeta('meta[property="og:description"]', description)
+    setMeta('meta[name="twitter:title"]', title)
+    setMeta('meta[name="twitter:description"]', description)
   }, [route])
 
   // A search typed on one page shouldn't silently filter the next one.

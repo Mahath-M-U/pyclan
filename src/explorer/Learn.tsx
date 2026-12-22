@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Bot, Boxes, Check, FlaskConical } from 'lucide-react'
 import { KindIcon } from './KindIcon'
 import { usePlatform } from './platform'
 import type { Kind } from './types'
@@ -164,32 +165,62 @@ export function Learn() {
 
 /** Starter designs: ready-made architectures, each one opens in the simulator. */
 export function StarterDesigns({ onOpenPattern }: { onOpenPattern: (id: string) => void }) {
-  const { patterns: PATTERNS } = usePlatform()
+  const { patterns: PATTERNS, catalog: CATALOG } = usePlatform()
   return (
     <div className="gcp-learn">
       <section aria-labelledby="gcp-patterns-title">
         <h2 id="gcp-patterns-title" className="gcp-h2">
           Starter designs <CountChip count={PATTERNS.length} noun="designs" />
         </h2>
-        <ul className="gcp-patterns">
-          {PATTERNS.map((p) => (
-            <li key={p.id} className="gcp-pattern">
-              <p className="gcp-pattern-tag">{p.agentic ? 'Agentic AI' : 'Core architecture'}</p>
-              <h3>{p.title}</h3>
-              <p>{p.summary}</p>
-              <ul className="gcp-bp">
-                {p.bestPractices.map((b) => (
-                  <li key={b}>{b}</li>
-                ))}
-              </ul>
-              <button type="button" className="button button-outline" onClick={() => onOpenPattern(p.id)}>
-                Open in simulator
-              </button>
-            </li>
-          ))}
+        <ul className="sd-grid">
+          {PATTERNS.map((p) => {
+            const kinds = [...new Set(p.graph.nodes.map((n) => n.kind))].filter((k) => k !== 'client')
+            const Icon = p.agentic ? Bot : Boxes
+            return (
+              <li key={p.id} className="sd-card">
+                <div className="sd-head">
+                  <span className="sd-icon" aria-hidden="true">
+                    <Icon size={18} />
+                  </span>
+                  <div>
+                    <p className="sd-tag">{p.agentic ? 'Agentic AI' : 'Core architecture'}</p>
+                    <h3>{p.title}</h3>
+                  </div>
+                </div>
+                <p className="sd-summary">{p.summary}</p>
+                {kinds.length > 0 && (
+                  <>
+                    <h4 className="sd-label">Components</h4>
+                    <ul className="sd-parts">
+                      {kinds.map((k) => (
+                        <li key={k}>
+                          <KindIcon kind={k} size={14} />
+                          {CATALOG[k].name}
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+                <h4 className="sd-label">Good practice</h4>
+                <ul className="sd-points">
+                  {p.bestPractices.map((b) => (
+                    <li key={b}>
+                      <Check size={14} aria-hidden="true" />
+                      <span>{b}</span>
+                    </li>
+                  ))}
+                </ul>
+                <div className="sd-foot">
+                  <button type="button" className="button button-outline" onClick={() => onOpenPattern(p.id)}>
+                    <FlaskConical size={16} aria-hidden="true" />
+                    Open in simulator
+                  </button>
+                </div>
+              </li>
+            )
+          })}
         </ul>
       </section>
-
     </div>
   )
 }
