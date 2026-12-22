@@ -62,6 +62,7 @@ const AWS_FARGATE = { label: 'AWS Fargate pricing', url: 'https://aws.amazon.com
 const AWS_ATHENA = { label: 'Amazon Athena pricing', url: 'https://aws.amazon.com/athena/pricing/' }
 const AWS_SM = { label: 'AWS Secrets Manager pricing', url: 'https://aws.amazon.com/secrets-manager/pricing/' }
 const AZ_API = { label: 'Azure Retail Prices API (East US)', url: 'https://prices.azure.com/api/retail/prices' }
+const AWS_DDB = { label: 'Amazon DynamoDB on-demand pricing', url: 'https://aws.amazon.com/dynamodb/pricing/on-demand/' }
 const AWS_S3 = { label: 'Amazon S3 pricing', url: 'https://aws.amazon.com/s3/pricing/' }
 
 /** Where to look up a price that is not in the book. */
@@ -122,6 +123,10 @@ export const PRICE_BOOK: Record<PlatformKey, Partial<Record<Kind, Driver[]>>> = 
     ],
     storage: storageDrivers(undefined, { usd: 0.0004, per: 1000, unit: 'GET requests', region: 'US East (N. Virginia), S3 Standard', source: AWS_S3, checked: '2026-12-21', note: 'From an example on the page; the storage price did not show.' }),
     bigquery: [{ id: 'scan', label: 'Data scanned', unit: 'TB', quantity: (t) => (t.requests * 0.01) / 1000, price: { usd: 5, per: 1, unit: 'TB', region: 'Not stated on the page', source: AWS_ATHENA, checked: '2026-12-20', note: 'From the page’s example.' } }],
+    firestore: [
+      { id: 'reads', label: 'Read request units (on-demand)', unit: 'read units', quantity: (t) => t.requests * 2, price: { usd: 0.125, per: 1_000_000, unit: 'read request units', region: 'US East (N. Virginia), Standard table class', source: AWS_DDB, checked: '2026-12-22', note: 'Read from the page’s on-demand example. Assumes each read is one unit (a strongly consistent read of up to 4 KB).' } },
+      { id: 'writes', label: 'Write request units (on-demand)', unit: 'write units', quantity: (t) => t.requests * 0.5, price: { usd: 0.625, per: 1_000_000, unit: 'write request units', region: 'US East (N. Virginia), Standard table class', source: AWS_DDB, checked: '2026-12-22', note: 'Read from the page’s on-demand example. Assumes each write is one unit (up to 1 KB).' } },
+    ],
     secret: [
       { id: 'secrets', label: 'Secrets stored', unit: 'secret-months', quantity: () => 1, price: { usd: 0.4, per: 1, unit: 'secret-month', region: 'Not stated', source: AWS_SM, checked: '2026-12-21', note: 'From the page’s example.' } },
       { id: 'calls', label: 'API calls', unit: 'calls', quantity: (t) => t.requests * 0.01, price: { usd: 0.05, per: 10_000, unit: 'calls', region: 'Not stated', source: AWS_SM, checked: '2026-12-21', note: 'From the page’s example.' } },
@@ -141,9 +146,12 @@ export const PRICE_BOOK: Record<PlatformKey, Partial<Record<Kind, Driver[]>>> = 
       { usd: 0.0208, per: 1, unit: 'GB-month', region: 'East US, Blob Storage Hot LRS', source: AZ_API, checked: '2026-12-17', note: 'First 50 TB a month; larger volumes cost a little less.' },
       { usd: 0.004, per: 10_000, unit: 'read operations', region: 'East US, Blob Storage Hot LRS', source: AZ_API, checked: '2026-12-17' },
     ),
-    pubsub: [
+    tasks: [
       { id: 'base', label: 'Standard tier base charge', unit: 'namespace-months', quantity: () => 1, price: { usd: 10, per: 1, unit: 'namespace-month', region: 'East US, Service Bus Standard', source: AZ_API, checked: '2026-12-22' } },
       { id: 'ops', label: 'Messaging operations', unit: 'operations', quantity: req, price: { usd: 0.8, per: 1_000_000, unit: 'operations', region: 'East US, Service Bus Standard', source: AZ_API, checked: '2026-12-22', note: 'The first 13 million operations a month are included and are not subtracted here; above 100 million the rate drops.' } },
+    ],
+    pubsub: [
+      { id: 'ops', label: 'Event Grid operations', unit: 'operations', quantity: req, price: { usd: 0.06, per: 100_000, unit: 'operations', region: 'East US, Event Grid Standard', source: AZ_API, checked: '2026-12-22', note: 'The first 100,000 operations a month are free and are not subtracted here. Publishing an event and delivering it to each subscriber each count as operations.' } },
     ],
     firestore: [
       { id: 'rus', label: 'Request units (serverless)', unit: 'RUs', quantity: (t) => t.requests * 2 * 1 + t.requests * 0.5 * 6, price: { usd: 0.25, per: 1_000_000, unit: 'RUs', region: 'East US, Azure Cosmos DB serverless', source: AZ_API, checked: '2026-12-17', note: 'Assumes about 1 RU for each small point read and about 6 RUs for each small write; real costs depend on item size and indexing, so check with the Cosmos DB capacity calculator.' } },
