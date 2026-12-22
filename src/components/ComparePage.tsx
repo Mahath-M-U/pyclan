@@ -295,26 +295,60 @@ function Column({ info, heading, href }: { info: ComponentInfo; heading: string;
   )
 }
 
+/**
+ * What users report, at the top of the page and folded away with one click.
+ * Platform-wide reports always show; reports on one service show when that
+ * job is open.
+ */
 function Reports({ keys }: { keys: string[] }) {
-  const reports = USER_REPORTS.filter((r) => keys.includes(r.about))
+  const reports = USER_REPORTS.filter((r) => r.about.some((a) => keys.includes(a)))
   return (
-    <section className="cmp-reports" aria-labelledby="cmp-reports-title">
-      <h2 id="cmp-reports-title" className="gcp-h2">
-        What users report
-      </h2>
-      <p className="gcp-section-lede">
-        Experiences people have published, kept apart from the documented facts above. Each one names its source and date. They are one person’s or team’s account, not the provider’s statement, and may be out of date.
-      </p>
+    <details className="cmp-reports" open>
+      <summary>
+        <span className="cmp-reports-title">What users report</span>
+        <span className="count-chip">{reports.length} reports</span>
+        <span className="cmp-reports-hint">Surveys and published experience, kept apart from the documented facts</span>
+      </summary>
       {reports.length === 0 ? (
-        <p className="sim-note">No user reports have been collected for these services yet. Only reports with a named source and a date are added here.</p>
+        <p className="sim-note">No sourced reports for this yet. Only reports with a named source and a date are added here.</p>
       ) : (
         <ul className="cmp-report-list">
           {reports.map((r) => (
-            <li key={r.url + r.summary}>
+            <li key={r.id} className="cmp-report">
+              <h3>{r.title}</h3>
+              {r.figures && (
+                <table className="cmp-mini cmp-report-figures">
+                  <thead>
+                    <tr>
+                      <th scope="col">
+                        <span className="visually-hidden">Measure</span>
+                      </th>
+                      {PLATFORMS.map((p) => (
+                        <th key={p.id} scope="col">
+                          {p.name}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {r.figures.map((f) => (
+                      <tr key={f.label}>
+                        <th scope="row">{f.label}</th>
+                        {PLATFORMS.map((p) => (
+                          <td key={p.id} className="num">
+                            {f[p.id] ?? '–'}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
               <p>{r.summary}</p>
               <p className="sim-note">
                 <a href={r.url} target="_blank" rel="noreferrer">
                   {r.source}
+                  <span className="visually-hidden"> (opens in a new tab)</span>
                 </a>
                 , {r.date}
               </p>
@@ -322,7 +356,7 @@ function Reports({ keys }: { keys: string[] }) {
           ))}
         </ul>
       )}
-    </section>
+    </details>
   )
 }
 
@@ -359,6 +393,14 @@ export function ComparePage() {
         ))}
       </nav>
 
+      <Reports
+        keys={
+          mode === 'within'
+            ? [platform, ...picked.map((k) => `${platform}:${k}`)]
+            : [...PLATFORMS.map((p) => p.id), ...PLATFORMS.map((p) => `${p.id}:${kind}`)]
+        }
+      />
+
       {(mode === 'table' || mode === 'cost') && (
         <ItemLayout
           listLabel="Jobs"
@@ -370,10 +412,7 @@ export function ComparePage() {
             {JOB[kind]}: {mode === 'table' ? 'every aspect' : 'what it costs'}
           </h2>
           {mode === 'table' ? (
-            <>
-              <AspectTable kind={kind} />
-              <Reports keys={PLATFORMS.map((p) => `${p.id}:${kind}`)} />
-            </>
+            <AspectTable kind={kind} />
           ) : (
             <CostTable kind={kind} />
           )}
@@ -490,7 +529,6 @@ export function ComparePage() {
               ))}
             </div>
           )}
-          <Reports keys={picked.map((k) => `${platform}:${k}`)} />
         </>
       )}
     </article>
