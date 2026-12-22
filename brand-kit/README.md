@@ -3,14 +3,14 @@
 ## The marks
 
 - **The crest** is for 96px and larger. Two snakes guard a shield, with a wreath and a
-  PYCLAN ribbon. On the shield, a text cursor and a `>` prompt form a P. Network nodes
-  link to one coral square: many inputs, one next token.
+  PYCLAN ribbon. The shield carries the Sett, and each of its threads runs out to a
+  network node: a clan of contributors, connected like a neural network.
 - **The compact crest** is for site headers, 40 to 95px high, beside the name. It keeps
-  the snakes, shield and P, and drops the ribbon, ring and network.
+  the snakes and the Sett shield, and drops the ribbon, ring and network.
 - **The Sett** is for icons and anything smaller. A sett is the thread pattern that identifies a
   clan's tartan. Its strands pass over and under each other, with one coral thread.
 
-The coral accent ties the marks together. None of them uses the Python logo.
+The same weave and coral thread run through all of them. None of them uses the Python logo.
 
 ## Which file to use
 
@@ -36,9 +36,9 @@ In file names, "on-dark" means "for use on a dark background".
 
 | Name | Hex | RGB | Use |
 |---|---|---|---|
-| Coral | `#C9412F` | 201 65 47 | The coral thread and square, buttons |
+| Coral | `#C9412F` | 201 65 47 | The coral thread, buttons |
 | Charcoal | `#0C0C0E` | 12 12 14 | Dark backgrounds, app icons |
-| Paper | `#F2EFE9` | 242 239 233 | Weave, ribbon and P on dark |
+| Paper | `#F2EFE9` | 242 239 233 | Weave and ribbon |
 | Ink | `#1C1B1F` | 28 27 31 | Weave on light |
 | Green | `#8CC152` | 140 193 82 | Snakes and leaves |
 | Page | `#F6F4EF` | 246 244 239 | Light backgrounds |
@@ -76,8 +76,8 @@ outlines, so the logo files need no font. Don't retype it.
 
 ## Motion
 
-- **Crest:** the snakes rise, the shield opens, the ribbon unrolls, then the network
-  lights up.
+- **Crest:** the snakes rise, the shield opens, the ribbon unrolls as the coral thread
+  lands, then the network lights up.
 - **Logo:** the threads weave together, coral last, then the name appears.
 
 Each lasts 2.8 seconds and plays once. The files ending in `-sound` include the sound
