@@ -1,3 +1,4 @@
+import { navigate } from '../lib/router'
 import { ISSUES_URL, LAST_UPDATED, legalPages } from '../data/legal'
 import type { LegalPageId } from '../data/legal'
 import { ItemLayout } from '../layout/ItemLayout'
@@ -22,7 +23,7 @@ export function LegalPage({ id }: { id: LegalPageId }) {
         listLabel="Legal pages"
         groups={[{ id: 'legal', label: 'Legal', items: ORDER.map((pid) => ({ id: pid, label: legalPages[pid].title })) }]}
         selected={id}
-        onSelect={(pid) => (window.location.hash = `#/${pid}`)}
+        onSelect={(pid) => navigate(`/${pid}`)}
       >
       <div className="legal-body">
         {page.sections.map((section) => (

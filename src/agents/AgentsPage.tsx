@@ -57,7 +57,7 @@ function AgentView({ a }: { a: Agent }) {
           <dt>Patterns it uses</dt>
           <dd className="agt-patterns">
             {a.patterns.map((id) => (
-              <a key={id} className="agt-chip" href={`#/agentic/learn/${id}`}>
+              <a key={id} className="agt-chip" href={`/agentic/learn/${id}`}>
                 {TOPICS.find((t) => t.id === id)?.title ?? id}
               </a>
             ))}
@@ -138,7 +138,7 @@ export function AgentsPage({ query }: { query: string }) {
         </div>
         <div className="page-side">
         <div className="page-actions">
-          <a className="button button-outline" href="#/agentic/learn/what-is-an-agent">
+          <a className="button button-outline" href="/agentic/learn/what-is-an-agent">
             <BookOpen aria-hidden="true" />
             What an agent is
           </a>

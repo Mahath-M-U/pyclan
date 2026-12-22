@@ -1,3 +1,4 @@
+import { navigate, onNavigate, pathParts } from '../lib/router'
 import { useEffect, useState } from 'react'
 import { PageMeta } from '../components/PageMeta'
 import { CountChip, ItemLayout } from '../layout/ItemLayout'
@@ -22,8 +23,8 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'challenges', label: 'Challenges' },
 ]
 
-function tabFromHash(): Tab {
-  const part = window.location.hash.split('/')[2]
+function tabFromPath(): Tab {
+  const part = pathParts()[1]
   return TABS.some((t) => t.id === part) ? (part as Tab) : 'learn'
 }
 
@@ -601,11 +602,10 @@ function Challenges() {
 }
 
 export function SapPage() {
-  const [tab, setTab] = useState<Tab>(tabFromHash)
+  const [tab, setTab] = useState<Tab>(tabFromPath)
   useEffect(() => {
-    const onHash = () => setTab(tabFromHash())
-    window.addEventListener('hashchange', onHash)
-    return () => window.removeEventListener('hashchange', onHash)
+    const onPath = () => setTab(tabFromPath())
+    return onNavigate(onPath)
   }, [])
 
   return (
@@ -623,14 +623,14 @@ export function SapPage() {
 
       <nav className="gcp-tabs" aria-label="Explorer sections">
         {TABS.map((t) => (
-          <a key={t.id} aria-current={tab === t.id ? 'page' : undefined} className="gcp-tab" href={`#/sap/${t.id}`}>
+          <a key={t.id} aria-current={tab === t.id ? 'page' : undefined} className="gcp-tab" href={`/sap/${t.id}`}>
             <TabIcon id={t.id} />
             {t.label}
           </a>
         ))}
       </nav>
 
-      {tab === 'learn' && <Learn onTry={() => (window.location.hash = '#/sap/simulator')} />}
+      {tab === 'learn' && <Learn onTry={() => navigate('/sap/simulator')} />}
       {tab === 'simulator' && <Simulator />}
       {tab === 'challenges' && <Challenges />}
     </article>

@@ -11,6 +11,7 @@ import '@fontsource/ibm-plex-mono/latin-400.css'
 import '@fontsource/ibm-plex-mono/latin-500.css'
 import './index.css'
 import App from './App.tsx'
+import { startRouter } from './lib/router'
 
 // After a new release, an open tab can ask for code files that no longer
 // exist. Vite reports that here; reload once to fetch the new version. The
@@ -21,6 +22,8 @@ window.addEventListener('vite:preloadError', (event) => {
     window.location.reload()
   }
 })
+
+startRouter()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

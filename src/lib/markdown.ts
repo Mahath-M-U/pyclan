@@ -27,7 +27,7 @@ function fence(code: string[], lang: string): string[] {
 }
 
 export function cheatSheetMarkdown(): string {
-  const out = ['# Python cheat sheet', '', `${SITE}/#/cheatsheet`, '']
+  const out = ['# Python cheat sheet', '', `${SITE}/cheatsheet`, '']
   for (const section of cheatSections) {
     out.push(`## ${section.title}`, '', section.intro, '')
     for (const block of section.blocks) {
@@ -53,7 +53,7 @@ export function cheatSheetMarkdown(): string {
 }
 
 export function idiomsMarkdown(): string {
-  const out = ['# Idiomatic Python', '', `${SITE}/#/idioms`, '']
+  const out = ['# Idiomatic Python', '', `${SITE}/idioms`, '']
   for (const idiom of idioms) {
     out.push(`## ${idiom.title}`, '', idiom.why, '', '**Instead of**', '', ...fence(idiom.before, 'python'), '')
     out.push('**Pythonic**', '', ...fence(idiom.after, 'python'), '')
@@ -63,7 +63,7 @@ export function idiomsMarkdown(): string {
 }
 
 export function lessonMarkdown(course: Course, lesson: Lesson): string {
-  const out = [`# ${course.title}`, '', course.summary, '', `${SITE}/#/learn/${course.slug}`, '', '## Mental model', '', lesson.model.idea, '']
+  const out = [`# ${course.title}`, '', course.summary, '', `${SITE}/learn/${course.slug}`, '', '## Mental model', '', lesson.model.idea, '']
   out.push(lesson.model.boxes.map((b) => `${b.label} (${b.detail})`).join(' → '), '')
   for (const s of lesson.sections) {
     out.push(`## ${s.title}`, '', s.text, '', ...fence(s.code, 'python'), '')

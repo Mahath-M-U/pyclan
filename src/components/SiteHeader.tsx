@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import type { Theme } from '../lib/theme'
-import type { Route } from '../lib/useHashRoute'
+import type { Route } from '../lib/router'
 import { FEATURES } from '../config/features'
 import { BrandMark } from './BrandMark'
 import { ShortcutsHelp } from './ShortcutsHelp'
@@ -49,29 +49,29 @@ export function SiteHeader({
 
   return (
     <header className="masthead">
-      <a className="brand" href="#/" aria-label="PyClan home">
+      <a className="brand" href="/" aria-label="PyClan home">
         <BrandMark />
         <span className="brand-word">PyClan</span>
       </a>
 
       <nav className="masthead-nav" aria-label="Main">
-        <a className="masthead-link" href="#/courses" aria-current={route === 'courses' ? 'page' : undefined}>
+        <a className="masthead-link" href="/courses" aria-current={route === 'courses' ? 'page' : undefined}>
           Courses
         </a>
-        <a className="masthead-link" href="#/skills" aria-current={route === 'skills' ? 'page' : undefined}>
+        <a className="masthead-link" href="/skills" aria-current={route === 'skills' ? 'page' : undefined}>
           Skills
         </a>
-        <a className="masthead-link" href="#/agents" aria-current={route === 'agents' ? 'page' : undefined}>
+        <a className="masthead-link" href="/agents" aria-current={route === 'agents' ? 'page' : undefined}>
           Agents
         </a>
-        <a className="masthead-link" href="#/glossary" aria-current={route === 'glossary' ? 'page' : undefined}>
+        <a className="masthead-link" href="/glossary" aria-current={route === 'glossary' ? 'page' : undefined}>
           Glossary
         </a>
-        <a className="masthead-link" href="#/compare" aria-current={route === 'compare' ? 'page' : undefined}>
+        <a className="masthead-link" href="/compare" aria-current={route === 'compare' ? 'page' : undefined}>
           Compare
         </a>
         {FEATURES.savedCourses && (
-          <a className="masthead-link" href="#/saved" aria-current={route === 'saved' ? 'page' : undefined}>
+          <a className="masthead-link" href="/saved" aria-current={route === 'saved' ? 'page' : undefined}>
             Saved
             <span className="masthead-count" key={savedCount}>
               {savedCount}
@@ -107,7 +107,7 @@ export function SiteHeader({
         <span className="search-spacer" />
       )}
 
-      <a className="masthead-cta" href="#/learn/hello-python">
+      <a className="masthead-cta" href="/learn/hello-python">
         Start learning
       </a>
 

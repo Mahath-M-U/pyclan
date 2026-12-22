@@ -1,3 +1,4 @@
+import { onNavigate, pathParts } from '../lib/router'
 import { useEffect, useState } from 'react'
 import { courses } from '../data/courses'
 import { lessonFor } from '../data/lessons'
@@ -16,20 +17,19 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'check', label: 'Check yourself' },
 ]
 
-function slugFromHash(): string {
-  return window.location.hash.split('/')[2] ?? ''
+function slugFromPath(): string {
+  return pathParts()[1] ?? ''
 }
 
 export function LessonPage() {
-  const [slug, setSlug] = useState(slugFromHash)
+  const [slug, setSlug] = useState(slugFromPath)
   const [tab, setTab] = useState<Tab>('model')
   const [answers, setAnswers] = useState<Record<number, number>>({})
   const [shownSolutions, setShownSolutions] = useState<Set<number>>(new Set())
 
   useEffect(() => {
-    const onHash = () => setSlug(slugFromHash())
-    window.addEventListener('hashchange', onHash)
-    return () => window.removeEventListener('hashchange', onHash)
+    const onPath = () => setSlug(slugFromPath())
+    return onNavigate(onPath)
   }, [])
 
   // Moving to another course starts it fresh, at the top.
@@ -53,7 +53,7 @@ export function LessonPage() {
       <div className="empty-state">
         <h1>That course doesn’t exist</h1>
         <p>It may have been renamed.</p>
-        <a className="button button-outline" href="#/courses">
+        <a className="button button-outline" href="/courses">
           See all courses
         </a>
       </div>
@@ -69,7 +69,7 @@ export function LessonPage() {
       <header className="page-head">
         <div>
           <p className="eyebrow">
-            <a href="#/courses">Courses</a> · {course.level}
+            <a href="/courses">Courses</a> · {course.level}
           </p>
           <h1 id="lesson-title">{course.title}</h1>
           <p className="page-lede">{course.summary}</p>
@@ -196,8 +196,8 @@ export function LessonPage() {
       )}
 
       <nav className="lesson-pager" aria-label="Other courses">
-        {prev ? <a href={`#/learn/${prev.slug}`}>← {prev.title}</a> : <span />}
-        {next && <a href={`#/learn/${next.slug}`}>{next.title} →</a>}
+        {prev ? <a href={`/learn/${prev.slug}`}>← {prev.title}</a> : <span />}
+        {next && <a href={`/learn/${next.slug}`}>{next.title} →</a>}
       </nav>
     </article>
   )

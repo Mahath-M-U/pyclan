@@ -1,3 +1,4 @@
+import { navigate, onNavigate, pathParts } from '../lib/router'
 import { useEffect, useState } from 'react'
 import { PageMeta } from '../components/PageMeta'
 import { clearFlow, handFlow, peekFlow } from '../lib/handoff'
@@ -28,8 +29,8 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'challenges', label: 'Stories and fixes' },
 ]
 
-function tabFromHash(): Tab {
-  const part = window.location.hash.split('/')[2]
+function tabFromPath(): Tab {
+  const part = pathParts()[1]
   return TABS.some((t) => t.id === part) ? (part as Tab) : 'explore'
 }
 
@@ -368,7 +369,7 @@ function AgentPatterns() {
   const tryFlow = () => {
     if (!p.flow) return
     handFlow(p.flow)
-    window.location.hash = '#/integration/simulator'
+    navigate('/integration/simulator')
   }
   return (
     <div>
@@ -432,13 +433,13 @@ function AgentPatterns() {
             {p.topics.map((id, i) => (
               <span key={id}>
                 {i > 0 && ', '}
-                <a href={`#/agentic/learn/${id}`}>{TOPICS.find((t) => t.id === id)?.title ?? id}</a>
+                <a href={`/agentic/learn/${id}`}>{TOPICS.find((t) => t.id === id)?.title ?? id}</a>
               </span>
             ))}
             {p.agents.map((id) => (
               <span key={id}>
                 {', '}
-                <a href={`#/agents/${id}`}>{AGENTS.find((a) => a.id === id)?.title ?? id} agent</a>
+                <a href={`/agents/${id}`}>{AGENTS.find((a) => a.id === id)?.title ?? id} agent</a>
               </span>
             ))}
           </p>
@@ -568,11 +569,10 @@ function Challenges() {
 }
 
 export function IntegrationPage() {
-  const [tab, setTab] = useState<Tab>(tabFromHash)
+  const [tab, setTab] = useState<Tab>(tabFromPath)
   useEffect(() => {
-    const onHash = () => setTab(tabFromHash())
-    window.addEventListener('hashchange', onHash)
-    return () => window.removeEventListener('hashchange', onHash)
+    const onPath = () => setTab(tabFromPath())
+    return onNavigate(onPath)
   }, [])
   return (
     <article className="gcp sap" aria-labelledby="int-title">
@@ -590,7 +590,7 @@ export function IntegrationPage() {
 
       <nav className="gcp-tabs" aria-label="Integration sections">
         {TABS.map((t) => (
-          <a key={t.id} aria-current={tab === t.id ? 'page' : undefined} className="gcp-tab" href={`#/integration/${t.id}`}>
+          <a key={t.id} aria-current={tab === t.id ? 'page' : undefined} className="gcp-tab" href={`/integration/${t.id}`}>
             <TabIcon id={t.id} />
             {t.label}
           </a>

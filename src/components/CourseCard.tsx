@@ -66,7 +66,7 @@ export function CourseCard({
         <h3 id={titleId} className="card-title">
           {/* Stretched link: the whole card is clickable, but only this
               element is a link, so the save button stays a real button. */}
-          <a className="card-link" href={`#/learn/${course.slug}`}>
+          <a className="card-link" href={`/learn/${course.slug}`}>
             {course.title}
           </a>
         </h3>

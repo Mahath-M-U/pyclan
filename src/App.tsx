@@ -13,9 +13,10 @@ import { SiteFooter } from './components/SiteFooter'
 import { SiteHeader } from './components/SiteHeader'
 import { SkillsPage } from './components/SkillsPage'
 import { useTheme } from './lib/theme'
-import { useHashRoute } from './lib/useHashRoute'
+import { canonicalPath, pathParts, usePath, useRoute } from './lib/router'
+import { courses } from './data/courses'
 import { FEATURES } from './config/features'
-import type { Route } from './lib/useHashRoute'
+import type { Route } from './lib/router'
 
 const SAVED_KEY = 'pyclan:saved'
 
@@ -89,6 +90,26 @@ function setMeta(selector: string, content: string) {
   document.querySelector(selector)?.setAttribute('content', content)
 }
 
+const SITE = 'https://www.pyclan.org'
+
+/** Set here rather than in index.html, which every page shares and which would point them all at the home page. */
+function setCanonical(url: string) {
+  let link = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')
+  if (!link) {
+    link = document.createElement('link')
+    link.rel = 'canonical'
+    document.head.append(link)
+  }
+  link.href = url
+  let og = document.querySelector<HTMLMetaElement>('meta[property="og:url"]')
+  if (!og) {
+    og = document.createElement('meta')
+    og.setAttribute('property', 'og:url')
+    document.head.append(og)
+  }
+  og.content = url
+}
+
 function searchPlaceholder(route: Route): string | null {
   if (route === 'cheatsheet') return 'Search the cheat sheet'
   if (route === 'idioms') return 'Search idioms'
@@ -117,7 +138,8 @@ function readSaved(): Set<string> {
 }
 
 function App() {
-  const route = useHashRoute()
+  const route = useRoute()
+  const path = usePath()
   const { theme, toggle } = useTheme()
   const [query, setQuery] = useState('')
   const [navWidth, setNavWidth] = useState(240)
@@ -134,7 +156,8 @@ function App() {
 
   // Each page gets its own tab title; the home page keeps the short brand title.
   useEffect(() => {
-    const title = route === 'cheatsheet' ? 'PyClan Learn · Python, cloud and enterprise systems' : `${TITLES[route]} · PyClan Learn`
+    const course = route === 'lesson' ? courses.find((c) => c.slug === pathParts()[1]) : undefined
+    const title = route === 'cheatsheet' ? 'PyClan Learn · Python, cloud and enterprise systems' : `${course?.title ?? TITLES[route]} · PyClan Learn`
     const description = DESCRIPTIONS[route] ?? DEFAULT_DESCRIPTION
     document.title = title
     setMeta('meta[name="description"]', description)
@@ -142,7 +165,8 @@ function App() {
     setMeta('meta[property="og:description"]', description)
     setMeta('meta[name="twitter:title"]', title)
     setMeta('meta[name="twitter:description"]', description)
-  }, [route])
+    setCanonical(SITE + canonicalPath())
+  }, [route, path])
 
   // A search typed on one page shouldn't silently filter the next one.
   const [lastRoute, setLastRoute] = useState(route)

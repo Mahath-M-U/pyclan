@@ -1,4 +1,4 @@
-import type { Route } from '../lib/useHashRoute'
+import type { Route } from '../lib/router'
 
 /**
  * Keyboard shortcuts, in one place so the help overlay and the handlers

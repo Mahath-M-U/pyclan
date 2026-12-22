@@ -1,5 +1,6 @@
+import { navigate } from '../lib/router'
 import { NAV_GROUPS } from '../config/sections'
-import type { Route } from '../lib/useHashRoute'
+import type { Route } from '../lib/router'
 
 interface SideNavProps {
   route: Route
@@ -16,7 +17,7 @@ export function SideNav({ route }: SideNavProps) {
         <select
           value={all.some((i) => i.route === route) ? route : ''}
           onChange={(e) => {
-            if (e.target.value) window.location.hash = `#/${e.target.value}`
+            if (e.target.value) navigate(`/${e.target.value}`)
           }}
         >
           {!all.some((i) => i.route === route) && <option value="">Choose a section</option>}
@@ -45,7 +46,7 @@ export function SideNav({ route }: SideNavProps) {
                 const active = route === item.route
                 return (
                   <li key={item.route}>
-                    <a className="sidenav-link" href={`#/${item.route}`} aria-current={active ? 'page' : undefined}>
+                    <a className="sidenav-link" href={`/${item.route}`} aria-current={active ? 'page' : undefined}>
                       <Icon className="sidenav-icon" aria-hidden="true" />
                       {item.label}
                       {item.badge && <span className="sidenav-badge">{item.badge}</span>}

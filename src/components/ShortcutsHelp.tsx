@@ -1,3 +1,4 @@
+import { navigate } from '../lib/router'
 import { useEffect, useRef, useState } from 'react'
 import { GO_KEYS, SHORTCUTS } from '../config/shortcuts'
 
@@ -31,7 +32,7 @@ export function ShortcutsHelp({ onToggleTheme }: { onToggleTheme: () => void }) 
         const go = GO_KEYS.find((g) => g.key === key)
         if (go) {
           e.preventDefault()
-          window.location.hash = `#/${go.route}`
+          navigate(`/${go.route}`)
         }
         return
       }

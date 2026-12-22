@@ -47,7 +47,7 @@ export class PageErrorBoundary extends Component<Props, State> {
           <button type="button" className="button button-accent" onClick={() => window.location.reload()}>
             Reload the page
           </button>
-          <a className="button button-outline" href="#/">
+          <a className="button button-outline" href="/">
             Go to the home page
           </a>
         </div>

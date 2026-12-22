@@ -1,3 +1,4 @@
+import { navigate, onNavigate, pathParts } from '../lib/router'
 import { useEffect, useState } from 'react'
 import { PageMeta } from '../components/PageMeta'
 import { CountChip, ItemLayout } from '../layout/ItemLayout'
@@ -23,8 +24,8 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'challenges', label: 'Challenges' },
 ]
 
-function tabFromHash(): Tab {
-  const part = window.location.hash.split('/')[2]
+function tabFromPath(): Tab {
+  const part = pathParts()[1]
   return TABS.some((t) => t.id === part) ? (part as Tab) : 'learn'
 }
 
@@ -512,12 +513,11 @@ function Challenges() {
 }
 
 export function AuthPage() {
-  const [tab, setTab] = useState<Tab>(tabFromHash)
+  const [tab, setTab] = useState<Tab>(tabFromPath)
   const [methodId, setMethodId] = useState(METHODS[0].id)
   useEffect(() => {
-    const onHash = () => setTab(tabFromHash())
-    window.addEventListener('hashchange', onHash)
-    return () => window.removeEventListener('hashchange', onHash)
+    const onPath = () => setTab(tabFromPath())
+    return onNavigate(onPath)
   }, [])
   return (
     <article className="gcp auth" aria-labelledby="auth-title">
@@ -533,7 +533,7 @@ export function AuthPage() {
 
       <nav className="gcp-tabs" aria-label="Explorer sections">
         {TABS.map((t) => (
-          <a key={t.id} aria-current={tab === t.id ? 'page' : undefined} className="gcp-tab" href={`#/auth/${t.id}`}>
+          <a key={t.id} aria-current={tab === t.id ? 'page' : undefined} className="gcp-tab" href={`/auth/${t.id}`}>
             <TabIcon id={t.id} />
             {t.label}
           </a>
@@ -543,7 +543,7 @@ export function AuthPage() {
         <Learn
           onTry={(id) => {
             setMethodId(id)
-            window.location.hash = '#/auth/simulator'
+            navigate('/auth/simulator')
           }}
         />
       )}

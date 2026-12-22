@@ -525,7 +525,7 @@ export function ComparePage() {
           ) : (
             <div className="cmp-grid">
               {picked.map((k) => (
-                <Column key={k} info={current.catalog[k]} heading={JOB[k]} href={`#/${platform}/learn`} />
+                <Column key={k} info={current.catalog[k]} heading={JOB[k]} href={`/${platform}/learn`} />
               ))}
             </div>
           )}

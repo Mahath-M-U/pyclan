@@ -1,3 +1,4 @@
+import { navigate, onNavigate, pathParts } from '../lib/router'
 import { useEffect, useState } from 'react'
 import { clearPattern, peekPattern } from '../lib/handoff'
 import { PageMeta } from '../components/PageMeta'
@@ -21,8 +22,8 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'challenges', label: 'Challenges' },
 ]
 
-function tabFromHash(): Tab {
-  const part = window.location.hash.split('/')[2]
+function tabFromPath(): Tab {
+  const part = pathParts()[1]
   return TABS.some((t) => t.id === part) ? (part as Tab) : 'learn'
 }
 
@@ -32,19 +33,18 @@ export function Explorer({ platform }: { platform: Platform }) {
   // A blueprint can hand over a starting design to open in the simulator.
   const [start] = useState<Scenario>(() => scenarios.find((x) => x.id === `design:${peekPattern()}`) ?? scenarios[0])
   useEffect(() => clearPattern(), [])
-  const [tab, setTab] = useState<Tab>(tabFromHash)
+  const [tab, setTab] = useState<Tab>(tabFromPath)
   const [scenario, setScenario] = useState<Scenario>(start)
   const [graph, setGraph] = useState<Graph>(() => start.graph())
   const [picking, setPicking] = useState(false)
 
   useEffect(() => {
-    const onHash = () => setTab(tabFromHash())
-    window.addEventListener('hashchange', onHash)
-    return () => window.removeEventListener('hashchange', onHash)
+    const onPath = () => setTab(tabFromPath())
+    return onNavigate(onPath)
   }, [])
 
   const go = (next: Tab) => {
-    window.location.hash = `#/${platform.route}/${next}`
+    navigate(`/${platform.route}/${next}`)
   }
 
   const openScenario = (s: Scenario) => {
@@ -76,7 +76,7 @@ export function Explorer({ platform }: { platform: Platform }) {
 
       <nav className="gcp-tabs" aria-label="Explorer sections">
         {TABS.map((t) => (
-          <a key={t.id} aria-current={tab === t.id ? 'page' : undefined} className="gcp-tab" href={`#/${platform.route}/${t.id}`}>
+          <a key={t.id} aria-current={tab === t.id ? 'page' : undefined} className="gcp-tab" href={`/${platform.route}/${t.id}`}>
             <TabIcon id={t.id} />
             {t.label}
           </a>
@@ -102,7 +102,7 @@ export function Explorer({ platform }: { platform: Platform }) {
               <Eraser aria-hidden="true" />
               Empty canvas
             </button>
-            <a className="button button-outline" href="#/integration">
+            <a className="button button-outline" href="/integration">
               <Workflow aria-hidden="true" />
               Cross-platform integration
             </a>

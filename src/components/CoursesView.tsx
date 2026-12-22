@@ -89,7 +89,7 @@ export function CoursesView({ savedOnly, query, onClearQuery, saved, onToggleSav
               your first program in the first one.
             </p>
           </div>
-          <a className="button button-accent" href={`#/learn/${firstCourse.slug}`}>
+          <a className="button button-accent" href={`/learn/${firstCourse.slug}`}>
             Start the course
           </a>
         </section>
@@ -186,7 +186,7 @@ export function CoursesView({ savedOnly, query, onClearQuery, saved, onToggleSav
               : 'Try another topic, level or length, or reset the filters.'}
           </p>
           {savedIsEmpty ? (
-            <a className="button button-outline" href="#/courses">
+            <a className="button button-outline" href="/courses">
               Browse all courses
             </a>
           ) : (

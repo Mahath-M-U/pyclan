@@ -1,3 +1,4 @@
+import { navigate } from '../lib/router'
 import { useState } from 'react'
 import { Cloud, FlaskConical, Workflow } from 'lucide-react'
 import { PageMeta } from '../components/PageMeta'
@@ -52,13 +53,13 @@ export function BlueprintsPage() {
   const openCloud = () => {
     if (!b.pattern) return
     handPattern(b.pattern)
-    window.location.hash = `#/${cloud}/simulator`
+    navigate(`/${cloud}/simulator`)
   }
   const openFlow = () => {
     if (!b.flow) return
     const swap = (s?: SystemId) => (s === 'gcp' ? cloud : s)
     handFlow({ ...b.flow, from: swap(b.flow.from), to: swap(b.flow.to) })
-    window.location.hash = '#/integration/simulator'
+    navigate('/integration/simulator')
   }
 
   return (

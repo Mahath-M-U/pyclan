@@ -22,8 +22,8 @@ export const AREAS: GlossaryArea[] = ['Python', 'AI and agents', 'Cloud', 'Integ
  */
 function build(): GlossaryEntry[] {
   const all: GlossaryEntry[] = [
-    ...cheatSections.flatMap((s) => (s.terms ?? []).map(([term, meaning]) => ({ term, meaning, area: 'Python' as const, from: { label: `Cheat sheet: ${s.title}`, href: `#/cheatsheet/${s.id}` } }))),
-    ...TOPICS.flatMap((t) => (t.terms ?? []).map(([term, meaning]) => ({ term, meaning, area: 'AI and agents' as const, from: { label: `Agentic AI: ${t.title}`, href: `#/agentic/learn/${t.id}` } }))),
+    ...cheatSections.flatMap((s) => (s.terms ?? []).map(([term, meaning]) => ({ term, meaning, area: 'Python' as const, from: { label: `Cheat sheet: ${s.title}`, href: `/cheatsheet/${s.id}` } }))),
+    ...TOPICS.flatMap((t) => (t.terms ?? []).map(([term, meaning]) => ({ term, meaning, area: 'AI and agents' as const, from: { label: `Agentic AI: ${t.title}`, href: `/agentic/learn/${t.id}` } }))),
     ...EXTRA_TERMS.map((x) => ({ term: x.term, meaning: x.meaning, area: x.area, from: { label: 'Read in context', href: x.href } })),
   ]
   const seen = new Set<string>()

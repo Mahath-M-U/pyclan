@@ -1,3 +1,4 @@
+import { navigate, onNavigate, pathParts } from '../lib/router'
 import { useEffect, useRef, useState } from 'react'
 import { BookMarked, Bot, Boxes, CircleCheck, CircleX, Info, ListChecks, ShieldAlert, SlidersHorizontal, Sparkles, TriangleAlert } from 'lucide-react'
 import { PageMeta } from '../components/PageMeta'
@@ -22,14 +23,14 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'scenarios', label: 'Scenarios' },
 ]
 
-function readHash(): { tab: Tab; item: string } {
-  const parts = window.location.hash.slice(2).split('/')
+function readPath(): { tab: Tab; item: string } {
+  const parts = pathParts()
   const tab = TABS.some((t) => t.id === parts[1]) ? (parts[1] as Tab) : 'learn'
-  return { tab, item: decodeURIComponent(parts[2] ?? '') }
+  return { tab, item: parts[2] ?? '' }
 }
 
 const go = (tab: Tab, item?: string) => {
-  window.location.hash = `#/agentic/${tab}${item ? `/${encodeURIComponent(item)}` : ''}`
+  navigate(`/agentic/${tab}${item ? `/${encodeURIComponent(item)}` : ''}`)
 }
 
 export function SourceLink({ s }: { s: Source }) {
@@ -255,7 +256,7 @@ function Chooser({ answers, setAnswers, from }: { answers: Answers; setAnswers: 
               <li key={r.id} className={i === 0 ? 'ag-rec is-top' : 'ag-rec'}>
                 <h3>
                   {i === 0 ? <CircleCheck aria-hidden="true" /> : <Boxes aria-hidden="true" />}
-                  <a href={`#/agentic/learn/${METHODS[r.id].topic}`}>{METHODS[r.id].name}</a>
+                  <a href={`/agentic/learn/${METHODS[r.id].topic}`}>{METHODS[r.id].name}</a>
                   {i === 0 && <span className="ag-badge">Best fit</span>}
                 </h3>
                 <ul>
@@ -351,7 +352,7 @@ function Scenarios({ item, onTry }: { item: string; onTry: (id: string) => void 
           {s.topics.map((id, i) => (
             <span key={id}>
               {i > 0 && ', '}
-              <a href={`#/agentic/learn/${id}`}>{topicTitle(id)}</a>
+              <a href={`/agentic/learn/${id}`}>{topicTitle(id)}</a>
             </span>
           ))}
         </p>
@@ -366,7 +367,7 @@ function Scenarios({ item, onTry }: { item: string; onTry: (id: string) => void 
  * chooser and worked scenarios. Nothing is stored.
  */
 export function AgenticPage({ query }: { query: string }) {
-  const [{ tab, item }, setRoute] = useState(readHash)
+  const [{ tab, item }, setRoute] = useState(readPath)
   const [answers, setAnswers] = useState<Answers>(DEFAULT_ANSWERS)
   const [from, setFrom] = useState<string | undefined>()
   const tabsRef = useRef<HTMLElement>(null)
@@ -379,9 +380,8 @@ export function AgenticPage({ query }: { query: string }) {
     if (top < header) window.scrollTo({ top: window.scrollY + top - header - 12 })
   }, [tab])
   useEffect(() => {
-    const onHash = () => setRoute(readHash())
-    window.addEventListener('hashchange', onHash)
-    return () => window.removeEventListener('hashchange', onHash)
+    const onPath = () => setRoute(readPath())
+    return onNavigate(onPath)
   }, [])
 
   const tryScenario = (id: string) => {
@@ -403,7 +403,7 @@ export function AgenticPage({ query }: { query: string }) {
         </div>
         <div className="page-side">
         <div className="page-actions">
-          <a className="button button-outline" href="#/agents">
+          <a className="button button-outline" href="/agents">
             <Bot aria-hidden="true" />
             Common agents
           </a>
@@ -416,7 +416,7 @@ export function AgenticPage({ query }: { query: string }) {
 
       <nav ref={tabsRef} className="gcp-tabs" aria-label="Agentic AI sections">
         {TABS.map((t) => (
-          <a key={t.id} aria-current={tab === t.id ? 'page' : undefined} className="gcp-tab" href={`#/agentic/${t.id}`}>
+          <a key={t.id} aria-current={tab === t.id ? 'page' : undefined} className="gcp-tab" href={`/agentic/${t.id}`}>
             <TabIcon id={t.id} />
             {t.label}
           </a>
