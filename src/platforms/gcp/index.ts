@@ -156,8 +156,6 @@ const base: Omit<Platform, 'challenges'> = {
     pricing: { label: 'Google Cloud pricing pages', url: DOCS.storagePricing.url },
     iamNote: 'Each grant gives one principal one role on this project. Study users are fictional.',
     grantWord: 'Role',
-    challengeIntro:
-      'Cross-integrations first, then every component’s common tasks. Useful practice for topics in Google Cloud’s Professional Cloud Architect and Professional Machine Learning Engineer certifications, and for agentic architecture; not official exam material.',
     storageLede:
       'All four classes return data in milliseconds. They differ in how much storage and reading cost, and in how long you pay for each object at minimum.',
     storagePriceNote: 'Relative costs are rounded from us-central1 list prices (December 2026); retrieval fees rise in the same order. Prices change over time.',

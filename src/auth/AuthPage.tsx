@@ -475,7 +475,6 @@ function Challenges() {
         <p className="gcp-ch-progress">
           {solved.size} of {AUTH_CHALLENGES.length} solved
         </p>
-        <p className="gcp-ch-intro">Each case is a real kind of incident. Change the settings you are allowed to change until the attack fails and real users still get in.</p>
         {groups.map((group) => {
           const items = AUTH_CHALLENGES.filter((c) => c.group === group)
           return (

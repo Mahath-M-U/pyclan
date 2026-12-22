@@ -91,7 +91,6 @@ export function Challenges() {
         <p className="gcp-ch-progress">
           {solved.size} of {CHALLENGES.length} solved
         </p>
-        <p className="gcp-ch-intro">{p.ui.challengeIntro}</p>
         {groups.map((group) => {
           const items = CHALLENGES.filter((c) => c.group === group)
           const done = items.filter((c) => solved.has(c.id)).length
@@ -128,11 +127,13 @@ export function Challenges() {
 
       <div className="gcp-ch-main">
         <section className="gcp-ch-brief" aria-labelledby="gcp-ch-title">
-          <p className="sim-inspect-cat">
-            {ch.group} · {ch.level}
-          </p>
-          <h2 id="gcp-ch-title">{ch.title}</h2>
-          <p>{ch.brief}</p>
+          <div className="gcp-ch-text">
+            <p className="sim-inspect-cat">
+              {ch.group} · {ch.level}
+            </p>
+            <h2 id="gcp-ch-title">{ch.title}</h2>
+            <p>{ch.brief}</p>
+          </div>
 
           <ol className="gcp-ch-checks">
             {ch.checks.map((c, i) => {
@@ -152,6 +153,7 @@ export function Challenges() {
             })}
           </ol>
 
+          <div className="gcp-ch-foot">
           <div className="gcp-ch-actions">
             <button type="button" className="button button-accent" onClick={check}>
               Check my design
@@ -188,6 +190,7 @@ export function Challenges() {
               </span>
             ))}
           </p>
+          </div>
         </section>
 
         <Simulator key={ch.id} graph={graph} onChange={setGraph} title={`Canvas for ${ch.title}`} />
