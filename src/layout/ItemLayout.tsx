@@ -27,7 +27,7 @@ export function ItemLayout({ listLabel, groups, selected, onSelect, children, wi
   const prev = index > 0 ? flat[index - 1] : undefined
   const next = index >= 0 && index < flat.length - 1 ? flat[index + 1] : undefined
   const mainRef = useRef<HTMLDivElement>(null)
-  const [listWidth, setListWidth] = useState(250)
+  const [listWidth, setListWidth] = useState(300)
   const first = useRef(true)
 
   // A new item starts at its top, but the first render keeps the page scroll.
@@ -119,7 +119,7 @@ export function ItemLayout({ listLabel, groups, selected, onSelect, children, wi
         </div>
       </nav>
 
-      <ResizeHandle value={listWidth} onChange={setListWidth} min={180} max={480} initial={250} label={`${listListLabel(listLabel)} list`} />
+      <ResizeHandle value={listWidth} onChange={setListWidth} min={200} max={520} initial={300} label={`${listListLabel(listLabel)} list`} />
 
       <div className="il-main" ref={mainRef}>
         {children}

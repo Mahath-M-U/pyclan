@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { AiNotice } from '../components/AiNotice'
+import { PageMeta } from '../components/PageMeta'
 import { CountChip, ItemLayout } from '../layout/ItemLayout'
 import type { LayoutGroup } from '../layout/items'
 import type { DocLink } from '../explorer/types'
@@ -9,6 +9,7 @@ import { LN_DOCS } from './docs'
 import { DEFAULT_O2C, DEFAULT_P2P, run } from './engine'
 import type { O2CSettings, P2PSettings, ProcessId, ProcessResult, StepStatus } from './engine'
 import { TabIcon } from '../layout/TabIcon'
+import { Choice } from '../components/Choice'
 
 type Tab = 'learn' | 'simulator' | 'challenges'
 const TABS: { id: Tab; label: string }[] = [
@@ -61,23 +62,19 @@ function SettingsForm({ process, settings, onChange, editable }: { process: Proc
       {fieldsFor(process).map((f) => {
         const locked = editable ? !editable.includes(f.key) : false
         return (
-          <label key={f.key} className="sim-field">
-            <span>
-              {f.label}
-              {locked && <span className="sap-fixed"> · fixed by the case</span>}
-            </span>
-            <select
-              value={String(values[f.key])}
-              disabled={locked}
-              onChange={(e) => onChange({ ...settings, [f.key]: parseValue(e.target.value, values[f.key]) } as Settings)}
-            >
-              {f.options.map(([v, l]) => (
-                <option key={v} value={v}>
-                  {l}
-                </option>
-              ))}
-            </select>
-          </label>
+          <Choice
+            key={f.key}
+            label={
+              <>
+                {f.label}
+                {locked && <span className="sap-fixed"> · fixed by the case</span>}
+              </>
+            }
+            value={String(values[f.key])}
+            disabled={locked}
+            options={f.options.map(([v, l]) => [String(v), l] as [string, string])}
+            onChange={(raw) => onChange({ ...settings, [f.key]: parseValue(raw, values[f.key]) } as Settings)}
+          />
         )
       })}
     </div>
@@ -344,13 +341,15 @@ function Simulator() {
   return (
     <div className="sap-sim">
       <div className="sap-sim-controls">
-        <label className="sim-field">
-          <span>Process</span>
-          <select value={process} onChange={(e) => setProcess(e.target.value as ProcessId)}>
-            <option value="o2c">Sales order: sell 10 units</option>
-            <option value="p2p">Purchase order: buy 10 units</option>
-          </select>
-        </label>
+        <Choice<ProcessId>
+          label="Process"
+          value={process}
+          options={[
+            ['o2c', 'Sales order'],
+            ['p2p', 'Purchase order'],
+          ]}
+          onChange={setProcess}
+        />
         <SettingsForm process={process} settings={settings[process]} onChange={(s) => setSettings((all) => ({ ...all, [process]: s }))} />
         <button type="button" className="button button-outline" onClick={() => setSettings((all) => ({ ...all, [process]: process === 'o2c' ? DEFAULT_O2C : DEFAULT_P2P }))}>
           Reset
@@ -536,12 +535,11 @@ export function InforPage() {
           <p className="eyebrow">Infor LN explorer</p>
           <h1 id="ln-title">Follow Infor LN order procedures</h1>
         </div>
+        <PageMeta topic="This explorer">
+          A teaching simulation, not Infor LN itself. It follows Infor’s LN documentation and links each step to its source, but configuration that varies by company is simplified, and each simplification is labelled. Infor and Infor LN are trademarks or registered trademarks of Infor; pyclan is not affiliated with or endorsed by Infor.
+        </PageMeta>
       </header>
 
-      <AiNotice topic="This explorer" />
-      <p className="gcp-disclaimer">
-        A teaching simulation, not Infor LN itself. It follows Infor’s LN documentation and links each step to its source, but configuration that varies by company is simplified, and each simplification is labelled. Infor and Infor LN are trademarks or registered trademarks of Infor; pyclan is not affiliated with or endorsed by Infor.
-      </p>
 
       <nav className="gcp-tabs" aria-label="Explorer sections">
         {TABS.map((t) => (

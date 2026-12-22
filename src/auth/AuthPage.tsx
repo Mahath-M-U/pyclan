@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { AiNotice } from '../components/AiNotice'
+import { PageMeta } from '../components/PageMeta'
 import { CountChip, ItemLayout } from '../layout/ItemLayout'
 import type { LayoutGroup } from '../layout/items'
 import type { DocLink } from '../explorer/types'
@@ -8,6 +8,7 @@ import type { AuthCase, AuthQuestion } from './challenges'
 import { ACTOR_LABEL, AUTH_DOCS, METHODS, methodById } from './methods'
 import type { AuthMethod, Flow, Settings } from './methods'
 import { TabIcon } from '../layout/TabIcon'
+import { Choice } from '../components/Choice'
 
 type Tab = 'learn' | 'simulator' | 'challenges'
 const TABS: { id: Tab; label: string }[] = [
@@ -129,19 +130,19 @@ function Fields({ method, settings, onChange, fixed = [] }: { method: AuthMethod
   return (
     <div className="sap-form">
       {method.fields.map((f) => (
-        <label key={f.key} className="sim-field">
-          <span>
-            {f.label}
-            {fixed.includes(f.key) && <span className="sap-fixed"> · fixed by the case</span>}
-          </span>
-          <select value={settings[f.key]} disabled={fixed.includes(f.key)} onChange={(e) => onChange({ ...settings, [f.key]: e.target.value })}>
-            {f.options.map(([v, l]) => (
-              <option key={v} value={v}>
-                {l}
-              </option>
-            ))}
-          </select>
-        </label>
+        <Choice
+          key={f.key}
+          label={
+            <>
+              {f.label}
+              {fixed.includes(f.key) && <span className="sap-fixed"> · fixed by the case</span>}
+            </>
+          }
+          value={settings[f.key]}
+          disabled={fixed.includes(f.key)}
+          options={f.options as [string, string][]}
+          onChange={(v) => onChange({ ...settings, [f.key]: v })}
+        />
       ))}
     </div>
   )
@@ -482,11 +483,11 @@ export function AuthPage() {
           <p className="eyebrow">Auth explorer</p>
           <h1 id="auth-title">How login and access really work</h1>
         </div>
+        <PageMeta topic="This explorer">
+          A teaching simulation. Each step follows the relevant RFC, OpenID or W3C specification, or an OWASP cheat sheet, and links to it. Tokens and headers are shortened, and real systems have more settings than shown here. For production, use a well-maintained library or identity provider rather than writing this yourself.
+        </PageMeta>
       </header>
-      <AiNotice topic="This explorer" />
-      <p className="gcp-disclaimer">
-        A teaching simulation. Each step follows the relevant RFC, OpenID or W3C specification, or an OWASP cheat sheet, and links to it. Tokens and headers are shortened, and real systems have more settings than shown here. For production, use a well-maintained library or identity provider rather than writing this yourself.
-      </p>
+
       <nav className="gcp-tabs" aria-label="Explorer sections">
         {TABS.map((t) => (
           <a key={t.id} aria-current={tab === t.id ? 'page' : undefined} className="gcp-tab" href={`#/auth/${t.id}`}>

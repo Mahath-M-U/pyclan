@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { AiNotice } from '../components/AiNotice'
+import { PageMeta } from '../components/PageMeta'
 import { CountChip, ItemLayout } from '../layout/ItemLayout'
 import { useSubRoute } from '../lib/useSubRoute'
 import { ancestors, currentBranch, headCommit, SIMPLIFICATIONS, treeOf } from './model'
@@ -444,17 +444,16 @@ export function GitPage() {
             Ship real work with Git <CountChip count={STORIES.length} noun="stories" />
           </h1>
         </div>
-      </header>
-      <AiNotice topic="This practice area" />
-      <details className="gcp-disclaimer">
-        <summary>A practice terminal, not Git itself. What is simplified</summary>
-        <ul>
+        <PageMeta topic="This practice area">
+          <ul>
           {SIMPLIFICATIONS.map((s) => (
             <li key={s}>{s}</li>
           ))}
           <li>GitHub is simulated: reviews and teammates’ changes happen when the story reaches them.</li>
         </ul>
-      </details>
+        </PageMeta>
+      </header>
+
 
       <ItemLayout listLabel="Stories" groups={groups} selected={story.id} onSelect={select} wide>
         <div className="gitp-layout">

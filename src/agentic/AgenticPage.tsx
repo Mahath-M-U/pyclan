@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { BookMarked, Bot, Boxes, CircleCheck, CircleX, Info, ListChecks, ShieldAlert, SlidersHorizontal, Sparkles, TriangleAlert } from 'lucide-react'
-import { AiNotice } from '../components/AiNotice'
+import { PageMeta } from '../components/PageMeta'
 import { CodeBlock } from '../components/CodeBlock'
 import { CountChip, ItemLayout } from '../layout/ItemLayout'
 import { groupBy, pickSelected } from '../layout/items'
@@ -407,11 +407,11 @@ export function AgenticPage({ query }: { query: string }) {
             Common agents
           </a>
         </div>
+        <PageMeta topic="This section">
+          Every topic lists the pages it draws on, with the day each was read. Model lists change every few months, so model families are described from each provider’s own page and give no benchmark scores. The Python examples run offline: a fake model stands in for the real API so you can see the control flow.
+        </PageMeta>
       </header>
-      <AiNotice topic="This section" />
-      <p className="gcp-disclaimer">
-        Every topic lists the pages it draws on, with the day each was read. Model lists change every few months, so model families are described from each provider’s own page and give no benchmark scores. The Python examples run offline: a fake model stands in for the real API so you can see the control flow.
-      </p>
+
       <nav ref={tabsRef} className="gcp-tabs" aria-label="Agentic AI sections">
         {TABS.map((t) => (
           <a key={t.id} aria-current={tab === t.id ? 'page' : undefined} className="gcp-tab" href={`#/agentic/${t.id}`}>

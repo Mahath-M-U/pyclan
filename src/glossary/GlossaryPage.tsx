@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { AiNotice } from '../components/AiNotice'
+import { PageMeta } from '../components/PageMeta'
 import { CountChip } from '../layout/ItemLayout'
 import { AREAS, GLOSSARY, letterOf } from './data'
 import type { GlossaryArea } from './data'
@@ -32,9 +32,11 @@ export function GlossaryPage({ query }: { query: string }) {
             Terms explained <CountChip count={GLOSSARY.length} noun="terms" />
           </h1>
         </div>
+        <PageMeta topic="This page">
+          Every term the site explains, in plain words, with a link to the page that uses it. Use the search box above to find a term, or pick an area.
+        </PageMeta>
       </header>
-      <AiNotice topic="This page" />
-      <p className="gcp-disclaimer">Every term the site explains, in plain words, with a link to the page that uses it. Use the search box above to find a term, or pick an area.</p>
+
 
       <div className="gl-areas" role="group" aria-label="Filter by area">
         {(['all', ...AREAS] as const).map((a) => (

@@ -4,7 +4,7 @@ import { downloadText } from '../lib/markdown'
 import { useSubRoute } from '../lib/useSubRoute'
 import { CountChip, ItemLayout } from '../layout/ItemLayout'
 import { groupBy, pickSelected } from '../layout/items'
-import { AiNotice } from './AiNotice'
+import { PageMeta } from './PageMeta'
 import { CodeBlock } from './CodeBlock'
 
 /**
@@ -36,11 +36,11 @@ export function SkillsPage({ query }: { query: string }) {
             <span className="visually-hidden"> (opens in a new tab)</span>
           </a>
         </div>
+        <PageMeta topic="This page">
+          A skill is a folder with a <code>SKILL.md</code> file. Its first lines (the front matter) give a name and a description that tells the agent when to use it; the rest is the instructions the agent follows. In Claude Code, project skills live in <code>.claude/skills/&lt;name&gt;/SKILL.md</code>; other agents read skills from their own folder, so check your agent’s documentation. The tool names inside (Ruff, mypy, uv, pytest) are examples: change them to match your project.
+        </PageMeta>
       </header>
-      <AiNotice topic="This page" />
-      <p className="gcp-disclaimer">
-        A skill is a folder with a <code>SKILL.md</code> file. Its first lines (the front matter) give a name and a description that tells the agent when to use it; the rest is the instructions the agent follows. In Claude Code, project skills live in <code>.claude/skills/&lt;name&gt;/SKILL.md</code>; other agents read skills from their own folder, so check your agent’s documentation. The tool names inside (Ruff, mypy, uv, pytest) are examples: change them to match your project.
-      </p>
+
 
       {!s ? (
         <p className="empty-state">No skills match “{query}”.</p>

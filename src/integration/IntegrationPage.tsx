@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { AiNotice } from '../components/AiNotice'
+import { PageMeta } from '../components/PageMeta'
 import { clearFlow, handFlow, peekFlow } from '../lib/handoff'
 import { AGENT_PATTERNS } from './agentPatterns'
 import { TOPICS } from '../agentic/topics'
@@ -12,6 +12,7 @@ import type { IntegrationCase } from './challenges'
 import { DEFAULT_FLOW, runFlow } from './engine'
 import type { FlowResult, FlowSettings } from './engine'
 import { TabIcon } from '../layout/TabIcon'
+import { Choice } from '../components/Choice'
 
 type Tab = 'explore' | 'styles' | 'agents' | 'simulator' | 'challenges'
 const TABS: { id: Tab; label: string }[] = [
@@ -235,21 +236,19 @@ function FlowForm({ s, onChange, editable }: { s: FlowSettings; onChange: (s: Fl
       {FIELDS.filter((f) => f.key !== 'schedule' || s.style === 'batch').map((f) => {
         const locked = editable ? !editable.includes(f.key) : false
         return (
-          <label key={f.key} className="sim-field">
-            <span>
-              {f.label}
-              {locked && <span className="sap-fixed"> · fixed by the case</span>}
-            </span>
-            <select value={String(v[f.key])} disabled={locked} onChange={(e) => onChange({ ...s, [f.key]: parse(e.target.value, v[f.key]) } as FlowSettings)}>
-              {f.options
-                .filter(([id]) => !(f.key === 'to' && id === s.from) && !(f.key === 'from' && id === s.to))
-                .map(([id, label]) => (
-                  <option key={id} value={id}>
-                    {label}
-                  </option>
-                ))}
-            </select>
-          </label>
+          <Choice
+            key={f.key}
+            label={
+              <>
+                {f.label}
+                {locked && <span className="sap-fixed"> · fixed by the case</span>}
+              </>
+            }
+            value={String(v[f.key])}
+            disabled={locked}
+            options={f.options.filter(([id]) => !(f.key === 'to' && id === s.from) && !(f.key === 'from' && id === s.to)).map(([id, label]) => [String(id), label] as [string, string])}
+            onChange={(raw) => onChange({ ...s, [f.key]: parse(raw, v[f.key]) } as FlowSettings)}
+          />
         )
       })}
     </div>
@@ -529,11 +528,11 @@ export function IntegrationPage() {
             Connect clouds and ERP systems <CountChip count={APPROACHES.length} noun="documented approaches" />
           </h1>
         </div>
+        <PageMeta topic="This section">
+          Each approach links to the vendor page it comes from; prices are given only where a vendor page states them, with the date it was read. The simulator uses rules of thumb to teach trade-offs, not any vendor’s exact behaviour. Product names are trademarks of their owners; pyclan is not affiliated with them.
+        </PageMeta>
       </header>
-      <AiNotice topic="This section" />
-      <p className="gcp-disclaimer">
-        Each approach links to the vendor page it comes from; prices are given only where a vendor page states them, with the date it was read. The simulator uses rules of thumb to teach trade-offs, not any vendor’s exact behaviour. Product names are trademarks of their owners; pyclan is not affiliated with them.
-      </p>
+
       <nav className="gcp-tabs" aria-label="Integration sections">
         {TABS.map((t) => (
           <a key={t.id} aria-current={tab === t.id ? 'page' : undefined} className="gcp-tab" href={`#/integration/${t.id}`}>

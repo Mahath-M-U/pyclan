@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { courses } from '../data/courses'
 import { lessonFor } from '../data/lessons'
 import { lessonMarkdown } from '../lib/markdown'
-import { AiNotice } from './AiNotice'
+import { PageMeta } from './PageMeta'
 import { CodeBlock } from './CodeBlock'
 import { PageActions } from './PageActions'
 import { TabIcon } from '../layout/TabIcon'
@@ -75,11 +75,9 @@ export function LessonPage() {
           <p className="page-lede">{course.summary}</p>
         </div>
         <PageActions markdownName={`${course.slug}.md`} toMarkdown={() => lessonMarkdown(course, lesson)} />
+        <PageMeta topic="This course" />
       </header>
-
-      <AiNotice topic="This course" />
-
-      <nav className="lesson-tabs" aria-label="Course parts">
+<nav className="lesson-tabs" aria-label="Course parts">
         {TABS.map((t) => (
           <button key={t.id} type="button" className="lesson-tab" aria-pressed={tab === t.id} onClick={() => setTab(t.id)}>
             <TabIcon id={t.id} />

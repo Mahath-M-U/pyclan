@@ -5,7 +5,7 @@ import { CATALOG as AWS } from '../platforms/aws/catalog'
 import { CATALOG as AZURE } from '../platforms/azure/catalog'
 import { CATALOG as GCP, CATEGORY_ORDER } from '../platforms/gcp/catalog'
 import { USER_REPORTS } from '../data/userReports'
-import { AiNotice } from './AiNotice'
+import { PageMeta } from './PageMeta'
 import { CountChip, ItemLayout } from '../layout/ItemLayout'
 
 /**
@@ -174,12 +174,11 @@ export function ComparePage() {
             Compare cloud services <CountChip count={KINDS.length} noun="jobs" />
           </h1>
         </div>
+        <PageMeta topic="This comparison">
+          Facts come from the cloud explorers, which follow each provider’s documentation and link to it. Prices change and depend on region and usage, so this page says how each service is billed, not what it costs; check the provider’s pricing page before deciding. Google Cloud, AWS and Azure are trademarks of their owners; pyclan is not affiliated with them.
+        </PageMeta>
       </header>
 
-      <AiNotice topic="This comparison" />
-      <p className="gcp-disclaimer">
-        Facts come from the cloud explorers, which follow each provider’s documentation and link to it. Prices change and depend on region and usage, so this page says how each service is billed, not what it costs; check the provider’s pricing page before deciding. Google Cloud, AWS and Azure are trademarks of their owners; pyclan is not affiliated with them.
-      </p>
 
       <nav className="gcp-tabs" aria-label="Comparison type">
         <button type="button" className="gcp-tab cmp-tab" aria-pressed={mode === 'across'} onClick={() => setMode('across')}>

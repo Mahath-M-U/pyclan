@@ -4797,7 +4797,7 @@
 
 .il {
   display: grid;
-  grid-template-columns: var(--il-w, 250px) 12px minmax(0, 1fr);
+  grid-template-columns: var(--il-w, 300px) 12px minmax(0, 1fr);
   gap: 12px;
   align-items: start;
   margin-top: 8px;
@@ -6238,4 +6238,483 @@ body.is-resizing {
   .footer-col li {
     margin-bottom: 6px;
   }
+}
+
+/* ==================================================================
+   Heading row: page notes and the AI notice sit on the right
+   ================================================================== */
+.page-head {
+  flex-wrap: wrap;
+  align-items: flex-start;
+  margin-bottom: 24px;
+}
+
+.page-head > div:first-child {
+  flex: 1 1 420px;
+  min-width: 0;
+}
+
+.page-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: 440px;
+  padding-top: 6px;
+}
+
+.ai-notice-compact {
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 13px;
+  line-height: 1.45;
+  text-align: right;
+}
+
+.ai-notice-compact svg {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+
+.infotip {
+  position: relative;
+  display: inline-flex;
+}
+
+.infotip-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--pill);
+  background: var(--surface);
+  color: var(--ink-soft);
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.infotip-button:hover,
+.infotip-button[aria-expanded='true'] {
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+.infotip-button svg {
+  width: 15px;
+  height: 15px;
+  color: var(--coral-text);
+}
+
+.infotip-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 30;
+  display: block;
+  width: min(440px, calc(100vw - 32px));
+  padding: 14px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-soft, 0 8px 24px rgb(0 0 0 / 0.18));
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.55;
+  text-align: left;
+}
+
+.infotip-panel[hidden] {
+  display: none;
+}
+
+.infotip-panel a {
+  color: var(--coral-text);
+}
+
+.infotip-panel ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+@media (max-width: 720px) {
+  .page-meta {
+    align-items: flex-start;
+    max-width: none;
+    padding-top: 0;
+  }
+
+  .ai-notice-compact {
+    text-align: left;
+  }
+
+  .infotip-panel {
+    left: 0;
+    right: auto;
+  }
+}
+
+/* ==================================================================
+   Design pass 2: neutral selection, scrollbars, dropdowns, layout
+   ================================================================== */
+
+/* Thin, quiet scrollbars everywhere. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--ink-soft) 35%, transparent) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--ink-soft) 35%, transparent);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--ink-soft) 60%, transparent);
+}
+
+/* Dropdowns: one look everywhere, with room for a drawn chevron. */
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  min-height: 36px;
+  padding: 0 34px 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background-color: var(--surface);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23908e8a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-position: right 10px center;
+  background-repeat: no-repeat;
+  background-size: 16px;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.2;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+
+select:hover {
+  border-color: var(--ink-soft);
+}
+
+select:focus-visible {
+  outline: 2px solid var(--coral);
+  outline-offset: 1px;
+}
+
+.sim-field select,
+.sim-field input {
+  height: 38px;
+  border-radius: 10px;
+}
+
+.sim-field select {
+  padding-right: 34px;
+}
+
+/* Selected items: neutral fill with a thin accent mark, not a coloured box. */
+.sidenav-link[aria-current='page'] {
+  background: var(--surface-hover);
+  color: var(--ink);
+}
+
+.il-item[aria-current='true'] {
+  border-color: transparent;
+  background: var(--surface-hover);
+  box-shadow: inset 2px 0 0 var(--coral);
+  color: var(--ink);
+}
+
+/* Item pages fill the screen; Previous and Next stay at its bottom edge. */
+.il-main {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 120px);
+}
+
+.il-main > :first-child {
+  flex: none;
+}
+
+.il-pager {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  margin-top: auto;
+  padding: 16px 0 12px;
+  background: linear-gradient(to bottom, transparent, var(--page) 35%);
+}
+
+.il-pager-btn {
+  padding: 10px 16px;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.08);
+}
+
+/* Simulator canvas: nodes drawn like architecture-diagram tiles. */
+.sim-node {
+  gap: 10px;
+  padding: 0 18px 0 8px;
+  border: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: none;
+}
+
+.sim-node:hover {
+  border-color: var(--line-strong);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.12);
+}
+
+.sim-node.is-ok,
+.sim-node.is-denied,
+.sim-node.is-failed,
+.sim-node.is-warning {
+  border-left-color: inherit;
+}
+
+.sim-node-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  background: var(--cat);
+  color: #fff;
+}
+
+.sim-node-icon svg {
+  width: 22px;
+  height: 22px;
+  stroke: currentColor;
+}
+
+.sim-node-name {
+  font-weight: 600;
+}
+
+/* Simulator: wider panels either side of the canvas. */
+@media (min-width: 1500px) {
+  .sim-layout {
+    grid-template-columns: 250px minmax(0, 1fr) 380px;
+  }
+}
+
+@media (max-width: 1499px) and (min-width: 1024px) {
+  .sim-layout {
+    grid-template-columns: 230px minmax(0, 1fr);
+  }
+}
+
+.ai-notice-compact {
+  display: block;
+}
+
+.ai-notice-compact svg {
+  display: inline-block;
+  margin: 0 6px 0 0;
+  vertical-align: -3px;
+}
+
+/* Toggle rows for settings with two or three fixed options. */
+.seg-field {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.seg-field legend {
+  margin-bottom: 4px;
+  padding: 0;
+}
+
+.seg-field[disabled] {
+  opacity: 0.6;
+}
+
+.seg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--page);
+}
+
+.seg label {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
+  color: var(--ink-soft);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.seg label:hover {
+  color: var(--ink);
+}
+
+.seg label.is-on {
+  background: var(--surface);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.14);
+  color: var(--ink);
+}
+
+.seg input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.seg label:has(input:focus-visible) {
+  outline: 2px solid var(--coral);
+  outline-offset: 1px;
+}
+
+/* Keep the drawn chevron on dropdowns that set their own background. */
+select,
+.sim-field select,
+.select select,
+.sort select,
+.il-select select,
+.sidenav-select select,
+.tc-swap select {
+  padding-right: 34px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23908e8a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-position: right 10px center;
+  background-repeat: no-repeat;
+  background-size: 16px;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.seg {
+  display: flex;
+  width: 100%;
+}
+
+.seg label {
+  flex: 1 1 0;
+  justify-content: center;
+  padding: 6px 10px;
+  text-align: center;
+  white-space: normal;
+  line-height: 1.25;
+}
+
+@media (min-width: 1024px) {
+  .sap-sim {
+    grid-template-columns: minmax(280px, 380px) minmax(0, 1fr);
+  }
+}
+
+/* Component library: a landing grid of every component. */
+.lib-grid-wrap {
+  display: grid;
+  gap: 28px;
+}
+
+.lib-group-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.lib-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lib-tile {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  height: 100%;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.lib-tile:hover {
+  border-color: var(--line-strong);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.08);
+}
+
+.lib-tile-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: var(--cat, var(--ink-soft));
+  color: #fff;
+}
+
+.lib-tile-icon svg {
+  stroke: currentColor;
+}
+
+.lib-tile-text {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.lib-tile-name {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.lib-tile-sum {
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.sim-node-icon .kind-icon,
+.lib-tile-icon .kind-icon {
+  width: auto;
+  height: auto;
+  background: none;
+  color: #fff;
 }
