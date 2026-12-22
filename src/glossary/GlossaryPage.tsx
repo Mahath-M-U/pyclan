@@ -1,18 +1,70 @@
 import { useState } from 'react'
-import { AiNotice } from '../components/AiNotice'
+import { BookA, Briefcase, Code2 } from 'lucide-react'
+import { PageMeta } from '../components/PageMeta'
 import { CountChip } from '../layout/ItemLayout'
 import { AREAS, GLOSSARY, letterOf } from './data'
-import type { GlossaryArea } from './data'
+import { BUSINESS_AREAS, BUSINESS_TERMS, DELIVERY_AREAS, DELIVERY_TERMS } from './workplace'
 
 /**
- * Every term the site explains, A to Z, with a filter by area and a link to
- * the page that explains it in context. Nothing is stored.
+ * Every term the site explains, A to Z, in three tabs: technology, business
+ * and finance, and workplace and delivery. A sidebar filters by area and a
+ * letter bar jumps through the list. Nothing is stored.
  */
+
+interface Entry {
+  term: string
+  meaning: string
+  area: string
+  href?: string
+  linkLabel?: string
+}
+
+type TabId = 'tech' | 'business' | 'delivery'
+
+const TABS: { id: TabId; label: string; icon: typeof BookA; areas: string[]; entries: Entry[]; note: string }[] = [
+  {
+    id: 'tech',
+    label: 'Technology',
+    icon: Code2,
+    areas: AREAS,
+    entries: GLOSSARY.map((e) => ({ term: e.term, meaning: e.meaning, area: e.area, href: e.from.href, linkLabel: e.from.label })),
+    note: 'Terms from the site’s own pages, each with a link to where it is explained.',
+  },
+  {
+    id: 'business',
+    label: 'Business and finance',
+    icon: Briefcase,
+    areas: BUSINESS_AREAS,
+    entries: BUSINESS_TERMS.map((e) => ({ ...e, linkLabel: e.href ? 'See it on the site' : undefined })),
+    note: 'Words finance and business teams use every day, in plain language. Written by AI from common usage; your company may define some of them differently, so check its own definitions.',
+  },
+  {
+    id: 'delivery',
+    label: 'Workplace and delivery',
+    icon: BookA,
+    areas: DELIVERY_AREAS,
+    entries: DELIVERY_TERMS.map((e) => ({ ...e, linkLabel: e.href ? 'See it on the site' : undefined })),
+    note: 'Project, engineering and office words, from common ones such as redeployment to jargon you may not have met. Written by AI from common usage.',
+  },
+]
+
+const sortTerms = (a: Entry, b: Entry) => a.term.localeCompare(b.term, 'en', { sensitivity: 'base' })
+const ALL_COUNT = TABS.reduce((n, t) => n + t.entries.length, 0)
+
 export function GlossaryPage({ query }: { query: string }) {
-  const [area, setArea] = useState<GlossaryArea | 'all'>('all')
+  const [tabId, setTabId] = useState<TabId>('tech')
+  const [area, setArea] = useState<string>('all')
+  const tab = TABS.find((t) => t.id === tabId)!
   const q = query.trim().toLowerCase()
-  const shown = GLOSSARY.filter((e) => (area === 'all' || e.area === area) && (!q || `${e.term} ${e.meaning}`.toLowerCase().includes(q)))
+  const inTab = [...tab.entries].sort(sortTerms)
+  const matches = (e: Entry) => !q || `${e.term} ${e.meaning}`.toLowerCase().includes(q)
+  const shown = inTab.filter((e) => (area === 'all' || e.area === area) && matches(e))
   const letters = [...new Set(shown.map((e) => letterOf(e.term)))]
+
+  const pickTab = (id: TabId) => {
+    setTabId(id)
+    setArea('all')
+  }
 
   // Scroll to a letter without touching the address, which holds the route.
   const jump = (l: string) => {
@@ -29,53 +81,85 @@ export function GlossaryPage({ query }: { query: string }) {
         <div>
           <p className="eyebrow">Glossary</p>
           <h1 id="gl-title">
-            Terms explained <CountChip count={GLOSSARY.length} noun="terms" />
+            Terms explained <CountChip count={ALL_COUNT} noun="terms" />
           </h1>
         </div>
+        <PageMeta topic="This page">
+          Terms in plain words, in three tabs. Technology terms link to the page that explains them. Use the search box above to find a term in the open tab, or pick an area on the left.
+        </PageMeta>
       </header>
-      <AiNotice topic="This page" />
-      <p className="gcp-disclaimer">Every term the site explains, in plain words, with a link to the page that uses it. Use the search box above to find a term, or pick an area.</p>
 
-      <div className="gl-areas" role="group" aria-label="Filter by area">
-        {(['all', ...AREAS] as const).map((a) => (
-          <button key={a} type="button" className="chip" aria-pressed={area === a} onClick={() => setArea(a)}>
-            {a === 'all' ? 'All areas' : a} <span className="sim-count">{a === 'all' ? GLOSSARY.length : GLOSSARY.filter((e) => e.area === a).length}</span>
-          </button>
-        ))}
+      <nav className="gcp-tabs" aria-label="Glossary sections">
+        {TABS.map((t) => {
+          const Icon = t.icon
+          return (
+            <button key={t.id} type="button" className="gcp-tab cmp-tab gl-tab" aria-pressed={tabId === t.id} onClick={() => pickTab(t.id)}>
+              <Icon size={16} aria-hidden="true" /> {t.label} <span className="sim-count">{t.entries.length}</span>
+            </button>
+          )
+        })}
+      </nav>
+
+      <div className="gl-layout">
+        <aside className="gl-side" aria-label="Filter by area">
+          <p className="gl-side-title">Areas</p>
+          <ul>
+            {['all', ...tab.areas].map((a) => {
+              const n = a === 'all' ? inTab.filter(matches).length : inTab.filter((e) => e.area === a && matches(e)).length
+              return (
+                <li key={a}>
+                  <button type="button" className="gl-side-item" aria-pressed={area === a} onClick={() => setArea(a)}>
+                    <span>{a === 'all' ? 'All areas' : a}</span>
+                    <span className="sim-count">{n}</span>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+          <p className="sim-note gl-side-note">{tab.note}</p>
+        </aside>
+
+        <div className="gl-main">
+          {shown.length === 0 ? (
+            <p className="empty-state">No terms match{query ? ` “${query}”` : ''} here. Try another tab or area.</p>
+          ) : (
+            <>
+              <nav className="gl-letters" aria-label="Jump to a letter">
+                {letters.map((l) => (
+                  <button key={l} type="button" onClick={() => jump(l)} aria-label={l === '#' ? 'Symbols' : `Letter ${l}`}>
+                    {l}
+                  </button>
+                ))}
+              </nav>
+              {letters.map((l) => (
+                <section key={l} id={`gl-${l === '#' ? 'other' : l}`} className="gl-letter" aria-label={l === '#' ? 'Symbols' : `Letter ${l}`}>
+                  <h2 className="gl-heading">{l}</h2>
+                  <dl className="gl-cards">
+                    {shown
+                      .filter((e) => letterOf(e.term) === l)
+                      .map((e) => (
+                        <div key={e.term} className="gl-card">
+                          <dt>{e.term}</dt>
+                          <dd>
+                            <p>{e.meaning}</p>
+                            <p className="gl-card-foot">
+                              <span className="gl-area">{e.area}</span>
+                              {e.href && (
+                                <a href={e.href} title={e.linkLabel}>
+                                  Read in context
+                                </a>
+                              )}
+                            </p>
+                          </dd>
+                        </div>
+                      ))}
+                  </dl>
+                </section>
+              ))}
+            </>
+          )}
+        </div>
       </div>
-
-      {shown.length === 0 ? (
-        <p className="empty-state">No terms match{query ? ` “${query}”` : ''}.</p>
-      ) : (
-        <>
-          <nav className="gl-letters" aria-label="Jump to a letter">
-            {letters.map((l) => (
-              <button key={l} type="button" onClick={() => jump(l)} aria-label={l === '#' ? 'Symbols' : `Letter ${l}`}>
-                {l}
-              </button>
-            ))}
-          </nav>
-          {letters.map((l) => (
-            <section key={l} id={`gl-${l === '#' ? 'other' : l}`} className="gl-letter" aria-label={l === '#' ? 'Symbols' : `Letter ${l}`}>
-              <h2 className="gl-heading">{l}</h2>
-              <dl className="gl-list">
-                {shown
-                  .filter((e) => letterOf(e.term) === l)
-                  .map((e) => (
-                    <div key={e.term} className="gl-entry">
-                      <dt>
-                        {e.term} <span className="gl-area">{e.area}</span>
-                      </dt>
-                      <dd>
-                        {e.meaning} <a href={e.from.href}>{e.from.label}</a>
-                      </dd>
-                    </div>
-                  ))}
-              </dl>
-            </section>
-          ))}
-        </>
-      )}
     </article>
   )
 }

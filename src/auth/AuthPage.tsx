@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { AiNotice } from '../components/AiNotice'
+import { PageMeta } from '../components/PageMeta'
 import { CountChip, ItemLayout } from '../layout/ItemLayout'
 import type { LayoutGroup } from '../layout/items'
 import type { DocLink } from '../explorer/types'
@@ -8,6 +8,12 @@ import type { AuthCase, AuthQuestion } from './challenges'
 import { ACTOR_LABEL, AUTH_DOCS, METHODS, methodById } from './methods'
 import type { AuthMethod, Flow, Settings } from './methods'
 import { TabIcon } from '../layout/TabIcon'
+import { Choice } from '../components/Choice'
+import { Cookie, Fingerprint, IdCard, Key, KeyRound, FileKey, ShieldCheck, Ticket } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
+
+const METHOD_ICON: Record<string, LucideIcon> = { basic: KeyRound, apikey: Key, session: Cookie, jwt: FileKey, oauth: Ticket, oidc: IdCard, mtls: ShieldCheck, passkey: Fingerprint }
+const KIND_COLOR: Record<AuthMethod['kind'], string> = { Authentication: '#3b7dd8', Authorization: '#2f9e7a', Both: '#9b5fc0' }
 
 type Tab = 'learn' | 'simulator' | 'challenges'
 const TABS: { id: Tab; label: string }[] = [
@@ -129,19 +135,19 @@ function Fields({ method, settings, onChange, fixed = [] }: { method: AuthMethod
   return (
     <div className="sap-form">
       {method.fields.map((f) => (
-        <label key={f.key} className="sim-field">
-          <span>
-            {f.label}
-            {fixed.includes(f.key) && <span className="sap-fixed"> · fixed by the case</span>}
-          </span>
-          <select value={settings[f.key]} disabled={fixed.includes(f.key)} onChange={(e) => onChange({ ...settings, [f.key]: e.target.value })}>
-            {f.options.map(([v, l]) => (
-              <option key={v} value={v}>
-                {l}
-              </option>
-            ))}
-          </select>
-        </label>
+        <Choice
+          key={f.key}
+          label={
+            <>
+              {f.label}
+              {fixed.includes(f.key) && <span className="sap-fixed"> · fixed by the case</span>}
+            </>
+          }
+          value={settings[f.key]}
+          disabled={fixed.includes(f.key)}
+          options={f.options as [string, string][]}
+          onChange={(v) => onChange({ ...settings, [f.key]: v })}
+        />
       ))}
     </div>
   )
@@ -158,13 +164,14 @@ function Learn({ onTry }: { onTry: (id: string) => void }) {
       id: 'start',
       label: 'Start here',
       items: [
+        { id: 'all', label: 'All methods', meta: `${METHODS.length}` },
         { id: 'basics', label: 'Authentication and authorization' },
         { id: 'choose', label: 'Which method when' },
       ],
     },
     { id: 'methods', label: 'Methods', items: METHODS.map((m) => ({ id: m.id, label: m.name, meta: m.kind })) },
   ]
-  const [selected, setSelected] = useState('basics')
+  const [selected, setSelected] = useState('all')
   const m = METHODS.find((x) => x.id === selected)
 
   return (
@@ -173,6 +180,40 @@ function Learn({ onTry }: { onTry: (id: string) => void }) {
         Learn <CountChip count={METHODS.length} noun="methods" />
       </h2>
       <ItemLayout listLabel="Topics" groups={groups} selected={selected} onSelect={setSelected}>
+        {selected === 'all' ? (
+          <div className="lib-grid-wrap">
+            <p className="comp-overview">{BASICS}</p>
+            {(['Authentication', 'Authorization', 'Both'] as const).map((kind) => {
+              const list = METHODS.filter((x) => x.kind === kind)
+              if (list.length === 0) return null
+              return (
+                <section key={kind} className="lib-group" aria-label={kind}>
+                  <h3 className="lib-group-title">
+                    {kind === 'Both' ? 'Authentication and authorization' : kind} <span className="sim-count">{list.length}</span>
+                  </h3>
+                  <ul className="lib-grid">
+                    {list.map((x) => {
+                      const Icon = METHOD_ICON[x.id] ?? KeyRound
+                      return (
+                        <li key={x.id}>
+                          <button type="button" className="lib-tile" style={{ ['--cat' as string]: KIND_COLOR[kind] }} onClick={() => setSelected(x.id)}>
+                            <span className="lib-tile-icon" aria-hidden="true">
+                              <Icon size={20} strokeWidth={1.75} />
+                            </span>
+                            <span className="lib-tile-text">
+                              <span className="lib-tile-name">{x.name}</span>
+                              <span className="lib-tile-sum">{(x.summary.match(/^.*?[.!?](\s|$)/)?.[0] ?? x.summary).trim()}</span>
+                            </span>
+                          </button>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                </section>
+              )
+            })}
+          </div>
+        ) : (
         <article className="gcp-detail comp-detail">
           {selected === 'basics' && (
             <>
@@ -250,6 +291,7 @@ function Learn({ onTry }: { onTry: (id: string) => void }) {
             </>
           )}
         </article>
+        )}
       </ItemLayout>
     </div>
   )
@@ -482,11 +524,11 @@ export function AuthPage() {
           <p className="eyebrow">Auth explorer</p>
           <h1 id="auth-title">How login and access really work</h1>
         </div>
+        <PageMeta topic="This explorer">
+          A teaching simulation. Each step follows the relevant RFC, OpenID or W3C specification, or an OWASP cheat sheet, and links to it. Tokens and headers are shortened, and real systems have more settings than shown here. For production, use a well-maintained library or identity provider rather than writing this yourself.
+        </PageMeta>
       </header>
-      <AiNotice topic="This explorer" />
-      <p className="gcp-disclaimer">
-        A teaching simulation. Each step follows the relevant RFC, OpenID or W3C specification, or an OWASP cheat sheet, and links to it. Tokens and headers are shortened, and real systems have more settings than shown here. For production, use a well-maintained library or identity provider rather than writing this yourself.
-      </p>
+
       <nav className="gcp-tabs" aria-label="Explorer sections">
         {TABS.map((t) => (
           <a key={t.id} aria-current={tab === t.id ? 'page' : undefined} className="gcp-tab" href={`#/auth/${t.id}`}>

@@ -1,6 +1,6 @@
 import { BookOpen, Download, FileInput, FileOutput, FlaskConical, ShieldCheck, TriangleAlert, Wrench } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { AiNotice } from '../components/AiNotice'
+import { PageMeta } from '../components/PageMeta'
 import { CodeBlock } from '../components/CodeBlock'
 import { CountChip, ItemLayout } from '../layout/ItemLayout'
 import { groupBy, pickSelected } from '../layout/items'
@@ -133,17 +133,19 @@ export function AgentsPage({ query }: { query: string }) {
             Common agents, ready to adapt <CountChip count={AGENTS.length} noun="agents" />
           </h1>
         </div>
+        <div className="page-side">
         <div className="page-actions">
           <a className="button button-outline" href="#/agentic/learn/what-is-an-agent">
             <BookOpen aria-hidden="true" />
             What an agent is
           </a>
         </div>
+        <PageMeta topic="This page">
+          Each agent lists what it needs, the tools it uses and how much access each one gets, its guardrails, how to test it and its instructions. They are starting points: test each one on your own work before you rely on it, and keep a person in charge of anything that changes records, spends money or reaches other people.
+        </PageMeta>
+        </div>
       </header>
-      <AiNotice topic="This page" />
-      <p className="gcp-disclaimer">
-        Each agent lists what it needs, the tools it uses and how much access each one gets, its guardrails, how to test it and its instructions. They are starting points: test each one on your own work before you rely on it, and keep a person in charge of anything that changes records, spends money or reaches other people.
-      </p>
+
       {!a ? (
         <p className="empty-state">No agents match “{query}”.</p>
       ) : (

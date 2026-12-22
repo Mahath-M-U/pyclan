@@ -12,6 +12,7 @@ import { CATALOG as GCP_CATALOG } from '../platforms/gcp/catalog'
 import { nodeMaker, usePlatform } from './platform'
 import type { Platform, SettingKey } from './platform'
 import type { ActionId, Category, Graph, Kind, NodeConfig, PrincipalId, RoleId, SimNode, StorageClass } from './types'
+import { Choice } from '../components/Choice'
 
 type PanelTab = 'config' | 'io' | 'logs' | 'trace' | 'cost' | 'traffic'
 const PANEL_TABS: { id: PanelTab; label: string }[] = [
@@ -538,7 +539,9 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
                     onPointerUp={() => onNodePointerUp(n)}
                     onKeyDown={(e) => onNodeKeyDown(e, n)}
                   >
-                    <KindIcon kind={n.kind} size={20} />
+                    <span className="sim-node-icon" aria-hidden="true">
+                      <KindIcon kind={n.kind} size={20} />
+                    </span>
                     <span className="sim-node-text">
                       <span className="sim-node-name">{info.name}</span>
                       <span className="sim-node-sub">{nodeSubtitle(p, n)}</span>
@@ -596,35 +599,19 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
                 </select>
               </label>
             )}
-            <label className="sim-field">
-              <span>Run as</span>
-              <select value={runAs} onChange={(e) => setRunAs(e.target.value as PrincipalId)}>
-                {PRINCIPALS.filter((p) => p.kind === 'user').map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="sim-field">
-              <span>Users are in</span>
-              <select value={continent} onChange={(e) => setContinent(e.target.value as Continent)}>
-                <option>Americas</option>
-                <option>Europe</option>
-                <option>Asia</option>
-              </select>
-            </label>
-            <label className="sim-field">
-              <span>Zone outage</span>
-              <select value={zones.includes(outage) ? outage : ''} onChange={(e) => setOutage(e.target.value)}>
-                <option value="">None</option>
-                {zones.map((z) => (
-                  <option key={z} value={z}>
-                    {z} down
-                  </option>
-                ))}
-              </select>
-            </label>
+            <Choice
+              label="Run as"
+              value={runAs}
+              options={PRINCIPALS.filter((p) => p.kind === 'user').map((p) => [p.id, p.label] as [PrincipalId, string])}
+              onChange={setRunAs}
+            />
+            <Choice<Continent> label="Users are in" value={continent} options={[['Americas', 'Americas'], ['Europe', 'Europe'], ['Asia', 'Asia']]} onChange={setContinent} />
+            <Choice
+              label="Zone outage"
+              value={zones.includes(outage) ? outage : ''}
+              options={[['', 'None'], ...zones.map((z) => [z, `${z} down`] as [string, string])]}
+              onChange={setOutage}
+            />
             {startNode?.kind === 'client' && startAction === 'ask' && (
               <label className="sim-field sim-field-wide">
                 <span>Question</span>
@@ -944,16 +931,7 @@ function Inspector({ node, graph, onConfig, onRemove, onRemoveEdge, onConnect }:
   const name = (id: string) => CATALOG[graph.nodes.find((n) => n.id === id)?.kind ?? 'client'].name
 
   const select = <T extends string>(label: string, value: T, options: [T, string][], set: (v: T) => void) => (
-    <label className="sim-field">
-      <span>{label}</span>
-      <select value={value} onChange={(e) => set(e.target.value as T)}>
-        {options.map(([v, l]) => (
-          <option key={v} value={v}>
-            {l}
-          </option>
-        ))}
-      </select>
-    </label>
+    <Choice label={label} value={value} options={options} onChange={set} />
   )
 
   return (

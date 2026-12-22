@@ -1,6 +1,6 @@
 import { idioms } from '../data/idioms'
 import type { Idiom } from '../data/idioms'
-import { AiNotice } from './AiNotice'
+import { PageMeta } from './PageMeta'
 import { CodeBlock } from './CodeBlock'
 import { PageActions } from './PageActions'
 import { idiomsMarkdown } from '../lib/markdown'
@@ -38,12 +38,12 @@ export function IdiomsPage({ query, onClearQuery }: IdiomsPageProps) {
             Idiomatic Python <CountChip count={idioms.length} noun="patterns" />
           </h1>
         </div>
-        <PageActions markdownName="idiomatic-python.md" toMarkdown={idiomsMarkdown} />
+        <div className="page-side">
+          <PageActions markdownName="idiomatic-python.md" toMarkdown={idiomsMarkdown} />
+          <PageMeta topic="This guide" />
+        </div>
       </header>
-
-      <AiNotice topic="This guide" />
-
-      {needle && (
+{needle && (
         <p className="result-count" aria-live="polite">
           {visible.length} of {idioms.length} idioms match “{query.trim()}”
         </p>

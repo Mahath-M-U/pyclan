@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { FlaskConical, Workflow } from 'lucide-react'
-import { AiNotice } from '../components/AiNotice'
+import { PageMeta } from '../components/PageMeta'
 import type { ComponentInfo } from '../explorer/platform'
 import type { Kind } from '../explorer/types'
 import { ApproachCard } from '../integration/IntegrationPage'
@@ -70,16 +70,16 @@ export function BlueprintsPage() {
             Blueprints <CountChip count={BLUEPRINTS.length} noun="reference designs" />
           </h1>
         </div>
-      </header>
-      <AiNotice topic="This section" />
-      <p className="gcp-disclaimer">
-        Each blueprint is a starting point written by pyclan for learning, built from the services and vendor-documented integration routes linked on the cloud and Integration pages. Before using one at work, have your architects, security team and, where money or personal data is involved, compliance and legal review it. The idea of task-focused reference designs comes from{' '}
+        <PageMeta topic="This section">
+          Each blueprint is a starting point written by pyclan for learning, built from the services and vendor-documented integration routes linked on the cloud and Integration pages. Before using one at work, have your architects, security team and, where money or personal data is involved, compliance and legal review it. The idea of task-focused reference designs comes from{' '}
         <a href="https://build.nvidia.com/blueprints" target="_blank" rel="noreferrer">
           NVIDIA’s AI Blueprints
           <span className="visually-hidden"> (opens in a new tab)</span>
         </a>
         ; none of their content is used here.
-      </p>
+        </PageMeta>
+      </header>
+
 
       <ItemLayout listLabel="Blueprints" groups={groups} selected={selectedId} onSelect={select}>
         <article key={b.id} className="gcp-detail comp-detail bp-detail">
@@ -178,7 +178,7 @@ export function BlueprintsPage() {
               <h3 className="gcp-h2">
                 Connecting {platform.name} and {ERP_LABEL[b.erp]} <CountChip count={approaches.length} noun="approaches" />
               </h3>
-              <div className="sap-ideas">
+              <div className="sap-ideas int-approaches">
                 {approaches.map((a) => (
                   <ApproachCard key={a.id} a={a} />
                 ))}

@@ -1,11 +1,14 @@
 import { useState } from 'react'
+import type { ReactNode } from 'react'
 import type { ComponentInfo } from '../explorer/platform'
 import type { Kind } from '../explorer/types'
 import { CATALOG as AWS } from '../platforms/aws/catalog'
 import { CATALOG as AZURE } from '../platforms/azure/catalog'
 import { CATALOG as GCP, CATEGORY_ORDER } from '../platforms/gcp/catalog'
 import { USER_REPORTS } from '../data/userReports'
-import { AiNotice } from './AiNotice'
+import { ASSUMPTIONS, CALCULATORS, driversFor } from '../explorer/pricing'
+import type { SimNode } from '../explorer/types'
+import { PageMeta } from './PageMeta'
 import { CountChip, ItemLayout } from '../layout/ItemLayout'
 
 /**
@@ -52,7 +55,160 @@ const JOB: Record<Kind, string> = {
 const KINDS = (Object.keys(JOB) as Kind[]).filter((k) => k !== 'client')
 const byCategory = CATEGORY_ORDER.map((cat) => ({ cat, kinds: KINDS.filter((k) => GCP[k].category === cat) })).filter((g) => g.kinds.length)
 
-type Mode = 'across' | 'within'
+type Mode = 'table' | 'cost' | 'across' | 'within'
+const MODES: { id: Mode; label: string }[] = [
+  { id: 'table', label: 'Table' },
+  { id: 'cost', label: 'Cost' },
+  { id: 'across', label: 'Side by side' },
+  { id: 'within', label: 'Within one platform' },
+]
+
+function List({ items }: { items: ReactNode[] }) {
+  if (items.length === 0) return <span className="sim-note">None listed</span>
+  return (
+    <ul className="cmp-cell-list">
+      {items.map((x, i) => (
+        <li key={i}>{x}</li>
+      ))}
+    </ul>
+  )
+}
+
+/** Every aspect of one job, one row per aspect and one column per platform. */
+function AspectTable({ kind }: { kind: Kind }) {
+  const rows: { label: string; cell: (i: ComponentInfo) => ReactNode }[] = [
+    { label: 'Service', cell: (i) => <strong>{i.name}</strong> },
+    { label: 'What it is', cell: (i) => i.summary },
+    { label: 'Use it for', cell: (i) => <List items={i.bestFor} /> },
+    { label: 'Avoid it for', cell: (i) => <List items={i.avoidWhen} /> },
+    { label: 'Where it runs', cell: (i) => i.scope },
+    { label: 'How it is billed', cell: (i) => i.pricingModel },
+    { label: 'Choices to make', cell: (i) => <List items={i.keyChoices.map((c) => c.name)} /> },
+    { label: 'Watch out for', cell: (i) => <List items={i.gotchas} /> },
+    {
+      label: 'Documentation',
+      cell: (i) => (
+        <List
+          items={i.docs.map((d) => (
+            <a key={d.url} href={d.url} target="_blank" rel="noreferrer">
+              {d.label}
+              <span className="visually-hidden"> (opens in a new tab)</span>
+            </a>
+          ))}
+        />
+      ),
+    },
+  ]
+  return (
+    <div className="gcp-table-wrap">
+      <table className="gcp-table cmp-aspects">
+        <caption className="visually-hidden">{JOB[kind]} compared across Google Cloud, AWS and Azure</caption>
+        <thead>
+          <tr>
+            <th scope="col">Aspect</th>
+            {PLATFORMS.map((p) => (
+              <th key={p.id} scope="col">
+                {p.name}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.label}>
+              <th scope="row">{r.label}</th>
+              {PLATFORMS.map((p) => (
+                <td key={p.id}>{r.cell(p.catalog[kind])}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+const usd = (n: number) => (n > 0 && n < 0.01 ? 'under $0.01' : `$${n.toLocaleString('en-US', { maximumFractionDigits: 2, minimumFractionDigits: 2 })}`)
+const COST_LEVELS = [10_000, 1_000_000, 30_000_000]
+
+/** Listed prices for one job on each platform, and what a month comes to at a few traffic levels. */
+function CostTable({ kind }: { kind: Kind }) {
+  const node = { id: 'x', kind, x: 0, y: 0, config: {} } as unknown as SimNode
+  return (
+    <>
+      <div className="cmp-grid cmp-cost-grid">
+        {PLATFORMS.map((p) => {
+          const drivers = driversFor(p.id, kind)
+          const priced = drivers.filter((d) => d.price)
+          const complete = drivers.length > 0 && priced.length === drivers.length
+          return (
+            <article key={p.id} className="cmp-col cmp-cost-card">
+              <p className="eyebrow">{p.name}</p>
+              <h3>{p.catalog[kind].name}</h3>
+              <dl className="cmp-facts">
+                <dt>How it is billed</dt>
+                <dd>{p.catalog[kind].pricingModel}</dd>
+              </dl>
+              <h4>Listed prices</h4>
+              {priced.length === 0 ? (
+                <p className="sim-note">
+                  No price recorded here yet. Use the{' '}
+                  <a className="sim-doc" href={CALCULATORS[p.id].url} target="_blank" rel="noreferrer">
+                    {CALCULATORS[p.id].label}
+                  </a>
+                  .
+                </p>
+              ) : (
+                <ul className="cmp-cell-list">
+                  {priced.map((d) => (
+                    <li key={d.id}>
+                      <strong>{d.label}:</strong> ${d.price!.usd} per {d.price!.per.toLocaleString('en-US')} {d.price!.unit}, {d.price!.region}.{' '}
+                      <span className="sim-note">
+                        <a className="sim-doc" href={d.price!.source.url} target="_blank" rel="noreferrer">
+                          {d.price!.source.label}
+                        </a>
+                        , read {d.price!.checked}.{d.price!.note && ` ${d.price!.note}`}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {priced.length > 0 && (
+                <>
+                  <h4>Example months{!complete && ' (partial)'}</h4>
+                  <table className="cmp-mini">
+                    <tbody>
+                      {COST_LEVELS.map((r) => {
+                        const total = priced.reduce((sum, d) => sum + (d.quantity({ requests: r }, node) / d.price!.per) * d.price!.usd, 0)
+                        return (
+                          <tr key={r}>
+                            <th scope="row">{r.toLocaleString('en-US')} requests</th>
+                            <td className="num">{usd(total)}</td>
+                          </tr>
+                        )
+                      })}
+                    </tbody>
+                  </table>
+                </>
+              )}
+            </article>
+          )
+        })}
+      </div>
+      <details className="cmp-assumptions">
+        <summary>How the monthly figures are worked out</summary>
+        <ul>
+          {ASSUMPTIONS.map((a) => (
+            <li key={a}>{a}</li>
+          ))}
+          <li>Partial means some of the service’s charges have no recorded price, so the real figure is higher.</li>
+          <li>Free tiers, discounts, network egress and taxes are left out.</li>
+        </ul>
+      </details>
+    </>
+  )
+}
+
 
 function Column({ info, heading, href }: { info: ComponentInfo; heading: string; href?: string }) {
   return (
@@ -156,7 +312,7 @@ function Reports({ keys }: { keys: string[] }) {
 }
 
 export function ComparePage() {
-  const [mode, setMode] = useState<Mode>('across')
+  const [mode, setMode] = useState<Mode>('table')
   const [kind, setKind] = useState<Kind>('run')
   const [platform, setPlatform] = useState<PlatformId>('gcp')
   const [picked, setPicked] = useState<Kind[]>(['run', 'functions', 'gke'])
@@ -174,23 +330,34 @@ export function ComparePage() {
             Compare cloud services <CountChip count={KINDS.length} noun="jobs" />
           </h1>
         </div>
+        <PageMeta topic="This comparison">
+          Facts come from the cloud explorers, which follow each provider’s documentation and link to it. Prices change and depend on region and usage, so this page says how each service is billed, not what it costs; check the provider’s pricing page before deciding. Google Cloud, AWS and Azure are trademarks of their owners; pyclan is not affiliated with them.
+        </PageMeta>
       </header>
 
-      <AiNotice topic="This comparison" />
-      <p className="gcp-disclaimer">
-        Facts come from the cloud explorers, which follow each provider’s documentation and link to it. Prices change and depend on region and usage, so this page says how each service is billed, not what it costs; check the provider’s pricing page before deciding. Google Cloud, AWS and Azure are trademarks of their owners; pyclan is not affiliated with them.
-      </p>
 
       <nav className="gcp-tabs" aria-label="Comparison type">
-        <button type="button" className="gcp-tab cmp-tab" aria-pressed={mode === 'across'} onClick={() => setMode('across')}>
-          Across platforms
-        </button>
-        <button type="button" className="gcp-tab cmp-tab" aria-pressed={mode === 'within'} onClick={() => setMode('within')}>
-          Within one platform
-        </button>
+        {MODES.map((m) => (
+          <button key={m.id} type="button" className="gcp-tab cmp-tab" aria-pressed={mode === m.id} onClick={() => setMode(m.id)}>
+            {m.label}
+          </button>
+        ))}
       </nav>
 
-      {mode === 'across' ? (
+      {(mode === 'table' || mode === 'cost') && (
+        <ItemLayout
+          listLabel="Jobs"
+          groups={byCategory.map((g) => ({ id: g.cat, label: g.cat, items: g.kinds.map((k) => ({ id: k, label: JOB[k] })) }))}
+          selected={kind}
+          onSelect={(k) => setKind(k as Kind)}
+        >
+          <h2 className="gcp-h2 cmp-job-title">
+            {JOB[kind]}: {mode === 'table' ? 'every aspect' : 'what it costs'}
+          </h2>
+          {mode === 'table' ? <AspectTable kind={kind} /> : <CostTable kind={kind} />}
+        </ItemLayout>
+      )}
+      {mode === 'table' || mode === 'cost' ? null : mode === 'across' ? (
         <>
           <ItemLayout
             listLabel="Jobs"

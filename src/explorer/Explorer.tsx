@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { clearPattern, peekPattern } from '../lib/handoff'
-import { AiNotice } from '../components/AiNotice'
+import { PageMeta } from '../components/PageMeta'
 import { Challenges } from './Challenges'
 import { Learn } from './Learn'
 import { PlatformContext } from './platform'
@@ -66,10 +66,11 @@ export function Explorer({ platform }: { platform: Platform }) {
           <p className="eyebrow">{platform.name} explorer</p>
           <h1 id="gcp-title">{platform.title}</h1>
         </div>
+        <PageMeta topic="This explorer">
+          {platform.disclaimer}
+        </PageMeta>
       </header>
 
-      <AiNotice topic="This explorer" />
-      <p className="gcp-disclaimer">{platform.disclaimer}</p>
 
       <nav className="gcp-tabs" aria-label="Explorer sections">
         {TABS.map((t) => (

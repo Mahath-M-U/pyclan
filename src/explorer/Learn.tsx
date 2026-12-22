@@ -5,6 +5,14 @@ import type { Kind } from './types'
 import { CountChip, ItemLayout } from '../layout/ItemLayout'
 import type { LayoutGroup } from '../layout/items'
 
+const ALL = 'all'
+
+/** The first sentence of a summary, for a tile in the component library. */
+export function firstSentence(text: string): string {
+  const m = text.match(/^.*?[.!?](\s|$)/)
+  return (m ? m[0] : text).trim()
+}
+
 interface LearnProps {
   onOpenPattern: (id: string) => void
 }
@@ -18,7 +26,9 @@ export function Learn({ onOpenPattern }: LearnProps) {
     label: cat,
     items: kinds.filter((k) => CATALOG[k].category === cat).map((k) => ({ id: k, label: CATALOG[k].name })),
   })).filter((g) => g.items.length > 0)
-  const [selected, setSelected] = useState<Kind>(groups[0]?.items[0]?.id as Kind)
+  const [sel, setSel] = useState<string>(ALL)
+  const listGroups: LayoutGroup[] = [{ id: 'start', label: 'Start here', items: [{ id: ALL, label: 'All components' }] }, ...groups]
+  const selected = (sel === ALL ? kinds[0] : sel) as Kind
   const info = CATALOG[selected]
   const detail = DETAILS[selected]
   const useCases = [...info.bestFor, ...(detail?.useCases ?? [])]
@@ -29,7 +39,36 @@ export function Learn({ onOpenPattern }: LearnProps) {
         <h2 id="gcp-library-title" className="gcp-h2">
           Component library <CountChip count={kinds.length} noun="components" />
         </h2>
-        <ItemLayout listLabel="Components" groups={groups} selected={selected} onSelect={(id) => setSelected(id as Kind)}>
+        <ItemLayout listLabel="Components" groups={listGroups} selected={sel} onSelect={setSel}>
+          {sel === ALL ? (
+            <div className="lib-grid-wrap">
+              {groups.map((g) => (
+                <section key={g.id} className="lib-group" aria-label={g.label}>
+                  <h3 className="lib-group-title">
+                    {g.label} <span className="sim-count">{g.items.length}</span>
+                  </h3>
+                  <ul className="lib-grid">
+                    {g.items.map((it) => {
+                      const k = it.id as Kind
+                      return (
+                        <li key={k}>
+                          <button type="button" className="lib-tile" data-cat={CATALOG[k].category} onClick={() => setSel(k)}>
+                            <span className="lib-tile-icon" aria-hidden="true">
+                              <KindIcon kind={k} size={20} />
+                            </span>
+                            <span className="lib-tile-text">
+                              <span className="lib-tile-name">{CATALOG[k].name}</span>
+                              <span className="lib-tile-sum">{firstSentence(CATALOG[k].summary)}</span>
+                            </span>
+                          </button>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                </section>
+              ))}
+            </div>
+          ) : (
           <article className="gcp-detail comp-detail" aria-labelledby="gcp-detail-title">
             <div className="comp-head">
               <span className="comp-icon" aria-hidden="true">
@@ -118,6 +157,7 @@ export function Learn({ onOpenPattern }: LearnProps) {
               ))}
             </ul>
           </article>
+          )}
         </ItemLayout>
       </section>
 

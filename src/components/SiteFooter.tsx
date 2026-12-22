@@ -13,6 +13,8 @@ const COLUMNS: { title: string; links: { label: string; href: string; external?:
       ),
       { label: 'All courses', href: '#/courses' },
       { label: 'Agent skills', href: '#/skills' },
+      { label: 'Agents', href: '#/agents' },
+      { label: 'Glossary', href: '#/glossary' },
       { label: 'Compare platforms', href: '#/compare' },
       ...(FEATURES.savedCourses ? [{ label: 'Saved courses', href: '#/saved' }] : []),
     ],
@@ -36,7 +38,7 @@ export function SiteFooter() {
       <div className="footer-main">
         <div className="footer-brand">
           <a className="footer-crest" href="#/" aria-label="PyClan home">
-            <BrandMark size={96} variant="large" />
+            <BrandMark size={64} variant="large" />
           </a>
           <div>
             <p className="footer-name">PyClan</p>
@@ -52,7 +54,7 @@ export function SiteFooter() {
         </div>
 
         {COLUMNS.map((column) => (
-          <nav className="footer-col" key={column.title} aria-label={column.title}>
+          <nav className={`footer-col footer-col-${column.title.toLowerCase()}`} key={column.title} aria-label={column.title}>
             <h2>{column.title}</h2>
             <ul>
               {column.links.map((link) => (

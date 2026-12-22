@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { AiNotice } from '../components/AiNotice'
+import { PageMeta } from '../components/PageMeta'
 import { CountChip, ItemLayout } from '../layout/ItemLayout'
 import type { LayoutGroup } from '../layout/items'
 import type { DocLink } from '../explorer/types'
@@ -9,6 +9,10 @@ import { SAP_DOCS } from './docs'
 import { DEFAULT_O2C, DEFAULT_P2P, runO2C, runP2P } from './engine'
 import type { Account, O2CSettings, P2PSettings, ProcessId, ProcessResult, StepStatus } from './engine'
 import { TabIcon } from '../layout/TabIcon'
+import { Choice } from '../components/Choice'
+import { ModuleDetail, ModuleGrid } from '../components/ModuleLibrary'
+import { ALL_MODULES, moduleFromItem, moduleGroups } from '../components/moduleData'
+import { SAP_MODULES, SAP_MODULE_COLORS } from './modules'
 
 type Tab = 'learn' | 'simulator' | 'challenges'
 const TABS: { id: Tab; label: string }[] = [
@@ -60,23 +64,19 @@ function SettingsForm({ process, settings, onChange, editable }: { process: Proc
       {fieldsFor(process).map((f) => {
         const locked = editable ? !editable.includes(f.key) : false
         return (
-          <label key={f.key} className="sim-field">
-            <span>
-              {f.label}
-              {locked && <span className="sap-fixed"> · fixed by the case</span>}
-            </span>
-            <select
-              value={String(values[f.key])}
-              disabled={locked}
-              onChange={(e) => onChange({ ...settings, [f.key]: parseValue(e.target.value, values[f.key]) } as Settings)}
-            >
-              {f.options.map(([v, l]) => (
-                <option key={v} value={v}>
-                  {l}
-                </option>
-              ))}
-            </select>
-          </label>
+          <Choice
+            key={f.key}
+            label={
+              <>
+                {f.label}
+                {locked && <span className="sap-fixed"> · fixed by the case</span>}
+              </>
+            }
+            value={String(values[f.key])}
+            disabled={locked}
+            options={f.options.map(([v, l]) => [String(v), l] as [string, string])}
+            onChange={(raw) => onChange({ ...settings, [f.key]: parseValue(raw, values[f.key]) } as Settings)}
+          />
         )
       })}
     </div>
@@ -278,6 +278,7 @@ const CHAIN = {
 
 function Learn({ onTry }: { onTry: () => void }) {
   const groups: LayoutGroup[] = [
+    ...moduleGroups(SAP_MODULES, 'All SAP modules'),
     {
       id: 'ideas',
       label: 'Key ideas',
@@ -293,16 +294,22 @@ function Learn({ onTry }: { onTry: () => void }) {
     },
     { id: 'ai', label: 'AI', items: [{ id: 'ai', label: 'Where SAP Business AI fits' }] },
   ]
-  const [selected, setSelected] = useState('chain')
+  const [selected, setSelected] = useState(ALL_MODULES)
+  const mod = moduleFromItem(SAP_MODULES, selected)
   const idea = selected.startsWith('idea-') ? IDEAS[Number(selected.slice(5))] : undefined
   const count = groups.reduce((n, g) => n + g.items.length, 0)
 
   return (
     <div className="sap-learn">
       <h2 className="gcp-h2">
-        Learn <CountChip count={count} noun="topics" />
+        Learn <CountChip count={count - 1} noun="modules and topics" />
       </h2>
       <ItemLayout listLabel="Topics" groups={groups} selected={selected} onSelect={setSelected}>
+        {selected === ALL_MODULES ? (
+          <ModuleGrid mods={SAP_MODULES} colors={SAP_MODULE_COLORS} onOpen={setSelected} />
+        ) : mod ? (
+          <ModuleDetail mod={mod} colors={SAP_MODULE_COLORS} />
+        ) : (
         <article className="gcp-detail comp-detail">
           {selected === 'chain' && (
             <>
@@ -367,6 +374,7 @@ function Learn({ onTry }: { onTry: () => void }) {
             </>
           )}
         </article>
+        )}
       </ItemLayout>
     </div>
   )
@@ -387,13 +395,15 @@ function Simulator() {
   return (
     <div className="sap-sim">
       <div className="sap-sim-controls">
-        <label className="sim-field">
-          <span>Process</span>
-          <select value={process} onChange={(e) => setProcess(e.target.value as ProcessId)}>
-            <option value="o2c">Order to cash: sell 10 units at 100</option>
-            <option value="p2p">Procure to pay: buy 10 units at 50</option>
-          </select>
-        </label>
+        <Choice<ProcessId>
+          label="Process"
+          value={process}
+          options={[
+            ['o2c', 'Order to cash'],
+            ['p2p', 'Procure to pay'],
+          ]}
+          onChange={setProcess}
+        />
         <SettingsForm process={process} settings={settings[process]} onChange={(s) => setSettings((all) => ({ ...all, [process]: s }))} />
         <button type="button" className="button button-outline" onClick={() => setSettings((all) => ({ ...all, [process]: process === 'o2c' ? DEFAULT_O2C : DEFAULT_P2P }))}>
           Reset
@@ -603,12 +613,11 @@ export function SapPage() {
           <p className="eyebrow">SAP explorer</p>
           <h1 id="sap-title">Follow SAP business processes</h1>
         </div>
+        <PageMeta topic="This explorer">
+          A teaching simulation, not SAP itself. It follows SAP Learning and links each step to its source, but amounts are invented, taxes are left out, and configuration that varies by company is simplified (each simplification is labelled). SAP and SAP S/4HANA are trademarks or registered trademarks of SAP SE in Germany and other countries; pyclan is not affiliated with or endorsed by SAP.
+        </PageMeta>
       </header>
 
-      <AiNotice topic="This explorer" />
-      <p className="gcp-disclaimer">
-        A teaching simulation, not SAP itself. It follows SAP Learning and links each step to its source, but amounts are invented, taxes are left out, and configuration that varies by company is simplified (each simplification is labelled). SAP and SAP S/4HANA are trademarks or registered trademarks of SAP SE in Germany and other countries; pyclan is not affiliated with or endorsed by SAP.
-      </p>
 
       <nav className="gcp-tabs" aria-label="Explorer sections">
         {TABS.map((t) => (
