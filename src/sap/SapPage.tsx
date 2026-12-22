@@ -14,6 +14,8 @@ import { ProcessChallenge } from '../process/ProcessChallenge'
 import { ProcessGuide, ProcessPicture, ProcessSimulator } from '../process/ProcessSimulator'
 import type { ProcessStart } from '../process/ProcessSimulator'
 import { TabIcon } from '../layout/TabIcon'
+import { SdkPage } from '../sdk/SdkPage'
+import { SAP_SDK } from '../sdk/sap'
 import { LoadedDesign, ProcessDesigns } from '../components/ProcessDesigns'
 import { changedSettings } from '../lib/settings'
 import { SAP_DESIGNS, SAP_DESIGN_CATEGORIES, SAP_SIZES } from './designs'
@@ -23,10 +25,11 @@ import { ModuleDetail, ModuleGrid } from '../components/ModuleLibrary'
 import { ALL_MODULES, moduleFromItem, moduleGroups } from '../components/moduleData'
 import { SAP_MODULES, SAP_MODULE_COLORS } from './modules'
 
-type Tab = 'learn' | 'designs' | 'simulator' | 'challenges'
+type Tab = 'learn' | 'designs' | 'sdk' | 'simulator' | 'challenges'
 const TABS: { id: Tab; label: string }[] = [
   { id: 'learn', label: 'Learn' },
   { id: 'designs', label: 'Starter designs' },
+  { id: 'sdk', label: 'Python SDK' },
   { id: 'simulator', label: 'Simulator' },
   { id: 'challenges', label: 'Challenges' },
 ]
@@ -410,6 +413,7 @@ export function SapPage() {
             <ProcessSimulator kit={SAP_KIT} start={start?.run} note="Amounts are invented and taxes are left out. The run updates as you change the scenario." />
           </>
         )}
+        {tab === 'sdk' && <SdkPage host={{ base: '/sap/sdk', name: 'SAP', sdk: SAP_SDK }} />}
         {tab === 'challenges' && <Challenges />}
       </TabPanel>
     </article>

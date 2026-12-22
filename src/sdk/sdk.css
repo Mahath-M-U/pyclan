@@ -1,0 +1,135 @@
+/* SDK tab: numbered steps with code, library chips and sources. */
+.sdk-packages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.sdk-packages a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--pill);
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 13px;
+}
+
+.sdk-packages a:hover,
+.sdk-packages a:focus-visible {
+  border-color: var(--line-strong);
+  background: var(--surface-hover);
+}
+
+.sdk-packages code {
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+
+.sdk-note {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.sdk-note svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.sdk-before {
+  color: var(--ink-soft);
+  font-size: 14px;
+  margin: 0 0 18px;
+}
+
+.sdk-steps {
+  display: grid;
+  gap: 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sdk-step {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  gap: 14px;
+}
+
+.sdk-step-num {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.sdk-step-body h4 {
+  margin: 3px 0 4px;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.sdk-step-body p {
+  margin: 0 0 10px;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.sdk-step-body .codeblock {
+  margin: 0;
+}
+
+.sdk-checked {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 0 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.sdk-overview .lib-group-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sdk-gaps ul {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.sdk-gaps strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.sdk-before a {
+  color: var(--coral-text);
+}
