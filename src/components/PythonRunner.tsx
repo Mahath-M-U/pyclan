@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
-import { Play, Square } from 'lucide-react'
+import { Eraser, Play, Square } from 'lucide-react'
 import { runPython } from '../lib/pythonRunner'
 import type { RunResult } from '../lib/pythonRunner'
 
@@ -65,11 +65,30 @@ export function PythonRunner({ starter = [], task }: { starter?: string[]; task:
     document.execCommand('insertText', false, `\n${indent}`)
   }
 
+  const ended = state === 'ok' || state === 'error' || state === 'stopped' || state === 'timeout' || state === 'failed'
+
   return (
-    <div className="pyrun">
-      <label className="pyrun-label" htmlFor={`${id}-code`}>
-        Your code<span className="visually-hidden"> for: {task}</span>
-      </label>
+    <div className="pyrun console">
+      <div className="console-bar">
+        <span className="console-dots" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+        </span>
+        <label className="console-file" htmlFor={`${id}-code`}>
+          practice.py<span className="visually-hidden">, your code for: {task}</span>
+        </label>
+        <span className="console-keys" aria-hidden="true">Ctrl + Enter to run</span>
+        {busy ? (
+          <button type="button" className="console-run" onClick={() => stop.current?.()}>
+            <Square size={14} aria-hidden="true" /> Stop
+          </button>
+        ) : (
+          <button type="button" className="console-run" disabled={!code.trim()} onClick={run}>
+            <Play size={14} aria-hidden="true" /> Run
+          </button>
+        )}
+      </div>
       <textarea
         id={`${id}-code`}
         className="pyrun-code"
@@ -79,36 +98,41 @@ export function PythonRunner({ starter = [], task }: { starter?: string[]; task:
         spellCheck={false}
         autoCapitalize="off"
         autoCorrect="off"
+        maxLength={20000}
         onChange={(e) => setCode(e.target.value)}
         onKeyDown={onKeyDown}
       />
       {asksForInput && (
-        <>
+        <div className="pyrun-stdin">
           <label className="pyrun-label" htmlFor={`${id}-input`}>
-            What the user types, one line for each input()
+            Standard input: what the user types, one line for each input()
           </label>
-          <textarea id={`${id}-input`} className="pyrun-code" value={input} rows={2} spellCheck={false} onChange={(e) => setInput(e.target.value)} />
-        </>
+          <textarea id={`${id}-input`} className="pyrun-code" value={input} rows={2} spellCheck={false} maxLength={5000} onChange={(e) => setInput(e.target.value)} />
+        </div>
       )}
-      <div className="pyrun-actions">
-        {busy ? (
-          <button type="button" className="button button-outline" onClick={() => stop.current?.()}>
-            <Square aria-hidden="true" /> Stop
-          </button>
+      <div className="console-out pyrun-terminal" tabIndex={output ? 0 : undefined} aria-label="Terminal output">
+        <div className="pyrun-terminal-bar">
+          <span>Terminal</span>
+          {(output || ended) && !busy && (
+            <button type="button" className="console-clear" onClick={() => { setOutput(''); setState('idle') }}>
+              <Eraser size={13} aria-hidden="true" /> Clear
+            </button>
+          )}
+        </div>
+        {state === 'idle' && !output ? (
+          <p className="console-hint">Press Run. Your code runs on your device, and the first run downloads Python (up to 14 MB).</p>
         ) : (
-          <button type="button" className="button button-accent" disabled={!code.trim()} onClick={run}>
-            <Play aria-hidden="true" /> Run in browser
-          </button>
+          <>
+            <code className="console-cmd">
+              <span className="console-prompt">$ </span>python3 practice.py
+            </code>
+            {output && <pre className={`pyrun-output${state === 'error' ? ' is-error' : ''}`}>{output}</pre>}
+          </>
         )}
-        <span className="pyrun-status" role="status">
-          {state === 'ok' && !output ? 'Finished. Your code printed nothing.' : STATUS[state]}
+        <span className={`pyrun-status${state === 'error' || state === 'timeout' || state === 'failed' ? ' is-error' : ''}`} role="status">
+          {state === 'ok' && !output ? 'Finished. Your code printed nothing.' : state === 'ok' ? 'Process finished' : STATUS[state]}
         </span>
       </div>
-      {output && (
-        <pre className="pyrun-output" tabIndex={0} aria-label="Output">
-          {output}
-        </pre>
-      )}
     </div>
   )
 }

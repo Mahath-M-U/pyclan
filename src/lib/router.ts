@@ -3,6 +3,7 @@ import { FEATURES } from '../config/features'
 
 export type Route =
   | 'cheatsheet'
+  | 'start'
   | 'idioms'
   | 'courses'
   | 'lesson'
@@ -28,7 +29,7 @@ export type Route =
   | 'trademarks'
   | 'accessibility'
 
-const ROUTES: Route[] = ['cheatsheet', 'idioms', 'courses', 'lesson', 'saved', 'compare', 'git', 'auth', 'skills', 'gcp', 'aws', 'azure', 'sap', 'infor', 'integration', 'blueprints', 'agentic', 'agents', 'glossary', 'privacy', 'cookies', 'terms', 'copyright', 'trademarks', 'accessibility']
+const ROUTES: Route[] = ['cheatsheet', 'start', 'idioms', 'courses', 'lesson', 'saved', 'compare', 'git', 'auth', 'skills', 'gcp', 'aws', 'azure', 'sap', 'infor', 'integration', 'blueprints', 'agentic', 'agents', 'glossary', 'privacy', 'cookies', 'terms', 'copyright', 'trademarks', 'accessibility']
 const DEFAULT_ROUTE: Route = 'cheatsheet'
 
 const NAVIGATE = 'pyclan:navigate'
