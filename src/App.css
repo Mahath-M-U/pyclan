@@ -6662,10 +6662,17 @@ select,
   font-weight: 500;
 }
 
+.lib-group-title .sim-count {
+  padding: 1px 8px;
+  border-radius: var(--pill);
+  background: var(--line);
+}
+
 .lib-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 12px;
+  /* Two columns at most, and one when a column would be under 280px. */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(280px, (100% - 10px) / 2)), 1fr));
+  gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -6673,11 +6680,11 @@ select,
 
 .lib-tile {
   display: flex;
-  align-items: flex-start;
-  gap: 12px;
+  align-items: center;
+  gap: 14px;
   width: 100%;
   height: 100%;
-  padding: 14px;
+  padding: 14px 16px;
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   background: var(--surface);
@@ -6685,12 +6692,12 @@ select,
   cursor: pointer;
   font: inherit;
   text-align: left;
-  transition: border-color 150ms ease, box-shadow 150ms ease;
+  transition: border-color 150ms ease, background-color 150ms ease;
 }
 
 .lib-tile:hover {
   border-color: var(--line-strong);
-  box-shadow: 0 2px 10px rgb(0 0 0 / 0.08);
+  background: var(--surface-hover);
 }
 
 .lib-tile-icon {
@@ -6699,9 +6706,10 @@ select,
   place-items: center;
   width: 40px;
   height: 40px;
-  border-radius: 8px;
-  background: var(--cat, var(--ink-soft));
-  color: #fff;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--cat, var(--ink-soft)) 16%, transparent);
+  /* Some ink in the icon keeps every group colour readable on its tint, in both themes. */
+  color: color-mix(in srgb, var(--cat, var(--ink-soft)) 75%, var(--ink));
 }
 
 .lib-tile-icon svg {
@@ -6710,19 +6718,22 @@ select,
 
 .lib-tile-text {
   display: grid;
-  gap: 3px;
+  gap: 2px;
   min-width: 0;
 }
 
 .lib-tile-name {
   font-size: 15px;
   font-weight: 500;
+  line-height: 1.35;
 }
 
 .lib-tile-sum {
+  max-width: 52ch;
   color: var(--ink-soft);
   font-size: 13px;
   line-height: 1.45;
+  text-wrap: pretty;
 }
 
 .sim-node-icon .kind-icon,
@@ -6731,6 +6742,10 @@ select,
   height: auto;
   background: none;
   color: #fff;
+}
+
+.lib-tile-icon .kind-icon {
+  color: inherit;
 }
 
 /* Module library (SAP, Infor LN): code chip and two-column detail. */
@@ -7258,27 +7273,6 @@ textarea:focus-visible,
   padding: var(--card-pad);
   border-radius: var(--radius-md);
   text-align: left;
-}
-
-.lib-tile {
-  align-items: flex-start;
-  gap: 14px;
-  padding: 16px;
-}
-
-.lib-tile-text {
-  gap: 4px;
-}
-
-.lib-tile-name {
-  font-size: 15px;
-  font-weight: 500;
-  line-height: 1.35;
-}
-
-.lib-tile-sum {
-  font-size: 13px;
-  line-height: 1.5;
 }
 
 /* Eyebrow: what kind of thing the card is. */
