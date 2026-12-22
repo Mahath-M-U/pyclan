@@ -3,8 +3,12 @@
  * picture the idea), short worked sections, common mistakes, practice tasks
  * with solutions, and a quick self-check.
  *
+ * scripts/verify_python_snippets.py runs the examples and solutions and
+ * compares what they print with `output`.
+ *
  * Content licence: CC0 1.0 (see LICENSE-CONTENT).
  */
+import type { ContentMeta } from './contentMeta'
 
 export interface LessonSection {
   title: string
@@ -17,6 +21,8 @@ export interface LessonSection {
 export interface Exercise {
   task: string
   hint: string
+  /** Code the task takes for granted, such as sample data. The practice editor starts with it. */
+  starter?: string[]
   solution: string[]
 }
 
@@ -24,10 +30,11 @@ export interface QuizItem {
   question: string
   options: string[]
   answer: number
+  /** One sentence shown as soon as the reader picks an option. */
   why: string
 }
 
-export interface Lesson {
+export interface Lesson extends ContentMeta {
   slug: string
   /** How to picture the idea, as a short chain of boxes. */
   model: { idea: string; boxes: { label: string; detail: string }[] }
@@ -40,9 +47,22 @@ export interface Lesson {
 
 const PY = 'https://docs.python.org/3'
 
+const SAMPLE_EXPENSES = [
+  '# Sample data. Your own load() reads expenses.csv.',
+  'def load():',
+  '    return [',
+  '        {"date": "2026-11-28", "category": "food", "amount": 120.0},',
+  '        {"date": "2026-12-02", "category": "travel", "amount": 450.0},',
+  '        {"date": "2026-12-05", "category": "food", "amount": 80.0},',
+  '    ]',
+]
+
 export const lessons: Lesson[] = [
   {
     slug: 'hello-python',
+    python_version: '3.10+',
+    verified: true,
+    last_reviewed: '2026-12-22',
     model: {
       idea: 'Python reads your file from top to bottom, one statement at a time, and does what each line says.',
       boxes: [
@@ -53,15 +73,16 @@ export const lessons: Lesson[] = [
       ],
     },
     sections: [
-      { title: 'Your first line', text: 'print() shows a value. Text goes in quotes.', code: ['print("Hello, Python!")'], output: ['Hello, Python!'] },
+      { title: 'Your first line', text: 'print() shows a value. Text goes in quotes. Save the line in hello.py and run it from a terminal with python3 hello.py. On Windows, use py hello.py or python hello.py.', code: ['print("Hello, Python!")'], output: ['Hello, Python!'] },
       { title: 'Order matters', text: 'Lines run in the order they appear, so a name must be set before it is used.', code: ['name = "Asha"', 'print("Hi", name)'], output: ['Hi Asha'] },
       { title: 'Comments', text: 'Everything after # on a line is a note for people; Python ignores it.', code: ['# This line does nothing', 'print(2 + 3)  # prints 5'], output: ['5'] },
-      { title: 'Asking for input', text: 'input() waits for the user to type and always returns a string.', code: ['name = input("Your name? ")', 'print(f"Nice to meet you, {name}")'] },
+      { title: 'Asking for input', text: 'input() waits for the user to type and always returns a string. For a number, convert it with int(), which raises ValueError if the text is not a whole number.', code: ['name = input("Your name? ")', 'print(f"Nice to meet you, {name}")'] },
     ],
     mistakes: [
       'Using a name before the line that sets it gives NameError.',
-      'Forgetting the closing quote or bracket gives SyntaxError, often reported on the next line.',
+      'Forgetting the closing quote or bracket gives SyntaxError. Python 3.10 and later point at the quote or bracket that was never closed; older versions often point at the next line.',
       'Indenting a line that should not be indented gives IndentationError.',
+      'Passing text that is not a whole number to int(), such as int("ten"), gives ValueError.',
     ],
     exercises: [
       { task: 'Print your name and your favourite number on two lines.', hint: 'Call print() twice.', solution: ['print("Mahi")', 'print(7)'] },
@@ -75,6 +96,9 @@ export const lessons: Lesson[] = [
   },
   {
     slug: 'variables-and-types',
+    python_version: '3.10+',
+    verified: true,
+    last_reviewed: '2026-12-22',
     model: {
       idea: 'A variable is a name tag tied to a value. The value has a type; the name does not.',
       boxes: [
@@ -107,6 +131,9 @@ export const lessons: Lesson[] = [
   },
   {
     slug: 'making-decisions',
+    python_version: '3.10+',
+    verified: true,
+    last_reviewed: '2026-12-22',
     model: {
       idea: 'An if statement is a fork in the road: Python checks each condition in order and takes the first branch that is true.',
       boxes: [
@@ -139,6 +166,9 @@ export const lessons: Lesson[] = [
   },
   {
     slug: 'loops',
+    python_version: '3.10+',
+    verified: true,
+    last_reviewed: '2026-12-22',
     model: {
       idea: 'A for loop hands you each item in turn; a while loop repeats until its condition becomes false.',
       boxes: [
@@ -171,6 +201,9 @@ export const lessons: Lesson[] = [
   },
   {
     slug: 'lists',
+    python_version: '3.10+',
+    verified: true,
+    last_reviewed: '2026-12-22',
     model: {
       idea: 'A list is a numbered row of boxes. Positions start at 0, and the row can grow, shrink and change.',
       boxes: [
@@ -203,6 +236,9 @@ export const lessons: Lesson[] = [
   },
   {
     slug: 'dictionaries',
+    python_version: '3.10+',
+    verified: true,
+    last_reviewed: '2026-12-22',
     model: {
       idea: 'A dictionary is a set of labelled drawers: you open a drawer by its key, not by its position.',
       boxes: [
@@ -235,6 +271,9 @@ export const lessons: Lesson[] = [
   },
   {
     slug: 'sets-and-tuples',
+    python_version: '3.10+',
+    verified: true,
+    last_reviewed: '2026-12-22',
     model: {
       idea: 'A tuple is a sealed envelope of values in a fixed order. A set is a bag of unique items with no order.',
       boxes: [
@@ -267,6 +306,9 @@ export const lessons: Lesson[] = [
   },
   {
     slug: 'comprehensions',
+    python_version: '3.10+',
+    verified: true,
+    last_reviewed: '2026-12-22',
     model: {
       idea: 'A comprehension is a loop folded into one expression: “make a new collection from each item that passes a test”.',
       boxes: [
@@ -298,6 +340,9 @@ export const lessons: Lesson[] = [
   },
   {
     slug: 'your-first-functions',
+    python_version: '3.10+',
+    verified: true,
+    last_reviewed: '2026-12-22',
     model: {
       idea: 'A function is a small machine: values go in as arguments, the body works on them, and return sends one result back out.',
       boxes: [
@@ -330,6 +375,9 @@ export const lessons: Lesson[] = [
   },
   {
     slug: 'arguments-in-depth',
+    python_version: '3.10+',
+    verified: true,
+    last_reviewed: '2026-12-22',
     model: {
       idea: 'Arguments are matched to parameters: first by position, then by name, then defaults fill the gaps; *args and **kwargs catch the rest.',
       boxes: [
@@ -361,6 +409,9 @@ export const lessons: Lesson[] = [
   },
   {
     slug: 'decorators',
+    python_version: '3.10+',
+    verified: true,
+    last_reviewed: '2026-12-22',
     model: {
       idea: 'A decorator is gift wrap: it takes a function, wraps extra behaviour around it, and gives back the wrapped version under the same name.',
       boxes: [
@@ -373,7 +424,7 @@ export const lessons: Lesson[] = [
     sections: [
       { title: 'Functions are values', text: 'You can pass a function to another function and return one from it.', code: ['def twice(f):', '    def wrapper(x):', '        return f(f(x))', '    return wrapper', '', 'add3 = lambda n: n + 3', 'print(twice(add3)(1))'], output: ['7'] },
       { title: 'The @ syntax', text: '@logged above a def is the same as writing work = logged(work) after it.', code: ['import functools', '', 'def logged(func):', '    @functools.wraps(func)', '    def wrapper(*args, **kwargs):', '        print("calling", func.__name__)', '        return func(*args, **kwargs)', '    return wrapper', '', '@logged', 'def add(a, b):', '    return a + b', '', 'print(add(2, 3))'], output: ['calling add', '5'] },
-      { title: 'Why functools.wraps', text: 'It copies the original name and docstring onto the wrapper, so tracebacks and help() stay accurate.', code: ['print(add.__name__)'], output: ['add'] },
+      { title: 'Why functools.wraps', text: 'It copies the original name, docstring and other metadata onto the wrapper, so logging, help() and introspection see the real function. Stack tracebacks still show the wrapper frame.', code: ['print(add.__name__)'], output: ['add'] },
       { title: 'A timing decorator', text: 'A common real use: measure how long a call takes.', code: ['import time', '', 'def timed(func):', '    @functools.wraps(func)', '    def wrapper(*args, **kwargs):', '        start = time.perf_counter()', '        try:', '            return func(*args, **kwargs)', '        finally:', '            print(f"{func.__name__}: {time.perf_counter() - start:.3f}s")', '    return wrapper'] },
     ],
     mistakes: [
@@ -393,6 +444,9 @@ export const lessons: Lesson[] = [
   },
   {
     slug: 'reading-files',
+    python_version: '3.10+',
+    verified: true,
+    last_reviewed: '2026-12-22',
     model: {
       idea: 'A file is a stream you open, read or write in order, and close. A with block closes it for you, even if something fails.',
       boxes: [
@@ -414,7 +468,7 @@ export const lessons: Lesson[] = [
       'Reading a missing file raises FileNotFoundError; handle it or check first.',
     ],
     exercises: [
-      { task: 'Count the lines in a text file.', hint: 'sum(1 for _ in f).', solution: ['with open("notes.txt", encoding="utf-8") as f:', '    print(sum(1 for _ in f))'] },
+      { task: 'Count the lines in a text file.', hint: 'sum(1 for _ in f).', starter: ['with open("notes.txt", "w", encoding="utf-8") as f:', '    f.write("one\\ntwo\\nthree\\n")'], solution: ['with open("notes.txt", encoding="utf-8") as f:', '    print(sum(1 for _ in f))'] },
       { task: 'Append today’s date to log.txt each time the script runs.', hint: 'Mode "a" and datetime.date.today().', solution: ['import datetime', '', 'with open("log.txt", "a", encoding="utf-8") as f:', '    f.write(f"{datetime.date.today()}\\n")'] },
     ],
     quiz: [
@@ -425,6 +479,9 @@ export const lessons: Lesson[] = [
   },
   {
     slug: 'handling-errors',
+    python_version: '3.10+',
+    verified: true,
+    last_reviewed: '2026-12-22',
     model: {
       idea: 'An exception is an alarm that travels up the chain of calls until something catches it; if nothing does, the program stops and prints a traceback.',
       boxes: [
@@ -457,6 +514,9 @@ export const lessons: Lesson[] = [
   },
   {
     slug: 'classes',
+    python_version: '3.10+',
+    verified: true,
+    last_reviewed: '2026-12-22',
     model: {
       idea: 'A class is a blueprint; each object built from it carries its own data (attributes) and shares the same behaviour (methods).',
       boxes: [
@@ -489,6 +549,9 @@ export const lessons: Lesson[] = [
   },
   {
     slug: 'number-guessing-game',
+    python_version: '3.10+',
+    verified: true,
+    last_reviewed: '2026-12-22',
     model: {
       idea: 'A game loop: pick a secret, then repeat “ask, compare, give a hint” until the guess is right.',
       boxes: [
@@ -510,8 +573,8 @@ export const lessons: Lesson[] = [
       'random is fine for games, but use the secrets module for passwords or tokens: random is predictable.',
     ],
     exercises: [
-      { task: 'Limit the player to 5 tries and reveal the number if they lose.', hint: 'Use for attempt in range(5) with an else clause on the loop.', solution: ['for attempt in range(5):', '    guess = int(input("Guess: "))', '    if guess == secret:', '        print("You win")', '        break', 'else:', '    print("Out of tries, it was", secret)'] },
-      { task: 'Let the player choose the range.', hint: 'Ask for low and high before picking the secret.', solution: ['low = int(input("Low? "))', 'high = int(input("High? "))', 'secret = random.randint(low, high)'] },
+      { task: 'Limit the player to 5 tries and reveal the number if they lose.', hint: 'Use for attempt in range(5) with an else clause on the loop.', starter: ['import random', '', 'secret = random.randint(1, 20)'], solution: ['for attempt in range(5):', '    guess = int(input("Guess: "))', '    if guess == secret:', '        print("You win")', '        break', 'else:', '    print("Out of tries, it was", secret)'] },
+      { task: 'Let the player choose the range.', hint: 'Ask for low and high before picking the secret.', solution: ['import random', '', 'low = int(input("Low? "))', 'high = int(input("High? "))', 'secret = random.randint(low, high)'] },
     ],
     quiz: [
       { question: 'Can random.randint(1, 20) return 20?', options: ['Yes', 'No'], answer: 0, why: 'randint includes both ends.' },
@@ -521,6 +584,9 @@ export const lessons: Lesson[] = [
   },
   {
     slug: 'expense-tracker',
+    python_version: '3.10+',
+    verified: true,
+    last_reviewed: '2026-12-22',
     model: {
       idea: 'Data flows in a loop: add an expense, save it to a CSV file, read the file back, and summarise it.',
       boxes: [
@@ -542,8 +608,8 @@ export const lessons: Lesson[] = [
       'Adding up amounts as strings: convert them to numbers first.',
     ],
     exercises: [
-      { task: 'Print the total per category.', hint: 'The same defaultdict pattern, keyed by category.', solution: ['totals = defaultdict(float)', 'for r in load():', '    totals[r["category"]] += r["amount"]', 'print(dict(totals))'] },
-      { task: 'Print the single largest expense.', hint: 'max() with key=.', solution: ['biggest = max(load(), key=lambda r: r["amount"])', 'print(biggest)'] },
+      { task: 'Print the total per category.', hint: 'The same defaultdict pattern, keyed by category.', starter: SAMPLE_EXPENSES, solution: ['from collections import defaultdict', '', 'totals = defaultdict(float)', 'for r in load():', '    totals[r["category"]] += r["amount"]', 'print(dict(totals))'] },
+      { task: 'Print the single largest expense.', hint: 'max() with key=.', starter: SAMPLE_EXPENSES, solution: ['biggest = max(load(), key=lambda r: r["amount"])', 'print(biggest)'] },
     ],
     quiz: [
       { question: 'What type is row["amount"] from DictReader?', options: ['float', 'str', 'int'], answer: 1, why: 'The csv module reads everything as text.' },

@@ -20,7 +20,7 @@ export interface LegalPage {
   sections: LegalSection[]
 }
 
-export const LAST_UPDATED = '21 December 2026'
+export const LAST_UPDATED = '22 December 2026'
 export const REPO_URL = 'https://github.com/Mahath-M-U/pyclan'
 export const ISSUES_URL = `${REPO_URL}/issues`
 
@@ -90,6 +90,7 @@ export const legalPages: Record<LegalPageId, LegalPage> = {
         paragraphs: [
           'The site is hosted by Vercel. Like any web host, Vercel may keep standard server access logs, such as IP address, browser type and the time of a request, to deliver the site and keep it secure. PyClan does not access or use these logs. See Vercel’s own privacy policy for details.',
           'Fonts are bundled with the site, so no request is made to a third-party font service.',
+          'The Python that runs practice code in your browser is also served from this site. It is downloaded only when you press “Run in browser”, and the code you type stays on your device.',
         ],
       },
       {
@@ -240,6 +241,7 @@ export const legalPages: Record<LegalPageId, LegalPage> = {
         list: [
           'IBM Plex Sans and IBM Plex Mono fonts, licensed under the SIL Open Font License 1.1, bundled via Fontsource.',
           'React and Vite, under the MIT License.',
+          'Pyodide, which runs practice code in the browser, under the Mozilla Public License 2.0 (source at github.com/pyodide/pyodide). It includes Python, under the PSF License.',
           'Lucide icons, under the ISC License, used for the cloud explorers’ component icons.',
         ],
       },

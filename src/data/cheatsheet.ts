@@ -1,9 +1,10 @@
 /**
  * PyClan's Python cheat sheet, generated with AI. The topic list follows
  * what common cheat sheets and the official tutorial cover; no text or code
- * was copied from them. Every Python example was run on Python 3.13, and
- * values shown in comments were checked against what the code returns.
+ * was copied from them. scripts/verify_python_snippets.py runs the Python
+ * examples and checks values shown in comments against what the code returns.
  */
+import type { ContentMeta } from './contentMeta'
 
 export interface CheatBlock {
   /** Short label shown above the code, for example "Slicing". */
@@ -11,11 +12,15 @@ export interface CheatBlock {
   code: string[]
   /** Terminal commands, not Python: shown without Python highlighting. */
   shell?: boolean
+  /** A file that is not Python: shown as plain text and skipped by the snippet check. */
+  lang?: 'toml'
+  /** Why scripts/verify_python_snippets.py may parse this block but not run it. */
+  noRun?: string
 }
 
 export type CheatGroup = 'Foundations' | 'Collections' | 'Structure' | 'Advanced Python' | 'Working with code' | 'Tooling and practice'
 
-export interface CheatSection {
+export interface CheatSection extends ContentMeta {
   id: string
   title: string
   group: CheatGroup
@@ -39,6 +44,9 @@ export const cheatSections: CheatSection[] = [
     "id": "getting-started",
     "title": "Getting started",
     "group": "Foundations",
+    "python_version": "3.10+",
+    "verified": true,
+    "last_reviewed": "2026-12-22",
     "intro": "Python runs a file from top to bottom, one statement at a time. Run a file with python3 app.py, or type python3 alone for an interactive prompt (the REPL) where each line runs as you press Enter.",
     "blocks": [
       {
@@ -56,7 +64,8 @@ export const cheatSections: CheatSection[] = [
           "python3 --version        # check which Python you have",
           "python3 hello.py         # run a file",
           "python3                  # open the interactive prompt; exit() to leave",
-          "python3 -c \"print(2 + 2)\"  # run one line"
+          "python3 -c \"print(2 + 2)\"  # run one line",
+          "py hello.py              # Windows: use py or python instead of python3"
         ],
         "shell": true
       },
@@ -64,7 +73,7 @@ export const cheatSections: CheatSection[] = [
         "label": "Read input",
         "code": [
           "age = input(\"Your age? \")   # always returns a string",
-          "age = int(age)              # convert before doing maths"
+          "age = int(age)              # convert before doing maths; ValueError for 'ten'"
         ]
       }
     ],
@@ -84,7 +93,8 @@ export const cheatSections: CheatSection[] = [
     ],
     "mistakes": [
       "Mixing tabs and spaces for indentation. Configure your editor to insert 4 spaces.",
-      "Running python instead of python3 on systems where python still points to Python 2 or is missing."
+      "Running python instead of python3 on systems where python still points to Python 2 or is missing. On Windows it is the other way round: use py or python, because python3 is often not set up.",
+      "Passing text that is not a whole number to int(): int(\"ten\") and int(\"4.5\") both raise ValueError. Catch it with try/except when the text comes from a user."
     ],
     "inPractice": "Teams pin one Python version per project (for example in pyproject.toml or a .python-version file) so everyone, and CI, runs the same interpreter.",
     "tip": "Indentation is part of the syntax. Use 4 spaces per level.",
@@ -97,6 +107,9 @@ export const cheatSections: CheatSection[] = [
     "id": "variables-types",
     "title": "Variables and types",
     "group": "Foundations",
+    "python_version": "3.10+",
+    "verified": true,
+    "last_reviewed": "2026-12-22",
     "intro": "A variable is a name that points to a value. Python is dynamically typed: the value has a type, the name does not, so the same name can later point to a value of another type.",
     "blocks": [
       {
@@ -156,6 +169,9 @@ export const cheatSections: CheatSection[] = [
     "id": "operators",
     "title": "Operators and math",
     "group": "Foundations",
+    "python_version": "3.10+",
+    "verified": true,
+    "last_reviewed": "2026-12-22",
     "intro": "Arithmetic works as you expect, with separate operators for true division and whole-number (floor) division.",
     "blocks": [
       {
@@ -235,6 +251,9 @@ export const cheatSections: CheatSection[] = [
     "id": "strings",
     "title": "Strings",
     "group": "Foundations",
+    "python_version": "3.10+",
+    "verified": true,
+    "last_reviewed": "2026-12-22",
     "intro": "Text in quotes. Strings are immutable: every method returns a new string and leaves the original unchanged.",
     "blocks": [
       {
@@ -306,6 +325,9 @@ export const cheatSections: CheatSection[] = [
     "id": "conditionals",
     "title": "Conditionals",
     "group": "Foundations",
+    "python_version": "3.10+",
+    "verified": true,
+    "last_reviewed": "2026-12-22",
     "intro": "Run code only when a condition is true. Any value can be tested: empty and zero values count as false.",
     "blocks": [
       {
@@ -380,6 +402,9 @@ export const cheatSections: CheatSection[] = [
     "id": "loops",
     "title": "Loops",
     "group": "Foundations",
+    "python_version": "3.10+",
+    "verified": true,
+    "last_reviewed": "2026-12-22",
     "intro": "for walks through any iterable (list, string, file, range, dict). while repeats until a condition becomes false.",
     "blocks": [
       {
@@ -452,6 +477,9 @@ export const cheatSections: CheatSection[] = [
     "id": "lists",
     "title": "Lists",
     "group": "Collections",
+    "python_version": "3.10+",
+    "verified": true,
+    "last_reviewed": "2026-12-22",
     "intro": "An ordered, changeable sequence. The most used collection in Python; it can hold values of any type.",
     "blocks": [
       {
@@ -517,6 +545,9 @@ export const cheatSections: CheatSection[] = [
     "id": "tuples-sets",
     "title": "Tuples and sets",
     "group": "Collections",
+    "python_version": "3.10+",
+    "verified": true,
+    "last_reviewed": "2026-12-22",
     "intro": "Tuples are fixed sequences, often a small record. Sets hold unique items with no order and make membership tests fast.",
     "blocks": [
       {
@@ -571,6 +602,9 @@ export const cheatSections: CheatSection[] = [
     "id": "dicts",
     "title": "Dictionaries",
     "group": "Collections",
+    "python_version": "3.10+",
+    "verified": true,
+    "last_reviewed": "2026-12-22",
     "intro": "Maps keys to values with fast lookup by key. Keys must be unique and hashable. Since Python 3.7 a dict keeps the order keys were added.",
     "blocks": [
       {
@@ -633,6 +667,9 @@ export const cheatSections: CheatSection[] = [
     "id": "comprehensions",
     "title": "Comprehensions",
     "group": "Collections",
+    "python_version": "3.10+",
+    "verified": true,
+    "last_reviewed": "2026-12-22",
     "intro": "Build a new list, set or dict from another iterable in one readable expression. A generator expression does the same lazily, one item at a time.",
     "blocks": [
       {
@@ -677,6 +714,9 @@ export const cheatSections: CheatSection[] = [
     "id": "functions",
     "title": "Functions",
     "group": "Structure",
+    "python_version": "3.10+",
+    "verified": true,
+    "last_reviewed": "2026-12-22",
     "intro": "Name a piece of work, give it inputs (parameters) and return a result. Functions are values too: you can pass them to other functions.",
     "blocks": [
       {
@@ -747,7 +787,7 @@ export const cheatSections: CheatSection[] = [
       ]
     ],
     "mistakes": [
-      "def add(item, items=[]): the default list is created once and shared by every call. Use items=None, then items = items or [] inside.",
+      "def add(item, items=[]): the default list is created once and shared by every call. Use items=None, then if items is None: items = [] inside.",
       "Forgetting return: the function then returns None."
     ],
     "inPractice": "Small functions with one job, type hints and a docstring are easier to test and review. Most teams cap function length informally and flag deep nesting in review.",
@@ -760,6 +800,9 @@ export const cheatSections: CheatSection[] = [
     "id": "classes",
     "title": "Classes",
     "group": "Structure",
+    "python_version": "3.10+",
+    "verified": true,
+    "last_reviewed": "2026-12-22",
     "intro": "A class bundles data (attributes) and behaviour (methods). Each object made from it is an instance with its own data.",
     "blocks": [
       {
@@ -848,6 +891,9 @@ export const cheatSections: CheatSection[] = [
     "id": "exceptions",
     "title": "Errors and exceptions",
     "group": "Structure",
+    "python_version": "3.11+",
+    "verified": true,
+    "last_reviewed": "2026-12-22",
     "intro": "An exception stops normal flow and travels up the call stack until something handles it. Catch only the errors you expect and can do something about.",
     "blocks": [
       {
@@ -928,7 +974,7 @@ export const cheatSections: CheatSection[] = [
       ]
     ],
     "mistakes": [
-      "A bare except: or except Exception: pass hides bugs, typos and Ctrl+C.",
+      "except Exception: pass hides bugs and typos. A bare except: is worse, because it also catches Ctrl+C.",
       "Catching an error only to print it and carry on with bad data."
     ],
     "inPractice": "Define a few domain exceptions (PaymentError, NotFound) and convert them at the edge of the system, for example into HTTP status codes in a FastAPI handler.",
@@ -942,6 +988,9 @@ export const cheatSections: CheatSection[] = [
     "id": "type-hints",
     "title": "Type hints",
     "group": "Advanced Python",
+    "python_version": "3.12+",
+    "verified": true,
+    "last_reviewed": "2026-12-22",
     "intro": "Type hints describe what a function takes and returns. Python does not enforce them at run time; a type checker (mypy, pyright) and your editor use them to catch mistakes before the code runs.",
     "blocks": [
       {
@@ -1019,6 +1068,9 @@ export const cheatSections: CheatSection[] = [
     "id": "dataclasses",
     "title": "Dataclasses",
     "group": "Advanced Python",
+    "python_version": "3.10+",
+    "verified": true,
+    "last_reviewed": "2026-12-22",
     "intro": "@dataclass writes __init__, __repr__ and __eq__ for classes that mainly hold data, from their annotated fields.",
     "blocks": [
       {
@@ -1079,6 +1131,9 @@ export const cheatSections: CheatSection[] = [
     "id": "enums",
     "title": "Enums",
     "group": "Advanced Python",
+    "python_version": "3.11+",
+    "verified": true,
+    "last_reviewed": "2026-12-22",
     "intro": "An Enum is a fixed set of named values, such as order states. It replaces magic strings, so a typo becomes an error instead of a silent bug.",
     "blocks": [
       {
@@ -1114,6 +1169,9 @@ export const cheatSections: CheatSection[] = [
     "id": "iterators-generators",
     "title": "Iterators and generators",
     "group": "Advanced Python",
+    "python_version": "3.10+",
+    "verified": true,
+    "last_reviewed": "2026-12-22",
     "intro": "A generator function uses yield to produce values one at a time, pausing between them. It handles large or endless data without loading everything into memory.",
     "blocks": [
       {
@@ -1173,6 +1231,9 @@ export const cheatSections: CheatSection[] = [
     "id": "decorators",
     "title": "Decorators",
     "group": "Advanced Python",
+    "python_version": "3.10+",
+    "verified": true,
+    "last_reviewed": "2026-12-22",
     "intro": "A decorator wraps a function to add behaviour (timing, retries, caching, access checks) without changing the function's code. @name above def is shorthand for func = name(func).",
     "blocks": [
       {
@@ -1181,7 +1242,7 @@ export const cheatSections: CheatSection[] = [
           "import functools, time",
           "",
           "def timed(func):",
-          "    @functools.wraps(func)            # keep the name and docstring",
+          "    @functools.wraps(func)            # keep the name, docstring etc.",
           "    def wrapper(*args, **kwargs):",
           "        start = time.perf_counter()",
           "        try:",
@@ -1201,6 +1262,9 @@ export const cheatSections: CheatSection[] = [
         "label": "With arguments",
         "code": [
           "def retry(times):",
+          "    if times < 1:             # zero tries would return None",
+          "        raise ValueError(\"times must be >= 1\")",
+          "",
           "    def decorate(func):",
           "        @functools.wraps(func)",
           "        def wrapper(*args, **kwargs):",
@@ -1242,7 +1306,7 @@ export const cheatSections: CheatSection[] = [
       ]
     ],
     "mistakes": [
-      "Forgetting @functools.wraps, so logs and tracebacks show \"wrapper\" instead of the real name.",
+      "Forgetting @functools.wraps, which copies the function's metadata (__name__, __doc__, __qualname__) onto the wrapper and sets __wrapped__. Without it, logging, help() and introspection see \"wrapper\" instead of the real function. It does not change stack tracebacks: they show the wrapper frame either way.",
       "Using @cache on functions with side effects or on methods of long-lived objects (it keeps them in memory)."
     ],
     "inPractice": "Frameworks use decorators heavily: @app.get in FastAPI registers a route, @pytest.fixture registers a test fixture.",
@@ -1255,6 +1319,9 @@ export const cheatSections: CheatSection[] = [
     "id": "context-managers",
     "title": "Context managers",
     "group": "Advanced Python",
+    "python_version": "3.10+",
+    "verified": true,
+    "last_reviewed": "2026-12-22",
     "intro": "with runs set-up code, your block, then clean-up code, even if the block raises an error. Files, locks, database transactions and timers all use it.",
     "blocks": [
       {
@@ -1312,6 +1379,9 @@ export const cheatSections: CheatSection[] = [
     "id": "functional-tools",
     "title": "Sorting, lambda and functools",
     "group": "Advanced Python",
+    "python_version": "3.10+",
+    "verified": true,
+    "last_reviewed": "2026-12-22",
     "intro": "Small tools for working with functions: sort by any key, transform and filter, and build new functions from old ones.",
     "blocks": [
       {
@@ -1350,6 +1420,9 @@ export const cheatSections: CheatSection[] = [
     "id": "collections-itertools",
     "title": "collections and itertools",
     "group": "Advanced Python",
+    "python_version": "3.12+",
+    "verified": true,
+    "last_reviewed": "2026-12-22",
     "intro": "Standard-library containers and iterator tools that save you from writing common loops by hand.",
     "blocks": [
       {
@@ -1391,6 +1464,9 @@ export const cheatSections: CheatSection[] = [
     "id": "async",
     "title": "Async and await",
     "group": "Advanced Python",
+    "python_version": "3.11+",
+    "verified": true,
+    "last_reviewed": "2026-12-22",
     "intro": "asyncio runs many waiting tasks (network calls, database queries) on one thread. While one task waits, another runs. It speeds up I/O-bound work, not heavy calculations.",
     "blocks": [
       {
@@ -1441,7 +1517,7 @@ export const cheatSections: CheatSection[] = [
       "Calling a blocking function (time.sleep, requests.get) inside async code: it freezes every task. Use async libraries (httpx) or asyncio.to_thread.",
       "Forgetting await, which gives you a coroutine object instead of a result."
     ],
-    "inPractice": "FastAPI endpoints can be async def. Use async when the endpoint calls other services or databases with async drivers; plain def is fine for quick, non-blocking work.",
+    "inPractice": "FastAPI endpoints can be async def. Use async when the endpoint calls other services or databases with async drivers; use plain def when it calls blocking libraries, because FastAPI runs plain def endpoints in a thread pool.",
     "docs": {
       "label": "asyncio module",
       "url": "https://docs.python.org/3/library/asyncio.html"
@@ -1451,6 +1527,9 @@ export const cheatSections: CheatSection[] = [
     "id": "concurrency",
     "title": "Threads and processes",
     "group": "Advanced Python",
+    "python_version": "3.10+",
+    "verified": true,
+    "last_reviewed": "2026-12-22",
     "intro": "concurrent.futures runs work in parallel with a thread pool (for I/O) or a process pool (for CPU-heavy work that must use several cores).",
     "blocks": [
       {
@@ -1473,7 +1552,7 @@ export const cheatSections: CheatSection[] = [
     "terms": [
       [
         "GIL",
-        "The Global Interpreter Lock lets only one thread run Python code at a time in standard CPython, so threads speed up waiting, not calculating. Python 3.13 added an experimental free-threaded build without it."
+        "The Global Interpreter Lock lets only one thread run Python code at a time in standard CPython, so threads speed up waiting, not calculating. A separate free-threaded build without it arrived as an experiment in Python 3.13 and is officially supported since 3.14."
       ],
       [
         "Race condition",
@@ -1492,6 +1571,9 @@ export const cheatSections: CheatSection[] = [
     "id": "files",
     "title": "Files and paths",
     "group": "Working with code",
+    "python_version": "3.10+",
+    "verified": true,
+    "last_reviewed": "2026-12-22",
     "intro": "with open(...) reads or writes a file and always closes it. pathlib.Path handles file paths the same way on Windows, macOS and Linux.",
     "blocks": [
       {
@@ -1546,7 +1628,7 @@ export const cheatSections: CheatSection[] = [
       ]
     ],
     "mistakes": [
-      "Leaving out encoding=\"utf-8\": the default differs between operating systems and breaks non-English text.",
+      "Leaving out encoding=\"utf-8\": before Python 3.15 the default differs between operating systems, which can break non-English text.",
       "Building paths with string + \"/\": use Path and /."
     ],
     "docs": {
@@ -1558,6 +1640,9 @@ export const cheatSections: CheatSection[] = [
     "id": "json-csv",
     "title": "JSON and CSV",
     "group": "Working with code",
+    "python_version": "3.10+",
+    "verified": true,
+    "last_reviewed": "2026-12-22",
     "intro": "json turns Python dicts and lists into text and back; csv reads and writes spreadsheet-style rows.",
     "blocks": [
       {
@@ -1608,6 +1693,9 @@ export const cheatSections: CheatSection[] = [
     "id": "dates",
     "title": "Dates and times",
     "group": "Working with code",
+    "python_version": "3.10+",
+    "verified": true,
+    "last_reviewed": "2026-12-22",
     "intro": "datetime handles dates, times and durations. Store and compare times in UTC with a time zone attached; convert to local time only for display.",
     "blocks": [
       {
@@ -1649,6 +1737,9 @@ export const cheatSections: CheatSection[] = [
     "id": "modules",
     "title": "Modules and packages",
     "group": "Working with code",
+    "python_version": "3.10+",
+    "verified": true,
+    "last_reviewed": "2026-12-22",
     "intro": "A module is one .py file; a package is a folder of modules. import runs a module once and gives you its names.",
     "blocks": [
       {
@@ -1669,14 +1760,15 @@ export const cheatSections: CheatSection[] = [
           "# src/shop/pricing.py",
           "# src/shop/cli.py:",
           "from shop.pricing import total   # absolute import (preferred)",
-          "from .pricing import total       # relative import inside the package",
+          "from .pricing import total       # relative import; run with python -m shop.cli",
           "",
           "def main():",
           "    print(total([1, 2]))",
           "",
           "if __name__ == \"__main__\":       # run only when executed directly",
           "    main()"
-        ]
+        ],
+        "noRun": "needs the shop package it describes"
       }
     ],
     "terms": [
@@ -1691,7 +1783,8 @@ export const cheatSections: CheatSection[] = [
     ],
     "mistakes": [
       "Naming your file after a standard module (random.py, json.py): your file then hides the real one.",
-      "from module import *: it hides where names come from."
+      "from module import *: it hides where names come from.",
+      "Running a file inside a package by its path (python src/shop/cli.py) when it uses relative imports: that raises ImportError. Run it as a module instead."
     ],
     "docs": {
       "label": "Tutorial: modules",
@@ -1702,6 +1795,9 @@ export const cheatSections: CheatSection[] = [
     "id": "logging",
     "title": "Logging",
     "group": "Working with code",
+    "python_version": "3.10+",
+    "verified": true,
+    "last_reviewed": "2026-12-22",
     "intro": "The logging module records what a program does, with levels, timestamps and destinations, so you can switch detail on or off without editing code.",
     "blocks": [
       {
@@ -1760,6 +1856,9 @@ export const cheatSections: CheatSection[] = [
     "id": "regex",
     "title": "Regular expressions",
     "group": "Working with code",
+    "python_version": "3.10+",
+    "verified": true,
+    "last_reviewed": "2026-12-22",
     "intro": "The re module matches text patterns. Write patterns as raw strings (r\"...\") so backslashes reach the regex engine unchanged.",
     "blocks": [
       {
@@ -1821,6 +1920,9 @@ export const cheatSections: CheatSection[] = [
     "id": "builtins",
     "title": "Handy built-ins",
     "group": "Working with code",
+    "python_version": "3.10+",
+    "verified": true,
+    "last_reviewed": "2026-12-22",
     "intro": "Functions that are always available, no import needed.",
     "blocks": [
       {
@@ -1883,6 +1985,9 @@ export const cheatSections: CheatSection[] = [
     "id": "debugging",
     "title": "Debugging",
     "group": "Working with code",
+    "python_version": "3.10+",
+    "verified": true,
+    "last_reviewed": "2026-12-22",
     "intro": "Read the last line of a traceback first: it names the error. The lines above it show the path through your code, newest call at the bottom.",
     "blocks": [
       {
@@ -1928,6 +2033,8 @@ export const cheatSections: CheatSection[] = [
     "id": "environments",
     "title": "Virtual environments and packages",
     "group": "Tooling and practice",
+    "verified": true,
+    "last_reviewed": "2026-12-22",
     "intro": "A virtual environment is a private folder of installed packages for one project, so projects with different versions do not clash.",
     "blocks": [
       {
@@ -1981,6 +2088,9 @@ export const cheatSections: CheatSection[] = [
     "id": "testing",
     "title": "Testing with pytest",
     "group": "Tooling and practice",
+    "python_version": "3.10+",
+    "verified": true,
+    "last_reviewed": "2026-12-22",
     "intro": "A test is code that checks other code. pytest finds files named test_*.py, runs functions named test_*, and shows exactly what differed when an assert fails.",
     "blocks": [
       {
@@ -2004,7 +2114,8 @@ export const cheatSections: CheatSection[] = [
           "def test_total_rejects_bad_discount():",
           "    with pytest.raises(ValueError):",
           "        total([1], discount=2)"
-        ]
+        ],
+        "noRun": "needs pytest"
       },
       {
         "label": "Fixtures and fakes",
@@ -2020,7 +2131,8 @@ export const cheatSections: CheatSection[] = [
           "    monkeypatch.setenv(\"TAX\", \"0.18\")   # undone after the test",
           "    import os",
           "    assert os.environ[\"TAX\"] == \"0.18\""
-        ]
+        ],
+        "noRun": "needs pytest"
       },
       {
         "label": "Run (terminal)",
@@ -2064,6 +2176,8 @@ export const cheatSections: CheatSection[] = [
     "id": "code-quality",
     "title": "Style, linting and formatting",
     "group": "Tooling and practice",
+    "verified": true,
+    "last_reviewed": "2026-12-22",
     "intro": "PEP 8 is Python's style guide. A formatter applies layout automatically; a linter flags likely bugs and bad patterns. Together they end style arguments in code review.",
     "blocks": [
       {
@@ -2085,7 +2199,8 @@ export const cheatSections: CheatSection[] = [
           "",
           "[tool.ruff.lint]",
           "select = [\"E\", \"F\", \"I\", \"B\", \"UP\"]   # errors, pyflakes, imports, bugbear, upgrades"
-        ]
+        ],
+        "lang": "toml"
       }
     ],
     "table": [
@@ -2133,6 +2248,9 @@ export const cheatSections: CheatSection[] = [
     "id": "performance",
     "title": "Performance and profiling",
     "group": "Tooling and practice",
+    "python_version": "3.10+",
+    "verified": true,
+    "last_reviewed": "2026-12-22",
     "intro": "Measure before you optimise. Most speed-ups come from a better data structure or algorithm, or from not doing work twice, not from clever tricks.",
     "blocks": [
       {

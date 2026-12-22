@@ -4,7 +4,9 @@ import { useEffect, useState } from 'react'
 import { courses } from '../data/courses'
 import { lessonFor } from '../data/lessons'
 import { lessonMarkdown } from '../lib/markdown'
+import { MetaBar } from './MetaBar'
 import { PageMeta } from './PageMeta'
+import { PythonRunner } from './PythonRunner'
 import { CodeBlock } from './CodeBlock'
 import { PageActions } from './PageActions'
 import { TabIcon } from '../layout/TabIcon'
@@ -74,10 +76,11 @@ export function LessonPage() {
           </p>
           <h1 id="lesson-title">{course.title}</h1>
           <p className="page-lede">{course.summary}</p>
+          <MetaBar title={`${course.title} (course)`} path={`/learn/${course.slug}`} meta={lesson} />
         </div>
         <div className="page-side">
           <PageActions markdownName={`${course.slug}.md`} toMarkdown={() => lessonMarkdown(course, lesson)} />
-          <PageMeta topic="This course" />
+          <PageMeta topic="This course" report={false} />
         </div>
       </header>
 <nav className="lesson-tabs" aria-label="Course parts">
@@ -141,13 +144,14 @@ export function LessonPage() {
 
         {tab === 'practice' && (
           <section className="lesson-panel" aria-label="Practice">
-            <p className="sim-note">Try each one in your own editor first, then compare.</p>
+            <p className="sim-note">Try each one here or in your own editor first, then compare. Code you run here stays on your device. The first run downloads Python (up to 14 MB), so it takes longer.</p>
             {lesson.exercises.map((e, i) => (
               <div key={e.task} className="lesson-step">
                 <h2>
                   <span className="lesson-step-n">{i + 1}</span> {e.task}
                 </h2>
                 <p className="lesson-hint">Hint: {e.hint}</p>
+                <PythonRunner key={`${slug}-${i}`} starter={e.starter} task={e.task} />
                 {shownSolutions.has(i) ? (
                   <Reveal>
                     <CodeBlock code={e.solution} label="One solution" />
