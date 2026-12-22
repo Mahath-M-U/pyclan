@@ -1,4 +1,4 @@
-import { BookA, BrainCircuit, Building2, LayoutTemplate, Cloud, Factory, Workflow, FileText, GitBranch, KeyRound, Sparkles } from 'lucide-react'
+import { BrainCircuit, Building2, LayoutTemplate, Cloud, Factory, Workflow, FileText, GitBranch, KeyRound, Sparkles } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { Route } from '../lib/useHashRoute'
 
@@ -35,7 +35,6 @@ export const NAV_GROUPS: NavGroup[] = [
         label: 'Idiomatic Python',
         icon: Sparkles,
       },
-      { route: 'glossary', label: 'Glossary', icon: BookA },
     ],
   },
   {

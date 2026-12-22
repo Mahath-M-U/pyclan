@@ -7097,3 +7097,20 @@ select,
 .sidenav-toc {
   border-left: 0;
 }
+
+/* Five top-bar links: on narrow screens they scroll sideways instead of pushing the page wider. */
+@media (max-width: 720px) {
+  .masthead-nav {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .masthead-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .masthead-link {
+    flex: none;
+  }
+}

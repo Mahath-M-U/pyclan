@@ -14,6 +14,7 @@ const COLUMNS: { title: string; links: { label: string; href: string; external?:
       { label: 'All courses', href: '#/courses' },
       { label: 'Agent skills', href: '#/skills' },
       { label: 'Agents', href: '#/agents' },
+      { label: 'Glossary', href: '#/glossary' },
       { label: 'Compare platforms', href: '#/compare' },
       ...(FEATURES.savedCourses ? [{ label: 'Saved courses', href: '#/saved' }] : []),
     ],
