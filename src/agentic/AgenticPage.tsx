@@ -1,3 +1,4 @@
+import { ActiveMark, TabPanel } from '../motion/Motion'
 import { navigate, onNavigate, pathParts } from '../lib/router'
 import { useEffect, useRef, useState } from 'react'
 import { BookMarked, Bot, Boxes, CircleCheck, CircleX, Info, ListChecks, ShieldAlert, SlidersHorizontal, Sparkles, TriangleAlert } from 'lucide-react'
@@ -419,22 +420,25 @@ export function AgenticPage({ query }: { query: string }) {
           <a key={t.id} aria-current={tab === t.id ? 'page' : undefined} className="gcp-tab" href={`/agentic/${t.id}`}>
             <TabIcon id={t.id} />
             {t.label}
+            <ActiveMark on={tab === t.id} group="agentic-tabs" className="tab-mark" />
           </a>
         ))}
       </nav>
-      {tab === 'learn' && <Learn item={item} query={query} />}
-      {tab === 'models' && <Models item={item} />}
-      {tab === 'chooser' && (
-        <Chooser
-          answers={answers}
-          setAnswers={(a) => {
-            setAnswers(a)
-            setFrom(undefined)
-          }}
-          from={from}
-        />
-      )}
-      {tab === 'scenarios' && <Scenarios item={item} onTry={tryScenario} />}
+      <TabPanel id={tab} order={TABS.map((t) => t.id)}>
+        {tab === 'learn' && <Learn item={item} query={query} />}
+        {tab === 'models' && <Models item={item} />}
+        {tab === 'chooser' && (
+          <Chooser
+            answers={answers}
+            setAnswers={(a) => {
+              setAnswers(a)
+              setFrom(undefined)
+            }}
+            from={from}
+          />
+        )}
+        {tab === 'scenarios' && <Scenarios item={item} onTry={tryScenario} />}
+      </TabPanel>
     </article>
   )
 }

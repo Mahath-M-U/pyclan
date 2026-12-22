@@ -1,3 +1,4 @@
+import { ActiveMark, StaggerItem, TabPanel } from '../motion/Motion'
 import { navigate, onNavigate, pathParts } from '../lib/router'
 import { useEffect, useState } from 'react'
 import { PageMeta } from '../components/PageMeta'
@@ -119,14 +120,16 @@ function RunView({ result }: { result: ProcessResult }) {
         {PANELS.map((t) => (
           <button key={t.id} type="button" role="tab" aria-selected={panel === t.id} className="sim-tab" onClick={() => setPanel(t.id)}>
             {t.label}
+            <ActiveMark on={panel === t.id} group="sap-run" className="tab-mark" />
           </button>
         ))}
       </div>
+      <TabPanel id={panel} order={PANELS.map((t) => t.id)}>
 
       {panel === 'steps' && (
         <ol className="sim-steps">
           {result.steps.map((s, i) => (
-            <li key={i} className={`sim-step is-${CLASS[s.status]}`}>
+            <StaggerItem key={i} index={i} className={`sim-step is-${CLASS[s.status]}`}>
               <span className="sim-step-icon" aria-hidden="true">
                 {ICON[s.status]}
               </span>
@@ -140,7 +143,7 @@ function RunView({ result }: { result: ProcessResult }) {
                 {s.simplified && <p className="sim-step-simplified">Simplified: {s.simplified}</p>}
                 <DocLinkView doc={s.doc} />
               </div>
-            </li>
+            </StaggerItem>
           ))}
         </ol>
       )}
@@ -212,6 +215,7 @@ function RunView({ result }: { result: ProcessResult }) {
           <p className="sim-note">Every journal entry balances: debits equal credits. A clearing account such as GR/IR should end at zero when goods and invoice match.</p>
         </>
       )}
+      </TabPanel>
     </section>
   )
 }
@@ -626,13 +630,16 @@ export function SapPage() {
           <a key={t.id} aria-current={tab === t.id ? 'page' : undefined} className="gcp-tab" href={`/sap/${t.id}`}>
             <TabIcon id={t.id} />
             {t.label}
+            <ActiveMark on={tab === t.id} group="sap-tabs" className="tab-mark" />
           </a>
         ))}
       </nav>
 
-      {tab === 'learn' && <Learn onTry={() => navigate('/sap/simulator')} />}
-      {tab === 'simulator' && <Simulator />}
-      {tab === 'challenges' && <Challenges />}
+      <TabPanel id={tab} order={TABS.map((t) => t.id)}>
+        {tab === 'learn' && <Learn onTry={() => navigate('/sap/simulator')} />}
+        {tab === 'simulator' && <Simulator />}
+        {tab === 'challenges' && <Challenges />}
+      </TabPanel>
     </article>
   )
 }

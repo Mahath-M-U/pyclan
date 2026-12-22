@@ -1,3 +1,4 @@
+import { ActiveMark, Reveal, TabPanel } from '../motion/Motion'
 import { onNavigate, pathParts } from '../lib/router'
 import { useEffect, useState } from 'react'
 import { courses } from '../data/courses'
@@ -84,116 +85,121 @@ export function LessonPage() {
           <button key={t.id} type="button" className="lesson-tab" aria-pressed={tab === t.id} onClick={() => setTab(t.id)}>
             <TabIcon id={t.id} />
             {t.label}
+            <ActiveMark on={tab === t.id} group="lesson-tabs" className="tab-mark" />
           </button>
         ))}
       </nav>
 
-      {tab === 'model' && (
-        <section className="lesson-panel" aria-label="Mental model">
-          <p className="lesson-idea">{lesson.model.idea}</p>
-          <ol className="lesson-model">
-            {lesson.model.boxes.map((b, i) => (
-              <li key={b.label} style={{ animationDelay: `${i * 120}ms` }}>
-                <span className="lesson-model-label">{b.label}</span>
-                <span className="lesson-model-detail">{b.detail}</span>
-              </li>
+      <TabPanel id={tab} order={TABS.map((t) => t.id)}>
+        {tab === 'model' && (
+          <section className="lesson-panel" aria-label="Mental model">
+            <p className="lesson-idea">{lesson.model.idea}</p>
+            <ol className="lesson-model">
+              {lesson.model.boxes.map((b, i) => (
+                <li key={b.label} style={{ animationDelay: `${i * 120}ms` }}>
+                  <span className="lesson-model-label">{b.label}</span>
+                  <span className="lesson-model-detail">{b.detail}</span>
+                </li>
+              ))}
+            </ol>
+            <button type="button" className="button button-accent" onClick={() => setTab('walkthrough')}>
+              Walk through it
+            </button>
+          </section>
+        )}
+
+        {tab === 'walkthrough' && (
+          <section className="lesson-panel" aria-label="Walkthrough">
+            {lesson.sections.map((s, i) => (
+              <div key={s.title} className="lesson-step">
+                <h2>
+                  <span className="lesson-step-n">{i + 1}</span> {s.title}
+                </h2>
+                <p>{s.text}</p>
+                <CodeBlock code={s.code} />
+                {s.output && <CodeBlock code={s.output} label="Output" shell />}
+              </div>
             ))}
-          </ol>
-          <button type="button" className="button button-accent" onClick={() => setTab('walkthrough')}>
-            Walk through it
-          </button>
-        </section>
-      )}
-
-      {tab === 'walkthrough' && (
-        <section className="lesson-panel" aria-label="Walkthrough">
-          {lesson.sections.map((s, i) => (
-            <div key={s.title} className="lesson-step">
-              <h2>
-                <span className="lesson-step-n">{i + 1}</span> {s.title}
-              </h2>
-              <p>{s.text}</p>
-              <CodeBlock code={s.code} />
-              {s.output && <CodeBlock code={s.output} label="Output" shell />}
-            </div>
-          ))}
-          <p className="sim-note">
-            Read more:{' '}
-            <a href={lesson.doc.url} target="_blank" rel="noreferrer">
-              {lesson.doc.label}
-            </a>
-          </p>
-        </section>
-      )}
-
-      {tab === 'mistakes' && (
-        <section className="lesson-panel" aria-label="Common mistakes">
-          <ul className="lesson-mistakes">
-            {lesson.mistakes.map((m) => (
-              <li key={m}>{m}</li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {tab === 'practice' && (
-        <section className="lesson-panel" aria-label="Practice">
-          <p className="sim-note">Try each one in your own editor first, then compare.</p>
-          {lesson.exercises.map((e, i) => (
-            <div key={e.task} className="lesson-step">
-              <h2>
-                <span className="lesson-step-n">{i + 1}</span> {e.task}
-              </h2>
-              <p className="lesson-hint">Hint: {e.hint}</p>
-              {shownSolutions.has(i) ? (
-                <CodeBlock code={e.solution} label="One solution" />
-              ) : (
-                <button type="button" className="button button-outline" onClick={() => setShownSolutions((s) => new Set(s).add(i))}>
-                  Show a solution
-                </button>
-              )}
-            </div>
-          ))}
-        </section>
-      )}
-
-      {tab === 'check' && (
-        <section className="lesson-panel" aria-label="Check yourself">
-          {lesson.quiz.map((q, i) => {
-            const picked = answers[i]
-            return (
-              <fieldset key={q.question} className="lesson-quiz">
-                <legend>{q.question}</legend>
-                {q.options.map((o, j) => {
-                  const state = picked === undefined ? '' : j === q.answer ? ' is-right' : picked === j ? ' is-wrong' : ''
-                  return (
-                    <button
-                      key={o}
-                      type="button"
-                      className={`lesson-option${state}`}
-                      aria-pressed={picked === j}
-                      onClick={() => setAnswers((a) => ({ ...a, [i]: j }))}
-                    >
-                      <code>{o}</code>
-                    </button>
-                  )
-                })}
-                {picked !== undefined && (
-                  <p className={`lesson-why${picked === q.answer ? ' is-right' : ' is-wrong'}`} role="status">
-                    {picked === q.answer ? 'Right. ' : 'Not quite. '}
-                    {q.why}
-                  </p>
-                )}
-              </fieldset>
-            )
-          })}
-          {Object.keys(answers).length === lesson.quiz.length && (
-            <p className="lesson-score" role="status">
-              {score} of {lesson.quiz.length} right.
+            <p className="sim-note">
+              Read more:{' '}
+              <a href={lesson.doc.url} target="_blank" rel="noreferrer">
+                {lesson.doc.label}
+              </a>
             </p>
-          )}
-        </section>
-      )}
+          </section>
+        )}
+
+        {tab === 'mistakes' && (
+          <section className="lesson-panel" aria-label="Common mistakes">
+            <ul className="lesson-mistakes">
+              {lesson.mistakes.map((m) => (
+                <li key={m}>{m}</li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {tab === 'practice' && (
+          <section className="lesson-panel" aria-label="Practice">
+            <p className="sim-note">Try each one in your own editor first, then compare.</p>
+            {lesson.exercises.map((e, i) => (
+              <div key={e.task} className="lesson-step">
+                <h2>
+                  <span className="lesson-step-n">{i + 1}</span> {e.task}
+                </h2>
+                <p className="lesson-hint">Hint: {e.hint}</p>
+                {shownSolutions.has(i) ? (
+                  <Reveal>
+                    <CodeBlock code={e.solution} label="One solution" />
+                  </Reveal>
+                ) : (
+                  <button type="button" className="button button-outline" onClick={() => setShownSolutions((s) => new Set(s).add(i))}>
+                    Show a solution
+                  </button>
+                )}
+              </div>
+            ))}
+          </section>
+        )}
+
+        {tab === 'check' && (
+          <section className="lesson-panel" aria-label="Check yourself">
+            {lesson.quiz.map((q, i) => {
+              const picked = answers[i]
+              return (
+                <fieldset key={q.question} className="lesson-quiz">
+                  <legend>{q.question}</legend>
+                  {q.options.map((o, j) => {
+                    const state = picked === undefined ? '' : j === q.answer ? ' is-right' : picked === j ? ' is-wrong' : ''
+                    return (
+                      <button
+                        key={o}
+                        type="button"
+                        className={`lesson-option${state}`}
+                        aria-pressed={picked === j}
+                        onClick={() => setAnswers((a) => ({ ...a, [i]: j }))}
+                      >
+                        <code>{o}</code>
+                      </button>
+                    )
+                  })}
+                  {picked !== undefined && (
+                    <p className={`lesson-why${picked === q.answer ? ' is-right' : ' is-wrong'}`} role="status">
+                      {picked === q.answer ? 'Right. ' : 'Not quite. '}
+                      {q.why}
+                    </p>
+                  )}
+                </fieldset>
+              )
+            })}
+            {Object.keys(answers).length === lesson.quiz.length && (
+              <p className="lesson-score" role="status">
+                {score} of {lesson.quiz.length} right.
+              </p>
+            )}
+          </section>
+        )}
+      </TabPanel>
 
       <nav className="lesson-pager" aria-label="Other courses">
         {prev ? <a href={`/learn/${prev.slug}`}>← {prev.title}</a> : <span />}

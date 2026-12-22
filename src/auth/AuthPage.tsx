@@ -1,3 +1,4 @@
+import { ActiveMark, StaggerItem, TabPanel } from '../motion/Motion'
 import { navigate, onNavigate, pathParts } from '../lib/router'
 import { useEffect, useState } from 'react'
 import { PageMeta } from '../components/PageMeta'
@@ -110,7 +111,7 @@ function FlowView({ flow }: { flow: Flow }) {
       <Sequence flow={flow} />
       <ol className="sim-steps">
         {flow.messages.map((m, i) => (
-          <li key={i} className={`sim-step is-${m.status === 'ok' ? 'ok' : m.status === 'warn' ? 'warning' : 'failed'}`}>
+          <StaggerItem key={i} index={i} className={`sim-step is-${m.status === 'ok' ? 'ok' : m.status === 'warn' ? 'warning' : 'failed'}`}>
             <span className="sim-step-icon" aria-hidden="true">
               {ICON[m.status]}
             </span>
@@ -126,7 +127,7 @@ function FlowView({ flow }: { flow: Flow }) {
               {m.why && <p className="sim-step-why">{m.why}</p>}
               <Doc doc={m.doc} />
             </div>
-          </li>
+          </StaggerItem>
         ))}
       </ol>
     </section>
@@ -536,19 +537,22 @@ export function AuthPage() {
           <a key={t.id} aria-current={tab === t.id ? 'page' : undefined} className="gcp-tab" href={`/auth/${t.id}`}>
             <TabIcon id={t.id} />
             {t.label}
+            <ActiveMark on={tab === t.id} group="auth-tabs" className="tab-mark" />
           </a>
         ))}
       </nav>
-      {tab === 'learn' && (
-        <Learn
-          onTry={(id) => {
-            setMethodId(id)
-            navigate('/auth/simulator')
-          }}
-        />
-      )}
-      {tab === 'simulator' && <Simulator methodId={methodId} setMethodId={setMethodId} />}
-      {tab === 'challenges' && <Challenges />}
+      <TabPanel id={tab} order={TABS.map((t) => t.id)}>
+        {tab === 'learn' && (
+          <Learn
+            onTry={(id) => {
+              setMethodId(id)
+              navigate('/auth/simulator')
+            }}
+          />
+        )}
+        {tab === 'simulator' && <Simulator methodId={methodId} setMethodId={setMethodId} />}
+        {tab === 'challenges' && <Challenges />}
+      </TabPanel>
       <p className="sim-note">Sources used across this explorer: {Object.values(AUTH_DOCS).map((d) => d.label).join('; ')}.</p>
     </article>
   )

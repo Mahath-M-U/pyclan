@@ -1,3 +1,4 @@
+import { ActiveMark } from '../motion/Motion'
 import { useState } from 'react'
 import { BookA, Briefcase, Code2 } from 'lucide-react'
 import { PageMeta } from '../components/PageMeta'
@@ -95,6 +96,7 @@ export function GlossaryPage({ query }: { query: string }) {
           return (
             <button key={t.id} type="button" className="gcp-tab cmp-tab gl-tab" aria-pressed={tabId === t.id} onClick={() => pickTab(t.id)}>
               <Icon size={16} aria-hidden="true" /> {t.label} <span className="sim-count">{t.entries.length}</span>
+              <ActiveMark on={tabId === t.id} group="glossary-tabs" className="tab-mark" />
             </button>
           )
         })}
@@ -111,6 +113,7 @@ export function GlossaryPage({ query }: { query: string }) {
                   <button type="button" className="gl-side-item" aria-pressed={area === a} onClick={() => setArea(a)}>
                     <span>{a === 'all' ? 'All areas' : a}</span>
                     <span className="sim-count">{n}</span>
+                    <ActiveMark on={area === a} group="glossary-areas" className="fill-mark" />
                   </button>
                 </li>
               )

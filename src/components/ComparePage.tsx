@@ -1,3 +1,4 @@
+import { ActiveMark } from '../motion/Motion'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import type { ComponentInfo } from '../explorer/platform'
@@ -389,6 +390,7 @@ export function ComparePage() {
         {MODES.map((m) => (
           <button key={m.id} type="button" className="gcp-tab cmp-tab" aria-pressed={mode === m.id} onClick={() => setMode(m.id)}>
             {m.label}
+            <ActiveMark on={mode === m.id} group="compare-tabs" className="tab-mark" />
           </button>
         ))}
       </nav>

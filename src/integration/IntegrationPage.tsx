@@ -1,3 +1,4 @@
+import { ActiveMark, StaggerItem, TabPanel } from '../motion/Motion'
 import { navigate, onNavigate, pathParts } from '../lib/router'
 import { useEffect, useState } from 'react'
 import { PageMeta } from '../components/PageMeta'
@@ -346,8 +347,8 @@ function FlowView({ r }: { r: FlowResult }) {
       </ol>
       <h4>Review</h4>
       <ol className="sim-steps">
-        {r.findings.map((f) => (
-          <li key={f.title} className={`sim-step is-${LEVEL_CLASS[f.level]}`}>
+        {r.findings.map((f, i) => (
+          <StaggerItem key={f.title} index={i} className={`sim-step is-${LEVEL_CLASS[f.level]}`}>
             <span className="sim-step-icon" aria-hidden="true">
               {LEVEL_ICON[f.level]}
             </span>
@@ -355,7 +356,7 @@ function FlowView({ r }: { r: FlowResult }) {
               <p className="sim-step-title">{f.title}</p>
               <p className="sim-step-why">{f.detail}</p>
             </div>
-          </li>
+          </StaggerItem>
         ))}
       </ol>
       <p className="sim-note">Rules of thumb for teaching, not a vendor’s behaviour. Message volumes feed the cost: for example, Pub/Sub delivery is priced per TiB on Google’s pricing page.</p>
@@ -546,6 +547,7 @@ function Challenges() {
         {(['Stories', 'Fix it'] as const).map((t) => (
           <button key={t} type="button" className="gcp-tab cmp-tab" aria-pressed={group === t} onClick={() => setGroup(t)}>
             {t} <span className="sim-count">{CASES.filter((x) => x.tab === t).length}</span>
+            <ActiveMark on={group === t} group="integration-cases" className="tab-mark" />
           </button>
         ))}
       </nav>
@@ -593,14 +595,17 @@ export function IntegrationPage() {
           <a key={t.id} aria-current={tab === t.id ? 'page' : undefined} className="gcp-tab" href={`/integration/${t.id}`}>
             <TabIcon id={t.id} />
             {t.label}
+            <ActiveMark on={tab === t.id} group="integration-tabs" className="tab-mark" />
           </a>
         ))}
       </nav>
-      {tab === 'explore' && <Explore />}
-      {tab === 'styles' && <Styles />}
-      {tab === 'agents' && <AgentPatterns />}
-      {tab === 'simulator' && <Simulator />}
-      {tab === 'challenges' && <Challenges />}
+      <TabPanel id={tab} order={TABS.map((t) => t.id)}>
+        {tab === 'explore' && <Explore />}
+        {tab === 'styles' && <Styles />}
+        {tab === 'agents' && <AgentPatterns />}
+        {tab === 'simulator' && <Simulator />}
+        {tab === 'challenges' && <Challenges />}
+      </TabPanel>
     </article>
   )
 }

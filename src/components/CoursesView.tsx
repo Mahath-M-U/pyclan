@@ -1,3 +1,4 @@
+import * as m from 'motion/react-m'
 import { ItemLayout } from '../layout/ItemLayout'
 import { useMemo, useState } from 'react'
 import { categories, courses } from '../data/courses'
@@ -67,9 +68,6 @@ export function CoursesView({ savedOnly, query, onClearQuery, saved, onToggleSav
     setLevel('all')
     setLength('any')
   }
-  // Changing this key remounts the grid so cards replay their entrance.
-  // Saving a card is left out on purpose, so the grid doesn't flash on every save.
-  const gridKey = `${savedOnly}|${category}|${level}|${length}|${sort}|${query.trim().toLowerCase()}`
   const savedIsEmpty = savedOnly && saved.size === 0
 
   return (
@@ -107,6 +105,7 @@ export function CoursesView({ savedOnly, query, onClearQuery, saved, onToggleSav
 
       <ItemLayout
         listLabel="Topics"
+        animateItem={false}
         groups={[
           {
             id: 'topics',
@@ -160,17 +159,19 @@ export function CoursesView({ savedOnly, query, onClearQuery, saved, onToggleSav
       </div>
 
       {visibleCourses.length > 0 ? (
-        <div className="course-grid" key={gridKey}>
+        <div className="course-grid">
           {visibleCourses.map((course, index) => (
-            <CourseCard
-              key={course.slug}
-              course={course}
-              catalogueNumber={catalogueNumbers.get(course.slug) ?? 0}
-              categoryLabel={categoryLabels.get(course.category) ?? ''}
-              index={index}
-              isSaved={saved.has(course.slug)}
-              onToggleSave={onToggleSave}
-            />
+            // Cards that stay glide to their new place when a filter or the order changes.
+            <m.div key={course.slug} layout="position" className="course-cell">
+              <CourseCard
+                course={course}
+                catalogueNumber={catalogueNumbers.get(course.slug) ?? 0}
+                categoryLabel={categoryLabels.get(course.category) ?? ''}
+                index={index}
+                isSaved={saved.has(course.slug)}
+                onToggleSave={onToggleSave}
+              />
+            </m.div>
           ))}
         </div>
       ) : (

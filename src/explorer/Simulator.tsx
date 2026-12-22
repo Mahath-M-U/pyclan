@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { DragEvent, KeyboardEvent, PointerEvent, ReactNode } from 'react'
 import { formatMs, outageZones, runSimulation, storageClassOf, zoneOf } from './engine'
 import type { Continent, RunResult, Step } from './engine'
@@ -14,6 +14,10 @@ import type { Platform, SettingKey } from './platform'
 import type { ActionId, Category, Graph, Kind, NodeConfig, PrincipalId, RoleId, SimNode, StorageClass } from './types'
 import { Choice } from '../components/Choice'
 import { ResizeHandle } from '../layout/ResizeHandle'
+import { AnimatePresence } from 'motion/react'
+import * as m from 'motion/react-m'
+import { ActiveMark, Collapse, StaggerItem, TabPanel } from '../motion/Motion'
+import { EASE_OUT, from } from '../motion/ready'
 
 type PanelTab = 'config' | 'io' | 'logs' | 'trace' | 'cost' | 'traffic'
 /** Three main tabs; the run's results share one tab with sub-tabs. */
@@ -47,6 +51,26 @@ const GRID = 20
 
 const W = 156
 const H = 62
+
+const PANEL_ORDER = PANEL_GROUPS.flatMap((g) => g.tabs.map((t) => t.id))
+
+/** The curve from the right side of one component to the left side of the next. */
+function edgePath(a: SimNode, b: SimNode): string {
+  const x1 = a.x + W
+  const y1 = a.y + H / 2
+  const x2 = b.x
+  const y2 = b.y + H / 2
+  const bend = Math.max(40, Math.abs(x2 - x1) / 2)
+  return `M${x1} ${y1} C${x1 + bend} ${y1}, ${x2 - bend} ${y2}, ${x2} ${y2}`
+}
+
+/** A component pulses when the request reaches it, and shakes when it refuses or fails. */
+const NODE_MOTION = {
+  hidden: { opacity: 0, scale: 0.85 },
+  idle: { opacity: 1, scale: 1, x: 0 },
+  active: { opacity: 1, scale: [1, 1.07, 1], x: 0 },
+  refused: { opacity: 1, scale: 1, x: [0, -6, 6, -4, 4, 0] },
+}
 
 interface SimulatorProps {
   graph: Graph
@@ -115,6 +139,7 @@ function stepIcon(status: Step['status']): string {
 
 export function Simulator({ graph, onChange, title }: SimulatorProps) {
   const p = usePlatform()
+  const markId = useId()
   const { catalog: CATALOG, categoryOrder: CATEGORY_ORDER, actions: ACTIONS, principals: PRINCIPALS } = p
   const makeNode = useMemo(() => nodeMaker(CATALOG), [CATALOG])
   const [palW, setPalW] = useState(() => fitWidth(0.15, 240, 370))
@@ -143,6 +168,9 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
   // or a new scenario chosen outside; a drag counts as one step.
   const [hist, setHist] = useState<{ past: Graph[]; future: Graph[]; seen: Graph }>({ past: [], future: [], seen: graph })
   if (hist.seen !== graph) setHist((h) => ({ past: [...h.past, h.seen].slice(-100), future: [], seen: graph }))
+  // A design's first components come in one after another; ones added later come in at once.
+  const [firstIds] = useState(() => new Map(graph.nodes.map((n, i) => [n.id, i])))
+  const enterDelay = (id: string) => (result ? 0 : Math.min(firstIds.get(id) ?? 0, 10) * 0.04)
   const drag = useRef<{ id: string; dx: number; dy: number; moved: boolean } | null>(null)
 
   const home = p.id as PlatformKey
@@ -400,6 +428,12 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
 
   const activeNode = playing || current ? current?.nodeId : undefined
   const activeEdge = current?.fromId ? `${current.fromId}->${current.nodeId}` : undefined
+  // The request itself: a dot that travels the active connection while its step plays.
+  const packetFrom = current?.fromId ? byId.get(current.fromId) : undefined
+  const packetTo = current ? byId.get(current.nodeId) : undefined
+  const packet =
+    packetFrom && packetTo && shownIds.has(packetFrom.id) && shownIds.has(packetTo.id) && graph.edges.some((e) => e.id === activeEdge) ? edgePath(packetFrom, packetTo) : undefined
+  const packetTime = Math.min(result?.steps[shown]?.animMs ?? 600, 1200) / 1000
   const reachedNodes = new Set(result ? result.steps.slice(0, shown).map((s) => s.nodeId) : [])
 
   const needle = paletteQuery.trim().toLowerCase()
@@ -536,26 +570,50 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
                     <path d="M0 0L10 5L0 10z" className="sim-arrow-head is-active" />
                   </marker>
                 </defs>
+                <AnimatePresence>
                 {graph.edges.map((e) => {
                   const a = byId.get(e.from)
                   const b = byId.get(e.to)
                   if (!a || !b || !shownIds.has(a.id) || !shownIds.has(b.id)) return null
-                  const x1 = a.x + W
-                  const y1 = a.y + H / 2
-                  const x2 = b.x
-                  const y2 = b.y + H / 2
-                  const bend = Math.max(40, Math.abs(x2 - x1) / 2)
-                  const d = `M${x1} ${y1} C${x1 + bend} ${y1}, ${x2 - bend} ${y2}, ${x2} ${y2}`
                   const active = activeEdge === e.id
-                  return <path key={e.id} d={d} className={`sim-edge${active ? ' is-active' : ''}`} markerEnd={active ? 'url(#sim-arrow-active)' : 'url(#sim-arrow)'} />
+                  return (
+                    <m.path
+                      key={e.id}
+                      d={edgePath(a, b)}
+                      className={`sim-edge${active ? ' is-active' : ''}`}
+                      markerEnd={active ? 'url(#sim-arrow-active)' : 'url(#sim-arrow)'}
+                      initial={from({ opacity: 0 })}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ delay: enterDelay(e.to), duration: 0.25 }}
+                    />
+                  )
                 })}
+                </AnimatePresence>
               </svg>
+              {packet && !reduced && (
+                <m.span
+                  key={shown}
+                  className="sim-packet"
+                  aria-hidden="true"
+                  style={{ offsetPath: `path("${packet}")` }}
+                  initial={{ offsetDistance: '0%', opacity: 0 }}
+                  animate={{ offsetDistance: '100%', opacity: [0, 1, 1, 0] }}
+                  transition={{ duration: packetTime, ease: 'easeInOut' }}
+                />
+              )}
+              <AnimatePresence>
               {nodes.map((n) => {
                 const info = CATALOG[n.kind]
                 const status = result ? result.steps.slice(0, shown).filter((s) => s.nodeId === n.id).at(-1)?.status : undefined
                 return (
-                  <div
+                  <m.div
                     key={n.id}
+                    variants={NODE_MOTION}
+                    initial={from('hidden')}
+                    animate={activeNode !== n.id ? 'idle' : status === 'denied' || status === 'failed' ? 'refused' : 'active'}
+                    exit="hidden"
+                    transition={{ duration: 0.3, delay: enterDelay(n.id), ease: EASE_OUT }}
                     role="button"
                     tabIndex={0}
                     aria-pressed={selectedId === n.id}
@@ -601,9 +659,10 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
                         }}
                       />
                     )}
-                  </div>
+                  </m.div>
                 )
               })}
+              </AnimatePresence>
               {graph.nodes.length === 0 && (
                 <p className="sim-empty">Drag a component here, or press + in the list. Start with Users.</p>
               )}
@@ -612,6 +671,9 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
           </div>
 
           {/* ---------------------------------------------------- run bar */}
+          <div className="sim-progress" aria-hidden="true">
+            {result && <m.div className="sim-progress-bar" initial={{ scaleX: 0 }} animate={{ scaleX: result.steps.length ? shown / result.steps.length : 1 }} />}
+          </div>
           <div className="sim-runbar">
             <label className="sim-field">
               <span>Start from</span>
@@ -688,6 +750,7 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
                 onClick={() => setTab(groupOf(tab).id === g.id ? tab : g.tabs[0].id)}
               >
                 {g.label}
+                <ActiveMark on={groupOf(tab).id === g.id} group={`${markId}-tabs`} className="tab-mark" />
               </button>
             ))}
           </div>
@@ -696,10 +759,12 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
               {groupOf(tab).tabs.map((t) => (
                 <button key={t.id} type="button" className="sim-subtab" aria-pressed={tab === t.id} onClick={() => setTab(t.id)}>
                   {t.label}
+                  <ActiveMark on={tab === t.id} group={`${markId}-sub`} className="seg-mark" />
                 </button>
               ))}
             </div>
           )}
+          <TabPanel id={tab} order={PANEL_ORDER}>
           {tab === 'traffic' && <TrafficCost platform={p} graph={graph} traffic={traffic} onTraffic={setTraffic} onConfig={updateNode} />}
           {tab !== 'config' && tab !== 'traffic' && !result && (
             <p className="sim-note">Press Run to send a request through the design. Its input, output, logs, trace and cost appear here.</p>
@@ -735,7 +800,7 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
           {tab === 'io' && result && (
             <ol className="sim-steps">
               {result.steps.slice(0, shown).map((s) => (
-                <li key={s.id} className={`sim-step is-${s.status}${s.async ? ' is-async' : ''}`}>
+                <StaggerItem key={s.id} className={`sim-step is-${s.status}${s.async ? ' is-async' : ''}`}>
                   <span className="sim-step-icon" aria-hidden="true">
                     {stepIcon(s.status)}
                   </span>
@@ -754,7 +819,7 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
                       </a>
                     )}
                   </div>
-                </li>
+                </StaggerItem>
               ))}
             </ol>
           )}
@@ -872,6 +937,7 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
               </p>
             </div>
             ))}
+          </TabPanel>
         </aside>
       </div>
 
@@ -936,7 +1002,7 @@ function Layers({ open, onToggle, graph, home, categoryOf, categoryOrder, hidden
           </button>
         )}
       </div>
-      {open && (
+      <Collapse open={open}>
         <div id="sim-layers-panel" className="sim-layers-panel">
           <fieldset>
             <legend>Platform</legend>
@@ -960,7 +1026,7 @@ function Layers({ open, onToggle, graph, home, categoryOf, categoryOrder, hidden
           </fieldset>
           <p className="sim-note">Hiding only changes what you see. Runs, costs and the review still use the whole design.</p>
         </div>
-      )}
+      </Collapse>
     </div>
   )
 }

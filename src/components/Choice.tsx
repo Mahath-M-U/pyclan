@@ -1,4 +1,6 @@
+import { useId } from 'react'
 import type { ReactNode } from 'react'
+import { ActiveMark } from '../motion/Motion'
 
 interface ChoiceProps<T extends string> {
   label: ReactNode
@@ -19,6 +21,7 @@ const fitsToggles = (options: [string, string][]) =>
  * dropdown.
  */
 export function Choice<T extends string>({ label, value, options, onChange, disabled, className = 'sim-field' }: ChoiceProps<T>) {
+  const group = useId()
   if (fitsToggles(options)) {
     return (
       <fieldset className={`${className} seg-field`} disabled={disabled}>
@@ -28,6 +31,7 @@ export function Choice<T extends string>({ label, value, options, onChange, disa
             <label key={v} className={value === v ? 'is-on' : ''}>
               <input type="radio" checked={value === v} onChange={() => onChange(v)} />
               {l}
+              <ActiveMark on={value === v} group={group} className="seg-mark" />
             </label>
           ))}
         </div>

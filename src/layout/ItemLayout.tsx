@@ -1,8 +1,12 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { ResizeHandle } from './ResizeHandle'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import type { LayoutGroup } from './items'
+import * as m from 'motion/react-m'
+import { useAnimate } from 'motion/react-mini'
+import { ActiveMark } from '../motion/Motion'
+import { EASE_OUT } from '../motion/ready'
 
 interface ItemLayoutProps {
   /** What the list holds, for screen readers and the phone menu: "Topics". */
@@ -13,6 +17,8 @@ interface ItemLayoutProps {
   children: ReactNode
   /** Use the phone menu below 1500px too, for pages whose content needs the width. */
   wide?: boolean
+  /** Set to false when the content animates its own changes, such as the course grid. */
+  animateItem?: boolean
 }
 
 /**
@@ -20,13 +26,13 @@ interface ItemLayoutProps {
  * only the chosen item shown beside it. On phones the list becomes one menu
  * above the item, and Previous / Next buttons step through the items.
  */
-export function ItemLayout({ listLabel, groups, selected, onSelect, children, wide }: ItemLayoutProps) {
+export function ItemLayout({ listLabel, groups, selected, onSelect, children, wide, animateItem = true }: ItemLayoutProps) {
   const shown = groups.filter((g) => g.items.length > 0)
   const flat = shown.flatMap((g) => g.items)
   const index = flat.findIndex((i) => i.id === selected)
   const prev = index > 0 ? flat[index - 1] : undefined
   const next = index >= 0 && index < flat.length - 1 ? flat[index + 1] : undefined
-  const mainRef = useRef<HTMLDivElement>(null)
+  const [mainRef, animate] = useAnimate<HTMLDivElement>()
   const [listWidth, setListWidth] = useState(() => Math.round(Math.min(380, Math.max(300, window.innerWidth * 0.18))))
   const first = useRef(true)
 
@@ -41,7 +47,21 @@ export function ItemLayout({ listLabel, groups, selected, onSelect, children, wi
     if (!el) return
     el.scrollTop = 0
     if (el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: 'start' })
-  }, [selected])
+  }, [selected, mainRef])
+
+  // The new item eases in. This animates the content in place instead of
+  // remounting it, so anything typed or chosen inside it is kept.
+  const lastItem = useRef(selected)
+  useLayoutEffect(() => {
+    const el = mainRef.current
+    if (lastItem.current === selected) return
+    lastItem.current = selected
+    if (!el || !animateItem) return
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const parts = [...el.children].filter((c) => !c.classList.contains('il-pager'))
+    if (!parts.length) return
+    animate(parts, still ? { opacity: [0, 1] } : { opacity: [0, 1], transform: ['translateY(12px)', 'none'] }, { duration: 0.28, ease: EASE_OUT })
+  }, [selected, animateItem, animate, mainRef])
 
   // On wide screens the list and the item fill the rest of the screen below
   // the page heading, so the page itself stays put and each pane scrolls.
@@ -50,7 +70,9 @@ export function ItemLayout({ listLabel, groups, selected, onSelect, children, wi
     const el = rootRef.current
     if (!el) return
     const fit = () => {
-      const top = Math.round(el.getBoundingClientRect().top + window.scrollY)
+      // offsetTop ignores transforms, so a page still sliding in measures right.
+      let top = 0
+      for (let e: HTMLElement | null = el; e; e = e.offsetParent as HTMLElement | null) top += e.offsetTop
       const v = `${top}px`
       if (el.style.getPropertyValue('--il-top') !== v) el.style.setProperty('--il-top', v)
     }
@@ -78,11 +100,12 @@ export function ItemLayout({ listLabel, groups, selected, onSelect, children, wi
     return () => window.removeEventListener('keydown', onKey)
   }, [prev, next, onSelect])
 
+  const markId = useId()
   const grouped = shown.length > 1
 
   return (
     <div ref={rootRef} className={wide ? 'il il-wide' : 'il'} style={{ '--il-w': `${listWidth}px` } as CSSProperties}>
-      <nav className="il-list" aria-label={listLabel}>
+      <m.nav layoutScroll layoutRoot className="il-list" aria-label={listLabel}>
         <label className="il-select">
           <span className="il-select-label">
             {listLabel} <span className="sim-count">{flat.length}</span>
@@ -121,6 +144,7 @@ export function ItemLayout({ listLabel, groups, selected, onSelect, children, wi
                     >
                       <span className="il-item-label">{i.label}</span>
                       {i.meta && <span className="il-item-meta">{i.meta}</span>}
+                      <ActiveMark on={i.id === selected} group={markId} className="fill-mark" />
                     </button>
                   </li>
                 ))}
@@ -141,11 +165,11 @@ export function ItemLayout({ listLabel, groups, selected, onSelect, children, wi
             )
           })}
         </div>
-      </nav>
+      </m.nav>
 
       <ResizeHandle value={listWidth} onChange={setListWidth} min={240} max={560} initial={300} label={`${listListLabel(listLabel)} list`} />
 
-      <div className="il-main" ref={mainRef}>
+      <m.div layoutScroll className="il-main" ref={mainRef}>
         {children}
         {(prev || next) && (
           <div className="il-pager">
@@ -171,7 +195,7 @@ export function ItemLayout({ listLabel, groups, selected, onSelect, children, wi
             )}
           </div>
         )}
-      </div>
+      </m.div>
     </div>
   )
 }

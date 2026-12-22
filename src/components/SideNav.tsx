@@ -1,3 +1,5 @@
+import * as m from 'motion/react-m'
+import { ActiveMark } from '../motion/Motion'
 import { navigate } from '../lib/router'
 import { NAV_GROUPS } from '../config/sections'
 import type { Route } from '../lib/router'
@@ -10,7 +12,7 @@ export function SideNav({ route }: SideNavProps) {
   const all = NAV_GROUPS.flatMap((g) => g.items)
 
   return (
-    <aside className="sidenav" aria-label="Sections">
+    <m.aside layoutScroll layoutRoot className="sidenav" aria-label="Sections">
       {/* Phones and tablets: one compact menu instead of a long row of chips. */}
       <label className="sidenav-select">
         <span className="visually-hidden">Go to section</span>
@@ -50,6 +52,7 @@ export function SideNav({ route }: SideNavProps) {
                       <Icon className="sidenav-icon" aria-hidden="true" />
                       {item.label}
                       {item.badge && <span className="sidenav-badge">{item.badge}</span>}
+                      <ActiveMark on={active} group="sidenav" className="fill-mark" />
                     </a>
                   </li>
                 )
@@ -58,6 +61,6 @@ export function SideNav({ route }: SideNavProps) {
           </details>
         </nav>
       ))}
-    </aside>
+    </m.aside>
   )
 }

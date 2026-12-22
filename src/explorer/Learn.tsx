@@ -1,3 +1,5 @@
+import * as m from 'motion/react-m'
+import { StaggerItem } from '../motion/Motion'
 import { useState } from 'react'
 import { Bot, Boxes, Check, FlaskConical } from 'lucide-react'
 import { KindIcon } from './KindIcon'
@@ -46,20 +48,20 @@ export function Learn() {
                     {g.label} <span className="sim-count">{g.items.length}</span>
                   </h3>
                   <ul className="lib-grid">
-                    {g.items.map((it) => {
+                    {g.items.map((it, i) => {
                       const k = it.id as Kind
                       return (
-                        <li key={k}>
+                        <StaggerItem key={k} index={i}>
                           <button type="button" className="lib-tile" data-cat={CATALOG[k].category} onClick={() => setSel(k)}>
-                            <span className="lib-tile-icon" aria-hidden="true">
+                            <m.span layoutId={`tile-${k}`} className="lib-tile-icon" aria-hidden="true">
                               <KindIcon kind={k} size={20} />
-                            </span>
+                            </m.span>
                             <span className="lib-tile-text">
                               <span className="lib-tile-name">{CATALOG[k].name}</span>
                               <span className="lib-tile-sum">{firstSentence(CATALOG[k].summary)}</span>
                             </span>
                           </button>
-                        </li>
+                        </StaggerItem>
                       )
                     })}
                   </ul>
@@ -69,9 +71,9 @@ export function Learn() {
           ) : (
           <article className="gcp-detail comp-detail" aria-labelledby="gcp-detail-title">
             <div className="comp-head">
-              <span className="comp-icon" aria-hidden="true">
+              <m.span key={selected} layoutId={`tile-${selected}`} className="comp-icon" aria-hidden="true">
                 <KindIcon kind={selected} size={20} />
-              </span>
+              </m.span>
               <div>
                 <p className="sim-inspect-cat">{info.category}</p>
                 <h3 id="gcp-detail-title">{info.name}</h3>
@@ -173,11 +175,11 @@ export function StarterDesigns({ onOpenPattern }: { onOpenPattern: (id: string) 
           Starter designs <CountChip count={PATTERNS.length} noun="designs" />
         </h2>
         <ul className="sd-grid">
-          {PATTERNS.map((p) => {
+          {PATTERNS.map((p, i) => {
             const kinds = [...new Set(p.graph.nodes.map((n) => n.kind))].filter((k) => k !== 'client')
             const Icon = p.agentic ? Bot : Boxes
             return (
-              <li key={p.id} className="sd-card" data-sd={p.agentic ? 'agentic' : 'core'}>
+              <StaggerItem key={p.id} index={i} className="sd-card" data-sd={p.agentic ? 'agentic' : 'core'}>
                 <div className="sd-head">
                   <span className="sd-icon" aria-hidden="true">
                     <Icon size={18} />
@@ -216,7 +218,7 @@ export function StarterDesigns({ onOpenPattern }: { onOpenPattern: (id: string) 
                     Open in simulator
                   </button>
                 </div>
-              </li>
+              </StaggerItem>
             )
           })}
         </ul>

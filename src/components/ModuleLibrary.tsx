@@ -1,3 +1,5 @@
+import * as m from 'motion/react-m'
+import { StaggerItem } from '../motion/Motion'
 import type { CSSProperties } from 'react'
 import { moduleItemId } from './moduleData'
 import type { PlatformModule } from './moduleData'
@@ -32,23 +34,23 @@ export function ModuleGrid({ mods, colors, onOpen, note }: GridProps) {
               {g} <span className="sim-count">{items.length}</span>
             </h3>
             <ul className="lib-grid">
-              {items.map((m) => {
-                const Icon = m.icon
+              {items.map((mod, i) => {
+                const Icon = mod.icon
                 return (
-                  <li key={m.id}>
-                    <button type="button" className="lib-tile" style={tint(colors, g)} onClick={() => onOpen(moduleItemId(m.id))}>
-                      <span className="lib-tile-icon" aria-hidden="true">
+                  <StaggerItem key={mod.id} index={i}>
+                    <button type="button" className="lib-tile" style={tint(colors, g)} onClick={() => onOpen(moduleItemId(mod.id))}>
+                      <m.span layoutId={`tile-${mod.id}`} className="lib-tile-icon" aria-hidden="true">
                         <Icon size={20} strokeWidth={1.75} />
-                      </span>
+                      </m.span>
                       <span className="lib-tile-text">
                         <span className="lib-tile-name">
-                          {m.name}
-                          {m.code && <span className="lib-tile-code">{m.code}</span>}
+                          {mod.name}
+                          {mod.code && <span className="lib-tile-code">{mod.code}</span>}
                         </span>
-                        <span className="lib-tile-sum">{firstSentence(m.summary)}</span>
+                        <span className="lib-tile-sum">{firstSentence(mod.summary)}</span>
                       </span>
                     </button>
-                  </li>
+                  </StaggerItem>
                 )
               })}
             </ul>
@@ -65,9 +67,9 @@ export function ModuleDetail({ mod, colors }: { mod: PlatformModule; colors: Rec
   return (
     <article className="gcp-detail comp-detail" aria-labelledby={`mod-${mod.id}-title`}>
       <div className="comp-head">
-        <span className="comp-icon lib-tile-icon" style={tint(colors, mod.group)} aria-hidden="true">
+        <m.span key={mod.id} layoutId={`tile-${mod.id}`} className="comp-icon lib-tile-icon" style={tint(colors, mod.group)} aria-hidden="true">
           <Icon size={20} strokeWidth={1.75} />
-        </span>
+        </m.span>
         <div>
           <p className="sim-inspect-cat">{mod.group}</p>
           <h3 id={`mod-${mod.id}-title`}>

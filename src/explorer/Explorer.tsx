@@ -1,3 +1,4 @@
+import { ActiveMark, TabPanel } from '../motion/Motion'
 import { navigate, onNavigate, pathParts } from '../lib/router'
 import { useEffect, useState } from 'react'
 import { clearPattern, peekPattern } from '../lib/handoff'
@@ -79,47 +80,50 @@ export function Explorer({ platform }: { platform: Platform }) {
           <a key={t.id} aria-current={tab === t.id ? 'page' : undefined} className="gcp-tab" href={`/${platform.route}/${t.id}`}>
             <TabIcon id={t.id} />
             {t.label}
+            <ActiveMark on={tab === t.id} group={`${platform.route}-tabs`} className="tab-mark" />
           </a>
         ))}
       </nav>
 
-      {tab === 'learn' && <Learn />}
-      {tab === 'designs' && <StarterDesigns onOpenPattern={openPattern} />}
-      {tab === 'reference' && <Reference />}
-
-      {tab === 'simulator' && (
-        <div className="gcp-sim-wrap">
-          <div className="gcp-pick-current">
-            <button type="button" className="button button-accent" onClick={() => setPicking(true)}>
-              <LayoutGrid aria-hidden="true" />
-              Choose a scenario
-            </button>
-            <button type="button" className="button button-outline" onClick={() => setGraph(scenario.graph())}>
-              <RotateCcw aria-hidden="true" />
-              Reset
-            </button>
-            <button type="button" className="button button-outline" onClick={() => setGraph({ nodes: [], edges: [] })}>
-              <Eraser aria-hidden="true" />
-              Empty canvas
-            </button>
-            <a className="button button-outline" href="/integration">
-              <Workflow aria-hidden="true" />
-              Cross-platform integration
-            </a>
-            <p>
-              <strong>
-                {scenario.group}: {scenario.title}.
-              </strong>{' '}
-              {scenario.tryThis && <>Try this: {scenario.tryThis}</>}
-            </p>
+      <TabPanel id={tab} order={TABS.map((t) => t.id)}>
+        {tab === 'learn' && <Learn />}
+        {tab === 'designs' && <StarterDesigns onOpenPattern={openPattern} />}
+        {tab === 'reference' && <Reference />}
+  
+        {tab === 'simulator' && (
+          <div className="gcp-sim-wrap">
+            <div className="gcp-pick-current">
+              <button type="button" className="button button-accent" onClick={() => setPicking(true)}>
+                <LayoutGrid aria-hidden="true" />
+                Choose a scenario
+              </button>
+              <button type="button" className="button button-outline" onClick={() => setGraph(scenario.graph())}>
+                <RotateCcw aria-hidden="true" />
+                Reset
+              </button>
+              <button type="button" className="button button-outline" onClick={() => setGraph({ nodes: [], edges: [] })}>
+                <Eraser aria-hidden="true" />
+                Empty canvas
+              </button>
+              <a className="button button-outline" href="/integration">
+                <Workflow aria-hidden="true" />
+                Cross-platform integration
+              </a>
+              <p>
+                <strong>
+                  {scenario.group}: {scenario.title}.
+                </strong>{' '}
+                {scenario.tryThis && <>Try this: {scenario.tryThis}</>}
+              </p>
+            </div>
+            <ScenarioPicker open={picking} onClose={() => setPicking(false)} onPick={openScenario} />
+            <Simulator graph={graph} onChange={setGraph} title="Simulator" />
+            <p className="gcp-wide-note">The simulator works best on a wide screen. On a phone, scroll the canvas sideways.</p>
           </div>
-          <ScenarioPicker open={picking} onClose={() => setPicking(false)} onPick={openScenario} />
-          <Simulator graph={graph} onChange={setGraph} title="Simulator" />
-          <p className="gcp-wide-note">The simulator works best on a wide screen. On a phone, scroll the canvas sideways.</p>
-        </div>
-      )}
-
-      {tab === 'challenges' && <Challenges />}
+        )}
+  
+        {tab === 'challenges' && <Challenges />}
+      </TabPanel>
     </article>
     </PlatformContext.Provider>
   )

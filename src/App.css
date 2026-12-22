@@ -1895,8 +1895,7 @@
   color: var(--ink);
 }
 
-.gcp-tab[aria-current='page']::after {
-  content: '';
+.gcp-tab > .tab-mark {
   position: absolute;
   right: 12px;
   bottom: -1px;
@@ -2367,7 +2366,7 @@
   cursor: grab;
   user-select: none;
   touch-action: none;
-  transition: box-shadow 150ms ease, border-color 150ms ease, transform 150ms var(--ease-out);
+  transition: box-shadow 150ms ease, border-color 150ms ease;
 }
 
 .sim-node:hover {
@@ -2771,8 +2770,7 @@
   color: var(--ink);
 }
 
-.sim-tab[aria-selected='true']::after {
-  content: '';
+.sim-tab > .tab-mark {
   position: absolute;
   right: 8px;
   bottom: -1px;
@@ -2793,7 +2791,6 @@
   display: grid;
   grid-template-columns: 28px minmax(0, 1fr);
   gap: 10px;
-  animation: card-in 280ms var(--ease-out) both;
 }
 
 .sim-step-icon {
@@ -3525,8 +3522,7 @@
   color: var(--ink);
 }
 
-.lesson-tab[aria-pressed='true']::after {
-  content: '';
+.lesson-tab > .tab-mark {
   position: absolute;
   right: 10px;
   bottom: -1px;
@@ -3539,7 +3535,6 @@
   display: grid;
   gap: 16px;
   max-width: 860px;
-  animation: card-in 240ms var(--ease-out) both;
 }
 
 .lesson-idea {
@@ -4239,17 +4234,6 @@
 
 .cmp-tab[aria-pressed='true'] {
   color: var(--ink);
-}
-
-.cmp-tab[aria-pressed='true']::after {
-  content: '';
-  position: absolute;
-  right: 12px;
-  bottom: -1px;
-  left: 12px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--coral);
 }
 
 .cmp-picker {
@@ -7837,6 +7821,8 @@ textarea:focus-visible,
 }
 
 .gcp-tabs + * > .gcp-h2:first-child,
+.gcp-tabs + .tab-panel > * > .gcp-h2:first-child,
+.gcp-tabs + .tab-panel > * > section:first-child > .gcp-h2:first-child,
 .gcp-tabs + * > section:first-child > .gcp-h2:first-child,
 .gcp-learn > section:first-child > .gcp-h2:first-child {
   margin-top: 0;
@@ -8610,4 +8596,241 @@ html {
 
 .sd-points svg {
   color: var(--ink-soft);
+}
+
+/* ==================================================================
+   Motion: marks, panels and overlays (see src/motion)
+   ================================================================== */
+
+/* The mark behind or under a chosen item glides, so the item itself has no fill. */
+.sidenav-link,
+.il-item,
+.gl-side-item,
+.seg label,
+.sim-subtab {
+  position: relative;
+  isolation: isolate;
+}
+
+.sidenav-link[aria-current='page'],
+.il-item[aria-current='true'],
+.gl-side-item[aria-pressed='true'],
+.seg label.is-on,
+.sim-subtab[aria-pressed='true'] {
+  background: none;
+  box-shadow: none;
+}
+
+.fill-mark,
+.seg-mark {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.fill-mark {
+  border-radius: 10px;
+  background: var(--surface-hover);
+}
+
+.gl-side-item > .fill-mark {
+  border-radius: var(--radius-sm);
+}
+
+.seg-mark {
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.14);
+}
+
+.tab-mark {
+  pointer-events: none;
+}
+
+.tab-panel {
+  min-width: 0;
+}
+
+.course-cell {
+  display: grid;
+  min-width: 0;
+}
+
+.infotip-panel {
+  transform-origin: top right;
+}
+
+/* Simulator: the request on its way, and how far the run has got. */
+.sim-packet {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--coral);
+  box-shadow: 0 0 0 4px var(--coral-wash);
+  offset-rotate: 0deg;
+  pointer-events: none;
+}
+
+.sim-progress {
+  height: 3px;
+  margin-top: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+}
+
+.sim-progress-bar {
+  height: 100%;
+  border-radius: 3px;
+  background: var(--coral);
+  transform-origin: left;
+}
+
+.sim-zoom {
+  transition: transform 220ms var(--ease-out);
+}
+
+/* Tiles and cards lift a little under the pointer and give when pressed. */
+.lib-tile,
+.sd-card,
+.gcp-pattern,
+.gl-card {
+  transition:
+    translate 180ms var(--ease-out),
+    scale 120ms var(--ease-out),
+    box-shadow 180ms var(--ease-out),
+    border-color 150ms ease,
+    background-color 150ms ease;
+}
+
+.lib-tile-icon svg,
+.gcp-tab svg,
+.lesson-tab svg,
+.sidenav-icon {
+  transition: scale 180ms var(--ease-out);
+}
+
+@media (hover: hover) {
+  .lib-tile:hover,
+  .sd-card:hover,
+  .gcp-pattern:hover,
+  .gl-card:hover {
+    translate: 0 -2px;
+    box-shadow: var(--shadow-soft);
+  }
+
+  .lib-tile:hover .lib-tile-icon svg,
+  .gcp-tab:hover svg,
+  .lesson-tab:hover svg,
+  .sidenav-link:hover .sidenav-icon {
+    scale: 1.12;
+  }
+}
+
+.button {
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    scale 120ms var(--ease-out),
+    transform 120ms var(--ease-out);
+}
+
+.button:active:not(:disabled),
+.lib-tile:active,
+.lesson-option:active {
+  scale: 0.97;
+}
+
+/* Answers and results that appear after a check. */
+.lesson-why,
+.lesson-score,
+.gcp-ch-result {
+  animation: card-in 280ms var(--ease-out) both;
+}
+
+/* Groups open and close by height where the browser supports it. */
+details {
+  interpolate-size: allow-keywords;
+}
+
+details::details-content {
+  height: 0;
+  overflow: clip;
+  opacity: 0;
+  transition:
+    height 240ms var(--ease-out),
+    opacity 200ms ease,
+    content-visibility 240ms allow-discrete;
+}
+
+details[open]::details-content {
+  height: auto;
+  overflow: visible;
+  opacity: 1;
+}
+
+/* Native dialogs: CSS, because the backdrop is out of reach for scripts. */
+.gcp-dialog,
+.kbd-dialog,
+.gcp-dialog::backdrop,
+.kbd-dialog::backdrop {
+  opacity: 0;
+  transition:
+    opacity 180ms ease,
+    translate 220ms var(--ease-out),
+    scale 220ms var(--ease-out),
+    overlay 220ms allow-discrete,
+    display 220ms allow-discrete;
+}
+
+.gcp-dialog,
+.kbd-dialog {
+  translate: 0 12px;
+  scale: 0.97;
+}
+
+.gcp-dialog[open],
+.kbd-dialog[open],
+.gcp-dialog[open]::backdrop,
+.kbd-dialog[open]::backdrop {
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
+}
+
+@starting-style {
+  .gcp-dialog[open],
+  .kbd-dialog[open] {
+    opacity: 0;
+    translate: 0 12px;
+    scale: 0.97;
+  }
+
+  .gcp-dialog[open]::backdrop,
+  .kbd-dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lib-tile:hover,
+  .sd-card:hover,
+  .gcp-pattern:hover,
+  .gl-card:hover,
+  .gcp-dialog,
+  .kbd-dialog {
+    translate: none;
+  }
+
+  .button:active:not(:disabled),
+  .lib-tile:active,
+  .lesson-option:active,
+  .gcp-dialog,
+  .kbd-dialog {
+    scale: none;
+  }
 }

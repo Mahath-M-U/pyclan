@@ -17,6 +17,7 @@ import { canonicalPath, pathParts, usePath, useRoute } from './lib/router'
 import { courses } from './data/courses'
 import { FEATURES } from './config/features'
 import type { Route } from './lib/router'
+import { PageEnter } from './motion/Motion'
 
 const SAVED_KEY = 'pyclan:saved'
 
@@ -34,6 +35,9 @@ const AgenticPage = lazy(() => import('./agentic/AgenticPage').then((m) => ({ de
 const BlueprintsPage = lazy(() => import('./blueprints/BlueprintsPage').then((m) => ({ default: m.BlueprintsPage })))
 const InforPage = lazy(() => import('./infor/InforPage').then((m) => ({ default: m.InforPage })))
 const AzurePage = lazy(() => import('./platforms/azure/Page').then((m) => ({ default: m.AzurePage })))
+
+/** These wait for their code, so each has its own entrance inside its Suspense. */
+const LAZY = new Set<Route>(['gcp', 'aws', 'azure', 'compare', 'git', 'auth', 'sap', 'infor', 'integration', 'blueprints', 'agentic', 'agents', 'glossary'])
 
 const TITLES: Record<Route, string> = {
   cheatsheet: 'Python cheat sheet',
@@ -204,79 +208,105 @@ function App() {
   else if (route === 'gcp')
     page = (
       <Suspense fallback={<p className="gcp-loading">Loading the Google Cloud explorer…</p>}>
-        <GcpPage key="gcp" />
+        <PageEnter>
+          <GcpPage key="gcp" />
+        </PageEnter>
       </Suspense>
     )
   else if (route === 'aws')
     page = (
       <Suspense fallback={<p className="gcp-loading">Loading the AWS explorer…</p>}>
-        <AwsPage key="aws" />
+        <PageEnter>
+          <AwsPage key="aws" />
+        </PageEnter>
       </Suspense>
     )
   else if (route === 'azure')
     page = (
       <Suspense fallback={<p className="gcp-loading">Loading the Azure explorer…</p>}>
-        <AzurePage key="azure" />
+        <PageEnter>
+          <AzurePage key="azure" />
+        </PageEnter>
       </Suspense>
     )
   else if (route === 'compare')
     page = (
       <Suspense fallback={<p className="gcp-loading">Loading the comparison…</p>}>
-        <ComparePage />
+        <PageEnter>
+          <ComparePage />
+        </PageEnter>
       </Suspense>
     )
   else if (route === 'git')
     page = (
       <Suspense fallback={<p className="gcp-loading">Loading Git practice…</p>}>
-        <GitPage />
+        <PageEnter>
+          <GitPage />
+        </PageEnter>
       </Suspense>
     )
   else if (route === 'auth')
     page = (
       <Suspense fallback={<p className="gcp-loading">Loading the Auth explorer…</p>}>
-        <AuthPage />
+        <PageEnter>
+          <AuthPage />
+        </PageEnter>
       </Suspense>
     )
   else if (route === 'sap')
     page = (
       <Suspense fallback={<p className="gcp-loading">Loading the SAP explorer…</p>}>
-        <SapPage key="sap" />
+        <PageEnter>
+          <SapPage key="sap" />
+        </PageEnter>
       </Suspense>
     )
   else if (route === 'integration')
     page = (
       <Suspense fallback={<p className="gcp-loading">Loading Integration…</p>}>
-        <IntegrationPage key="integration" />
+        <PageEnter>
+          <IntegrationPage key="integration" />
+        </PageEnter>
       </Suspense>
     )
   else if (route === 'blueprints')
     page = (
       <Suspense fallback={<p className="gcp-loading">Loading Blueprints…</p>}>
-        <BlueprintsPage key="blueprints" />
+        <PageEnter>
+          <BlueprintsPage key="blueprints" />
+        </PageEnter>
       </Suspense>
     )
   else if (route === 'agentic')
     page = (
       <Suspense fallback={<p className="gcp-loading">Loading Agentic AI…</p>}>
-        <AgenticPage key="agentic" query={query} />
+        <PageEnter>
+          <AgenticPage key="agentic" query={query} />
+        </PageEnter>
       </Suspense>
     )
   else if (route === 'agents')
     page = (
       <Suspense fallback={<p className="gcp-loading">Loading Agents…</p>}>
-        <AgentsPage key="agents" query={query} />
+        <PageEnter>
+          <AgentsPage key="agents" query={query} />
+        </PageEnter>
       </Suspense>
     )
   else if (route === 'glossary')
     page = (
       <Suspense fallback={<p className="gcp-loading">Loading the glossary…</p>}>
-        <GlossaryPage key="glossary" query={query} />
+        <PageEnter>
+          <GlossaryPage key="glossary" query={query} />
+        </PageEnter>
       </Suspense>
     )
   else if (route === 'infor')
     page = (
       <Suspense fallback={<p className="gcp-loading">Loading the Infor LN explorer…</p>}>
-        <InforPage key="infor" />
+        <PageEnter>
+          <InforPage key="infor" />
+        </PageEnter>
       </Suspense>
     )
   else page = <LegalPage id={route} />
@@ -301,7 +331,7 @@ function App() {
         <SideNav route={route} />
         <ResizeHandle value={navWidth} onChange={setNavWidth} min={180} max={400} initial={240} label="sidebar" />
         <main className="main" id="main" tabIndex={-1}>
-          <PageErrorBoundary key={route}>{page}</PageErrorBoundary>
+          <PageErrorBoundary key={route}>{LAZY.has(route) ? page : <PageEnter>{page}</PageEnter>}</PageErrorBoundary>
         </main>
       </div>
 
