@@ -10666,3 +10666,28 @@ details[open]::details-content {
     background: transparent;
   }
 }
+
+/*
+ * Light theme refinements. Dark is unchanged: every rule here is scoped to
+ * the light theme. Text boxes and dropdowns get an edge with at least 3:1
+ * contrast (WCAG 1.4.11), and cards get a faint shadow so they lift off the
+ * page the way the dark theme's raised surfaces do.
+ */
+:root[data-theme='light'] input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']),
+:root[data-theme='light'] select,
+:root[data-theme='light'] textarea {
+  border-color: var(--control-line);
+}
+
+:root[data-theme='light'] .console input,
+:root[data-theme='light'] .console textarea {
+  border-color: var(--chrome-line);
+}
+
+:root[data-theme='light'] :is(.gl-card, .lib-tile, .il-item, .course-card, .cmp-card, .path-track, .ref-option, .gcp-pattern, .cheat-card, .git-story, .git-graph, .git-state, .git-remote, .il-pager-btn, .start-here, .st) {
+  box-shadow: var(--shadow-card);
+}
+
+:root[data-theme='light'] .il-item[aria-current='true'] {
+  border-color: var(--line-strong);
+}
