@@ -1,41 +1,23 @@
-interface MarkProps {
-  /** Rendered size in CSS pixels. */
-  size?: number
+interface ThemedImageProps {
+  /** File name without the "on-dark" or "on-light" part. */
+  name: string
+  suffix: string
+  width: number
+  height: number
 }
 
-/** The PyClan Sett, a tartan weave with one coral thread: the mark for small
-    sizes. Inline SVG, so it takes the text colour in both themes. */
-export function BrandMark({ size = 44 }: MarkProps) {
-  return (
-    <svg
-      className="brand-logo"
-      width={size}
-      height={size}
-      viewBox="0 0 64 64"
-      // Decorative: the link around it carries the accessible name.
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path
-        fill="currentColor"
-        d="M12 4h9v17.5h-9zM12 35.5h9V60h-9zM44 4h9v17.5h-9zM44 35.5h9V52h-9zM28 19.5h9v18h-9zM23.5 8h18v9h-18zM23.5 40h18v9h-18z"
-      />
-      <path className="brand-thread" d="M6 24h19.5v9H6zM39.5 24H59v9H39.5z" />
-    </svg>
-  )
-}
-
-/** The full crest, for 96px and up. CSS shows the file that suits the theme. */
-export function BrandCrest({ size = 112 }: MarkProps) {
+/** Both theme versions; CSS shows the one that suits the theme, and lazy
+    loading means the hidden one is not downloaded. */
+function ThemedImage({ name, suffix, width, height }: ThemedImageProps) {
   return (
     <>
       {(['dark', 'light'] as const).map((theme) => (
         <img
           key={theme}
           className={`brand-crest brand-crest-on-${theme}`}
-          src={`/brand/pyclan-crest-on-${theme}-240.webp`}
-          width={size}
-          height={size}
+          src={`/brand/${name}-on-${theme}-${suffix}.webp`}
+          width={width}
+          height={height}
           // Decorative: the link around it carries the accessible name.
           alt=""
           loading="lazy"
@@ -44,4 +26,15 @@ export function BrandCrest({ size = 112 }: MarkProps) {
       ))}
     </>
   )
+}
+
+/** The compact crest for the masthead: no ribbon, because the name is beside
+    it, and no fine detail that would blur at this size. */
+export function BrandMark() {
+  return <ThemedImage name="pyclan-crest-compact" suffix="144" width={65} height={46} />
+}
+
+/** The full crest, for 96px and up. */
+export function BrandCrest({ size = 112 }: { size?: number }) {
+  return <ThemedImage name="pyclan-crest" suffix="240" width={size} height={size} />
 }
