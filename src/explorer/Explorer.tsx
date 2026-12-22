@@ -14,13 +14,16 @@ import { ScenarioPicker } from './ScenarioPicker'
 import { designScenario, scenariosFor } from './scenarios'
 import type { Graph } from './types'
 import { TabIcon } from '../layout/TabIcon'
+import { SdkPage } from '../sdk/SdkPage'
+import { SDK_BY_PLATFORM } from '../sdk'
 import { Eraser, LayoutGrid, RotateCcw, Workflow } from 'lucide-react'
 
-type Tab = 'learn' | 'designs' | 'reference' | 'simulator' | 'challenges'
+type Tab = 'learn' | 'designs' | 'reference' | 'sdk' | 'simulator' | 'challenges'
 const TABS: { id: Tab; label: string }[] = [
   { id: 'learn', label: 'Learn' },
   { id: 'designs', label: 'Starter designs' },
   { id: 'reference', label: 'Reference' },
+  { id: 'sdk', label: 'Python SDK' },
   { id: 'simulator', label: 'Simulator' },
   { id: 'challenges', label: 'Challenges' },
 ]
@@ -81,7 +84,7 @@ export function Explorer({ platform }: { platform: Platform }) {
 
 
       <nav className="gcp-tabs" aria-label="Explorer sections">
-        {TABS.map((t) => (
+        {TABS.filter((t) => t.id !== 'sdk' || SDK_BY_PLATFORM[platform.route]).map((t) => (
           <a key={t.id} aria-current={tab === t.id ? 'page' : undefined} className="gcp-tab" href={`/${platform.route}/${t.id}`}>
             <TabIcon id={t.id} />
             {t.label}
@@ -94,6 +97,21 @@ export function Explorer({ platform }: { platform: Platform }) {
         {tab === 'learn' && <Learn />}
         {tab === 'designs' && <StarterDesigns onOpenPattern={openPattern} />}
         {tab === 'reference' && <Reference />}
+        {tab === 'sdk' && SDK_BY_PLATFORM[platform.route] && (
+          <SdkPage
+            host={{
+              base: `/${platform.route}/sdk`,
+              name: platform.name,
+              sdk: SDK_BY_PLATFORM[platform.route],
+              describe: (kind) => {
+                const info = platform.catalog[kind as keyof typeof platform.catalog]
+                return info && { name: info.name, group: info.category }
+              },
+              groupOrder: platform.categoryOrder,
+              icon: true,
+            }}
+          />
+        )}
   
         {tab === 'simulator' && (
           <div className="gcp-sim-wrap">
