@@ -61,6 +61,7 @@ const AWS_LAMBDA = { label: 'AWS Lambda pricing', url: 'https://aws.amazon.com/l
 const AWS_FARGATE = { label: 'AWS Fargate pricing', url: 'https://aws.amazon.com/fargate/pricing/' }
 const AWS_ATHENA = { label: 'Amazon Athena pricing', url: 'https://aws.amazon.com/athena/pricing/' }
 const AWS_SM = { label: 'AWS Secrets Manager pricing', url: 'https://aws.amazon.com/secrets-manager/pricing/' }
+const AZ_API = { label: 'Azure Retail Prices API (East US)', url: 'https://prices.azure.com/api/retail/prices' }
 const AWS_S3 = { label: 'Amazon S3 pricing', url: 'https://aws.amazon.com/s3/pricing/' }
 
 /** Where to look up a price that is not in the book. */
@@ -120,7 +121,13 @@ export const PRICE_BOOK: Record<PlatformKey, Partial<Record<Kind, Driver[]>>> = 
       { id: 'calls', label: 'API calls', unit: 'calls', quantity: (t) => t.requests * 0.01, price: { usd: 0.05, per: 10_000, unit: 'calls', region: 'Not stated', source: AWS_SM, checked: '2026-12-21', note: 'From the page’s example.' } },
     ],
   },
-  azure: {},
+  azure: {
+    functions: [
+      { id: 'req', label: 'Executions', unit: 'executions', quantity: req, price: { usd: 0.2, per: 1_000_000, unit: 'executions', region: 'East US, Consumption plan', source: AZ_API, checked: '2026-12-21', note: 'The API lists $0.000002 per 10 executions after the first 1 million a month; the free grant is not subtracted here.' } },
+      { id: 'mem', label: 'Execution time', unit: 'GB-seconds', quantity: (t) => busySeconds(t) * 0.5, price: { usd: 0.000016, per: 1, unit: 'GB-second', region: 'East US, Consumption plan', source: AZ_API, checked: '2026-12-21', note: 'After the first 400,000 GB-seconds a month, which are not subtracted here. Flex Consumption on demand lists $0.000026.' } },
+    ],
+    secret: [{ id: 'ops', label: 'Key Vault operations', unit: 'operations', quantity: (t) => t.requests * 0.01, price: { usd: 0.03, per: 10_000, unit: 'operations', region: 'East US, Standard tier', source: AZ_API, checked: '2026-12-18' } }],
+  },
 }
 
 /** Drivers for a component, falling back to generic ones with no price. */

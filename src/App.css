@@ -6776,3 +6776,77 @@ select,
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 }
+
+/* Compare: aspect and cost tables. */
+.cmp-aspects th[scope='row'],
+.cmp-cost th[scope='row'] {
+  width: 160px;
+  vertical-align: top;
+}
+
+.cmp-aspects td,
+.cmp-cost td {
+  vertical-align: top;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.cmp-aspects td {
+  width: calc((100% - 160px) / 3);
+}
+
+.cmp-cell-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 18px;
+}
+
+.cmp-svc {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.cmp-cost .num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.cmp-assumptions {
+  margin-top: 12px;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.cmp-assumptions summary {
+  cursor: pointer;
+}
+
+.cmp-cost-card h4 {
+  margin-top: 14px;
+}
+
+.cmp-mini {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.cmp-mini th,
+.cmp-mini td {
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+  font-weight: 400;
+  text-align: left;
+}
+
+.cmp-mini .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.cmp-cost-grid {
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
