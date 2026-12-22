@@ -10,6 +10,9 @@ import { DEFAULT_O2C, DEFAULT_P2P, run } from './engine'
 import type { O2CSettings, P2PSettings, ProcessId, ProcessResult, StepStatus } from './engine'
 import { TabIcon } from '../layout/TabIcon'
 import { Choice } from '../components/Choice'
+import { ModuleDetail, ModuleGrid } from '../components/ModuleLibrary'
+import { ALL_MODULES, moduleFromItem, moduleGroups } from '../components/moduleData'
+import { INFOR_MODULES, INFOR_MODULE_COLORS } from './modules'
 
 type Tab = 'learn' | 'simulator' | 'challenges'
 const TABS: { id: Tab; label: string }[] = [
@@ -293,15 +296,24 @@ const TOPICS: Topic[] = [
 ]
 
 function Learn({ onTry }: { onTry: () => void }) {
-  const groups: LayoutGroup[] = [...new Set(TOPICS.map((t) => t.group))].map((g) => ({ id: g, label: g, items: TOPICS.filter((t) => t.group === g).map((t) => ({ id: t.id, label: t.title })) }))
-  const [selected, setSelected] = useState(TOPICS[0].id)
+  const groups: LayoutGroup[] = [
+    ...moduleGroups(INFOR_MODULES, 'All LN packages and Infor OS'),
+    ...[...new Set(TOPICS.map((t) => t.group))].map((g) => ({ id: g, label: g, items: TOPICS.filter((t) => t.group === g).map((t) => ({ id: t.id, label: t.title })) })),
+  ]
+  const [selected, setSelected] = useState(ALL_MODULES)
+  const mod = moduleFromItem(INFOR_MODULES, selected)
   const t = TOPICS.find((x) => x.id === selected) ?? TOPICS[0]
   return (
     <div className="sap-learn">
       <h2 className="gcp-h2">
-        Learn <CountChip count={TOPICS.length} noun="topics" />
+        Learn <CountChip count={TOPICS.length + INFOR_MODULES.length} noun="modules and topics" />
       </h2>
       <ItemLayout listLabel="Topics" groups={groups} selected={selected} onSelect={setSelected}>
+        {selected === ALL_MODULES ? (
+          <ModuleGrid mods={INFOR_MODULES} colors={INFOR_MODULE_COLORS} onOpen={setSelected} />
+        ) : mod ? (
+          <ModuleDetail mod={mod} colors={INFOR_MODULE_COLORS} />
+        ) : (
         <article className="gcp-detail comp-detail">
           <p className="sim-inspect-cat">{t.group}</p>
           <h3>{t.title}</h3>
@@ -329,6 +341,7 @@ function Learn({ onTry }: { onTry: () => void }) {
             </button>
           )}
         </article>
+        )}
       </ItemLayout>
     </div>
   )

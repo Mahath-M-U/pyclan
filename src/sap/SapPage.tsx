@@ -10,6 +10,9 @@ import { DEFAULT_O2C, DEFAULT_P2P, runO2C, runP2P } from './engine'
 import type { Account, O2CSettings, P2PSettings, ProcessId, ProcessResult, StepStatus } from './engine'
 import { TabIcon } from '../layout/TabIcon'
 import { Choice } from '../components/Choice'
+import { ModuleDetail, ModuleGrid } from '../components/ModuleLibrary'
+import { ALL_MODULES, moduleFromItem, moduleGroups } from '../components/moduleData'
+import { SAP_MODULES, SAP_MODULE_COLORS } from './modules'
 
 type Tab = 'learn' | 'simulator' | 'challenges'
 const TABS: { id: Tab; label: string }[] = [
@@ -275,6 +278,7 @@ const CHAIN = {
 
 function Learn({ onTry }: { onTry: () => void }) {
   const groups: LayoutGroup[] = [
+    ...moduleGroups(SAP_MODULES, 'All SAP modules'),
     {
       id: 'ideas',
       label: 'Key ideas',
@@ -290,16 +294,22 @@ function Learn({ onTry }: { onTry: () => void }) {
     },
     { id: 'ai', label: 'AI', items: [{ id: 'ai', label: 'Where SAP Business AI fits' }] },
   ]
-  const [selected, setSelected] = useState('chain')
+  const [selected, setSelected] = useState(ALL_MODULES)
+  const mod = moduleFromItem(SAP_MODULES, selected)
   const idea = selected.startsWith('idea-') ? IDEAS[Number(selected.slice(5))] : undefined
   const count = groups.reduce((n, g) => n + g.items.length, 0)
 
   return (
     <div className="sap-learn">
       <h2 className="gcp-h2">
-        Learn <CountChip count={count} noun="topics" />
+        Learn <CountChip count={count - 1} noun="modules and topics" />
       </h2>
       <ItemLayout listLabel="Topics" groups={groups} selected={selected} onSelect={setSelected}>
+        {selected === ALL_MODULES ? (
+          <ModuleGrid mods={SAP_MODULES} colors={SAP_MODULE_COLORS} onOpen={setSelected} />
+        ) : mod ? (
+          <ModuleDetail mod={mod} colors={SAP_MODULE_COLORS} />
+        ) : (
         <article className="gcp-detail comp-detail">
           {selected === 'chain' && (
             <>
@@ -364,6 +374,7 @@ function Learn({ onTry }: { onTry: () => void }) {
             </>
           )}
         </article>
+        )}
       </ItemLayout>
     </div>
   )
