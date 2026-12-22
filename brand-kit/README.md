@@ -1,20 +1,23 @@
 # PyClan brand kit
 
-## Two marks, one brand
+## The marks
 
 - **The crest** is for 96px and larger. Two snakes guard a shield, with a wreath and a
   PYCLAN ribbon. On the shield, a text cursor and a `>` prompt form a P. Network nodes
   link to one coral square: many inputs, one next token.
-- **The Sett** is for anything smaller. A sett is the thread pattern that identifies a
+- **The compact crest** is for site headers, 40 to 95px high, beside the name. It keeps
+  the snakes, shield and P, and drops the ribbon, ring and network.
+- **The Sett** is for icons and anything smaller. A sett is the thread pattern that identifies a
   clan's tartan. Its strands pass over and under each other, with one coral thread.
 
-The coral accent ties them together. Neither mark uses the Python logo.
+The coral accent ties the marks together. None of them uses the Python logo.
 
 ## Which file to use
 
 | Need | File |
 |---|---|
 | Crest | `svg/pyclan-crest-on-dark.svg`, `-on-light.svg` |
+| Compact crest | `svg/pyclan-crest-compact-on-dark.svg`, `-on-light.svg` |
 | Sett with the name | `svg/pyclan-logo-on-dark.svg`, `-on-light.svg` |
 | Sett alone, 24px and up | `svg/pyclan-sett-on-dark.svg`, `-on-light.svg` |
 | Sett alone, 16 to 23px | `svg/pyclan-sett-small-*.svg` |
@@ -46,7 +49,8 @@ graphics. The crest also uses `#C1DD7D`, `#396323` and `#223A18` as snake shadin
 
 ## Typography
 
-- **Newsreader Light (300):** the wordmark and large titles, tracked at -0.02em.
+- **Newsreader Light (300):** the Sett wordmark and large titles, tracked at -0.02em.
+- **Newsreader Medium (500):** the name beside the compact crest, tracked at -0.015em.
 - **Inter (400, 500, 600):** everything else. ExtraBold (800) for the crest ribbon only.
 - **IBM Plex Mono (400, 500):** code.
 
@@ -57,13 +61,13 @@ outlines, so the logo files need no font. Don't retype it.
 
 - **Clear space:** keep one strand width free around the Sett (about one seventh of its
   height), and one tenth of the crest's width around the crest.
-- **Minimum size:** 96px for the crest, 24px for the Sett and the logo, 16px for the
+- **Minimum size:** 96px for the crest, 40px for the compact crest, 24px for the Sett and the logo, 16px for the
   small Sett.
 - **Name:** write "PyClan" in text. "PYCLAN" in capitals is only for the ribbon.
 
 ## Don't
 
-- Use the crest below 96px, or put the crest and the Sett side by side as one logo.
+- Use the full crest below 96px, or put a crest and the Sett side by side as one logo.
 - Recolour the snakes or the coral thread, or use blue and yellow with the marks. That
   pairing suggests the Python logo.
 - Add the Python logo to the crest, or place it beside the marks as if they were linked.

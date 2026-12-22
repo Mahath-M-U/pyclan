@@ -50,7 +50,7 @@ export function SiteHeader({
   return (
     <header className="masthead">
       <a className="brand" href="#/" aria-label="PyClan home">
-        <BrandMark size={40} />
+        <BrandMark />
         <span className="brand-word">PyClan</span>
       </a>
 
