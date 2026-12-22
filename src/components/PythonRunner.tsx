@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { Eraser, Play, Square } from 'lucide-react'
 import { runPython } from '../lib/pythonRunner'
+import { LIMITS, cleanText } from '../lib/input'
 import type { RunResult } from '../lib/pythonRunner'
 
 type State = 'idle' | 'loading' | 'running' | RunResult
@@ -98,8 +99,8 @@ export function PythonRunner({ starter = [], task }: { starter?: string[]; task:
         spellCheck={false}
         autoCapitalize="off"
         autoCorrect="off"
-        maxLength={20000}
-        onChange={(e) => setCode(e.target.value)}
+        maxLength={LIMITS.code}
+        onChange={(e) => setCode(cleanText(e.target.value, LIMITS.code))}
         onKeyDown={onKeyDown}
       />
       {asksForInput && (
@@ -107,7 +108,7 @@ export function PythonRunner({ starter = [], task }: { starter?: string[]; task:
           <label className="pyrun-label" htmlFor={`${id}-input`}>
             Standard input: what the user types, one line for each input()
           </label>
-          <textarea id={`${id}-input`} className="pyrun-code" value={input} rows={2} spellCheck={false} maxLength={5000} onChange={(e) => setInput(e.target.value)} />
+          <textarea id={`${id}-input`} className="pyrun-code" value={input} rows={2} spellCheck={false} maxLength={LIMITS.stdin} onChange={(e) => setInput(cleanText(e.target.value, LIMITS.stdin))} />
         </div>
       )}
       <div className="console-out pyrun-terminal" tabIndex={output ? 0 : undefined} aria-label="Terminal output">

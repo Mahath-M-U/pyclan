@@ -3,6 +3,7 @@ import { Search, X } from 'lucide-react'
 import { GROUPS, PLATFORMS, SERVICES, platformColor, platformOf } from './services'
 import type { PlatformId, Service } from './services'
 import { ServiceIcon } from './ServiceParts'
+import { LIMITS, cleanQuery } from '../lib/input'
 
 interface ServicePickerProps {
   end: 'from' | 'to'
@@ -49,7 +50,8 @@ export function ServicePicker({ end, current, other, onPick, onClose }: ServiceP
             type="search"
             value={query}
             placeholder={end === 'from' ? 'Search what calls: agent, Lambda, SAP…' : 'Search what answers: S3, orders, model…'}
-            onChange={(e) => setQuery(e.target.value)}
+            maxLength={LIMITS.query}
+            onChange={(e) => setQuery(cleanQuery(e.target.value))}
             onKeyDown={(e) => {
               if (e.key === 'Enter' && words.length && usable[0]) onPick(usable[0])
             }}

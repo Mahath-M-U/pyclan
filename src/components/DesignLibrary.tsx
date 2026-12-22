@@ -3,6 +3,7 @@ import type { CSSProperties, ReactNode } from 'react'
 import { ItemLayout } from '../layout/ItemLayout'
 import type { LayoutGroup } from '../layout/items'
 import { StaggerItem } from '../motion/Motion'
+import { LIMITS, cleanQuery } from '../lib/input'
 
 const ALL = 'all'
 
@@ -95,7 +96,7 @@ export function DesignLibrary({ items, categories, filters, filterLabel, groupFi
           <div className="sd-filters">
             <label className="sim-field">
               <span>Search {noun}</span>
-              <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={placeholder} />
+              <input type="search" value={query} maxLength={LIMITS.query} onChange={(e) => setQuery(cleanQuery(e.target.value))} placeholder={placeholder} />
             </label>
             <div className="chip-row" role="group" aria-label={filterLabel}>
               {groupFilters && (

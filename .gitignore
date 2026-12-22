@@ -24,3 +24,8 @@ public/py/pyodide
 *.njsproj
 *.sln
 *.sw?
+
+# Local secrets
+.env
+.env.*
+!.env.example

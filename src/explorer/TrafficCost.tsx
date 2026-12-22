@@ -8,6 +8,7 @@ import { reviewDesign } from './review'
 import type { Platform } from './platform'
 import type { Graph, NodeConfig } from './types'
 import { StopSlider } from '../components/StopSlider'
+import { clampNumber } from '../lib/input'
 
 const NAMES: Record<PlatformKey, { label: string; catalog: typeof GCP }> = {
   gcp: { label: 'Google Cloud', catalog: GCP },
@@ -118,7 +119,7 @@ export function TrafficCost({ platform, graph, traffic, onTraffic, onConfig }: {
                           step="any"
                           inputMode="decimal"
                           value={typed[field] ?? ''}
-                          onChange={(e) => setTyped((m) => ({ ...m, [field]: e.target.value === '' ? undefined : Number(e.target.value) }))}
+                          onChange={(e) => setTyped((m) => ({ ...m, [field]: e.target.value === '' ? undefined : clampNumber(Number(e.target.value), 0, 1e12) }))}
                         />
                       </label>
                     )}

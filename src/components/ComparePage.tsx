@@ -18,6 +18,7 @@ import { CATALOG as AZURE } from '../platforms/azure/catalog'
 import { CATALOG as GCP, CATEGORY_ORDER } from '../platforms/gcp/catalog'
 import { PageMeta } from './PageMeta'
 import { StopSlider } from './StopSlider'
+import { LIMITS, cleanQuery } from '../lib/input'
 
 /**
  * Compare cloud services: the same job across Google Cloud, AWS and Azure,
@@ -486,7 +487,7 @@ function AllServices() {
       <div className="cmp-find">
         <label className="sim-field">
           <span>Search by service or job</span>
-          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Lambda, S3, queue, Redis…" />
+          <input type="search" value={query} maxLength={LIMITS.query} onChange={(e) => setQuery(cleanQuery(e.target.value))} placeholder="Lambda, S3, queue, Redis…" />
         </label>
         <div className="cmp-toggles" role="group" aria-label="Kind of service">
           <button type="button" className="chip" aria-pressed={!cat} onClick={() => setCat(null)}>
