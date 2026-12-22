@@ -108,7 +108,7 @@ export function SiteHeader({
         <span className="search-spacer" />
       )}
 
-      <a className="masthead-cta" href="/learn/hello-python">
+      <a className="masthead-cta" href="/start">
         Start learning
       </a>
 

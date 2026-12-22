@@ -10353,3 +10353,202 @@ details[open]::details-content {
     overflow: visible;
   }
 }
+
+/* ------------------------------------------------- Console: worked examples and practice */
+.console {
+  display: grid;
+  gap: 0;
+  margin: 0 0 16px;
+  overflow: hidden;
+  border: 1px solid var(--chrome-line);
+  border-radius: var(--radius-md);
+  background: var(--chrome);
+  color: var(--on-chrome);
+}
+
+.console-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 38px;
+  padding: 0 8px 0 12px;
+  border-bottom: 1px solid var(--chrome-line);
+  background: var(--chrome-raised);
+  color: var(--on-chrome-soft);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.console-dots {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.console-dots span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--chrome-line);
+}
+
+.console-file {
+  flex: 1;
+  color: var(--on-chrome);
+}
+
+.console-keys {
+  color: var(--on-chrome-soft);
+}
+
+.console-run,
+.console-clear {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 0 12px;
+  border: 1px solid var(--chrome-line);
+  border-radius: var(--pill);
+  background: transparent;
+  color: var(--on-chrome);
+  font: 600 12.5px var(--font-sans);
+  cursor: pointer;
+}
+
+.console-run:hover:not(:disabled),
+.console-run:focus-visible,
+.console-clear:hover,
+.console-clear:focus-visible {
+  border-color: var(--on-chrome-soft);
+  background: var(--chrome);
+}
+
+.console-run:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.console-code {
+  margin: 0;
+  padding: 14px 16px;
+  overflow-x: auto;
+  font-family: var(--mono);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.console-code code,
+.console-out code {
+  display: block;
+  white-space: pre;
+}
+
+.console-prompt {
+  color: var(--on-chrome-soft);
+  user-select: none;
+}
+
+.console-out {
+  display: grid;
+  gap: 2px;
+  min-height: 44px;
+  padding: 12px 16px;
+  border-top: 1px dashed var(--chrome-line);
+  background: color-mix(in srgb, var(--chrome) 80%, #000);
+  font-family: var(--mono);
+  font-size: 13.5px;
+  line-height: 1.6;
+  overflow-x: auto;
+}
+
+.console-cmd {
+  color: var(--on-chrome-soft);
+}
+
+.console-hint {
+  margin: 0;
+  color: var(--on-chrome-soft);
+  font-family: var(--font-sans);
+  font-size: 13px;
+}
+
+.console-note {
+  margin-top: 6px;
+  color: var(--on-chrome-soft);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+}
+
+.console .pyrun-code {
+  border: 0;
+  border-radius: 0;
+  background: var(--chrome);
+  min-height: 96px;
+}
+
+.pyrun-stdin {
+  display: grid;
+  gap: 6px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--chrome-line);
+}
+
+.pyrun-stdin .pyrun-label {
+  color: var(--on-chrome-soft);
+}
+
+.pyrun-stdin .pyrun-code {
+  padding: 8px 10px;
+  border: 1px solid var(--chrome-line);
+  border-radius: var(--radius-sm);
+}
+
+.pyrun-terminal-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 26px;
+  margin-bottom: 4px;
+  color: var(--on-chrome-soft);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.console .pyrun-output {
+  max-height: 320px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.console .pyrun-output.is-error {
+  color: #ff9a8b;
+}
+
+.console .pyrun-status {
+  margin-top: 6px;
+  color: var(--on-chrome-soft);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+}
+
+.console .pyrun-status.is-error {
+  color: #ff9a8b;
+}
+
+.console .pyrun-status:empty {
+  display: none;
+}
+
+@media (max-width: 560px) {
+  .console-keys {
+    display: none;
+  }
+}
+
+.console-code code,
+.console-out code {
+  min-height: 1.6em;
+}

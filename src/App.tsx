@@ -37,13 +37,15 @@ const AgentsPage = lazy(() => import('./agents/AgentsPage').then((m) => ({ defau
 const AgenticPage = lazy(() => import('./agentic/AgenticPage').then((m) => ({ default: m.AgenticPage })))
 const BlueprintsPage = lazy(() => import('./blueprints/BlueprintsPage').then((m) => ({ default: m.BlueprintsPage })))
 const InforPage = lazy(() => import('./infor/InforPage').then((m) => ({ default: m.InforPage })))
+const PathPage = lazy(() => import('./path/PathPage').then((m) => ({ default: m.PathPage })))
 const AzurePage = lazy(() => import('./platforms/azure/Page').then((m) => ({ default: m.AzurePage })))
 
 /** These wait for their code, so each has its own entrance inside its Suspense. */
-const LAZY = new Set<Route>(['gcp', 'aws', 'azure', 'compare', 'git', 'auth', 'sap', 'infor', 'integration', 'blueprints', 'agentic', 'agents', 'glossary'])
+const LAZY = new Set<Route>(['start', 'gcp', 'aws', 'azure', 'compare', 'git', 'auth', 'sap', 'infor', 'integration', 'blueprints', 'agentic', 'agents', 'glossary'])
 
 const TITLES: Record<Route, string> = {
   cheatsheet: 'Python cheat sheet',
+  start: 'Learning path',
   idioms: 'Idiomatic Python',
   courses: 'Courses',
   lesson: 'Course',
@@ -72,6 +74,7 @@ const TITLES: Record<Route, string> = {
 
 /** A one-line summary of each page, used as its description for search results and link previews. */
 const DESCRIPTIONS: Partial<Record<Route, string>> = {
+  start: 'A guided learning path for developers: Python, Git, cloud, AI and ERP in 25 step-by-step modules with examples to run and questions to check yourself.',
   idioms: 'Idiomatic Python: the clearer way to write common patterns, side by side with the version to avoid.',
   courses: 'Short, hands-on Python courses for beginners, one small win at a time.',
   compare: 'Compare equivalent Google Cloud, AWS and Azure services side by side, with sourced prices and dates.',
@@ -193,7 +196,15 @@ function App() {
   const clearQuery = () => setQuery('')
 
   let page
-  if (route === 'cheatsheet') page = <CheatSheet query={query} onClearQuery={clearQuery} />
+  if (route === 'start')
+    page = (
+      <Suspense fallback={<p className="gcp-loading">Loading the learning path…</p>}>
+        <PageEnter>
+          <PathPage />
+        </PageEnter>
+      </Suspense>
+    )
+  else if (route === 'cheatsheet') page = <CheatSheet query={query} onClearQuery={clearQuery} />
   else if (route === 'idioms') page = <IdiomsPage query={query} onClearQuery={clearQuery} />
   else if (route === 'skills') page = <SkillsPage query={query} />
   else if (route === 'lesson') page = <LessonPage />
