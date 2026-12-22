@@ -360,8 +360,6 @@ const base: Omit<Platform, 'challenges'> = {
     pricing: { label: 'AWS pricing pages', url: DOCS.s3Pricing.url },
     iamNote: 'Each grant allows one IAM action to one principal. On AWS a task often needs several actions. Study users are fictional.',
     grantWord: 'Action',
-    challengeIntro:
-      'Cross-integrations first, then every component’s common tasks. Useful practice for topics in the AWS Certified Solutions Architect and machine learning certifications, and for agentic architecture; not official exam material.',
     storageLede:
       'Standard, Standard-IA and Glacier Instant Retrieval return data in milliseconds. Glacier Flexible Retrieval and Deep Archive must be restored first, which takes minutes to hours. This is a real difference from Google Cloud Storage.',
     storagePriceNote:

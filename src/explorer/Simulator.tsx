@@ -13,6 +13,7 @@ import { nodeMaker, usePlatform } from './platform'
 import type { Platform, SettingKey } from './platform'
 import type { ActionId, Category, Graph, Kind, NodeConfig, PrincipalId, RoleId, SimNode, StorageClass } from './types'
 import { Choice } from '../components/Choice'
+import { ResizeHandle } from '../layout/ResizeHandle'
 
 type PanelTab = 'config' | 'io' | 'logs' | 'trace' | 'cost' | 'traffic'
 const PANEL_TABS: { id: PanelTab; label: string }[] = [
@@ -105,6 +106,8 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
   const p = usePlatform()
   const { catalog: CATALOG, categoryOrder: CATEGORY_ORDER, actions: ACTIONS, principals: PRINCIPALS } = p
   const makeNode = useMemo(() => nodeMaker(CATALOG), [CATALOG])
+  const [palW, setPalW] = useState(230)
+  const [inspW, setInspW] = useState(330)
   const reduced = useReducedMotion()
   const canvasRef = useRef<HTMLDivElement>(null)
   const [selectedId, setSelectedId] = useState<string | null>(null)
@@ -373,7 +376,7 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
 
   return (
     <section className="sim" aria-label={title ?? 'Simulator'} onKeyDown={onSimKeyDown}>
-      <div className="sim-layout">
+      <div className="sim-layout" style={{ ['--pal-w' as string]: `${palW}px`, ['--insp-w' as string]: `${inspW}px` }}>
         {/* ---------------------------------------------------- palette */}
         <aside className="sim-palette" aria-label="Components">
           <label className="sim-field">
@@ -417,6 +420,7 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
             )
           })}
         </aside>
+        <ResizeHandle value={palW} onChange={setPalW} min={190} max={420} initial={230} label="components panel" />
 
         {/* ---------------------------------------------------- canvas */}
         <div className="sim-centre">
@@ -636,6 +640,7 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
           </div>
         </div>
 
+        <ResizeHandle value={inspW} onChange={setInspW} min={280} max={560} initial={330} label="details panel" side="right" />
         {/* ---------------------------------------------------- inspector */}
         <aside className="sim-inspector" aria-label="Details">
           <div className="sim-tabs" role="tablist" aria-label="Details">

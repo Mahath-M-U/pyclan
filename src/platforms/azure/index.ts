@@ -380,8 +380,6 @@ const base: Omit<Platform, 'challenges'> = {
     pricing: { label: 'Azure pricing pages', url: DOCS.blobPricing.url },
     iamNote: 'Each grant gives one role to one principal. Most are Azure roles; Entra app assignment, Cosmos DB data roles and Fabric workspace roles are separate systems and say so. Study users are fictional.',
     grantWord: 'Role',
-    challengeIntro:
-      'Cross-integrations first, then every component’s common tasks. Useful practice for topics in the Azure Solutions Architect (AZ-305) and Azure AI Engineer (AI-102) certifications, and for agentic architecture; not official exam material.',
     storageLede:
       'Hot, Cool and Cold blobs read in milliseconds. Archive blobs are offline: they must be rehydrated to an online tier first, which Microsoft says can take up to 15 hours at standard priority. Cool, Cold and Archive have minimum storage periods of 30, 90 and 180 days.',
     storagePriceNote:

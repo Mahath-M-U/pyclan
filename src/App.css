@@ -7183,3 +7183,287 @@ textarea:focus-visible,
   border-color: var(--line-strong);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--ink-soft) 35%, transparent);
 }
+
+/*
+ * Simulator: the components panel and the details panel can each be
+ * resized with the bar beside them, and both run the full height of the
+ * window so the canvas and the details use the whole page.
+ */
+.sim-layout > .resize-handle {
+  display: none;
+}
+
+@media (min-width: 1200px) {
+  .sim-layout {
+    grid-template-columns: var(--pal-w, 250px) 8px minmax(0, 1fr) 8px var(--insp-w, 380px);
+    gap: 6px;
+  }
+
+  .sim-layout > .resize-handle {
+    display: block;
+    top: 84px;
+    height: calc(100vh - 100px);
+  }
+
+  .sim-palette,
+  .sim-inspector {
+    position: sticky;
+    top: 84px;
+    height: calc(100vh - 100px);
+    max-height: none;
+  }
+
+  .sim-inspector {
+    grid-column: auto;
+  }
+}
+
+/*
+ * Cards, one system across the site.
+ * Spacing: 20px inside, 10px between blocks, content starts at the top.
+ * Hierarchy: eyebrow (12px, soft) > title (16px, medium) > body (14px, soft)
+ * > notes and sources (13px, soft, pinned to the bottom of the card).
+ */
+.gcp-pattern,
+.cmp-col,
+.gl-card,
+.bp-stage,
+.ag-rec,
+.ag-review,
+.agt-access,
+.gcp-comp,
+.tc-comp,
+.git-notes,
+.skill-practice,
+.auth-warnings,
+.lesson-model li {
+  --card-pad: 20px;
+  align-content: start;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: var(--card-pad);
+  border-radius: var(--radius-md);
+  text-align: left;
+}
+
+.lib-tile {
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px;
+}
+
+.lib-tile-text {
+  gap: 4px;
+}
+
+.lib-tile-name {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.lib-tile-sum {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Eyebrow: what kind of thing the card is. */
+.gcp-pattern-tag,
+.cmp-col > .eyebrow,
+.cmp-col .eyebrow {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+/* Title. */
+.gcp-pattern h3,
+.cmp-col h3,
+.gl-card dt,
+.bp-stage-name {
+  margin: 0;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+/* Body. */
+.gcp-pattern p,
+.cmp-col p,
+.cmp-col li,
+.gl-card dd,
+.bp-stage p:not(.bp-stage-name):not(.bp-parts),
+.gcp-bp li {
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* Section labels inside a card. */
+.cmp-col h4,
+.mod-h4 {
+  margin: 14px 0 4px;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+/* Lists inside cards: even rhythm, aligned with the text above. */
+.gcp-pattern ul,
+.cmp-col ul,
+.gcp-bp,
+.cmp-cell-list,
+.sap-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 18px;
+}
+
+/* Notes, costs and sources sit at the bottom of the card. */
+.gcp-pattern .sim-doc:last-child,
+.gcp-pattern > :last-child:is(a, .sim-note, .int-cost),
+.cmp-col > .cmp-open {
+  margin-top: auto;
+}
+
+.int-cost,
+.int-direction {
+  font-size: 13px;
+}
+
+.int-direction {
+  color: var(--ink-soft);
+}
+
+/* Stage cards: same top line, number then title then the service then text. */
+.bp-flow {
+  align-items: stretch;
+}
+
+.bp-stage,
+.bp-stage + .bp-stage {
+  margin: 0;
+}
+
+.bp-parts {
+  margin: 0;
+  color: var(--coral-text);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+/* Detail panels: one title size, body at reading size, even block spacing. */
+.comp-detail > * + *,
+.gcp-detail > * + * {
+  margin-top: 12px;
+}
+
+.comp-detail h3,
+.gcp-detail h3 {
+  line-height: 1.2;
+}
+
+.gcp-detail-summary,
+.comp-overview {
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.gcp-facts div {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding: 12px 14px;
+}
+
+/*
+ * Scenario and practice cards: short and wide. The text uses the full width,
+ * the checklist sits beside it on wide screens, and the buttons, the run note
+ * and the reading links share one row.
+ */
+.gcp-ch-brief {
+  padding: 18px 20px;
+}
+
+.gcp-ch-brief > p,
+.gcp-ch-text > p {
+  max-width: none;
+}
+
+.gcp-ch-brief h2 {
+  margin: 2px 0 6px;
+  font-size: 19px;
+  line-height: 1.3;
+}
+
+.gcp-ch-text > p:last-child {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.gcp-ch-brief:has(.gcp-ch-text) {
+  display: grid;
+  gap: 14px 32px;
+}
+
+.gcp-ch-brief .gcp-ch-checks {
+  align-content: start;
+  gap: 6px;
+  margin: 0;
+  font-size: 14px;
+}
+
+.gcp-ch-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.gcp-ch-foot .gcp-ch-actions {
+  margin: 0;
+}
+
+.gcp-ch-foot > div:empty {
+  display: none;
+}
+
+.gcp-ch-foot .sim-note,
+.gcp-ch-foot .gcp-ch-result {
+  margin: 0;
+  font-size: 13px;
+}
+
+@media (min-width: 1024px) {
+  .gcp-ch-brief:has(.gcp-ch-text) {
+    grid-template-columns: minmax(0, 1.4fr) minmax(260px, 1fr);
+    grid-template-areas:
+      'text checks'
+      'foot foot';
+  }
+
+  .gcp-ch-text {
+    grid-area: text;
+  }
+
+  .gcp-ch-brief .gcp-ch-checks {
+    grid-area: checks;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--page);
+  }
+
+  .gcp-ch-foot {
+    grid-area: foot;
+  }
+}

@@ -321,9 +321,6 @@ function AgentPatterns() {
       <h2 className="gcp-h2">
         How AI agents connect to ERP systems <CountChip count={AGENT_PATTERNS.length} noun="patterns" />
       </h2>
-      <p className="gcp-disclaimer">
-        The agent never gets more access than a person in the same role. These patterns keep reads narrow, route writes through approval and the ERP’s own APIs, and log every call. The Stories tab has three agent cases to practise on.
-      </p>
       <ItemLayout listLabel="Patterns" groups={[{ id: 'patterns', label: 'Patterns', items: AGENT_PATTERNS.map((x) => ({ id: x.id, label: x.title })) }]} selected={p.id} onSelect={setSel}>
         <article key={p.id} className="gcp-detail comp-detail">
           <p className="sim-inspect-cat">Agent integration pattern</p>

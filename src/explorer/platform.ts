@@ -184,7 +184,6 @@ export interface PlatformUi {
   iamNote: string
   /** What a grant is called: Role on Google Cloud, Permission on AWS. */
   grantWord: string
-  challengeIntro: string
   storageLede: string
   storagePriceNote: string
 }

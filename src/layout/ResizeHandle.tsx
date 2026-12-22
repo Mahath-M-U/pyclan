@@ -11,6 +11,8 @@ interface ResizeHandleProps {
   initial: number
   /** What is being resized, such as "sidebar". */
   label: string
+  /** Which side of the handle the resized panel sits on. Defaults to left. */
+  side?: 'left' | 'right'
 }
 
 /**
@@ -18,7 +20,8 @@ interface ResizeHandleProps {
  * focus it and use the arrow keys. The width lives only in this page
  * visit; nothing is stored.
  */
-export function ResizeHandle({ value, onChange, min, max, initial, label }: ResizeHandleProps) {
+export function ResizeHandle({ value, onChange, min, max, initial, label, side = 'left' }: ResizeHandleProps) {
+  const dir = side === 'right' ? -1 : 1
   const start = useRef<{ x: number; w: number } | null>(null)
   const clamp = (w: number) => Math.round(Math.min(max, Math.max(min, w)))
 
@@ -28,7 +31,7 @@ export function ResizeHandle({ value, onChange, min, max, initial, label }: Resi
     document.body.classList.add('is-resizing')
   }
   const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
-    if (start.current) onChange(clamp(start.current.w + e.clientX - start.current.x))
+    if (start.current) onChange(clamp(start.current.w + dir * (e.clientX - start.current.x)))
   }
   const end = () => {
     start.current = null
@@ -36,8 +39,8 @@ export function ResizeHandle({ value, onChange, min, max, initial, label }: Resi
   }
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     const step = e.shiftKey ? 48 : 16
-    if (e.key === 'ArrowLeft') onChange(clamp(value - step))
-    else if (e.key === 'ArrowRight') onChange(clamp(value + step))
+    if (e.key === 'ArrowLeft') onChange(clamp(value - dir * step))
+    else if (e.key === 'ArrowRight') onChange(clamp(value + dir * step))
     else if (e.key === 'Home') onChange(initial)
     else return
     e.preventDefault()

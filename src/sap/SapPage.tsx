@@ -564,7 +564,6 @@ function Challenges() {
         <p className="gcp-ch-progress">
           {solved.size} of {SAP_CHALLENGES.length} solved
         </p>
-        <p className="gcp-ch-intro">Process cases first, then quick questions. Useful practice for SAP S/4HANA sales, procurement and finance basics; not official SAP certification material.</p>
         {groups.map((group) => {
           const items = SAP_CHALLENGES.filter((c) => c.group === group)
           return (

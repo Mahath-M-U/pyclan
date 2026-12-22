@@ -378,7 +378,6 @@ export function ComparePage() {
             <h2 id="cmp-map-title" className="gcp-h2">
               Equivalent services at a glance
             </h2>
-            <p className="gcp-section-lede">The closest match for each job. Equivalents are rarely identical: read the columns above before assuming one behaves like another.</p>
             <div className="gcp-table-wrap">
               <table className="gcp-table">
                 <thead>
