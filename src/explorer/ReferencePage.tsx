@@ -161,7 +161,7 @@ function ComparisonDetail({ topic, platform, isService }: { topic: Comparison; p
       </div>
       <p className="gcp-section-lede">{topic.lede}</p>
       <div className="ref-toolbar">
-        <span className="ref-option-count">{topic.options.length} {isService ? 'components' : 'options'}</span>
+        <span className="ref-option-count">{`${topic.options.length} ${isService ? 'components' : 'options'}`}</span>
         <ToggleGroup label="Comparison layout" options={[
           { id: 'cards', label: 'Cards', icon: <LayoutGrid size={16} aria-hidden="true" /> },
           { id: 'table', label: 'Table', icon: <Table2 size={16} aria-hidden="true" /> },
