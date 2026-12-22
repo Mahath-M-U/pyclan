@@ -15,8 +15,20 @@ npm ci
 npm run dev
 ```
 
-`npm run build` type-checks and builds the site into `dist/`, and `npx oxlint`
+`npm run build` type-checks and builds the site into `dist/`, and `npm run lint`
 runs the linter.
+
+`npm test` checks the Python examples in the cheat sheet, lessons and Idiomatic
+Python guide: it runs them and compares the results with what the pages say. It
+needs Python 3.12 or later. A block that can't run there gets a `noRun` reason
+in its content file. CI runs all three on every pull request.
+
+Each topic can set `python_version`, `verified` and `last_reviewed` (see
+`src/data/contentMeta.ts`). Set `verified: true` only after its examples ran.
+
+The Practice tab runs code with [Pyodide](https://pyodide.org) in a Web Worker
+(`public/py/worker.js`). Its files are served from this site and load only when
+someone presses "Run in browser".
 
 ## Licences
 

@@ -5,9 +5,12 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "predev": "node scripts/copy-pyodide.mjs",
     "dev": "vite",
+    "prebuild": "node scripts/copy-pyodide.mjs",
     "build": "tsc -b && vite build && node scripts/check-csp.mjs",
     "lint": "oxlint",
+    "test": "python3 scripts/verify_python_snippets.py",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -17,6 +20,7 @@
     "@fontsource/newsreader": "^5.3.1",
     "lucide-react": "^1.94.0",
     "motion": "^15.0.3",
+    "pyodide": "314.0.8",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

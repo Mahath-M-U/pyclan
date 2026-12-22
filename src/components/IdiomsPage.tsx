@@ -1,5 +1,6 @@
 import { idioms } from '../data/idioms'
 import type { Idiom } from '../data/idioms'
+import { MetaBar } from './MetaBar'
 import { PageMeta } from './PageMeta'
 import { CodeBlock } from './CodeBlock'
 import { PageActions } from './PageActions'
@@ -40,7 +41,7 @@ export function IdiomsPage({ query, onClearQuery }: IdiomsPageProps) {
         </div>
         <div className="page-side">
           <PageActions markdownName="idiomatic-python.md" toMarkdown={idiomsMarkdown} />
-          <PageMeta topic="This guide" />
+          <PageMeta topic="This guide" report={false} />
         </div>
       </header>
 {needle && (
@@ -59,6 +60,7 @@ export function IdiomsPage({ query, onClearQuery }: IdiomsPageProps) {
           >
             <p className="cheat-group">{idiom.group}</p>
             <h2 id={`id-${idiom.id}-title`}>{idiom.title}</h2>
+            <MetaBar title={`${idiom.title} (Idiomatic Python)`} path={`/idioms/${idiom.id}`} meta={idiom} />
             <p className="cheat-intro">{idiom.why}</p>
             <div className="idiom-pair">
               <div className="idiom-before">

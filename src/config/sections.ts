@@ -14,8 +14,16 @@ export interface NavItem {
   badge?: string
 }
 
+/** The sidebar's two halves: where beginners start, and the platforms and systems to explore later. */
+export const NAV_AREAS = [
+  { id: 'basics', label: 'Python & developer basics' },
+  { id: 'platforms', label: 'Cloud, AI & enterprise' },
+] as const
+
 export interface NavGroup {
   id: string
+  /** Groups in "basics" start open; the others open when one of their pages is shown. */
+  area: (typeof NAV_AREAS)[number]['id']
   label: string
   items: NavItem[]
 }
@@ -23,6 +31,7 @@ export interface NavGroup {
 export const NAV_GROUPS: NavGroup[] = [
   {
     id: 'python',
+    area: 'basics',
     label: 'Python',
     items: [
       {
@@ -39,6 +48,7 @@ export const NAV_GROUPS: NavGroup[] = [
   },
   {
     id: 'practice',
+    area: 'basics',
     label: 'Developer practice',
     items: [
       { route: 'git', label: 'Git practice', icon: GitBranch },
@@ -47,6 +57,7 @@ export const NAV_GROUPS: NavGroup[] = [
   },
   {
     id: 'cloud',
+    area: 'platforms',
     label: 'Cloud platforms',
     items: [
       { route: 'gcp', label: 'Google Cloud', icon: Cloud },
@@ -56,6 +67,7 @@ export const NAV_GROUPS: NavGroup[] = [
   },
   {
     id: 'design',
+    area: 'platforms',
     label: 'Design across systems',
     items: [
       { route: 'integration', label: 'Integration', icon: Workflow },
@@ -64,11 +76,13 @@ export const NAV_GROUPS: NavGroup[] = [
   },
   {
     id: 'ai',
+    area: 'platforms',
     label: 'AI engineering',
     items: [{ route: 'agentic', label: 'Agentic AI', icon: BrainCircuit }],
   },
   {
     id: 'enterprise',
+    area: 'platforms',
     label: 'Enterprise systems',
     items: [
       { route: 'sap', label: 'SAP', icon: Building2 },

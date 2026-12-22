@@ -1,5 +1,6 @@
 import { cheatSections } from '../data/cheatsheet'
 import type { CheatSection } from '../data/cheatsheet'
+import { MetaBar } from './MetaBar'
 import { PageMeta } from './PageMeta'
 import { CodeBlock } from './CodeBlock'
 import { PageActions } from './PageActions'
@@ -50,7 +51,7 @@ export function CheatSheet({ query, onClearQuery }: CheatSheetProps) {
         </div>
         <div className="page-side">
           <PageActions markdownName="python-cheat-sheet.md" toMarkdown={cheatSheetMarkdown} />
-          <PageMeta topic="This cheat sheet" />
+          <PageMeta topic="This cheat sheet" report={false} />
         </div>
       </header>
 {needle && (
@@ -69,10 +70,11 @@ export function CheatSheet({ query, onClearQuery }: CheatSheetProps) {
           >
             <p className="cheat-group">{section.group}</p>
             <h2 id={`cs-${section.id}-title`}>{section.title}</h2>
+            <MetaBar title={`${section.title} (Python cheat sheet)`} path={`/cheatsheet/${section.id}`} meta={section} />
             <p className="cheat-intro">{section.intro}</p>
 
             {section.blocks.map((block, blockIndex) => (
-              <CodeBlock key={blockIndex} code={block.code} label={block.label} shell={block.shell} />
+              <CodeBlock key={blockIndex} code={block.code} label={block.label} shell={block.shell} plain={block.lang !== undefined} />
             ))}
 
             {section.table && (

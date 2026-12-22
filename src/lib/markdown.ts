@@ -2,6 +2,7 @@ import { cheatSections } from '../data/cheatsheet'
 import { idioms } from '../data/idioms'
 import type { Course } from '../data/courses'
 import type { Lesson } from '../data/lessons'
+import type { ContentMeta } from '../data/contentMeta'
 
 const SITE = 'https://www.pyclan.org'
 
@@ -26,13 +27,23 @@ function fence(code: string[], lang: string): string[] {
   return [`${marks}${lang}`, ...code, marks]
 }
 
+/** The page's review details as one line, or nothing when none are set. */
+function metaLine({ python_version, verified, last_reviewed }: ContentMeta): string[] {
+  const parts = [
+    python_version && `Python ${python_version}`,
+    verified !== undefined && (verified ? 'Examples verified' : 'Examples not verified yet'),
+    last_reviewed && `Reviewed ${last_reviewed}`,
+  ].filter(Boolean)
+  return parts.length ? [`_${parts.join(' · ')}_`, ''] : []
+}
+
 export function cheatSheetMarkdown(): string {
   const out = ['# Python cheat sheet', '', `${SITE}/cheatsheet`, '']
   for (const section of cheatSections) {
-    out.push(`## ${section.title}`, '', section.intro, '')
+    out.push(`## ${section.title}`, '', ...metaLine(section), section.intro, '')
     for (const block of section.blocks) {
       if (block.label) out.push(`**${block.label}**`, '')
-      out.push(...fence(block.code, block.shell ? 'bash' : 'python'), '')
+      out.push(...fence(block.code, block.lang ?? (block.shell ? 'bash' : 'python')), '')
     }
     if (section.table) {
       out.push('| Syntax | Meaning |', '| --- | --- |')
@@ -55,7 +66,7 @@ export function cheatSheetMarkdown(): string {
 export function idiomsMarkdown(): string {
   const out = ['# Idiomatic Python', '', `${SITE}/idioms`, '']
   for (const idiom of idioms) {
-    out.push(`## ${idiom.title}`, '', idiom.why, '', '**Instead of**', '', ...fence(idiom.before, 'python'), '')
+    out.push(`## ${idiom.title}`, '', ...metaLine(idiom), idiom.why, '', '**Instead of**', '', ...fence(idiom.before, 'python'), '')
     out.push('**Pythonic**', '', ...fence(idiom.after, 'python'), '')
     out.push(`Source: [${idiom.source.label}](${idiom.source.url})`, '')
   }
@@ -63,7 +74,7 @@ export function idiomsMarkdown(): string {
 }
 
 export function lessonMarkdown(course: Course, lesson: Lesson): string {
-  const out = [`# ${course.title}`, '', course.summary, '', `${SITE}/learn/${course.slug}`, '', '## Mental model', '', lesson.model.idea, '']
+  const out = [`# ${course.title}`, '', course.summary, '', `${SITE}/learn/${course.slug}`, '', ...metaLine(lesson), '## Mental model', '', lesson.model.idea, '']
   out.push(lesson.model.boxes.map((b) => `${b.label} (${b.detail})`).join(' → '), '')
   for (const s of lesson.sections) {
     out.push(`## ${s.title}`, '', s.text, '', ...fence(s.code, 'python'), '')
@@ -71,7 +82,11 @@ export function lessonMarkdown(course: Course, lesson: Lesson): string {
   }
   out.push('## Common mistakes', '', ...lesson.mistakes.map((m) => `- ${m}`), '')
   out.push('## Practice', '')
-  lesson.exercises.forEach((e, i) => out.push(`${i + 1}. ${e.task} (Hint: ${e.hint})`, '', ...fence(e.solution, 'python'), ''))
+  lesson.exercises.forEach((e, i) => {
+    out.push(`${i + 1}. ${e.task} (Hint: ${e.hint})`, '')
+    if (e.starter) out.push('Start with:', '', ...fence(e.starter, 'python'), '', 'One solution:', '')
+    out.push(...fence(e.solution, 'python'), '')
+  })
   out.push('## Check yourself', '')
   lesson.quiz.forEach((q, i) => out.push(`${i + 1}. ${q.question}`, ...q.options.map((o, j) => `   - ${j === q.answer ? '**' + o + '** (answer)' : o}`), `   ${q.why}`, ''))
   out.push(`Read more: [${lesson.doc.label}](${lesson.doc.url})`, '')
