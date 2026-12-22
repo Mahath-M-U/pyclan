@@ -16,14 +16,25 @@ import { Choice } from '../components/Choice'
 import { ResizeHandle } from '../layout/ResizeHandle'
 
 type PanelTab = 'config' | 'io' | 'logs' | 'trace' | 'cost' | 'traffic'
-const PANEL_TABS: { id: PanelTab; label: string }[] = [
-  { id: 'config', label: 'Configure' },
-  { id: 'io', label: 'Input & output' },
-  { id: 'logs', label: 'Logs' },
-  { id: 'trace', label: 'Trace' },
-  { id: 'cost', label: 'This request' },
-  { id: 'traffic', label: 'Traffic, cost & review' },
+/** Three main tabs; the run's results share one tab with sub-tabs. */
+const PANEL_GROUPS: { id: string; label: string; tabs: { id: PanelTab; label: string }[] }[] = [
+  { id: 'configure', label: 'Configure', tabs: [{ id: 'config', label: 'Configure' }] },
+  {
+    id: 'run',
+    label: 'Run results',
+    tabs: [
+      { id: 'io', label: 'Input & output' },
+      { id: 'logs', label: 'Logs' },
+      { id: 'trace', label: 'Trace' },
+      { id: 'cost', label: 'Cost' },
+    ],
+  },
+  { id: 'traffic', label: 'Traffic & review', tabs: [{ id: 'traffic', label: 'Traffic, cost & review' }] },
 ]
+/** A panel width that grows with the window, between a readable minimum and a cap. */
+const fitWidth = (share: number, min: number, max: number) =>
+  Math.round(Math.min(max, Math.max(min, (typeof window === 'undefined' ? 1440 : window.innerWidth) * share)))
+const groupOf = (t: PanelTab) => PANEL_GROUPS.find((g) => g.tabs.some((x) => x.id === t))!
 
 const PLATFORM_NAMES: Record<PlatformKey, { label: string; catalog: typeof GCP_CATALOG }> = {
   gcp: { label: 'Google Cloud', catalog: GCP_CATALOG },
@@ -106,8 +117,8 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
   const p = usePlatform()
   const { catalog: CATALOG, categoryOrder: CATEGORY_ORDER, actions: ACTIONS, principals: PRINCIPALS } = p
   const makeNode = useMemo(() => nodeMaker(CATALOG), [CATALOG])
-  const [palW, setPalW] = useState(230)
-  const [inspW, setInspW] = useState(330)
+  const [palW, setPalW] = useState(() => fitWidth(0.15, 240, 370))
+  const [inspW, setInspW] = useState(() => fitWidth(0.2, 320, 500))
   const reduced = useReducedMotion()
   const canvasRef = useRef<HTMLDivElement>(null)
   const [selectedId, setSelectedId] = useState<string | null>(null)
@@ -420,7 +431,7 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
             )
           })}
         </aside>
-        <ResizeHandle value={palW} onChange={setPalW} min={190} max={420} initial={230} label="components panel" />
+        <ResizeHandle value={palW} onChange={setPalW} min={220} max={480} initial={fitWidth(0.15, 240, 370)} label="components panel" />
 
         {/* ---------------------------------------------------- canvas */}
         <div className="sim-centre">
@@ -640,23 +651,32 @@ export function Simulator({ graph, onChange, title }: SimulatorProps) {
           </div>
         </div>
 
-        <ResizeHandle value={inspW} onChange={setInspW} min={280} max={560} initial={330} label="details panel" side="right" />
+        <ResizeHandle value={inspW} onChange={setInspW} min={300} max={640} initial={fitWidth(0.2, 320, 500)} label="details panel" side="right" />
         {/* ---------------------------------------------------- inspector */}
         <aside className="sim-inspector" aria-label="Details">
           <div className="sim-tabs" role="tablist" aria-label="Details">
-            {PANEL_TABS.map((t) => (
+            {PANEL_GROUPS.map((g) => (
               <button
-                key={t.id}
+                key={g.id}
                 type="button"
                 role="tab"
-                aria-selected={tab === t.id}
+                aria-selected={groupOf(tab).id === g.id}
                 className="sim-tab"
-                onClick={() => setTab(t.id)}
+                onClick={() => setTab(groupOf(tab).id === g.id ? tab : g.tabs[0].id)}
               >
-                {t.label}
+                {g.label}
               </button>
             ))}
           </div>
+          {groupOf(tab).tabs.length > 1 && (
+            <div className="sim-subtabs" role="group" aria-label={`${groupOf(tab).label} views`}>
+              {groupOf(tab).tabs.map((t) => (
+                <button key={t.id} type="button" className="sim-subtab" aria-pressed={tab === t.id} onClick={() => setTab(t.id)}>
+                  {t.label}
+                </button>
+              ))}
+            </div>
+          )}
           {tab === 'traffic' && <TrafficCost platform={p} graph={graph} traffic={traffic} onTraffic={setTraffic} onConfig={updateNode} />}
           {tab !== 'config' && tab !== 'traffic' && !result && (
             <p className="sim-note">Press Run to send a request through the design. Its input, output, logs, trace and cost appear here.</p>

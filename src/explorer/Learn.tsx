@@ -13,13 +13,10 @@ export function firstSentence(text: string): string {
   return (m ? m[0] : text).trim()
 }
 
-interface LearnProps {
-  onOpenPattern: (id: string) => void
-}
-
-export function Learn({ onOpenPattern }: LearnProps) {
+/** The component library: every component in a list, with one component's details beside it. */
+export function Learn() {
   const p = usePlatform()
-  const { catalog: CATALOG, categoryOrder: CATEGORY_ORDER, docs: DOCS, patterns: PATTERNS, details: DETAILS } = p
+  const { catalog: CATALOG, categoryOrder: CATEGORY_ORDER, details: DETAILS } = p
   const kinds = (Object.keys(CATALOG) as Kind[]).filter((k) => k !== 'client')
   const groups: LayoutGroup[] = CATEGORY_ORDER.map((cat) => ({
     id: cat,
@@ -161,6 +158,15 @@ export function Learn({ onOpenPattern }: LearnProps) {
         </ItemLayout>
       </section>
 
+    </div>
+  )
+}
+
+/** Starter designs: ready-made architectures, each one opens in the simulator. */
+export function StarterDesigns({ onOpenPattern }: { onOpenPattern: (id: string) => void }) {
+  const { patterns: PATTERNS } = usePlatform()
+  return (
+    <div className="gcp-learn">
       <section aria-labelledby="gcp-patterns-title">
         <h2 id="gcp-patterns-title" className="gcp-h2">
           Starter designs <CountChip count={PATTERNS.length} noun="designs" />
@@ -184,6 +190,16 @@ export function Learn({ onOpenPattern }: LearnProps) {
         </ul>
       </section>
 
+    </div>
+  )
+}
+
+/** Reference tables to look things up quickly, such as storage classes side by side. */
+export function Reference() {
+  const p = usePlatform()
+  const { catalog: CATALOG, docs: DOCS } = p
+  return (
+    <div className="gcp-learn">
       <section aria-labelledby="gcp-classes-title">
         <h2 id="gcp-classes-title" className="gcp-h2">
           {CATALOG.storage.name} classes at a glance

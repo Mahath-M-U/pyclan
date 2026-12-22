@@ -9,6 +9,7 @@ import { ACTOR_LABEL, AUTH_DOCS, METHODS, methodById } from './methods'
 import type { AuthMethod, Flow, Settings } from './methods'
 import { TabIcon } from '../layout/TabIcon'
 import { Choice } from '../components/Choice'
+import { ResizeHandle } from '../layout/ResizeHandle'
 import { Cookie, Fingerprint, IdCard, Key, KeyRound, FileKey, ShieldCheck, Ticket } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
@@ -464,13 +465,14 @@ function QuestionView({ ch, onSolved }: { ch: AuthQuestion; onSolved: () => void
 }
 
 function Challenges() {
+  const [listW, setListW] = useState(() => Math.round(Math.min(320, Math.max(250, window.innerWidth * 0.12))))
   const [activeId, setActiveId] = useState(AUTH_CHALLENGES[0].id)
   const [solved, setSolved] = useState<Set<string>>(new Set())
   const ch = AUTH_CHALLENGES.find((c) => c.id === activeId) ?? AUTH_CHALLENGES[0]
   const groups = [...new Set(AUTH_CHALLENGES.map((c) => c.group))]
   const markSolved = () => setSolved((x) => new Set(x).add(ch.id))
   return (
-    <div className="gcp-challenges">
+    <div className="gcp-challenges" style={{ ['--chl-w' as string]: `${listW}px` }}>
       <nav className="gcp-ch-list" aria-label="Challenges">
         <p className="gcp-ch-progress">
           {solved.size} of {AUTH_CHALLENGES.length} solved
@@ -503,6 +505,7 @@ function Challenges() {
           )
         })}
       </nav>
+      <ResizeHandle value={listW} onChange={setListW} min={230} max={480} initial={260} label="challenge list" />
       <div className="gcp-ch-main">{ch.kind === 'case' ? <CaseView key={ch.id} ch={ch} onSolved={markSolved} /> : <QuestionView key={ch.id} ch={ch} onSolved={markSolved} />}</div>
     </div>
   )

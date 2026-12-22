@@ -10,6 +10,7 @@ import { DEFAULT_O2C, DEFAULT_P2P, runO2C, runP2P } from './engine'
 import type { Account, O2CSettings, P2PSettings, ProcessId, ProcessResult, StepStatus } from './engine'
 import { TabIcon } from '../layout/TabIcon'
 import { Choice } from '../components/Choice'
+import { ResizeHandle } from '../layout/ResizeHandle'
 import { ModuleDetail, ModuleGrid } from '../components/ModuleLibrary'
 import { ALL_MODULES, moduleFromItem, moduleGroups } from '../components/moduleData'
 import { SAP_MODULES, SAP_MODULE_COLORS } from './modules'
@@ -551,6 +552,7 @@ function QuestionView({ ch, solved, onSolved }: { ch: QuestionChallenge; solved:
 }
 
 function Challenges() {
+  const [listW, setListW] = useState(() => Math.round(Math.min(320, Math.max(250, window.innerWidth * 0.12))))
   const [activeId, setActiveId] = useState(SAP_CHALLENGES[0].id)
   const [solved, setSolved] = useState<Set<string>>(new Set())
   const ch = SAP_CHALLENGES.find((c) => c.id === activeId) ?? SAP_CHALLENGES[0]
@@ -559,7 +561,7 @@ function Challenges() {
   const view = (c: SapChallenge) =>
     c.kind === 'case' ? <CaseView key={c.id} ch={c} solved={solved.has(c.id)} onSolved={markSolved} /> : <QuestionView key={c.id} ch={c} solved={solved.has(c.id)} onSolved={markSolved} />
   return (
-    <div className="gcp-challenges">
+    <div className="gcp-challenges" style={{ ['--chl-w' as string]: `${listW}px` }}>
       <nav className="gcp-ch-list" aria-label="Challenges">
         <p className="gcp-ch-progress">
           {solved.size} of {SAP_CHALLENGES.length} solved
@@ -592,6 +594,7 @@ function Challenges() {
           )
         })}
       </nav>
+      <ResizeHandle value={listW} onChange={setListW} min={230} max={480} initial={260} label="challenge list" />
       <div className="gcp-ch-main">{view(ch)}</div>
     </div>
   )

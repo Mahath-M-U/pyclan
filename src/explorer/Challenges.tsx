@@ -1,3 +1,4 @@
+import { ResizeHandle } from '../layout/ResizeHandle'
 import { useState } from 'react'
 import { runSimulation } from './engine'
 import type { RunResult } from './engine'
@@ -44,6 +45,7 @@ function evaluate(p: Platform, ch: Challenge, graph: Graph): CheckResult {
 }
 
 export function Challenges() {
+  const [listW, setListW] = useState(() => Math.round(Math.min(320, Math.max(250, window.innerWidth * 0.12))))
   const p = usePlatform()
   const CHALLENGES = p.challenges
   const [activeId, setActiveId] = useState(CHALLENGES[0].id)
@@ -86,7 +88,7 @@ export function Challenges() {
   const groups = [...new Set(CHALLENGES.map((c) => c.group ?? ''))].sort((a, b) => groupRank(p, a) - groupRank(p, b))
 
   return (
-    <div className="gcp-challenges">
+    <div className="gcp-challenges" style={{ ['--chl-w' as string]: `${listW}px` }}>
       <nav className="gcp-ch-list" aria-label="Challenges">
         <p className="gcp-ch-progress">
           {solved.size} of {CHALLENGES.length} solved
@@ -124,6 +126,7 @@ export function Challenges() {
           )
         })}
       </nav>
+      <ResizeHandle value={listW} onChange={setListW} min={230} max={480} initial={260} label="challenge list" />
 
       <div className="gcp-ch-main">
         <section className="gcp-ch-brief" aria-labelledby="gcp-ch-title">
@@ -133,63 +136,59 @@ export function Challenges() {
             </p>
             <h2 id="gcp-ch-title">{ch.title}</h2>
             <p>{ch.brief}</p>
-          </div>
-
-          <ol className="gcp-ch-checks">
-            {ch.checks.map((c, i) => {
-              const state = result ? (result.passed[i] ? 'pass' : 'fail') : 'todo'
-              return (
-                <li key={c.label} className={`is-${state}`}>
-                  <span className="gcp-ch-mark" aria-hidden="true">
-                    {state === 'pass' ? '✓' : state === 'fail' ? '✕' : '○'}
-                  </span>
-                  <span>
-                    {c.label}
-                    <span className="visually-hidden">{state === 'pass' ? ': passed' : state === 'fail' ? ': not yet' : ''}</span>
-                    {state === 'fail' && <span className="gcp-ch-hint">Hint: {c.hint}</span>}
-                  </span>
-                </li>
-              )
-            })}
-          </ol>
-
-          <div className="gcp-ch-foot">
-          <div className="gcp-ch-actions">
-            <button type="button" className="button button-accent" onClick={check}>
-              Check my design
-            </button>
-            <button type="button" className="button button-outline" onClick={reset}>
-              Start over
-            </button>
-          </div>
-          <div aria-live="polite">
-            {result?.error && <p className="gcp-ch-result is-fail">{result.error}</p>}
-            {result && !result.error && result.passed.every(Boolean) && (
-              <p className="gcp-ch-result is-pass">Solved. Every check passes.</p>
-            )}
-            {result && !result.error && !result.passed.every(Boolean) && (
-              <p className="gcp-ch-result is-fail">
-                {result.passed.filter(Boolean).length} of {result.passed.length} checks pass. Run the design below to see
-                where it stops.
+            {ch.runs.length > 0 && (
+              <p className="sim-note">
+                The check runs: {ch.runs.map((r) => r.label + (r.zoneOutage ? ` (${r.zoneOutage} down)` : '')).join('; ')}.
               </p>
             )}
-          </div>
-          {ch.runs.length > 0 && (
             <p className="sim-note">
-              The check runs: {ch.runs.map((r) => r.label + (r.zoneOutage ? ` (${r.zoneOutage} down)` : '')).join('; ')}.
+              Read more:{' '}
+              {ch.learn.map((d, i) => (
+                <span key={d.url}>
+                  {i > 0 && ', '}
+                  <a href={d.url} target="_blank" rel="noreferrer">
+                    {d.label}
+                  </a>
+                </span>
+              ))}
             </p>
-          )}
-          <p className="sim-note">
-            Read more:{' '}
-            {ch.learn.map((d, i) => (
-              <span key={d.url}>
-                {i > 0 && ', '}
-                <a href={d.url} target="_blank" rel="noreferrer">
-                  {d.label}
-                </a>
-              </span>
-            ))}
-          </p>
+          </div>
+
+          <div className="gcp-ch-side">
+            <ol className="gcp-ch-checks">
+              {ch.checks.map((c, i) => {
+                const state = result ? (result.passed[i] ? 'pass' : 'fail') : 'todo'
+                return (
+                  <li key={c.label} className={`is-${state}`}>
+                    <span className="gcp-ch-mark" aria-hidden="true">
+                      {state === 'pass' ? '✓' : state === 'fail' ? '✕' : '○'}
+                    </span>
+                    <span>
+                      {c.label}
+                      <span className="visually-hidden">{state === 'pass' ? ': passed' : state === 'fail' ? ': not yet' : ''}</span>
+                      {state === 'fail' && <span className="gcp-ch-hint">Hint: {c.hint}</span>}
+                    </span>
+                  </li>
+                )
+              })}
+            </ol>
+            <div className="gcp-ch-actions">
+              <button type="button" className="button button-accent" onClick={check}>
+                Check my design
+              </button>
+              <button type="button" className="button button-outline" onClick={reset}>
+                Start over
+              </button>
+            </div>
+            <div aria-live="polite">
+              {result?.error && <p className="gcp-ch-result is-fail">{result.error}</p>}
+              {result && !result.error && result.passed.every(Boolean) && <p className="gcp-ch-result is-pass">Solved. Every check passes.</p>}
+              {result && !result.error && !result.passed.every(Boolean) && (
+                <p className="gcp-ch-result is-fail">
+                  {result.passed.filter(Boolean).length} of {result.passed.length} checks pass. Run the design below to see where it stops.
+                </p>
+              )}
+            </div>
           </div>
         </section>
 
