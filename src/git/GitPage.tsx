@@ -231,67 +231,100 @@ function RepoState({ repo }: { repo: Repo }) {
 
 // ---------------------------------------------------------------- terminal
 
+/** The shell prompt for the clone, as a terminal would show it. */
+function promptFor(repo: Repo): string {
+  return `shop (${currentBranch(repo) ?? `(${headCommit(repo)})`}) $`
+}
+
+/** One output line, coloured the way a terminal would: the prompt, errors and hints. */
+function TermLine({ line }: { line: Line }) {
+  if (line.kind === 'in') {
+    const at = line.text.indexOf(' $ ')
+    if (at >= 0) {
+      return (
+        <pre className="git-line is-in">
+          <span className="git-prompt">{line.text.slice(0, at + 2)}</span>
+          {line.text.slice(at + 2)}
+        </pre>
+      )
+    }
+  }
+  const err = line.kind === 'out' && /^(fatal|error|warning):/i.test(line.text)
+  return <pre className={`git-line is-${line.kind}${err ? ' is-err' : ''}`}>{line.text || ' '}</pre>
+}
+
 function Terminal({ repo, lines, onRun, onClear }: { repo: Repo; lines: Line[]; onRun: (cmd: string) => void; onClear: () => void }) {
   const [value, setValue] = useState('')
   const [pos, setPos] = useState<number | null>(null)
-  const endRef = useRef<HTMLDivElement>(null)
+  const screenRef = useRef<HTMLDivElement>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
   const history = repo.history
   useEffect(() => {
-    endRef.current?.scrollIntoView({ block: 'nearest' })
+    const el = screenRef.current
+    if (el) el.scrollTop = el.scrollHeight
   }, [lines])
-  const branch = currentBranch(repo) ?? `(${headCommit(repo)})`
   return (
     <div className="git-term">
-      <div className="git-term-out" role="log" aria-live="polite" aria-label="Terminal output">
-        {lines.map((l, i) => (
-          <pre key={i} className={`git-line is-${l.kind}`}>
-            {l.text || ' '}
-          </pre>
-        ))}
-        <div ref={endRef} />
+      <div className="git-term-bar" aria-hidden="true">
+        <span className="git-term-dots">
+          <i />
+          <i />
+          <i />
+        </span>
+        <span className="git-term-title">shop — bash</span>
       </div>
-      <form
-        className="git-term-in"
-        onSubmit={(e) => {
-          e.preventDefault()
-          const cmd = value.trim()
-          if (!cmd) return
-          if (cmd === 'clear') onClear()
-          else onRun(cmd)
-          setValue('')
-          setPos(null)
-        }}
-      >
-        <label htmlFor="git-input" className="git-prompt">
-          shop ({branch}) $
-        </label>
-        <input
-          id="git-input"
-          value={value}
-          autoComplete="off"
-          autoCapitalize="off"
-          spellCheck={false}
-          onChange={(e) => setValue(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'ArrowUp' && history.length) {
-              e.preventDefault()
-              const p = pos === null ? history.length - 1 : Math.max(0, pos - 1)
-              setPos(p)
-              setValue(history[p])
-            } else if (e.key === 'ArrowDown' && pos !== null) {
-              e.preventDefault()
-              const p = pos + 1
-              if (p >= history.length) {
-                setPos(null)
-                setValue('')
-              } else {
+      {/* A click anywhere on the screen puts the cursor on the prompt, as in a real terminal. */}
+      <div className="git-term-screen" ref={screenRef} onClick={() => inputRef.current?.focus()}>
+        <div role="log" aria-live="polite" aria-label="Terminal output">
+          {lines.map((l, i) => (
+            <TermLine key={i} line={l} />
+          ))}
+        </div>
+        <form
+          className="git-term-in"
+          onSubmit={(e) => {
+            e.preventDefault()
+            const cmd = value.trim()
+            if (!cmd) return
+            if (cmd === 'clear') onClear()
+            else onRun(cmd)
+            setValue('')
+            setPos(null)
+          }}
+        >
+          <label htmlFor="git-input" className="git-prompt">
+            {promptFor(repo)}
+          </label>
+          <input
+            id="git-input"
+            ref={inputRef}
+            className="git-term-input"
+            value={value}
+            autoComplete="off"
+            autoCapitalize="off"
+            spellCheck={false}
+            onChange={(e) => setValue(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowUp' && history.length) {
+                e.preventDefault()
+                const p = pos === null ? history.length - 1 : Math.max(0, pos - 1)
                 setPos(p)
                 setValue(history[p])
+              } else if (e.key === 'ArrowDown' && pos !== null) {
+                e.preventDefault()
+                const p = pos + 1
+                if (p >= history.length) {
+                  setPos(null)
+                  setValue('')
+                } else {
+                  setPos(p)
+                  setValue(history[p])
+                }
               }
-            }
-          }}
-        />
-      </form>
+            }}
+          />
+        </form>
+      </div>
     </div>
   )
 }
@@ -487,7 +520,7 @@ export function GitPage() {
               onClear={() => setStates((all) => ({ ...all, [story.id]: { ...state, lines: [] } }))}
               onRun={(cmd) => {
                 const res = runLine(state.repo, cmd)
-                update(res.repo, [{ kind: 'in', text: `$ ${cmd}` }, ...res.output.map((t) => ({ kind: 'out' as const, text: t }))])
+                update(res.repo, [{ kind: 'in', text: `${promptFor(state.repo)} ${cmd}` }, ...res.output.map((t) => ({ kind: 'out' as const, text: t }))])
               }}
             />
             <GitHubPanel repo={state.repo} />

@@ -8134,3 +8134,141 @@ textarea:focus-visible,
   padding: 8px 9px;
   font-size: 14px;
 }
+
+/* Git practice terminal: a title bar, then one stream of output with the prompt inline after it. */
+.git-term {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #2a2e37;
+  border-radius: 10px;
+  background: #0f1115;
+  color: #d7dae0;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.git-term-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px;
+  border-bottom: 1px solid #22262e;
+  background: #171a20;
+  color: #8b93a1;
+  font-size: 12px;
+}
+
+.git-term-dots {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.git-term-dots i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #3a3f4a;
+}
+
+.git-term-title {
+  flex: 1;
+  margin-right: 52px;
+  text-align: center;
+}
+
+.git-term-screen {
+  min-height: 320px;
+  max-height: 520px;
+  padding: 10px 14px 12px;
+  overflow-y: auto;
+  cursor: text;
+  scrollbar-width: thin;
+}
+
+.git-term-out {
+  min-height: 0;
+  max-height: none;
+}
+
+.git-term .git-line.is-in {
+  color: #e6e8ec;
+}
+
+.git-term .git-line.is-out {
+  color: #c3c8d1;
+}
+
+.git-term .git-line.is-err {
+  color: #ff8a80;
+}
+
+.git-term .git-line.is-note {
+  color: #8b93a1;
+  font-style: normal;
+}
+
+.git-term .git-prompt {
+  color: #8fd17a;
+}
+
+.git-term .git-term-in {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  padding: 0;
+  box-shadow: none;
+}
+
+.git-term .git-term-in:focus-within {
+  box-shadow: none;
+}
+
+.git-term .git-term-input,
+.git-term .git-term-input:focus,
+.git-term .git-term-input:focus-visible {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  box-shadow: none;
+  background: transparent;
+  color: #e6e8ec;
+  font: inherit;
+  caret-color: #8fd17a;
+  caret-shape: block;
+}
+
+.git-term:focus-within {
+  border-color: #8fd17a80;
+}
+
+/*
+ * Overlay-style scrollbars: thin, with no track, and the thumb shows only
+ * while the pointer is over that panel or focus is inside it, so a side list
+ * no longer looks like a progress bar.
+ */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+*:hover,
+*:focus-within {
+  scrollbar-color: color-mix(in srgb, var(--ink-soft) 45%, transparent) transparent;
+}
+
+html {
+  scrollbar-color: color-mix(in srgb, var(--ink-soft) 35%, transparent) transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: transparent;
+}
+
+:hover::-webkit-scrollbar-thumb,
+:focus-within::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--ink-soft) 45%, transparent);
+}

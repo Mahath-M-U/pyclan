@@ -55,12 +55,27 @@ const JOB: Record<Kind, string> = {
 const KINDS = (Object.keys(JOB) as Kind[]).filter((k) => k !== 'client')
 const byCategory = CATEGORY_ORDER.map((cat) => ({ cat, kinds: KINDS.filter((k) => GCP[k].category === cat) })).filter((g) => g.kinds.length)
 
-type Mode = 'table' | 'cost' | 'across' | 'within'
+type Mode = 'table' | 'cost' | 'within' | 'all'
 const MODES: { id: Mode; label: string }[] = [
-  { id: 'table', label: 'Table' },
+  { id: 'table', label: 'By job' },
   { id: 'cost', label: 'Cost' },
-  { id: 'across', label: 'Side by side' },
   { id: 'within', label: 'Within one platform' },
+  { id: 'all', label: 'All services' },
+]
+
+/**
+ * Jobs that every platform covers but the explorers and simulators do not model
+ * yet. Names only: the same job, as each provider names its service.
+ */
+const NOT_YET: { job: string; gcp: string; aws: string; azure: string }[] = [
+  { job: 'Monitoring and logs', gcp: 'Cloud Monitoring and Cloud Logging', aws: 'Amazon CloudWatch', azure: 'Azure Monitor' },
+  { job: 'DNS', gcp: 'Cloud DNS', aws: 'Amazon Route 53', azure: 'Azure DNS' },
+  { job: 'Private network', gcp: 'Virtual Private Cloud (VPC)', aws: 'Amazon VPC', azure: 'Azure Virtual Network' },
+  { job: 'Container images', gcp: 'Artifact Registry', aws: 'Amazon ECR', azure: 'Azure Container Registry' },
+  { job: 'Encryption keys', gcp: 'Cloud Key Management Service', aws: 'AWS Key Management Service', azure: 'Azure Key Vault (keys)' },
+  { job: 'Sign-in for your app’s users', gcp: 'Identity Platform', aws: 'Amazon Cognito', azure: 'Microsoft Entra External ID' },
+  { job: 'Data integration (ETL)', gcp: 'Cloud Data Fusion', aws: 'AWS Glue', azure: 'Azure Data Factory' },
+  { job: 'Speech to text', gcp: 'Speech-to-Text', aws: 'Amazon Transcribe', azure: 'Azure AI Speech' },
 ]
 
 function List({ items }: { items: ReactNode[] }) {
@@ -331,7 +346,7 @@ export function ComparePage() {
           </h1>
         </div>
         <PageMeta topic="This comparison">
-          Facts come from the cloud explorers, which follow each provider’s documentation and link to it. Prices change and depend on region and usage, so this page says how each service is billed, not what it costs; check the provider’s pricing page before deciding. Google Cloud, AWS and Azure are trademarks of their owners; pyclan is not affiliated with them.
+          Facts come from the cloud explorers, which follow each provider’s documentation and link to it. Prices change and depend on region and usage. The Cost tab shows only prices read from each provider’s own pages, with the date they were read; check the provider’s pricing page before deciding. Google Cloud, AWS and Azure are trademarks of their owners; pyclan is not affiliated with them.
         </PageMeta>
       </header>
 
@@ -354,26 +369,18 @@ export function ComparePage() {
           <h2 className="gcp-h2 cmp-job-title">
             {JOB[kind]}: {mode === 'table' ? 'every aspect' : 'what it costs'}
           </h2>
-          {mode === 'table' ? <AspectTable kind={kind} /> : <CostTable kind={kind} />}
+          {mode === 'table' ? (
+            <>
+              <AspectTable kind={kind} />
+              <Reports keys={PLATFORMS.map((p) => `${p.id}:${kind}`)} />
+            </>
+          ) : (
+            <CostTable kind={kind} />
+          )}
         </ItemLayout>
       )}
-      {mode === 'table' || mode === 'cost' ? null : mode === 'across' ? (
+      {mode === 'table' || mode === 'cost' ? null : mode === 'all' ? (
         <>
-          <ItemLayout
-            listLabel="Jobs"
-            groups={byCategory.map((g) => ({ id: g.cat, label: g.cat, items: g.kinds.map((k) => ({ id: k, label: JOB[k] })) }))}
-            selected={kind}
-            onSelect={(k) => setKind(k as Kind)}
-          >
-            <h2 className="gcp-h2 cmp-job-title">{JOB[kind]}</h2>
-            <div className="cmp-grid">
-              {PLATFORMS.map((p) => (
-                <Column key={p.id} info={p.catalog[kind]} heading={p.name} href={`#/${p.id}/learn`} />
-              ))}
-            </div>
-            <Reports keys={PLATFORMS.map((p) => `${p.id}:${kind}`)} />
-          </ItemLayout>
-
           <section aria-labelledby="cmp-map-title">
             <h2 id="cmp-map-title" className="gcp-h2">
               Equivalent services at a glance
@@ -394,13 +401,51 @@ export function ComparePage() {
                   {KINDS.map((k) => (
                     <tr key={k}>
                       <th scope="row">
-                        <button type="button" className="text-button" onClick={() => setKind(k)}>
+                        <button
+                          type="button"
+                          className="text-button"
+                          onClick={() => {
+                            setKind(k)
+                            setMode('table')
+                          }}
+                        >
                           {JOB[k]}
                         </button>
                       </th>
                       {PLATFORMS.map((p) => (
                         <td key={p.id}>{p.catalog[k].name}</td>
                       ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section aria-labelledby="cmp-notyet-title">
+            <h2 id="cmp-notyet-title" className="gcp-h2">
+              Not in the explorers yet <CountChip count={NOT_YET.length} noun="jobs" />
+            </h2>
+            <p className="gcp-section-lede">The same jobs on each platform, by name only. The explorers and simulators don’t cover them yet.</p>
+            <div className="gcp-table-wrap">
+              <table className="gcp-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Job</th>
+                    {PLATFORMS.map((p) => (
+                      <th key={p.id} scope="col">
+                        {p.name}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {NOT_YET.map((r) => (
+                    <tr key={r.job}>
+                      <th scope="row">{r.job}</th>
+                      <td>{r.gcp}</td>
+                      <td>{r.aws}</td>
+                      <td>{r.azure}</td>
                     </tr>
                   ))}
                 </tbody>
