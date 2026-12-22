@@ -25,6 +25,5 @@ runs the linter.
   explorer explanations and challenges, and their code examples):
   [CC0 1.0 Universal](LICENSE-CONTENT). You can reuse them for any purpose
   without asking or giving credit.
-- **Not covered by either licence:** the PyClan name and crest, the Python
-  logo (Python Software Foundation), other product names such as Google Cloud,
-  AWS, Azure, SAP and Infor, and third-party fonts and libraries, which keep their own licences.
+- **Not covered by either licence:** the PyClan name, crest, Sett mark and
+  sound logo (see [brand-kit](brand-kit/README.md)), product names such as Python, Google Cloud, AWS, Azure, SAP and Infor, and third-party fonts and libraries, which keep their own licences.
