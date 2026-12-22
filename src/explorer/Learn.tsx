@@ -177,7 +177,7 @@ export function StarterDesigns({ onOpenPattern }: { onOpenPattern: (id: string) 
             const kinds = [...new Set(p.graph.nodes.map((n) => n.kind))].filter((k) => k !== 'client')
             const Icon = p.agentic ? Bot : Boxes
             return (
-              <li key={p.id} className="sd-card">
+              <li key={p.id} className="sd-card" data-sd={p.agentic ? 'agentic' : 'core'}>
                 <div className="sd-head">
                   <span className="sd-icon" aria-hidden="true">
                     <Icon size={18} />
@@ -193,7 +193,7 @@ export function StarterDesigns({ onOpenPattern }: { onOpenPattern: (id: string) 
                     <h4 className="sd-label">Components</h4>
                     <ul className="sd-parts">
                       {kinds.map((k) => (
-                        <li key={k}>
+                        <li key={k} data-cat={CATALOG[k].category}>
                           <KindIcon kind={k} size={14} />
                           {CATALOG[k].name}
                         </li>

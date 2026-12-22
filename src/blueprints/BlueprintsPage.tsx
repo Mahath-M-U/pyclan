@@ -83,10 +83,30 @@ export function BlueprintsPage() {
 
       <ItemLayout listLabel="Blueprints" groups={groups} selected={selectedId} onSelect={select}>
         <article key={b.id} className="gcp-detail comp-detail bp-detail">
-          <p className="sim-inspect-cat">
-            {b.industry} · {ERP_LABEL[b.erp]}
-          </p>
-          <h2 className="skill-title">{b.title}</h2>
+          <div className="item-head">
+            <div>
+              <p className="sim-inspect-cat">
+                {b.industry} · {ERP_LABEL[b.erp]}
+              </p>
+              <h2 className="skill-title">{b.title}</h2>
+            </div>
+            {(b.pattern || b.flow) && (
+              <div className="bp-actions">
+                {b.pattern && (
+                  <button type="button" className="button button-accent" onClick={openCloud}>
+                    <FlaskConical aria-hidden="true" />
+                    Simulate on {platform.name}
+                  </button>
+                )}
+                {b.flow && (
+                  <button type="button" className="button button-outline" onClick={openFlow}>
+                    <Workflow aria-hidden="true" />
+                    Simulate the ERP link
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
           <div className="bp-why">
             <p>
               <strong>Problem:</strong> {b.problem}
@@ -136,23 +156,7 @@ export function BlueprintsPage() {
             ))}
           </ol>
 
-          {(b.pattern || b.flow) && (
-            <div className="bp-actions">
-              {b.pattern && (
-                <button type="button" className="button" onClick={openCloud}>
-                  <FlaskConical aria-hidden="true" />
-                  Simulate the cloud part on {platform.name}
-                </button>
-              )}
-              {b.flow && (
-                <button type="button" className="button button-outline" onClick={openFlow}>
-                  <Workflow aria-hidden="true" />
-                  Simulate the ERP connection
-                </button>
-              )}
-            </div>
-          )}
-          {b.pattern && <p className="sim-note">The cloud simulator opens the closest starter design. Its Traffic, cost and review tab prices it with dated, sourced prices.</p>}
+          {b.pattern && <p className="sim-note">Simulate on {platform.name} opens the closest starter design. Its Traffic, cost and review tab prices it with dated, sourced prices.</p>}
 
           <h3 className="gcp-h2">
             Decisions to make <CountChip count={b.decisions.length} noun="decisions" />

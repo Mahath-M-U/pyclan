@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
+import { PageErrorBoundary } from './components/PageErrorBoundary'
 import type { CSSProperties } from 'react'
 import './App.css'
 import { CheatSheet } from './components/CheatSheet'
@@ -276,7 +277,7 @@ function App() {
         <SideNav route={route} />
         <ResizeHandle value={navWidth} onChange={setNavWidth} min={180} max={400} initial={240} label="sidebar" />
         <main className="main" id="main" tabIndex={-1}>
-          {page}
+          <PageErrorBoundary key={route}>{page}</PageErrorBoundary>
         </main>
       </div>
 

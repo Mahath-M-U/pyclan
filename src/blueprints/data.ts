@@ -21,7 +21,7 @@ export interface Stage {
 
 export interface Blueprint {
   id: string
-  industry: 'Financial services' | 'Finance operations' | 'Manufacturing and supply chain' | 'Customer service' | 'Data and analytics'
+  industry: 'Financial services' | 'Finance operations' | 'Manufacturing and supply chain' | 'Customer service' | 'Data and analytics' | 'Security and identity'
   title: string
   problem: string
   outcome: string
@@ -218,5 +218,94 @@ export const BLUEPRINTS: Blueprint[] = [
     approaches: ['abap-sdk-gcp', 'sap-integration-suite'],
     pattern: 'workflow-rag',
     flow: { from: 'gcp', to: 'sap', style: 'api', buffer: true, idempotent: true, deadLetter: true, auth: 'federated', network: 'private', volume: 10_000 },
+  },
+  {
+    id: 'cash-application',
+    industry: 'Finance operations',
+    title: 'Match customer payments to open invoices',
+    problem: 'Customers pay several invoices in one transfer with a short or missing reference, so receivables staff match payments to invoices by hand and cash stays unapplied for days.',
+    outcome: 'Each bank statement line is matched to open invoices automatically where the evidence is clear; staff see a ranked suggestion for the rest, and SAP clears the invoices.',
+    erp: 'sap',
+    stages: [
+      { name: 'Receive', what: 'The bank statement file arrives and is stored unchanged, as the audit copy.', kinds: ['storage'] },
+      { name: 'Match', what: 'Rules match on invoice number, amount and customer first; a language model reads free-text remittance notes only to suggest candidates.', kinds: ['functions', 'gemini'] },
+      { name: 'Review', what: 'Lines without a confident match go to a person with the suggested invoices and the reason for each.', kinds: ['run'] },
+      { name: 'Clear', what: 'Confirmed matches are posted in SAP through its API, which clears the open items.', kinds: [], other: ['SAP API or SAP Integration Suite'] },
+    ],
+    decisions: [
+      { question: 'Which matches post without a person?', options: 'Only exact matches on reference and amount at first; widen the rule as measured accuracy allows.' },
+      { question: 'Rules, a model, or both?', options: 'Rules for the clear cases, a model only to rank candidates for the unclear ones, so every posting can be explained.' },
+    ],
+    controls: ['Keep the statement file and link each clearing to its line.', 'A model suggests; it never posts or changes amounts.', 'Send overpayments and unknown payers to a person, not to a suspense account by default.'],
+    costDrivers: ['Statement lines processed', 'Model calls for unclear lines only', 'People time on exceptions, which falls as rules improve'],
+    approaches: ['abap-sdk-gcp', 'sap-integration-suite'],
+    pattern: 'queue-worker',
+    flow: { from: 'gcp', to: 'sap', style: 'api', buffer: true, idempotent: true, deadLetter: true, auth: 'federated', network: 'private', volume: 10_000 },
+  },
+  {
+    id: 'master-data-sync',
+    industry: 'Manufacturing and supply chain',
+    title: 'Keep customer and material masters in step across SAP and Infor LN',
+    problem: 'After an acquisition, sites on SAP and on Infor LN each keep their own customer and item records, so the same part or customer has two codes and reports don’t add up.',
+    outcome: 'A change in either ERP becomes an event, is checked and mapped once, and is applied to the other system; conflicts go to a data steward instead of being overwritten.',
+    erp: 'both',
+    stages: [
+      { name: 'Publish', what: 'Each ERP publishes create and change events for customers and items.', kinds: [], other: ['SAP event publishing', 'Infor ION'] },
+      { name: 'Route', what: 'Events land on a topic, so each subscriber can process them at its own pace.', kinds: ['pubsub'] },
+      { name: 'Map and check', what: 'A workflow maps codes and fields between the two data models and checks required fields.', kinds: ['workflows', 'firestore'] },
+      { name: 'Apply', what: 'The other ERP receives the record through its API; conflicts wait for a steward.', kinds: ['run'], other: ['SAP API', 'Infor ION API'] },
+    ],
+    decisions: [
+      { question: 'Which system owns each record?', options: 'Name one owner per data type (for example SAP for customers, Infor LN for items) before building; two-way edits need conflict rules.' },
+      { question: 'Events or a nightly batch?', options: 'Events when sites need changes within minutes; a nightly batch is simpler if a day’s delay is fine.' },
+    ],
+    controls: ['Keep a mapping table of codes between the two systems, with who changed it and when.', 'Make each apply step safe to repeat, since events can arrive twice.', 'Never overwrite a record changed in both systems; send it to a person.'],
+    costDrivers: ['Events per day', 'Workflow steps', 'Integration platform subscriptions, where used'],
+    approaches: ['sap-infor', 'infor-ion', 'sap-integration-suite'],
+    pattern: 'fan-out',
+    flow: { from: 'sap', to: 'infor', style: 'events', buffer: true, idempotent: true, deadLetter: true, auth: 'federated', network: 'private', volume: 10_000 },
+  },
+  {
+    id: 'demand-forecast',
+    industry: 'Manufacturing and supply chain',
+    title: 'Demand forecast from ERP sales history',
+    problem: 'Planners forecast demand in spreadsheets from exported sales history, so plans are slow to update and hard to compare with what actually sold.',
+    outcome: 'Sales history flows into a warehouse, a forecast is produced on a schedule, and planners review it before it reaches the ERP as planned demand.',
+    erp: 'infor',
+    stages: [
+      { name: 'Collect', what: 'Order and shipment history is copied from the ERP on a schedule.', kinds: ['bigquery'], other: ['Infor ION API'] },
+      { name: 'Forecast', what: 'A scheduled job prepares the history and produces a forecast per item and site, with a range, not one number.', kinds: ['workflows', 'bigquery'] },
+      { name: 'Review', what: 'Planners compare the forecast with last period’s actuals and adjust it.', kinds: ['run'] },
+      { name: 'Publish', what: 'The approved forecast is loaded into the ERP as planned demand.', kinds: [], other: ['Infor ION API'] },
+    ],
+    decisions: [
+      { question: 'How far ahead, and at what level?', options: 'Match the planning cycle: weeks for production planning, months for purchasing; forecast per item and site where history allows.' },
+      { question: 'Which model?', options: 'Start with a simple baseline and keep it as the yardstick; a more complex model has to beat it on held-out history.' },
+    ],
+    controls: ['Measure forecast error every period and show it to planners.', 'A planner approves before anything reaches the ERP.', 'Keep each published forecast, so it can be compared with what sold.'],
+    costDrivers: ['Data stored and scanned in the warehouse', 'Scheduled jobs', 'Planner time, which falls as accuracy becomes known'],
+    approaches: ['infor-gcp-api', 'infor-ion'],
+    flow: { from: 'gcp', to: 'infor', style: 'batch', buffer: false, idempotent: true, deadLetter: true, auth: 'federated', network: 'private', schedule: 'daily', volume: 10_000 },
+  },
+  {
+    id: 'one-sign-in',
+    industry: 'Security and identity',
+    title: 'One sign-in for staff across clouds and ERP',
+    problem: 'Staff keep separate passwords for each cloud console and ERP, and leavers keep access for weeks because removal happens system by system.',
+    outcome: 'One identity provider signs staff in everywhere, workloads use short-lived credentials instead of keys, and removing a person in one place removes their access everywhere.',
+    erp: 'both',
+    stages: [
+      { name: 'Identity provider', what: 'One directory holds staff and groups, with multi-factor sign-in.', kinds: ['iam'], other: ['Microsoft Entra ID or another identity provider'] },
+      { name: 'Clouds', what: 'Each cloud trusts the identity provider; groups map to roles, so no one has a separate cloud password.', kinds: ['iam'] },
+      { name: 'ERP', what: 'SAP and Infor LN accept single sign-on from the same provider.', kinds: [], other: ['SAML or OpenID Connect single sign-on'] },
+      { name: 'Workloads', what: 'Services in one cloud reach another through workload identity federation, with no stored keys.', kinds: ['iam', 'secret'] },
+    ],
+    decisions: [
+      { question: 'Which directory is the source of truth?', options: 'Usually the one HR already feeds; every other system follows it.' },
+      { question: 'Roles from groups or set per system?', options: 'Groups in the directory, mapped to roles in each system, so access is reviewed in one place.' },
+    ],
+    controls: ['Review group membership on a schedule, with the owner of each system.', 'Keep break-glass accounts outside single sign-on, locked away and monitored.', 'Have security review the setup before cut-over, and keep each system’s own audit logs on.'],
+    costDrivers: ['Identity provider licences', 'Effort to map groups to roles in each system'],
+    approaches: ['identity', 'entra-aws', 'wif', 'wif-azure'],
   },
 ]
