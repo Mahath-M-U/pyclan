@@ -7114,3 +7114,72 @@ select,
     flex: none;
   }
 }
+
+/*
+ * One selected style everywhere: a quiet background and the normal text
+ * colour. No solid coral fill, no coral outline or ring. Keyboard focus
+ * keeps a visible but neutral outline.
+ */
+.chip[aria-pressed='true'],
+.gcp-ch-item[aria-pressed='true'],
+.cmp-chip:has(input:checked),
+.sap-option:has(input:checked),
+.ag-seg label.is-on,
+.legal-tabs a[aria-current='page'] {
+  border-color: color-mix(in srgb, var(--ink) 38%, transparent);
+  background: color-mix(in srgb, var(--ink) 12%, var(--surface));
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.sidenav-link[aria-current='page'],
+.il-item[aria-current='true'],
+.gl-side-item[aria-pressed='true'] {
+  border-color: transparent;
+  background: var(--surface-hover);
+  box-shadow: none;
+  color: var(--ink);
+}
+
+.sidenav-link[aria-current='page'] .sidenav-icon {
+  stroke: currentColor;
+}
+
+@media (max-width: 1023px) {
+  .sidenav-link[aria-current='page'],
+  .gl-side-item[aria-pressed='true'] {
+    border-color: var(--line-strong);
+  }
+}
+
+.sim-node.is-selected {
+  outline: 2px solid var(--line-strong);
+  outline-offset: 2px;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+.seg label:has(input:focus-visible),
+.ag-seg label:has(input:focus-visible),
+.sim-canvas:focus-visible,
+.resize-handle:focus-visible,
+.course-card:has(.card-link:focus-visible) {
+  outline: 2px solid var(--ink-soft);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+.sidenav-link:focus-visible,
+.il-item:focus-visible,
+.gl-side-item:focus-visible {
+  outline-offset: -2px;
+}
+
+.search input:focus-visible {
+  outline: none;
+  border-color: var(--line-strong);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ink-soft) 35%, transparent);
+}
