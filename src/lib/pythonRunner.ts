@@ -19,12 +19,34 @@ type WorkerMessage = { type: 'running' } | { type: 'output'; text: string } | { 
 const TIME_LIMIT = 30_000
 
 let worker: Worker | null = null
+
+const WORKER_URL = '/py/worker.js'
+
+interface TrustedTypePolicyFactory {
+  createPolicy(name: string, rules: { createScriptURL: (url: string) => string }): { createScriptURL(url: string): unknown }
+}
+
+/**
+ * The CSP requires Trusted Types, so a script URL must come from a policy.
+ * This one allows the practice worker and nothing else.
+ */
+const workerPolicy = (window as unknown as { trustedTypes?: TrustedTypePolicyFactory }).trustedTypes?.createPolicy('pyclan-worker', {
+  createScriptURL: (url) => {
+    if (url !== WORKER_URL) throw new TypeError(`Blocked script URL: ${url}`)
+    return url
+  },
+})
+
+function startWorker(): Worker {
+  const url = workerPolicy ? (workerPolicy.createScriptURL(WORKER_URL) as string) : WORKER_URL
+  return new Worker(url, { type: 'module' })
+}
 let endCurrent: ((result: RunResult) => void) | null = null
 
 /** Starts a run and returns a function that stops it. Only one runs at a time, so a new run stops the last. */
 export function runPython({ code, input, onRunning, onOutput, onEnd }: RunOptions): () => void {
   endCurrent?.('stopped')
-  worker ??= new Worker('/py/worker.js', { type: 'module' })
+  worker ??= startWorker()
   const active = worker
   let timer = 0
   let ended = false
