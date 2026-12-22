@@ -133,6 +133,7 @@ export function AgentsPage({ query }: { query: string }) {
             Common agents, ready to adapt <CountChip count={AGENTS.length} noun="agents" />
           </h1>
         </div>
+        <div className="page-side">
         <div className="page-actions">
           <a className="button button-outline" href="#/agentic/learn/what-is-an-agent">
             <BookOpen aria-hidden="true" />
@@ -142,6 +143,7 @@ export function AgentsPage({ query }: { query: string }) {
         <PageMeta topic="This page">
           Each agent lists what it needs, the tools it uses and how much access each one gets, its guardrails, how to test it and its instructions. They are starting points: test each one on your own work before you rely on it, and keep a person in charge of anything that changes records, spends money or reaches other people.
         </PageMeta>
+        </div>
       </header>
 
       {!a ? (

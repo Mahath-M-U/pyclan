@@ -7024,3 +7024,20 @@ select,
     gap: 16px 24px;
   }
 }
+
+.il-main > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Keep hidden link text inside a scrolling table, not past the page edge. */
+.gcp-table-wrap {
+  position: relative;
+}
+
+.page-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}

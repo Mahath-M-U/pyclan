@@ -74,8 +74,10 @@ export function LessonPage() {
           <h1 id="lesson-title">{course.title}</h1>
           <p className="page-lede">{course.summary}</p>
         </div>
-        <PageActions markdownName={`${course.slug}.md`} toMarkdown={() => lessonMarkdown(course, lesson)} />
-        <PageMeta topic="This course" />
+        <div className="page-side">
+          <PageActions markdownName={`${course.slug}.md`} toMarkdown={() => lessonMarkdown(course, lesson)} />
+          <PageMeta topic="This course" />
+        </div>
       </header>
 <nav className="lesson-tabs" aria-label="Course parts">
         {TABS.map((t) => (

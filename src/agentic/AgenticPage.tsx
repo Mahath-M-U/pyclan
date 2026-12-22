@@ -401,6 +401,7 @@ export function AgenticPage({ query }: { query: string }) {
             Agents, models and methods <CountChip count={TOPICS.length} noun="topics" />
           </h1>
         </div>
+        <div className="page-side">
         <div className="page-actions">
           <a className="button button-outline" href="#/agents">
             <Bot aria-hidden="true" />
@@ -410,6 +411,7 @@ export function AgenticPage({ query }: { query: string }) {
         <PageMeta topic="This section">
           Every topic lists the pages it draws on, with the day each was read. Model lists change every few months, so model families are described from each provider’s own page and give no benchmark scores. The Python examples run offline: a fake model stands in for the real API so you can see the control flow.
         </PageMeta>
+        </div>
       </header>
 
       <nav ref={tabsRef} className="gcp-tabs" aria-label="Agentic AI sections">

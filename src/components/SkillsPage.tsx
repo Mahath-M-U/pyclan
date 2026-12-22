@@ -29,6 +29,7 @@ export function SkillsPage({ query }: { query: string }) {
             Skill files for coding agents <CountChip count={AGENT_SKILLS.length} noun="skills" />
           </h1>
         </div>
+        <div className="page-side">
         <div className="page-actions">
           <a className="button button-outline" href="https://build.nvidia.com/agentic-tools/skills" target="_blank" rel="noreferrer">
             <ExternalLink aria-hidden="true" />
@@ -39,6 +40,7 @@ export function SkillsPage({ query }: { query: string }) {
         <PageMeta topic="This page">
           A skill is a folder with a <code>SKILL.md</code> file. Its first lines (the front matter) give a name and a description that tells the agent when to use it; the rest is the instructions the agent follows. In Claude Code, project skills live in <code>.claude/skills/&lt;name&gt;/SKILL.md</code>; other agents read skills from their own folder, so check your agent’s documentation. The tool names inside (Ruff, mypy, uv, pytest) are examples: change them to match your project.
         </PageMeta>
+        </div>
       </header>
 
 

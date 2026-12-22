@@ -38,8 +38,10 @@ export function IdiomsPage({ query, onClearQuery }: IdiomsPageProps) {
             Idiomatic Python <CountChip count={idioms.length} noun="patterns" />
           </h1>
         </div>
-        <PageActions markdownName="idiomatic-python.md" toMarkdown={idiomsMarkdown} />
-        <PageMeta topic="This guide" />
+        <div className="page-side">
+          <PageActions markdownName="idiomatic-python.md" toMarkdown={idiomsMarkdown} />
+          <PageMeta topic="This guide" />
+        </div>
       </header>
 {needle && (
         <p className="result-count" aria-live="polite">

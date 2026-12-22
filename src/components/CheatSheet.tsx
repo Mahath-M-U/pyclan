@@ -48,8 +48,10 @@ export function CheatSheet({ query, onClearQuery }: CheatSheetProps) {
             Python cheat sheet <CountChip count={cheatSections.length} noun="topics" />
           </h1>
         </div>
-        <PageActions markdownName="python-cheat-sheet.md" toMarkdown={cheatSheetMarkdown} />
-        <PageMeta topic="This cheat sheet" />
+        <div className="page-side">
+          <PageActions markdownName="python-cheat-sheet.md" toMarkdown={cheatSheetMarkdown} />
+          <PageMeta topic="This cheat sheet" />
+        </div>
       </header>
 {needle && (
         <p className="result-count" aria-live="polite">
