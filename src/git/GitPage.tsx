@@ -455,7 +455,7 @@ export function GitPage() {
       </header>
 
 
-      <ItemLayout listLabel="Stories" groups={groups} selected={story.id} onSelect={select} wide>
+      <ItemLayout listLabel="Stories" groups={groups} selected={story.id} onSelect={select}>
         <div className="gitp-layout">
           <div className="gitp-left">
             <StoryPanel

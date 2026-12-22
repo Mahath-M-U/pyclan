@@ -92,6 +92,12 @@ export const PRICE_BOOK: Record<PlatformKey, Partial<Record<Kind, Driver[]>>> = 
       { usd: 0.0000025, per: 1, unit: 'GiB-second', region: 'Tier 1 regions such as us-central1', source: GCP_RUN, checked: '2026-10-27' },
       { usd: 0.4, per: 1_000_000, unit: 'requests', region: 'Tier 1 regions', source: GCP_RUN, checked: '2026-10-27', note: 'The page’s table was hard to read for this row; confirm in the calculator.' },
     ),
+    // Cloud Run functions run as Cloud Run services and are billed at Cloud Run prices (the pricing page says so).
+    functions: computeDrivers(
+      { usd: 0.000024, per: 1, unit: 'vCPU-second', region: 'Tier 1 regions such as us-central1', source: GCP_RUN, checked: '2026-10-27', note: 'Request-based billing, active time.' },
+      { usd: 0.0000025, per: 1, unit: 'GiB-second', region: 'Tier 1 regions such as us-central1', source: GCP_RUN, checked: '2026-10-27' },
+      { usd: 0.4, per: 1_000_000, unit: 'requests', region: 'Tier 1 regions', source: GCP_RUN, checked: '2026-10-27', note: 'The page’s table was hard to read for this row; confirm in the calculator.' },
+    ),
     storage: storageDrivers(
       { usd: 0.02, per: 1, unit: 'GiB-month', region: 'us-central1, Standard class', source: GCP_GCS, checked: '2026-12-21' },
       { usd: 0.0004, per: 1000, unit: 'Class B operations', region: 'us-central1, Standard class', source: GCP_GCS, checked: '2026-12-21' },
@@ -125,6 +131,22 @@ export const PRICE_BOOK: Record<PlatformKey, Partial<Record<Kind, Driver[]>>> = 
     functions: [
       { id: 'req', label: 'Executions', unit: 'executions', quantity: req, price: { usd: 0.2, per: 1_000_000, unit: 'executions', region: 'East US, Consumption plan', source: AZ_API, checked: '2026-12-21', note: 'The API lists $0.000002 per 10 executions after the first 1 million a month; the free grant is not subtracted here.' } },
       { id: 'mem', label: 'Execution time', unit: 'GB-seconds', quantity: (t) => busySeconds(t) * 0.5, price: { usd: 0.000016, per: 1, unit: 'GB-second', region: 'East US, Consumption plan', source: AZ_API, checked: '2026-12-21', note: 'After the first 400,000 GB-seconds a month, which are not subtracted here. Flex Consumption on demand lists $0.000026.' } },
+    ],
+    run: [
+      { id: 'cpu', label: 'vCPU time (active)', unit: 'vCPU-seconds', quantity: busySeconds, price: { usd: 0.000024, per: 1, unit: 'vCPU-second', region: 'East US, Consumption plan', source: AZ_API, checked: '2026-12-22', note: 'Azure Container Apps, Standard vCPU Active Usage. Idle time is billed at a lower rate; the monthly free grant is not subtracted here.' } },
+      { id: 'mem', label: 'Memory time (active)', unit: 'GiB-seconds', quantity: (t) => busySeconds(t) * 0.5, price: { usd: 0.000003, per: 1, unit: 'GiB-second', region: 'East US, Consumption plan', source: AZ_API, checked: '2026-12-22', note: 'Azure Container Apps, Standard Memory Active Usage.' } },
+      { id: 'req', label: 'Requests', unit: 'requests', quantity: req, price: { usd: 0.4, per: 1_000_000, unit: 'requests', region: 'East US, Consumption plan', source: AZ_API, checked: '2026-12-22', note: 'Azure Container Apps, Standard Requests.' } },
+    ],
+    storage: storageDrivers(
+      { usd: 0.0208, per: 1, unit: 'GB-month', region: 'East US, Blob Storage Hot LRS', source: AZ_API, checked: '2026-12-17', note: 'First 50 TB a month; larger volumes cost a little less.' },
+      { usd: 0.004, per: 10_000, unit: 'read operations', region: 'East US, Blob Storage Hot LRS', source: AZ_API, checked: '2026-12-17' },
+    ),
+    pubsub: [
+      { id: 'base', label: 'Standard tier base charge', unit: 'namespace-months', quantity: () => 1, price: { usd: 10, per: 1, unit: 'namespace-month', region: 'East US, Service Bus Standard', source: AZ_API, checked: '2026-12-22' } },
+      { id: 'ops', label: 'Messaging operations', unit: 'operations', quantity: req, price: { usd: 0.8, per: 1_000_000, unit: 'operations', region: 'East US, Service Bus Standard', source: AZ_API, checked: '2026-12-22', note: 'The first 13 million operations a month are included and are not subtracted here; above 100 million the rate drops.' } },
+    ],
+    firestore: [
+      { id: 'rus', label: 'Request units (serverless)', unit: 'RUs', quantity: (t) => t.requests * 2 * 1 + t.requests * 0.5 * 6, price: { usd: 0.25, per: 1_000_000, unit: 'RUs', region: 'East US, Azure Cosmos DB serverless', source: AZ_API, checked: '2026-12-17', note: 'Assumes about 1 RU for each small point read and about 6 RUs for each small write; real costs depend on item size and indexing, so check with the Cosmos DB capacity calculator.' } },
     ],
     secret: [{ id: 'ops', label: 'Key Vault operations', unit: 'operations', quantity: (t) => t.requests * 0.01, price: { usd: 0.03, per: 10_000, unit: 'operations', region: 'East US, Standard tier', source: AZ_API, checked: '2026-12-18' } }],
   },

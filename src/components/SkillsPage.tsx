@@ -49,8 +49,17 @@ export function SkillsPage({ query }: { query: string }) {
       ) : (
         <ItemLayout listLabel="Skills" groups={groups} selected={selectedId} onSelect={select}>
           <article key={s.id} className="gcp-pattern skill-card skill-detail">
-            <p className="sim-inspect-cat">{s.group}</p>
-            <h2 className="skill-title">{s.title}</h2>
+            <div className="item-head">
+              <div>
+                <p className="sim-inspect-cat">{s.group}</p>
+                <h2 className="skill-title">{s.title}</h2>
+              </div>
+              <button type="button" className="button button-accent" onClick={() => downloadText('SKILL.md', skillFile(s))}>
+                <Download aria-hidden="true" />
+                Download SKILL.md
+              </button>
+            </div>
+            <div className="skill-info">
             <p className="skill-area-summary">{s.summary}</p>
             <dl className="skill-facts">
               <div>
@@ -65,11 +74,6 @@ export function SkillsPage({ query }: { query: string }) {
                 </dd>
               </div>
             </dl>
-            <div className="skill-actions">
-              <button type="button" className="button button-accent" onClick={() => downloadText('SKILL.md', skillFile(s))}>
-                <Download aria-hidden="true" />
-                Download SKILL.md
-              </button>
             </div>
             <CodeBlock code={skillFile(s).trimEnd().split('\n')} label="SKILL.md" plain />
           </article>

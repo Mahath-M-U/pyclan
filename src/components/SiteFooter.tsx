@@ -87,13 +87,13 @@ export function SiteFooter() {
           </a>
         </p>
         <p>
-          Code is under the MIT License and content is under CC0 1.0.{' '}
+          Code is under the MIT License and content is under CC0 1.0. Icons are from Lucide (ISC License).{' '}
           <a className="footer-bar-link" href="#/copyright">
             Copyright and licence
           </a>
         </p>
         <p>
-          Product names and logos belong to their owners, and PyClan is not affiliated with them.{' '}
+          Python is a registered trademark of the Python Software Foundation. Other product names and logos belong to their owners. PyClan is not affiliated with or endorsed by any of them.{' '}
           <a className="footer-bar-link" href="#/trademarks">
             Trademarks and affiliations
           </a>
