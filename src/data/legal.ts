@@ -230,8 +230,8 @@ export const legalPages: Record<LegalPageId, LegalPage> = {
       {
         heading: 'What the licences do not cover',
         list: [
-          'The PyClan name and crest, which identify the project.',
-          'The Python logo inside the crest, which belongs to the Python Software Foundation, and other product names such as Google Cloud, AWS, Azure and SAP (see the Trademarks and affiliations page).',
+          'The PyClan name, crest, Sett mark and sound logo, which identify the project.',
+          'Product names such as Python, Google Cloud, AWS, Azure and SAP, which belong to their owners (see the Trademarks and affiliations page).',
           'Third-party fonts and libraries, which keep their own licences (listed below).',
         ],
       },

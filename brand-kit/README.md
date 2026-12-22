@@ -1,0 +1,87 @@
+# PyClan brand kit
+
+## Two marks, one brand
+
+- **The crest** is for 96px and larger. Two snakes guard a shield, with a wreath and a
+  PYCLAN ribbon. On the shield, a text cursor and a `>` prompt form a P. Network nodes
+  link to one coral square: many inputs, one next token.
+- **The Sett** is for anything smaller. A sett is the thread pattern that identifies a
+  clan's tartan. Its strands pass over and under each other, with one coral thread.
+
+The coral accent ties them together. Neither mark uses the Python logo.
+
+## Which file to use
+
+| Need | File |
+|---|---|
+| Crest | `svg/pyclan-crest-on-dark.svg`, `-on-light.svg` |
+| Sett with the name | `svg/pyclan-logo-on-dark.svg`, `-on-light.svg` |
+| Sett alone, 24px and up | `svg/pyclan-sett-on-dark.svg`, `-on-light.svg` |
+| Sett alone, 16 to 23px | `svg/pyclan-sett-small-*.svg` |
+| One-colour print, engraving | `svg/*-mono-black.svg`, `*-mono-white.svg` |
+| Places that don't accept SVG | `png/` and `webp/`, all with transparent backgrounds |
+| Browser tab | `svg/favicon.svg`, `icons/favicon.ico` |
+| App icons | `icons/icon-*.png`, `apple-touch-icon.png`, `app-store-1024.png` |
+| Link previews | `icons/og-image.png` |
+| Background pattern | `svg/pyclan-pattern-dark.svg`, `-light.svg` (repeating tiles) |
+| Animated logo | `motion/*.webm` |
+| Sound logo | `audio/pyclan-sound-logo.mp3`, `.ogg`, `.wav` |
+
+In file names, "on-dark" means "for use on a dark background".
+
+## Colour
+
+| Name | Hex | RGB | Use |
+|---|---|---|---|
+| Coral | `#C9412F` | 201 65 47 | The coral thread and square, buttons |
+| Charcoal | `#0C0C0E` | 12 12 14 | Dark backgrounds, app icons |
+| Paper | `#F2EFE9` | 242 239 233 | Weave, ribbon and P on dark |
+| Ink | `#1C1B1F` | 28 27 31 | Weave on light |
+| Green | `#8CC152` | 140 193 82 | Snakes and leaves |
+| Page | `#F6F4EF` | 246 244 239 | Light backgrounds |
+
+Coral reaches at least 3:1 contrast on charcoal, page and white, which is enough for
+graphics. The crest also uses `#C1DD7D`, `#396323` and `#223A18` as snake shading, and
+`#66745D` for the network nodes. For coral text, use `#FF8A78` on dark and `#B23524` on light.
+
+## Typography
+
+- **Newsreader Light (300):** the wordmark and large titles, tracked at -0.02em.
+- **Inter (400, 500, 600):** everything else. ExtraBold (800) for the crest ribbon only.
+- **IBM Plex Mono (400, 500):** code.
+
+All three use the SIL Open Font License 1.1. The lettering is already converted to
+outlines, so the logo files need no font. Don't retype it.
+
+## Space and size
+
+- **Clear space:** keep one strand width free around the Sett (about one seventh of its
+  height), and one tenth of the crest's width around the crest.
+- **Minimum size:** 96px for the crest, 24px for the Sett and the logo, 16px for the
+  small Sett.
+- **Name:** write "PyClan" in text. "PYCLAN" in capitals is only for the ribbon.
+
+## Don't
+
+- Use the crest below 96px, or put the crest and the Sett side by side as one logo.
+- Recolour the snakes or the coral thread, or use blue and yellow with the marks. That
+  pairing suggests the Python logo.
+- Add the Python logo to the crest, or place it beside the marks as if they were linked.
+- Rotate, stretch, outline, or add shadows or gradients.
+- Put the full-colour marks on a busy photo or on coral. Use a one-colour version.
+
+## Motion
+
+- **Crest:** the snakes rise, the shield opens, the ribbon unrolls, then the network
+  lights up.
+- **Logo:** the threads weave together, coral last, then the name appears.
+
+Each lasts 2.8 seconds and plays once. The files ending in `-sound` include the sound
+logo. The transparent versions use VP9 with alpha, which Safari doesn't support, so give
+Safari an opaque file or the SVG. When a visitor prefers reduced motion, show the SVG.
+
+## Sound
+
+Three rising notes, 1.7 seconds long, timed to the three main steps of each animation.
+Made with ElevenLabs Sound Effects v3. Play it only after a visitor's action or inside a
+video, never automatically on a page.

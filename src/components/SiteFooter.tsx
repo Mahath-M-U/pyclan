@@ -1,4 +1,4 @@
-import { BrandMark } from './BrandMark'
+import { BrandCrest } from './BrandMark'
 import { FEATURES } from '../config/features'
 import { NAV_GROUPS } from '../config/sections'
 
@@ -38,7 +38,7 @@ export function SiteFooter() {
       <div className="footer-main">
         <div className="footer-brand">
           <a className="footer-crest" href="#/" aria-label="PyClan home">
-            <BrandMark size={64} variant="large" />
+            <BrandCrest />
           </a>
           <div>
             <p className="footer-name">PyClan</p>

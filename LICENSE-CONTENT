@@ -13,10 +13,10 @@ What this covers
 What this does not cover
 - The application source code, which is licensed under the MIT License
   (see LICENSE).
-- The PyClan name and crest, which identify the project.
-- The Python logo inside the crest, which belongs to the Python Software
-  Foundation, and any other third-party trademarks named on the site
-  (for example Google Cloud and SAP).
+- The PyClan name, crest, Sett mark and sound logo, which identify the
+  project.
+- Any third-party trademarks named on the site (for example Python, Google
+  Cloud and SAP).
 - Third-party fonts and libraries, which keep their own licences.
 
 The full text of CC0 1.0 Universal follows.

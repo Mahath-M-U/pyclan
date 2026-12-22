@@ -155,16 +155,31 @@
   text-decoration: none;
 }
 
-/* The whole crest is always shown: no object-fit crop, and the radius
-   only rounds the crest's own background margin. */
+/* Inline SVG: the weave takes the text colour, one thread is always coral. */
 .brand-logo {
   display: block;
   flex: none;
-  border-radius: 6px;
   transition: transform 260ms var(--ease-out);
 }
 
 
+.brand-thread {
+  fill: var(--coral);
+}
+
+/* One crest per theme; only the matching one is shown (and loaded). */
+.brand-crest {
+  display: block;
+}
+
+.brand-crest-on-light,
+:root[data-theme='light'] .brand-crest-on-dark {
+  display: none;
+}
+
+:root[data-theme='light'] .brand-crest-on-light {
+  display: block;
+}
 
 .brand-word {
   font-family: var(--font-display);
@@ -1070,7 +1085,7 @@
   animation: caret-blink 1s steps(1) infinite;
 }
 
-/* Syntax colours, drawn from the crest. */
+/* Syntax colours, drawn from the brand palette. */
 .tok-keyword {
   color: var(--coral-text);
 }
@@ -6221,10 +6236,9 @@ body.is-resizing {
     gap: 14px;
   }
 
-  .footer-crest svg,
   .footer-crest img {
-    width: 48px;
-    height: 48px;
+    width: 96px;
+    height: 96px;
   }
 
   .footer-brand p:not(.footer-name) {
