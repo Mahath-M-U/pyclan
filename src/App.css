@@ -3981,6 +3981,11 @@
     padding: 10px 16px;
   }
 
+  .brand .brand-crest {
+    width: 46px;
+    height: 46px;
+  }
+
   .masthead-nav {
     margin-left: 4px;
   }
@@ -8970,5 +8975,63 @@ details[open]::details-content {
   .pyrun,
   .report-link {
     display: none;
+  }
+
+  /* On paper there is nothing to drag, pick or step to. A left-over drag
+     handle also pushed the heading a full screen down the first page. */
+  .shell > .resize-handle,
+  .il > .resize-handle,
+  .il-list,
+  .il-pager {
+    display: none !important;
+  }
+
+  /* Space below the content could spill on to a blank last page. */
+  .shell,
+  .shell:has(.il) {
+    padding: 0;
+  }
+
+  /* The item prints in full instead of inside its scrolling pane. */
+  .il,
+  .il-main {
+    display: block;
+    height: auto !important;
+    min-height: 0;
+    overflow: visible !important;
+  }
+
+  /* A card may run over several pages, so it starts right below the heading.
+     Its smaller parts are kept whole; code may run on to the next page, and
+     the browser is asked not to strand its title or a line or two. */
+  .cheat-card {
+    break-inside: auto;
+  }
+
+  /* Browsers only follow the line rules below in plain block layout. */
+  .codeblock-code,
+  .codeblock-code code {
+    display: block;
+  }
+
+  .codeblock-bar,
+  .codeblock-code code:nth-child(-n + 2) {
+    break-after: avoid;
+  }
+
+  .codeblock-code code:first-child,
+  .codeblock-code code:nth-last-child(-n + 2) {
+    break-before: avoid;
+  }
+
+  .cheat-panel,
+  .cheat-tip,
+  .cheat-table tr {
+    break-inside: avoid;
+  }
+
+  .cheat-card h2,
+  .cheat-panel h3 {
+    break-after: avoid;
   }
 }
