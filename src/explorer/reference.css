@@ -1,0 +1,267 @@
+.ref-library > .gcp-h2 {
+  margin-top: 0;
+}
+
+.ref-overview {
+  display: grid;
+  gap: 22px;
+}
+
+.ref-overview > .gcp-section-lede {
+  margin-bottom: 0;
+}
+
+.ref-overview .lib-group {
+  margin: 0;
+}
+
+.ref-topic {
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.ref-topic .lib-tile-text {
+  flex: 1;
+  gap: 4px;
+}
+
+.ref-topic-options {
+  color: var(--ink-soft);
+  font-size: 12px;
+  margin-top: 3px;
+}
+
+.ref-topic-arrow {
+  color: var(--ink-soft);
+  flex: none;
+  margin-top: 3px;
+}
+
+.ref-detail-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.ref-detail-heading .lib-tile-icon {
+  width: 48px;
+  height: 48px;
+}
+
+.ref-detail-heading h3 {
+  color: var(--ink);
+  font-size: 23px;
+  font-weight: 600;
+  line-height: 1.3;
+  margin: 2px 0 0;
+}
+
+.ref-detail-heading .sim-inspect-cat {
+  margin: 0;
+}
+
+.ref-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 20px 0 12px;
+}
+
+.ref-option-count {
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.ref-option-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ref-option {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.ref-option-head {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.ref-option-head h4 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.ref-description {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.ref-guidance {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--cat, var(--ink-soft)) 7%, var(--surface));
+}
+
+.ref-guidance p {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 4px;
+  font-size: 12px;
+  color: var(--ink);
+}
+
+.ref-guidance svg {
+  color: color-mix(in srgb, var(--cat, var(--ink-soft)) 75%, var(--ink));
+  flex: none;
+}
+
+.ref-tradeoff {
+  background: var(--surface-hover);
+}
+
+.ref-tradeoff svg {
+  color: var(--ink-soft);
+}
+
+.ref-facts {
+  display: grid;
+  gap: 0;
+  margin: 0;
+}
+
+.ref-facts > div {
+  display: grid;
+  gap: 3px;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+}
+
+.ref-facts dt {
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.ref-facts dd {
+  margin: 0;
+}
+
+.ref-learn-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.ref-option .ref-learn-link {
+  margin-top: auto;
+}
+
+.ref-table-wrap {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.ref-table th,
+.ref-table td {
+  min-width: 185px;
+  vertical-align: top;
+  line-height: 1.5;
+}
+
+.ref-table th:first-child {
+  min-width: 145px;
+  max-width: 200px;
+  position: sticky;
+  left: 0;
+  background: var(--surface);
+  box-shadow: 1px 0 var(--line);
+  z-index: 1;
+}
+
+.ref-table-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ref-table-name svg {
+  flex: none;
+}
+
+.ref-sources {
+  margin: 22px 0 14px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+.ref-sources h4 {
+  margin: 0 0 9px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ref-sources ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ref-sources a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+}
+
+.ref-sources svg {
+  flex: none;
+}
+
+@media (max-width: 500px) {
+  .ref-table th:first-child {
+    min-width: 108px;
+    max-width: 108px;
+  }
+  .ref-table th,
+  .ref-table td {
+    min-width: 158px;
+  }
+}
+
+.ref-choice::first-letter {
+  text-transform: uppercase;
+}
+
+@media (max-width: 1023px) {
+  .ref-library .il-pager {
+    position: static;
+  }
+}

@@ -1,27 +1,53 @@
-import type { RefTopic } from '../../explorer/reference'
+import type { RefOption, RefTopic } from '../../explorer/reference'
 import { DOCS, STORAGE_CLASSES } from './catalog'
 
 const D = 'https://docs.aws.amazon.com'
+
+const STORAGE_GUIDANCE: Record<string, Omit<RefOption, 'name' | 'facts'>> = {
+  STANDARD: { icon: 'hot', what: 'Online storage for active objects.', choose: 'Frequently served images, application files and active data.', watch: 'Higher storage charges.' },
+  STANDARD_IA: { icon: 'balanced', what: 'Online storage for occasional reads.', choose: 'Monthly access to long-lived objects.', watch: 'Early deletion charges and a minimum billable object size.' },
+  GLACIER_IR: { icon: 'cold', what: 'Archive storage with immediate reads.', choose: 'Rare access with immediate recovery requirements.', watch: 'Retrieval and minimum object size charges.' },
+  GLACIER: { icon: 'archive', what: 'Lower-cost offline archive with several restore speeds.', choose: 'Backups where restore can take hours.', watch: 'A restore must finish before the object can be downloaded.' },
+  DEEP_ARCHIVE: { icon: 'archive', what: 'Long-term offline archive for rare recovery.', choose: 'Long retention with flexible recovery targets.', watch: 'Recovery can take many hours.' },
+}
 
 export const AWS_REFERENCE: RefTopic[] = [
   {
     id: 'storage-classes', kind: 'storage', title: 'S3 storage classes',
     lede: 'Compare access frequency, redundancy, retrieval delay and storage charges. Choosing a colder class can make reads more expensive.',
+    note: 'Relative storage rates for the five fixed classes are rounded against S3 Standard in us-east-1 from December 2026 list prices. Rates and retrieval costs vary by region and request type.',
     rows: ['Minimum billable duration', 'Read latency', 'Retrieval charge', 'Relative storage price', 'Availability Zones'],
     options: [
-      ...STORAGE_CLASSES.map((s, i) => ({
+      ...STORAGE_CLASSES.map((s) => ({
+        ...STORAGE_GUIDANCE[s.id],
         name: s.label,
-        icon: (['hot', 'balanced', 'cold', 'archive', 'archive'] as const)[i],
-        what: ['Online storage for active objects.', 'Online storage for occasional reads.', 'Archive storage with immediate reads.', 'Lower-cost offline archive with several restore speeds.', 'Long-term offline archive for rare recovery.'][i],
-        choose: ['Frequently served images, application files and active data.', 'Monthly access to long-lived objects.', 'Rare access with immediate recovery requirements.', 'Backups where restore can take hours.', 'Long retention with flexible recovery targets.'][i],
-        watch: ['Higher storage charges.', 'Early deletion charges and a minimum billable object size.', 'Retrieval and minimum object size charges.', 'A restore must finish before the object can be downloaded.', 'Recovery can take many hours.'][i],
-        facts: [s.minDays ? `${s.minDays} days` : 'None', s.restore?.label ?? 'Milliseconds', s.retrievalFee ? 'Yes (depends on retrieval option)' : 'No per-GB retrieval fee', s.relativeAtRest, '3 or more'],
+        facts: [
+          s.minDays ? `${s.minDays} days` : 'None',
+          s.restore?.label ?? 'Milliseconds',
+          s.retrievalFee ? 'Yes (depends on retrieval option)' : 'No per-GB retrieval fee',
+          s.relativeAtRest,
+          '3 or more',
+        ],
       })),
       { name: 'S3 Intelligent-Tiering', icon: 'managed', what: 'Moves objects between access tiers based on usage.', choose: 'Access frequency is unpredictable.', watch: 'Per-object monitoring charges apply to eligible objects.', facts: ['None', 'Milliseconds for online tiers, restore for optional archive tiers', 'No', 'Varies by access tier', '3 or more'] },
       { name: 'S3 One Zone-IA', icon: 'single', what: 'Infrequent access with data stored in a single zone.', choose: 'Data can be recreated from another source.', watch: 'A loss of the zone can destroy the data.', facts: ['30 days', 'Milliseconds', 'Yes', 'Lower than Standard-IA', '1'] },
       { name: 'S3 Express One Zone', icon: 'fast', what: 'High-performance object storage using directory buckets.', choose: 'Latency-sensitive workloads run in the same zone.', watch: 'Single-zone resilience and a different bucket type.', facts: ['None', 'Single-digit milliseconds', 'See request and data pricing', 'See Express pricing', '1'] },
     ],
     docs: [DOCS.s3Classes, DOCS.s3Pricing, DOCS.s3Restore, { label: 'Storage class characteristics', url: `${D}/AmazonS3/latest/userguide/storage-class-intro.html` }],
+  },
+  {
+    id: 'model-options', kind: 'gemini', title: 'Bedrock inference options',
+    lede: 'Select the service tier or capacity model for the latency, volume and predictability your application needs. Support varies by model.',
+    rows: ['Billing basis', 'Response', 'Capacity', 'Commitment'],
+    options: [
+      { name: 'Standard', icon: 'balanced', what: 'Default inference service tier.', choose: 'Everyday real-time requests with variable load.', watch: 'Shares on-demand quota with other request tiers.', facts: ['Standard token rates', 'Interactive', 'Shared on-demand quota', 'None'] },
+      { name: 'Priority', icon: 'fast', what: 'Requests receive higher scheduling priority.', choose: 'Customer-facing workflows need faster responses.', watch: 'Higher token rates than Standard.', facts: ['Premium token rates', 'Interactive, prioritized', 'Shared on-demand quota', 'None'] },
+      { name: 'Flex', icon: 'discount', what: 'Discounted request tier for work that can wait.', choose: 'Summaries or evaluations tolerate longer processing.', watch: 'Lower scheduling priority.', facts: ['Discounted token rates', 'Longer processing', 'Shared on-demand quota', 'None'] },
+      { name: 'Reserved', icon: 'secure', what: 'Reserve input and output token throughput for important applications.', choose: 'Demand is critical and predictable.', watch: 'Requires an eligible model and capacity arrangement.', facts: ['Reserved tokens per minute', 'Interactive, prioritized', 'Reserved with Standard overflow', '1 or 3 months'] },
+      { name: 'Provisioned Throughput', icon: 'dedicated', what: 'Purchase model units for a supported model.', choose: 'Steady usage or a custom model requires allocated throughput.', watch: 'Charges continue until the allocation is deleted.', facts: ['Model units per hour', 'Interactive', 'Allocated model units', 'Depends on model and term'] },
+      { name: 'Batch', icon: 'batch', what: 'Submit prompt files and retrieve completed results from S3.', choose: 'Large offline datasets need inference.', watch: 'Completion is asynchronous and model support varies.', facts: ['Batch inference pricing', 'Asynchronous', 'Batch job quota', 'None'] },
+    ],
+    docs: [{ label: 'Bedrock service tiers', url: `${D}/bedrock/latest/userguide/service-tiers-inference.html` }, { label: 'Provisioned Throughput', url: `${D}/bedrock/latest/userguide/prov-throughput.html` }, { label: 'Batch inference', url: `${D}/bedrock/latest/userguide/batch-inference.html` }],
   },
   {
     id: 'ecs-capacity', kind: 'run', title: 'ECS compute options',
@@ -56,6 +82,20 @@ export const AWS_REFERENCE: RefTopic[] = [
       { name: 'Self-managed nodes', icon: 'custom', what: 'Register EC2 workers that you manage yourself.', choose: 'You need full control of node deployment and lifecycle.', watch: 'Maintenance and security patching require more operational effort.', facts: ['Your automation', 'Your responsibility', 'High', 'Your automation'] },
     ],
     docs: [{ label: 'EKS Auto Mode', url: `${D}/eks/latest/best-practices/automode.html` }, { label: 'Managed node groups', url: `${D}/eks/latest/userguide/managed-node-groups.html` }],
+  },
+  {
+    id: 'machine-families', kind: 'gce', title: 'EC2 instance families',
+    lede: 'Choose which resource will constrain the workload: CPU, memory, storage, graphics or tightly coupled compute.',
+    rows: ['Example families', 'Primary strength', 'Typical workload'],
+    options: [
+      { name: 'General purpose', icon: 'balanced', what: 'Balances compute, memory and network resources.', choose: 'The workload has no single extreme bottleneck.', watch: 'Burstable T instances use CPU credits.', facts: ['M, T', 'Balanced resources', 'Web apps and development'] },
+      { name: 'Compute optimized', icon: 'compute', what: 'High CPU performance for compute-heavy applications.', choose: 'Processing time is dominated by CPU work.', watch: 'Memory-heavy programs may need a different ratio.', facts: ['C', 'CPU throughput', 'Batch processing and encoding'] },
+      { name: 'Memory optimized', icon: 'memory', what: 'Provides larger memory capacity for data kept in RAM.', choose: 'Large databases or caches need bigger working sets.', watch: 'Unused memory increases cost.', facts: ['R, X, U', 'Memory capacity', 'In-memory databases and SAP HANA'] },
+      { name: 'Storage optimized', icon: 'storage', what: 'Designed for high local storage performance or capacity.', choose: 'Disk access is the bottleneck.', watch: 'Instance-store data needs independent durable protection.', facts: ['I, D', 'Local storage I/O or capacity', 'Search indexes and analytics'] },
+      { name: 'Accelerated computing', icon: 'gpu', what: 'Uses GPU or other hardware accelerators.', choose: 'ML, graphics or encoding can use the hardware.', watch: 'Accelerator compatibility and utilization matter.', facts: ['P, G, Inf, Trn', 'Parallel acceleration', 'Model training or serving'] },
+      { name: 'High-performance computing', icon: 'network', what: 'Specialized resources for distributed compute.', choose: 'Workers exchange data frequently during intensive computation.', watch: 'Requires software suited to distributed parallel execution.', facts: ['Hpc', 'Compute and interconnect', 'Engineering simulations'] },
+    ],
+    docs: [{ label: 'EC2 instance types', url: `${D}/ec2/latest/instancetypes/instance-types.html` }],
   },
   {
     id: 'ec2-purchasing', kind: 'gce', title: 'EC2 purchasing options',

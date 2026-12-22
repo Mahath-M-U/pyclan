@@ -4,11 +4,9 @@ import type { Category, DocLink, Kind } from './types'
 /**
  * The Reference tab's comparisons. A tier topic sets the options of one
  * component side by side, such as storage classes or queue types; its facts
- * were read from the linked documentation on REFERENCE_CHECKED. A service
+ * are backed by the linked documentation. A service
  * topic compares whole components and takes its facts from the catalogue.
  */
-
-export const REFERENCE_CHECKED = '23 December 2026'
 
 /** What an option is mainly about, shown as its icon. */
 export type RefIcon =
@@ -61,6 +59,7 @@ export interface RefTopic {
   /** The one difference to know first. */
   lede: string
   rows: string[]
+  note?: string
   options: RefOption[]
   docs: DocLink[]
 }
@@ -74,10 +73,11 @@ export interface ServiceTopic {
 }
 
 export const SERVICE_TOPICS: ServiceTopic[] = [
-  { id: 'where-to-run', title: 'Where to run code', lede: 'The more the platform manages for you, the less you control. Start with the most managed option that fits.', kinds: ['run', 'functions', 'gke', 'gce'] },
-  { id: 'where-to-store', title: 'Where to keep data', lede: 'Choose by the shape of the data and how you read it: files, related rows, documents by key, short-lived copies, or large scans.', kinds: ['storage', 'sql', 'firestore', 'memorystore', 'bigquery'] },
-  { id: 'how-to-connect', title: 'How services hand work over', lede: 'An event tells many listeners that something happened. A queue holds work for one worker. A workflow runs steps in order.', kinds: ['pubsub', 'tasks', 'workflows'] },
-  { id: 'front-door', title: 'What users reach first', lede: 'A load balancer spreads traffic, a content delivery network answers from nearby, and an API gateway checks and limits calls. Many systems use more than one.', kinds: ['lb', 'cdn', 'apigw'] },
+  { id: 'where-to-run', title: 'Compute services', lede: 'The more the platform manages for you, the less you control. Start with the most managed option that fits.', kinds: ['run', 'functions', 'gke', 'gce'] },
+  { id: 'where-to-store', title: 'Storage, databases and analytics', lede: 'Choose by the shape of the data and how you read it: files, related rows, documents by key, short-lived copies, or large scans.', kinds: ['storage', 'sql', 'firestore', 'memorystore', 'bigquery'] },
+  { id: 'how-to-connect', title: 'Messaging and orchestration', lede: 'An event tells many listeners that something happened. A queue holds work for one worker. A workflow runs steps in order.', kinds: ['pubsub', 'tasks', 'workflows'] },
+  { id: 'front-door', title: 'Networking and API access', lede: 'A load balancer spreads traffic, a content delivery network answers from nearby, and an API gateway checks and limits calls. Many systems use more than one.', kinds: ['lb', 'cdn', 'apigw'] },
+  { id: 'security-parts', title: 'Identity and secrets', lede: 'Access management grants permissions to callers. Secret storage holds sensitive values your application needs to retrieve securely.', kinds: ['iam', 'secret'] },
   { id: 'ai-parts', title: 'AI building blocks', lede: 'These work together more often than they compete: embeddings and vector search find your data, a model answers from it, and an agent decides which steps to take.', kinds: ['gemini', 'embeddings', 'vectorsearch', 'agent', 'docai'] },
 ]
 

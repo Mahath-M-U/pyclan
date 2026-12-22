@@ -76,6 +76,7 @@ export const GCP_REFERENCE: RefTopic[] = [
     id: 'storage-classes',
     kind: 'storage',
     title: 'Cloud Storage classes',
+    note: 'Relative storage prices are approximate comparisons with Standard in us-central1 from December 2026. Rates depend on location and usage.',
     lede: 'Every class returns data without a restore step. Colder classes cost less to keep and more to read.',
     rows: ['Minimum storage time', 'Retrieval fee', 'Storage cost against Standard', 'Availability SLA in a region', 'Availability SLA in a multi-region', 'How often you read it'],
     options: [

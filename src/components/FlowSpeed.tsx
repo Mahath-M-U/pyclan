@@ -8,7 +8,7 @@ export function FlowSpeed({ value, onChange, className }: { value: number; onCha
       <select value={value} onChange={(e) => onChange(Number(e.target.value))}>
         {SPEEDS.map((s) => (
           <option key={s} value={s}>
-            {s === 1 ? '1× (normal)' : `${s}×`}
+            {s}×
           </option>
         ))}
       </select>

@@ -6,16 +6,13 @@ import { CountChip, ItemLayout } from '../layout/ItemLayout'
 import type { LayoutGroup } from '../layout/items'
 import type { DocLink } from '../explorer/types'
 import { LN_CHALLENGES } from './challenges'
-import type { CaseChallenge, LnChallenge, QuestionChallenge } from './challenges'
+import type { LnChallenge, QuestionChallenge } from './challenges'
 import { LN_DOCS } from './docs'
 import { lnProcess, runLn } from './engine'
 import { LN_KIT } from './kit'
-import { ProcessForm } from '../process/ProcessForm'
-import { ProcessRun } from '../process/ProcessRun'
+import { ProcessChallenge } from '../process/ProcessChallenge'
 import { ProcessGuide, ProcessPicture, ProcessSimulator } from '../process/ProcessSimulator'
 import type { ProcessStart } from '../process/ProcessSimulator'
-import type { RunProcess } from '../process/ProcessMap'
-import type { Values } from '../process/types'
 import { TabIcon } from '../layout/TabIcon'
 import { LoadedDesign, ProcessDesigns } from '../components/ProcessDesigns'
 import { changedSettings } from '../lib/settings'
@@ -275,86 +272,6 @@ function Learn({ onRun }: { onRun: (s: ProcessStart) => void }) {
   )
 }
 
-function CaseView({ ch, solved, onSolved }: { ch: CaseChallenge; solved: boolean; onSolved: () => void }) {
-  const [settings, setSettings] = useState<Values>(ch.start)
-  const [checked, setChecked] = useState<boolean[] | null>(null)
-  const p = lnProcess(ch.process)
-  const result = runLn(ch.process, settings)
-  const check = () => {
-    const passed = ch.checks.map((c) => c.test(result))
-    setChecked(passed)
-    if (passed.every(Boolean)) onSolved()
-  }
-  return (
-    <>
-      <section className="gcp-ch-brief" aria-labelledby="ln-ch-title">
-        <p className="sim-inspect-cat">
-          {ch.group} · {ch.level}
-          {solved && ' · Solved'}
-        </p>
-        <h2 id="ln-ch-title">{ch.title}</h2>
-        <p>{ch.brief}</p>
-        <ol className="gcp-ch-checks">
-          {ch.checks.map((c, i) => {
-            const state = checked ? (checked[i] ? 'pass' : 'fail') : 'todo'
-            return (
-              <li key={c.label} className={`is-${state}`}>
-                <span className="gcp-ch-mark" aria-hidden="true">
-                  {state === 'pass' ? '✓' : state === 'fail' ? '✕' : '○'}
-                </span>
-                <span>
-                  {c.label}
-                  {state === 'fail' && <span className="gcp-ch-hint">Hint: {c.hint}</span>}
-                </span>
-              </li>
-            )
-          })}
-        </ol>
-        <ProcessForm
-          p={p}
-          run={LN_KIT.runs[ch.process] as RunProcess}
-          values={settings}
-          editable={ch.editable}
-          onChange={(s) => {
-            setSettings(s)
-            setChecked(null)
-          }}
-        />
-        <div className="gcp-ch-actions">
-          <button type="button" className="button button-accent" onClick={check}>
-            Check
-          </button>
-          <button
-            type="button"
-            className="button button-outline"
-            onClick={() => {
-              setSettings(ch.start)
-              setChecked(null)
-            }}
-          >
-            Start over
-          </button>
-        </div>
-        <div aria-live="polite">
-          {checked && (checked.every(Boolean) ? <p className="gcp-ch-result is-pass">Solved. Every check passes.</p> : <p className="gcp-ch-result is-fail">{checked.filter(Boolean).length} of {checked.length} checks pass. Read the run below to see where it stops.</p>)}
-        </div>
-        <p className="sim-note">
-          Read more:{' '}
-          {ch.learn.map((d, i) => (
-            <span key={d.url}>
-              {i > 0 && ', '}
-              <a href={d.url} target="_blank" rel="noreferrer">
-                {d.label}
-              </a>
-            </span>
-          ))}
-        </p>
-      </section>
-      <ProcessRun kit={LN_KIT} p={p} values={settings} />
-    </>
-  )
-}
-
 function QuestionView({ ch, solved, onSolved }: { ch: QuestionChallenge; solved: boolean; onSolved: () => void }) {
   const [choice, setChoice] = useState<number | null>(null)
   const [submitted, setSubmitted] = useState(false)
@@ -423,7 +340,7 @@ function Challenges() {
   }))
   const markSolved = () => setSolved((s) => new Set(s).add(ch.id))
   const view = (c: LnChallenge) =>
-    c.kind === 'case' ? <CaseView key={c.id} ch={c} solved={solved.has(c.id)} onSolved={markSolved} /> : <QuestionView key={c.id} ch={c} solved={solved.has(c.id)} onSolved={markSolved} />
+    c.kind === 'case' ? <ProcessChallenge key={c.id} kit={LN_KIT} challenge={c} solved={solved.has(c.id)} onSolved={markSolved} /> : <QuestionView key={c.id} ch={c} solved={solved.has(c.id)} onSolved={markSolved} />
   return (
     <div>
       <h2 className="gcp-h2">

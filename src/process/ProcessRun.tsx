@@ -1,3 +1,5 @@
+import { Ban, Check, Clock, Square } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import { useId, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Messages, StepTrace, TraceControls } from '../components/StepTrace'
@@ -30,7 +32,12 @@ export interface ProcessKit<R extends AnyRun> {
   panels: Panel<R>[]
 }
 
-const OUTCOME: Record<Outcome, string> = { complete: 'Complete', open: 'Still open', blocked: 'Blocked', stopped: 'Stopped' }
+const OUTCOME: Record<Outcome, { label: string; icon: LucideIcon }> = {
+  complete: { label: 'Complete', icon: Check },
+  open: { label: 'Still open', icon: Clock },
+  blocked: { label: 'Blocked', icon: Ban },
+  stopped: { label: 'Stopped', icon: Square },
+}
 
 interface ProcessRunProps<R extends AnyRun> {
   kit: ProcessKit<R>
@@ -41,26 +48,29 @@ interface ProcessRunProps<R extends AnyRun> {
 
 /** One run: how it ended, the picture, and every step, message and document behind it. */
 export function ProcessRun<R extends AnyRun>({ kit, p, values, onCase }: ProcessRunProps<R>) {
-  const [panel, setPanel] = useState('steps')
+  const [panel, setPanel] = useState('process')
   const group = useId()
   const run = kit.runs[p.id]
   const result = run(values)
+  const { label, icon: Mark } = OUTCOME[result.outcome]
   const trace = kit.trace(result, choicesOf(p, values))
   const player = useTracePlayer(p.id + JSON.stringify(values), trace.steps.length)
   const open = (i: number | null) => {
     player.open(i)
     setPanel('steps')
   }
-  const tabs = [{ id: 'steps', label: 'Step by step' }, { id: 'messages', label: 'All messages' }, ...kit.panels]
+  const tabs = [{ id: 'process', label: 'Process' }, { id: 'steps', label: 'Step by step' }, { id: 'messages', label: 'All messages' }, ...kit.panels]
   const extra = kit.panels.find((x) => x.id === panel)
   return (
     <section className="sim-results pr" aria-label="Process run">
-      <div className={`sim-summary pr-summary is-${result.outcome}`} aria-live="polite">
-        <p className="pr-outcome">{OUTCOME[result.outcome]}</p>
-        <p className="sim-summary-title">{result.summary}</p>
+      <div className={`pr-summary is-${result.outcome}`} aria-live="polite">
+        <span className="pr-outcome">
+          <Mark size={14} strokeWidth={2.4} aria-hidden="true" />
+          {label}
+        </span>
+        <p>{result.summary}</p>
       </div>
       <TraceControls player={player} count={trace.steps.length} label="Play the process" />
-      <ProcessMap key={p.id} p={p} run={run as RunProcess} steps={result.steps} at={player.at} onStep={open} onCase={onCase} />
       <div className="sim-tabs" role="tablist" aria-label="Run details">
         {tabs.map((t) => (
           <button key={t.id} type="button" role="tab" aria-selected={panel === t.id} className="sim-tab" onClick={() => setPanel(t.id)}>
@@ -70,6 +80,7 @@ export function ProcessRun<R extends AnyRun>({ kit, p, values, onCase }: Process
         ))}
       </div>
       <TabPanel id={panel} order={tabs.map((t) => t.id)}>
+        {panel === 'process' && <ProcessMap key={p.id} p={p} run={run as RunProcess} steps={result.steps} at={player.at} onStep={player.open} onCase={onCase} />}
         {panel === 'steps' && <StepTrace trace={trace} at={player.at} onAt={player.open} />}
         {panel === 'messages' && <Messages trace={trace} player={player} onOpen={() => setPanel('steps')} />}
         {extra?.show(result, open)}
