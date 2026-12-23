@@ -1065,7 +1065,7 @@ export const LESSONS: CertLessonDef[] = [
       ['Key Vault', 'Stores secrets, keys and certificates with access control and audit.'],
     ],
     flow: {
-      title: 'An order’s journey through the services',
+      title: 'How an order moves through the services',
       start: 'A partner calls the ordering API',
       end: 'The order is processed once, events reach everyone who cares, and telemetry is kept',
       stages: [

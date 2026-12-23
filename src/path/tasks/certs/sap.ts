@@ -1033,7 +1033,7 @@ export const LESSONS: CertLessonDef[] = [
     idea: [
       'An integration flow (iFlow) has a sender, an integration process, and one or more receivers. Adapters connect them: HTTPS, SOAP, IDoc, OData, SFTP, AS2, Mail, JMS, ProcessDirect (to call another iFlow) and many more. The sender adapter decides how the flow starts (an inbound call, or a timer or poll for SFTP).',
       'Inside the process, steps act on the message: Content Modifier sets headers, properties and the body; Router sends the message on different routes by conditions (XPath or expressions); Splitter cuts a message into parts and Gather joins them; Request Reply calls a system and waits for the answer; Content Enricher merges in data from a lookup; converters change JSON to XML and back; Filter keeps only the needed part.',
-      'Robust flows have an exception subprocess that catches errors, logs useful details and alerts or sends to a JMS queue for retry. Externalized parameters (such as the receiver address or credentials name) let the same iFlow be configured differently in test and production without editing it.',
+      'Flows that hold up in production have an exception subprocess that catches errors, logs useful details and alerts or sends to a JMS queue for retry. Externalized parameters (such as the receiver address or credentials name) let the same iFlow be configured differently in test and production without editing it.',
     ],
     terms: [
       ['iFlow', 'An integration flow from sender to receivers with processing steps.'],
