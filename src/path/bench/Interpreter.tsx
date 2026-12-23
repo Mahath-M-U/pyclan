@@ -148,7 +148,7 @@ function Names({ t, at, watch }: { t: Traced; at: number; watch?: string }) {
 }
 
 /** The program from the inside, at one moment: what the line does, every name, and the way through it all. */
-export function Interpreter({ traced, player, watch }: { traced?: Traced; player: Player; watch?: string }) {
+export function Interpreter({ traced, player, watch, source, same }: { traced?: Traced; player: Player; watch?: string; source: string; same: boolean }) {
   const count = traced?.moments.length ?? 0
   const at = player.at
   const line = traced?.moments[at]?.line
@@ -180,7 +180,7 @@ export function Interpreter({ traced, player, watch }: { traced?: Traced; player
           </button>
         </div>
       )}
-      <UnderHood traced={traced} at={at} now={traced && at >= 0 ? after(traced, at) : []} output={traced ? printedBy(traced, at) : ''} />
+      <UnderHood traced={traced} at={at} now={traced && at >= 0 ? after(traced, at) : []} output={traced ? printedBy(traced, at) : ''} source={source} line={same ? line : undefined} />
       <div className="pb-table" data-guide="names" data-guide-clear={traced ? true : undefined}>
         {traced && at >= 0 ? <Names t={traced} at={at} watch={watch} /> : <p className="pb-empty">Names and their values appear here.</p>}
       </div>

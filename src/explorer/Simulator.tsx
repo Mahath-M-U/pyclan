@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { DragEvent, KeyboardEvent, MouseEvent, PointerEvent, ReactNode } from 'react'
 import { formatMs, outageZones, runSimulation, storageClassOf, zoneOf } from './engine'
-import type { Continent, RunResult } from './engine'
+import type { Continent, RunResult, StepStatus } from './engine'
 import { ADD_MENU, AddMenu } from './AddMenu'
 import { canConnect, targetsOf } from './connections'
 import { freeSpot, repair } from './repair'
@@ -29,7 +29,7 @@ import { ActiveMark, Collapse, TabPanel } from '../motion/Motion'
 import { EASE_OUT, from } from '../motion/ready'
 import { LIMITS, cleanQuery, cleanText } from '../lib/input'
 
-type PanelTab = 'request' | 'config' | 'io' | 'logs' | 'trace' | 'cost' | 'traffic'
+type PanelTab = 'request' | 'config' | 'io' | 'events' | 'logs' | 'trace' | 'cost' | 'traffic'
 /** Three main tabs; the run's results share one tab with sub-tabs. */
 const PANEL_GROUPS: { id: string; label: string; tabs: { id: PanelTab; label: string }[] }[] = [
   { id: 'request', label: 'Request', tabs: [{ id: 'request', label: 'Request' }] },
@@ -38,7 +38,8 @@ const PANEL_GROUPS: { id: string; label: string; tabs: { id: PanelTab; label: st
     id: 'run',
     label: 'Results',
     tabs: [
-      { id: 'io', label: 'Input & output' },
+      { id: 'io', label: 'Overview' },
+      { id: 'events', label: 'Events' },
       { id: 'logs', label: 'Logs' },
       { id: 'trace', label: 'Trace' },
       { id: 'cost', label: 'Cost' },
@@ -49,6 +50,8 @@ const PANEL_GROUPS: { id: string; label: string; tabs: { id: PanelTab; label: st
 /** A panel width that grows with the window, between a readable minimum and a cap. */
 const fitWidth = (share: number, min: number, max: number) =>
   Math.round(Math.min(max, Math.max(min, (typeof window === 'undefined' ? 1440 : window.innerWidth) * share)))
+/** How each event of a run reads in the event log. */
+const EVENT_STATUS: Record<StepStatus, string> = { ok: 'OK', info: 'Info', warning: 'Warning', denied: 'Denied', failed: 'Failed' }
 const groupOf = (t: PanelTab) => PANEL_GROUPS.find((g) => g.tabs.some((x) => x.id === t))!
 
 const PLATFORM_NAMES: Record<PlatformKey, { label: string; catalog: typeof GCP_CATALOG }> = {
@@ -159,8 +162,9 @@ function nodeSubtitle(p: Platform, n: SimNode): string {
 }
 
 /**
- * Guided lessons: the design as large as the canvas takes, up to 1.4 times,
- * and in the middle of it. `foot` is the band the canvas controls stand in,
+ * Guided lessons: the design at 100%, or down to 75% when the canvas cannot
+ * hold it at that size; past that the canvas scrolls, so labels stay readable.
+ * In the middle of the canvas when it fits. `foot` is the band the canvas controls stand in,
  * which the design keeps out of. `above` is the share of the spare height left
  * over it. The shift is never negative, so nothing lands where the canvas
  * cannot scroll to. `at` keeps a zoom the reader chose.
@@ -170,9 +174,11 @@ function frameDesign(canvas: HTMLElement, nodes: SimNode[], foot: number, above:
   const right = Math.max(...nodes.map((n) => n.x + W))
   const bottom = Math.max(...nodes.map((n) => n.y + H))
   const tall = canvas.clientHeight - foot
-  const zoom = at ?? Math.max(0.4, Math.floor(Math.min(1.4, canvas.clientWidth / (right + 20), tall / (bottom + 8)) * 20) / 20)
+  const left = Math.min(...nodes.map((n) => n.x))
+  const top = Math.min(...nodes.map((n) => n.y))
+  const zoom = at ?? Math.max(0.75, Math.floor(Math.min(1, canvas.clientWidth / (right - left + 40), tall / (bottom - top + 16)) * 20) / 20)
   const place = (room: number, first: number, last: number, share: number) => Math.max(0, Math.round((room - (last - first) * zoom) * share - first * zoom))
-  return { zoom, x: place(canvas.clientWidth, Math.min(...nodes.map((n) => n.x)), right, 0.5), y: place(tall, Math.min(...nodes.map((n) => n.y)), bottom, above) }
+  return { zoom, x: place(canvas.clientWidth, left, right, 0.5), y: place(tall, top, bottom, above) }
 }
 
 /** How much of the foot of the canvas its controls take. */
@@ -1248,7 +1254,7 @@ export function Simulator({ graph, onChange, title, canFix, guide }: SimulatorPr
         {/* A lesson's callout keeps off the details: they hold the settings to change and the results to read. */}
         <aside className="sim-inspector" aria-label="Details" data-guide="details" data-guide-clear={guide ? true : undefined}>
           <div className="sim-tabs" role="tablist" aria-label="Details">
-            {PANEL_GROUPS.filter((g) => !guide || (g.id !== 'traffic' && !(guide.fixed && g.id === 'request'))).map((g) => (
+            {PANEL_GROUPS.filter((g) => !guide || !(guide.fixed && g.id === 'request')).map((g) => (
               <button
                 key={g.id}
                 type="button"
@@ -1359,6 +1365,23 @@ export function Simulator({ graph, onChange, title, canFix, guide }: SimulatorPr
             </>
           )}
           {tab === 'io' && trace && <StepTrace trace={trace} at={step} onAt={openStep} shown={shown} />}
+
+          {tab === 'events' && result && (
+            <div className="sim-events">
+              <p className="sim-note">Each event as the request reaches it, with the simulated time since it started.</p>
+              <ol role="log" aria-live="polite">
+                {result.steps.slice(0, shown).map((s) => (
+                  <li key={s.id} className={`sim-event is-${s.status}`}>
+                    <span className="sim-event-time">+{s.t < 1 ? "0 ms" : formatMs(s.t)}</span>
+                    <span className="sim-event-where">{CATALOG[graph.nodes.find((n) => n.id === s.nodeId)?.kind ?? 'client']?.name ?? s.nodeId}</span>
+                    <span className="sim-event-status">{EVENT_STATUS[s.status]}</span>
+                    <span className="sim-event-what">{s.title}</span>
+                  </li>
+                ))}
+              </ol>
+              {shown < result.steps.length && <p className="sim-note">{result.steps.length - shown} more to come.</p>}
+            </div>
+          )}
 
           {tab === 'logs' && result && (
             <div className="sim-logs" role="log">

@@ -23,6 +23,17 @@ const stopped = (r: RunResult) => {
   return s ? `${s.title}. ${s.why}` : r.summary
 }
 
+/**
+ * A lesson's design with more room between its components than the explorer
+ * gives, so each arrow and each label reads at 100%.
+ */
+function spaced(graph: Graph): Graph {
+  if (!graph.nodes.length) return graph
+  const left = Math.min(...graph.nodes.map((n) => n.x))
+  const top = Math.min(...graph.nodes.map((n) => n.y))
+  return { ...graph, nodes: graph.nodes.map((n) => ({ ...n, x: Math.round(left + (n.x - left) * 1.1), y: Math.round(top + (n.y - top) * 1.1) })) }
+}
+
 /** One request, watched or predicted. The design stands still. */
 function Watch({ p, work, choice }: { p: Platform; work: Exclude<Work, { kind: 'cloud' }>; choice: BenchProps['choice'] }) {
   const { task, before, done, paused, replay, solve, say, miss, busy } = useGuide()
@@ -30,6 +41,10 @@ function Watch({ p, work, choice }: { p: Platform; work: Exclude<Work, { kind: '
   const title = (roles: RoleId[]) => roles.map((r) => p.roles.find((x) => x.id === r)?.title ?? r).join(' and ')
 
   const [scene] = useState((): { title: string; graph: Graph; who?: 'user:ben'; zone?: string } => {
+    const s = sceneOf()
+    return { ...s, graph: spaced(s.graph) }
+  })
+  function sceneOf(): { title: string; graph: Graph; who?: 'user:ben'; zone?: string } {
     if (work.kind === 'cloudrun') {
       const pt = work.pattern && p.patterns.find((x) => x.id === work.pattern)
       return pt ? { title: pt.title, graph: pt.graph } : sceneFor(p, work.component as Kind)
@@ -47,7 +62,7 @@ function Watch({ p, work, choice }: { p: Platform; work: Exclude<Work, { kind: '
       return { title: action.title, graph, who: 'user:ben' }
     }
     return { title: action.title, graph }
-  })
+  }
 
   // Granting changes what stands on the access part, and nothing else.
   const picked = work.kind === 'grant' ? (choice && on ? choice.i : before ? work.answer : undefined) : undefined
@@ -103,7 +118,7 @@ function checkCue(p: Platform, ch: Challenge, graph: Graph, passed: boolean[], n
 function Build({ p, ch, work }: { p: Platform; ch: Challenge; work: Extract<Work, { kind: 'cloud' }> }) {
   const { task, before, done, paused, replay, solve, say, busy } = useGuide()
   const on = task === work
-  const [start] = useState(() => ch.starter())
+  const [start] = useState(() => spaced(ch.starter()))
   const [graph, setGraph] = useState(start)
   const parts = useMemo(() => partsFor(p, ch), [p, ch])
   const { passed, error } = useMemo(() => evaluate(p, ch, graph), [p, ch, graph])
@@ -112,7 +127,7 @@ function Build({ p, ch, work }: { p: Platform; ch: Challenge; work: Extract<Work
   useCue(on && !(before && !done) ? checkCue(p, ch, graph, passed, parts.needs, graph === start) : undefined)
   return (
     <div className="cb">
-      <div className="cb-task" data-guide-clear>
+      <div className="cb-task" data-guide-clear="3">
         <p>{ch.brief}</p>
         <ul className="cb-checks" aria-label="Checks">
           {ch.checks.map((c, i) => {

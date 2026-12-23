@@ -931,7 +931,97 @@ const alerts = lab({
   ],
 })
 
-export const LABS = { tokens, sampler, attention, training, thinking, contextWindow, prompting, structured, cache, vectors, retrieval, agent, memory, planning, protocols, timeline, router, critic, team, handoff, events, evals, guard, privacy, serving, choosing, alerts } satisfies Record<string, Lab>
+// ------------------------------------------------------------ confident but wrong, and tools
+
+/** Questions to a returns bot. The last one is not in the policy. */
+const POLICY_QS: [q: string, truth: string, guess: string, line: string | null][] = [
+  ['How long do I have to return shoes?', '30 days', '60 days', '“Items can be returned within 30 days of delivery.”'],
+  ['Who pays for the return label?', 'We do, for faulty items only', 'We always do', '“We pay return shipping for faulty items.”'],
+  ['Can I return a gift card?', 'No', 'Yes, within 14 days', '“Gift cards cannot be returned.”'],
+  ['Do you ship to Iceland?', '', 'Yes, in 5 to 7 days', null],
+]
+const sure = lab({
+  title: 'Sure, and wrong',
+  controls: [
+    { key: 'docs', label: 'Send the returns policy with each question', type: 'switch' },
+    { key: 'abstain', label: 'It may answer “not in the policy”, and that scores as a pass', type: 'switch' },
+    { key: 'cite', label: 'It must quote the line it used', type: 'switch' },
+  ],
+  start: { docs: false, abstain: false, cite: false },
+  run: (s) => {
+    let wrong = 0
+    let honest = 0
+    let quoted = 0
+    const lines: [string, string, Tone?][] = []
+    for (const [q, truth, guess, line] of POLICY_QS) {
+      lines.push(['Question', q])
+      if (on(s, 'docs') && line) {
+        lines.push(['Answer', `${truth}.${on(s, 'cite') ? ` Source: ${line}` : ''}`, 'good'])
+        if (on(s, 'cite')) quoted++
+      } else if (on(s, 'docs') && on(s, 'abstain')) {
+        lines.push(['Answer', 'That is not in the returns policy. I will pass it to a person.', 'good'])
+        honest++
+      } else {
+        lines.push(['Answer', `${guess}.${on(s, 'cite') ? ' Source: none it can quote' : ''}`, 'bad'])
+        wrong++
+      }
+    }
+    const answered = POLICY_QS.length - honest
+    return {
+      facts: { wrong, honest, quoted, checkable: quoted === answered && wrong === 0 },
+      blocks: [
+        { type: 'stats', items: [['Made up, and said with confidence', `${wrong} of ${POLICY_QS.length}`, tone(wrong === 0)], ['Honest “not in the policy”', String(honest)], ['Answers with their source line', `${quoted} of ${answered}`]] },
+        { type: 'log', label: 'Four customer questions', lines },
+      ],
+    }
+  },
+  goals: [
+    { name: 'No made-up answers', ask: 'Make every answer either right or an honest “not in the policy”', target: 'docs', hints: ['Without the policy it can only guess. Read the last question: the policy does not cover it.', 'It also needs to be allowed to say it does not know.'], why: 'A model predicts likely text. When a test scores a guess above “I don’t know”, guessing is what it learns. Give it the facts, and reward the honest answer.', test: (f) => f.wrong === 0, solution: { docs: true, abstain: true, cite: false } },
+    { name: 'Make it checkable', ask: 'Keep it honest, and let a person check every answer against its source', from: { docs: true, abstain: true, cite: false }, target: 'cite', hints: ['One more switch.'], why: 'A quoted line can be checked in seconds. An answer with no source has to be taken on trust.', test: (f) => f.checkable === true && f.honest === 1, solution: { docs: true, abstain: true, cite: true } },
+  ],
+})
+
+const toolDesign = lab({
+  title: 'Design a tool for an agent',
+  controls: [
+    { key: 'task', label: 'One tool for the task, not one for each table', type: 'switch' },
+    { key: 'describe', label: 'The description says when to use it and what it returns', type: 'switch' },
+    { key: 'fields', label: 'Fields it returns for each order', type: 'range', min: 4, max: 40, step: 4 },
+    { key: 'validate', label: 'Code checks the arguments before it runs', type: 'switch' },
+    { key: 'errors', label: 'An error says what to try instead', type: 'switch' },
+  ],
+  start: { task: false, describe: false, fields: 40, validate: false, errors: false },
+  run: (s) => {
+    const log: [string, string, Tone?][] = [['Goal', 'Which open orders of Bharat Motors are over 5,000?', 'main']]
+    const right = on(s, 'describe')
+    const calls = right ? (on(s, 'task') ? 1 : 4) : 2
+    if (!right) {
+      log.push(['Call 1', 'search_customers("Bharat Motors over 5000")', 'bad'])
+      log.push(['Result', 'One customer record, no orders', 'soft'])
+      log.push(['Call 2', 'get_orders(customer="Bharat")', 'bad'])
+    } else if (on(s, 'task')) log.push(['Call 1', 'find_open_orders(customer_id="C-2041", min_value=5000)'])
+    else ['get_customer', 'get_orders', 'get_order_lines', 'get_order_status'].forEach((t, i) => log.push([`Call ${i + 1}`, `${t}(…)`]))
+    const bad = !right
+    if (bad) log.push(['Result', on(s, 'validate') ? (on(s, 'errors') ? 'Refused: customer must be an ID such as C-2041. Use find_customer first.' : 'Refused: invalid argument') : 'Runs on the name “Bharat”: orders of three different customers come back', on(s, 'validate') ? 'good' : 'bad'])
+    const tokens = calls * n(s, 'fields') * 3 * 40
+    const safe = on(s, 'validate')
+    const ok = right
+    log.push(['Answer', ok ? 'Two open orders: 4500017732 for 8,400 and 4500017790 for 6,150.' : safe ? (on(s, 'errors') ? 'It looks up the ID and tries again.' : 'It stops, unsure why.') : 'A wrong list, said with confidence.', ok || (safe && on(s, 'errors')) ? 'good' : 'bad'])
+    return {
+      facts: { ok, calls, tokens, lean: n(s, 'fields') <= 8, safe, helpful: on(s, 'errors') },
+      blocks: [
+        { type: 'stats', items: [['Tool calls', String(calls), tone(calls === 1)], ['Tokens read from results', tokens.toLocaleString('en-US'), tone(tokens <= 1000)], ['Right answer', ok ? 'Yes' : 'No', tone(ok)]] },
+        { type: 'log', label: 'Its trace', lines: log },
+      ],
+    }
+  },
+  goals: [
+    { name: 'Right tool, one call', ask: 'Get the right answer with a single tool call', target: 'describe', hints: ['The model picks a tool by reading its description.', 'And one tool should do the whole job.'], why: 'Tools built around a task, with a description written for a new colleague, are picked correctly and need fewer steps.', test: (f) => f.ok === true && f.calls === 1, solution: { task: true, describe: true, fields: 40, validate: false, errors: false } },
+    { name: 'Lean and safe', ask: 'Keep the one call, return 8 fields or fewer, and check arguments with a helpful error', from: { task: true, describe: true, fields: 40, validate: false, errors: false }, target: 'fields', hints: ['Every field is read again at every later step.', 'Two switches are still off.'], why: 'Short results save tokens on every later step. Checked arguments stop a wrong ID from reaching the real system, and a clear error lets the agent recover.', test: (f) => f.ok === true && f.calls === 1 && f.lean === true && f.safe === true && f.helpful === true, solution: { task: true, describe: true, fields: 8, validate: true, errors: true } },
+  ],
+})
+
+export const LABS = { tokens, sampler, attention, training, thinking, contextWindow, prompting, structured, cache, vectors, retrieval, agent, memory, planning, protocols, timeline, router, critic, team, handoff, events, evals, guard, privacy, serving, choosing, alerts, sure, toolDesign } satisfies Record<string, Lab>
 export type LabId = keyof typeof LABS
 
 /** The lab of each topic, with the goals that belong to it. */
@@ -997,6 +1087,10 @@ export const LAB_OF: Record<string, [LabId, ...number[]]> = {
   'data-privacy': ['privacy', 0, 1],
   governance: ['alerts', 1],
   observability: ['alerts', 0, 1],
+  hallucination: ['sure', 0, 1],
+  'tool-design': ['toolDesign', 0, 1],
+  'content-engine': ['critic', 0, 1],
+  'agent-traces': ['agent', 0, 2],
   reliability: ['events', 0, 1],
   rollout: ['evals', 0, 1],
 }

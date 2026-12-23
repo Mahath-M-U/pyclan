@@ -40,6 +40,8 @@ export interface Guide {
   busy: (on: boolean) => void
   /** The reader had one try. The task comes back at the end. */
   miss: () => void
+  /** How fast this lesson plays until the reader picks a speed. */
+  usual: number
 }
 
 export const GuideContext = createContext<Guide | null>(null)
@@ -82,8 +84,8 @@ export function useReducedMotion(): boolean {
  * still be walked through by hand.
  */
 export function usePlayer(count: number, ms: number, onEnd?: () => void) {
-  const { paused, busy } = useGuide()
-  const [speed] = useFlowSpeed()
+  const { paused, busy, usual } = useGuide()
+  const [speed] = useFlowSpeed(usual)
   const reduced = useReducedMotion()
   const [at, setAt] = useState(-1)
   const [playing, setPlaying] = useState(false)
