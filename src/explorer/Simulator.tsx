@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { DragEvent, KeyboardEvent, MouseEvent, PointerEvent, ReactNode } from 'react'
 import { formatMs, outageZones, runSimulation, storageClassOf, zoneOf } from './engine'
-import type { Continent, RunResult } from './engine'
+import type { Continent, RunResult, StepStatus } from './engine'
 import { ADD_MENU, AddMenu } from './AddMenu'
 import { canConnect, targetsOf } from './connections'
 import { freeSpot, repair } from './repair'
@@ -29,7 +29,7 @@ import { ActiveMark, Collapse, TabPanel } from '../motion/Motion'
 import { EASE_OUT, from } from '../motion/ready'
 import { LIMITS, cleanQuery, cleanText } from '../lib/input'
 
-type PanelTab = 'request' | 'config' | 'io' | 'logs' | 'trace' | 'cost' | 'traffic'
+type PanelTab = 'request' | 'config' | 'io' | 'events' | 'logs' | 'trace' | 'cost' | 'traffic'
 /** Three main tabs; the run's results share one tab with sub-tabs. */
 const PANEL_GROUPS: { id: string; label: string; tabs: { id: PanelTab; label: string }[] }[] = [
   { id: 'request', label: 'Request', tabs: [{ id: 'request', label: 'Request' }] },
@@ -39,6 +39,7 @@ const PANEL_GROUPS: { id: string; label: string; tabs: { id: PanelTab; label: st
     label: 'Results',
     tabs: [
       { id: 'io', label: 'Input & output' },
+      { id: 'events', label: 'Events' },
       { id: 'logs', label: 'Logs' },
       { id: 'trace', label: 'Trace' },
       { id: 'cost', label: 'Cost' },
@@ -49,6 +50,8 @@ const PANEL_GROUPS: { id: string; label: string; tabs: { id: PanelTab; label: st
 /** A panel width that grows with the window, between a readable minimum and a cap. */
 const fitWidth = (share: number, min: number, max: number) =>
   Math.round(Math.min(max, Math.max(min, (typeof window === 'undefined' ? 1440 : window.innerWidth) * share)))
+/** How each event of a run reads in the event log. */
+const EVENT_STATUS: Record<StepStatus, string> = { ok: 'OK', info: 'Info', warning: 'Warning', denied: 'Denied', failed: 'Failed' }
 const groupOf = (t: PanelTab) => PANEL_GROUPS.find((g) => g.tabs.some((x) => x.id === t))!
 
 const PLATFORM_NAMES: Record<PlatformKey, { label: string; catalog: typeof GCP_CATALOG }> = {
@@ -1251,7 +1254,7 @@ export function Simulator({ graph, onChange, title, canFix, guide }: SimulatorPr
         {/* A lesson's callout keeps off the details: they hold the settings to change and the results to read. */}
         <aside className="sim-inspector" aria-label="Details" data-guide="details" data-guide-clear={guide ? true : undefined}>
           <div className="sim-tabs" role="tablist" aria-label="Details">
-            {PANEL_GROUPS.filter((g) => !guide || (g.id !== 'traffic' && !(guide.fixed && g.id === 'request'))).map((g) => (
+            {PANEL_GROUPS.filter((g) => !guide || !(guide.fixed && g.id === 'request')).map((g) => (
               <button
                 key={g.id}
                 type="button"
@@ -1362,6 +1365,23 @@ export function Simulator({ graph, onChange, title, canFix, guide }: SimulatorPr
             </>
           )}
           {tab === 'io' && trace && <StepTrace trace={trace} at={step} onAt={openStep} shown={shown} />}
+
+          {tab === 'events' && result && (
+            <div className="sim-events">
+              <p className="sim-note">Each event as the request reaches it, with the simulated time since it started.</p>
+              <ol role="log" aria-live="polite">
+                {result.steps.slice(0, shown).map((s) => (
+                  <li key={s.id} className={`sim-event is-${s.status}`}>
+                    <span className="sim-event-time">+{s.t < 1 ? "0 ms" : formatMs(s.t)}</span>
+                    <span className="sim-event-where">{CATALOG[graph.nodes.find((n) => n.id === s.nodeId)?.kind ?? 'client']?.name ?? s.nodeId}</span>
+                    <span className="sim-event-status">{EVENT_STATUS[s.status]}</span>
+                    <span className="sim-event-what">{s.title}</span>
+                  </li>
+                ))}
+              </ol>
+              {shown < result.steps.length && <p className="sim-note">{result.steps.length - shown} more to come.</p>}
+            </div>
+          )}
 
           {tab === 'logs' && result && (
             <div className="sim-logs" role="log">
