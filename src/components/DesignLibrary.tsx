@@ -47,12 +47,14 @@ interface DesignLibraryProps {
   selected: string
   /** An empty id goes back to all the items. */
   onSelect: (id: string) => void
+  /** Each item's address, when it has one, so the list can use links. */
+  hrefFor?: (id: string) => string
   /** One item's details. `open` shows another item. */
   detail: (id: string, open: (id: string) => void) => ReactNode
 }
 
 /** Designs by category, with a search and filters: every one as a tile, or one with its details. */
-export function DesignLibrary({ items, categories, filters, filterLabel, groupFilters, groupLabel, listLabel, placeholder, selected, onSelect, detail }: DesignLibraryProps) {
+export function DesignLibrary({ items, categories, filters, filterLabel, groupFilters, groupLabel, listLabel, placeholder, selected, onSelect, hrefFor, detail }: DesignLibraryProps) {
   const [filter, setFilter] = useState<string | null>(null)
   const [group, setGroup] = useState<string | null>(null)
   const [query, setQuery] = useState('')
@@ -88,7 +90,7 @@ export function DesignLibrary({ items, categories, filters, filterLabel, groupFi
   }
 
   return (
-    <ItemLayout listLabel={listLabel} groups={groups} selected={current} onSelect={open}>
+    <ItemLayout listLabel={listLabel} groups={groups} selected={current} onSelect={open} hrefFor={hrefFor && ((id) => hrefFor(id === ALL ? '' : id))}>
       {current !== ALL ? (
         detail(current, open)
       ) : (

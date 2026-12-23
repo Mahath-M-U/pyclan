@@ -57,7 +57,7 @@ export function SiteHeader({
       </a>
 
       <nav className="masthead-nav" aria-label="Main">
-        <a className="masthead-link" href="/courses" aria-current={isLearnRoute(route) ? 'page' : undefined}>
+        <a className="masthead-link" href="/learn" aria-current={isLearnRoute(route) ? 'page' : undefined}>
           Learn
         </a>
         <a className="masthead-link" href="/skills" aria-current={route === 'skills' ? 'page' : undefined}>
@@ -111,7 +111,7 @@ export function SiteHeader({
       )}
 
       <a className="masthead-cta" href="/start">
-        Start learning
+        Learning path
       </a>
 
       <ShortcutsHelp onToggleTheme={onToggleTheme} />

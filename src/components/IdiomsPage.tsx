@@ -51,7 +51,7 @@ export function IdiomsPage({ query, onClearQuery }: IdiomsPageProps) {
       )}
 
       {idiom ? (
-        <ItemLayout listLabel="Patterns" groups={groups} selected={selectedId} onSelect={select}>
+        <ItemLayout listLabel="Patterns" groups={groups} selected={selectedId} onSelect={select} hrefFor={(id) => `/idioms/${id}`}>
           <section
             key={idiom.id}
             id={`id-${idiom.id}`}

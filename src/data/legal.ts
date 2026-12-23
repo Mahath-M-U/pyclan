@@ -20,7 +20,7 @@ export interface LegalPage {
   sections: LegalSection[]
 }
 
-export const LAST_UPDATED = '22 December 2026'
+export const LAST_UPDATED = '23 December 2026'
 export const REPO_URL = 'https://github.com/Mahath-M-U/pyclan'
 export const ISSUES_URL = `${REPO_URL}/issues`
 
@@ -82,7 +82,8 @@ export const legalPages: Record<LegalPageId, LegalPage> = {
         heading: 'Data kept in your own browser',
         paragraphs: [
           'If you switch between the light and dark theme, that choice is saved in your browser’s local storage under the key "pyclan:theme", so it is still there next time. It never leaves your device, and we cannot see it.',
-          'To remove it, clear this site’s data in your browser settings.',
+          'On the learning path, the topics you plan to learn and what you have done (steps ticked, questions answered right and practice pages opened) are saved the same way under the key "pyclan:path". The parts of each lesson that you finish are saved under the key "pyclan:lessons". Your PyXP score is worked out from both in your browser. They never leave your device either.',
+          'To remove your progress, use “Clear my progress” on the PyXP score tab. To remove everything, clear this site’s data in your browser settings.',
         ],
       },
       {
@@ -114,7 +115,7 @@ export const legalPages: Record<LegalPageId, LegalPage> = {
   cookies: {
     id: 'cookies',
     title: 'Cookies and storage',
-    summary: 'PyClan sets no cookies. It uses one local storage entry, only to remember your theme.',
+    summary: 'PyClan sets no cookies. It uses three local storage entries, to remember your theme, your learning path and the lessons you have done.',
     sections: [
       {
         heading: 'Cookies',
@@ -124,12 +125,14 @@ export const legalPages: Record<LegalPageId, LegalPage> = {
         heading: 'Local storage',
         list: [
           '"pyclan:theme": "light" or "dark", only if you used the theme switch. Without it, PyClan follows your device setting.',
-          'It is strictly functional, kept only on your device and never sent anywhere.',
+          '"pyclan:path": the topics in your learning plan and what you have done on the learning path. It is saved once you answer or close the question about what you plan to learn. Your PyXP score is worked out from it and the next entry.',
+          '"pyclan:lessons": the parts of each lesson that you marked as done or answered right. It is saved the first time you finish a part.',
+          'All three are strictly functional, kept only on your device and never sent anywhere.',
         ],
       },
       {
         heading: 'How to clear it',
-        paragraphs: ['Clear this site’s data in your browser’s settings. PyClan works the same without it.'],
+        paragraphs: ['Clear this site’s data in your browser’s settings. PyClan works the same without it, but your learning path and lessons start again.'],
       },
     ],
   },

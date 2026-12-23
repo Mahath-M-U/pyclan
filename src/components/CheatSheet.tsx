@@ -7,6 +7,7 @@ import { PageActions } from './PageActions'
 import { cheatSheetMarkdown } from '../lib/markdown'
 import { useSubRoute } from '../lib/useSubRoute'
 import { SITE_INTRO } from '../config/site'
+import { cheatHeading } from '../seo/pageSeo'
 import { CountChip, ItemLayout } from '../layout/ItemLayout'
 import { groupBy, pickSelected } from '../layout/items'
 import { BookMarked, Briefcase, Lightbulb, TriangleAlert } from 'lucide-react'
@@ -48,7 +49,14 @@ export function CheatSheet({ query, onClearQuery }: CheatSheetProps) {
         <div>
           <p className="eyebrow">Reference</p>
           <h1 id="cheatsheet-title">
-            Python cheat sheet <CountChip count={cheatSections.length} noun="topics" />
+            {/* A topic's own address gets its own heading, such as "Python strings cheat sheet". */}
+            {section && section.id === wanted ? (
+              cheatHeading(section.id)
+            ) : (
+              <>
+                Python cheat sheet <CountChip count={cheatSections.length} noun="topics" />
+              </>
+            )}
           </h1>
           {/* This is the home page, so it also says what PyClan is. */}
           <p className="page-lede">{SITE_INTRO}</p>
@@ -64,7 +72,7 @@ export function CheatSheet({ query, onClearQuery }: CheatSheetProps) {
       )}
 
       {section ? (
-        <ItemLayout listLabel="Topics" groups={groups} selected={selectedId} onSelect={select}>
+        <ItemLayout listLabel="Topics" groups={groups} selected={selectedId} onSelect={select} hrefFor={(id) => `/cheatsheet/${id}`}>
           <section
             key={section.id}
             id={`cs-${section.id}`}

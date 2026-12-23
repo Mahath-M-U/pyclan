@@ -85,6 +85,16 @@ export const GCP_DETAILS: Partial<Record<Kind, ComponentDetail>> = {
       'Object Versioning and retention policies protect against deletion.',
     ],
   },
+  files: {
+    overview:
+      'Filestore runs an NFS file server for you, on a private address in your VPC. Machines mount it as a folder and all see the same files, with ordinary paths and Linux permissions. You choose a tier and a size; Google runs the server, and you can take backups and snapshots.',
+    useCases: ['Volumes that many GKE pods read and write at once', 'Moving software that uses a shared drive to Google Cloud without changing it', 'Shared work folders for rendering or simulation'],
+    examAngle: [
+      'Several VMs or pods that write to the same files point to Filestore; one VM’s disk points to Persistent Disk or Hyperdisk; objects over HTTPS point to Cloud Storage.',
+      'Staying available when a zone fails points to the Regional tier; Zonal and Basic live in one zone.',
+      'Very large parallel workloads, such as model training, point to Managed Lustre.',
+    ],
+  },
   sql: {
     overview:
       'Cloud SQL runs managed MySQL, PostgreSQL and SQL Server. Google handles patching, backups and replication; the high-availability configuration keeps a standby in another zone with automatic failover, and read replicas scale reads.',

@@ -1,0 +1,631 @@
+/* Lessons and learning path modules: parts on a line that runs down the page. */
+.flow {
+  --mark: 38px;
+  --flow-gap: 18px;
+  min-width: 0;
+}
+
+.flow-part {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--mark) minmax(0, 1fr);
+  gap: 14px var(--flow-gap);
+  padding-bottom: 44px;
+  scroll-margin-top: 92px;
+}
+
+/* The line from this mark to the next one. */
+.flow-part::before {
+  content: '';
+  position: absolute;
+  top: calc(var(--mark) + 6px);
+  bottom: 6px;
+  left: calc(var(--mark) / 2 - 1px);
+  width: 2px;
+  border-radius: 2px;
+  background: var(--line);
+  transition: background-color 300ms ease;
+}
+
+.flow-part.is-done::before {
+  background: color-mix(in srgb, var(--green) 60%, var(--line));
+}
+
+.flow-part:last-of-type::before {
+  display: none;
+}
+
+.flow-mark {
+  display: grid;
+  place-items: center;
+  width: var(--mark);
+  height: var(--mark);
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--coral-text);
+  transition:
+    border-color 200ms ease,
+    background-color 200ms ease,
+    color 200ms ease;
+}
+
+.flow-part.is-done > .flow-mark {
+  border-color: var(--green);
+  background: color-mix(in srgb, var(--green) 16%, var(--surface));
+  color: var(--green);
+}
+
+.flow-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  align-self: center;
+}
+
+.flow-head > :is(h2, h3, h4, h5, h6) {
+  margin: 0;
+  color: var(--ink);
+  font-size: 23px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+/* Focused by the "Done" button, not by the keyboard, so the ring only shows for keyboard users. */
+.flow-head > :focus:not(:focus-visible) {
+  outline: none;
+}
+
+.flow-note {
+  margin-left: auto;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.flow-body {
+  display: grid;
+  grid-column: 2;
+  gap: 16px;
+  min-width: 0;
+}
+
+.flow figure {
+  margin: 0;
+}
+
+.flow-body > *,
+.flow-steps > li > div {
+  min-width: 0;
+}
+
+.flow-text {
+  max-width: 70ch;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 15.5px;
+  line-height: 1.6;
+}
+
+.flow-wait {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.flow .lesson-idea {
+  max-width: 64ch;
+}
+
+.flow .lesson-model {
+  margin: 0;
+}
+
+.lesson-model.is-loose {
+  gap: 12px;
+}
+
+.lesson-model.is-loose .lesson-model-label {
+  font-family: inherit;
+}
+
+.lesson-model.is-loose li::after {
+  display: none;
+}
+
+/* Numbered steps, each a card with its number at the side. */
+.flow-steps {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.flow-steps > li {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 14px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.flow-steps > li > div {
+  display: grid;
+  gap: 8px;
+}
+
+.flow-steps :is(h3, h4, h5, h6),
+.flow-story :is(h3, h4, h5, h6),
+.flow-fit :is(h3, h4, h5, h6) {
+  margin: 0;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 28px;
+}
+
+.flow-steps p {
+  max-width: 70ch;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.flow-steps .button {
+  justify-self: start;
+}
+
+.flow-step-n {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--coral-wash);
+  color: var(--coral-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.flow-covers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.flow-covers li,
+.flow-story {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.flow-covers li {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+}
+
+.flow-covers svg {
+  flex: none;
+  color: var(--green);
+  translate: 0 2px;
+}
+
+.flow-story p {
+  max-width: 70ch;
+  margin: 4px 0 0;
+  color: var(--ink-soft);
+  line-height: 1.6;
+}
+
+.flow-terms {
+  display: grid;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.flow-terms > div {
+  display: grid;
+  grid-template-columns: minmax(130px, 220px) minmax(0, 1fr);
+  gap: 16px;
+  padding: 12px 16px;
+}
+
+.flow-terms > div + div {
+  border-top: 1px solid var(--line);
+}
+
+.flow-terms dt {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.flow-terms dd {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.flow-fit {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 12px;
+}
+
+.flow-fit > div {
+  padding: 14px 16px;
+  border: 1px solid color-mix(in srgb, var(--green) 40%, var(--line));
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.flow-fit > .is-avoid {
+  border-color: color-mix(in srgb, var(--coral) 45%, var(--line));
+}
+
+.flow-fit ul {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.flow-fit li {
+  display: flex;
+  gap: 10px;
+  color: var(--ink-soft);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.flow-fit svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--green);
+}
+
+.flow-fit .is-avoid svg {
+  color: var(--coral-text);
+}
+
+.flow-links {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.flow-links a {
+  display: grid;
+  grid-template-columns: minmax(140px, 240px) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease;
+}
+
+.flow-links a:hover,
+.flow-links a:focus-visible {
+  border-color: var(--line-strong);
+  background: var(--surface-hover);
+}
+
+.flow-link-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.flow-link-what {
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.flow-link-done {
+  color: var(--green);
+}
+
+.flow-foot {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+}
+
+.flow-foot p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.flow-undo {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.flow-undo svg {
+  color: var(--green);
+}
+
+.flow-undo:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+.flow-docs {
+  margin: 0 0 20px;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.flow-docs a {
+  color: var(--coral-text);
+}
+
+.flow-complete {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  padding: 14px 16px;
+  border: 1px solid var(--green);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--green) 12%, transparent);
+}
+
+.flow-complete p {
+  flex: 1 1 220px;
+  margin: 0;
+}
+
+.flow-complete > svg {
+  flex: none;
+  color: var(--green);
+}
+
+/* Back link, progress and contents of a lesson's own page. */
+.flow-back {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  margin: 0 0 12px;
+  padding: 0 14px 0 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--pill);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: border-color 150ms ease;
+}
+
+.flow-back:hover {
+  border-color: var(--ink);
+}
+
+.flow-back svg {
+  transition: translate 180ms var(--ease-out);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .flow-back:hover svg {
+    translate: -3px 0;
+  }
+}
+
+.flow-progress {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+  margin: 0 0 28px;
+}
+
+.flow-progress p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.flow-progress strong {
+  color: var(--ink);
+}
+
+.notch-bar {
+  height: 14px;
+  overflow: hidden;
+  background: var(--line-strong);
+  mask-image: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 9px);
+}
+
+.notch-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--coral);
+  transform-origin: left;
+}
+
+.flow-page {
+  display: grid;
+  grid-template-columns: minmax(0, 960px) 230px;
+  gap: 48px;
+  justify-content: space-between;
+}
+
+.flow-contents {
+  position: sticky;
+  top: 92px;
+  order: 2;
+  align-self: start;
+}
+
+.flow-contents p {
+  margin: 0 0 8px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.flow-contents ol {
+  margin: 0;
+  padding: 0;
+  border-left: 1px solid var(--line);
+  list-style: none;
+}
+
+.flow-contents a {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-left: -1px;
+  padding: 7px 10px 7px 14px;
+  border-left: 2px solid transparent;
+  color: var(--ink-soft);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.flow-contents a:hover {
+  color: var(--ink);
+}
+
+.flow-contents a[aria-current] {
+  border-left-color: var(--coral);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.flow-contents svg {
+  flex: none;
+}
+
+.flow-contents .is-done svg {
+  color: var(--green);
+}
+
+/* A lesson opened inside a module. */
+.flow.is-compact {
+  --mark: 28px;
+  --flow-gap: 14px;
+}
+
+.is-compact .flow-part {
+  padding-bottom: 28px;
+}
+
+.is-compact .flow-mark svg {
+  width: 14px;
+  height: 14px;
+}
+
+.is-compact .flow-head > :is(h3, h4, h5, h6) {
+  font-size: 17px;
+}
+
+.is-compact .lesson-idea {
+  font-size: 16px;
+}
+
+@media (max-width: 1180px) {
+  .flow-page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .flow-contents {
+    display: none;
+  }
+}
+
+/* Phones: the parts use the full width, and the line shows only beside the headings. */
+@media (max-width: 720px) {
+  .flow-part {
+    row-gap: 12px;
+    padding-bottom: 34px;
+    scroll-margin-top: 176px;
+  }
+
+  .flow-part::before {
+    display: none;
+  }
+
+  .flow-body {
+    grid-column: 1 / -1;
+  }
+
+  .flow-head > :is(h2, h3, h4) {
+    font-size: 20px;
+  }
+
+  .flow-steps > li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 14px;
+  }
+
+  .flow-terms > div {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .flow-links a {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 12px;
+  }
+
+  .flow-link-what {
+    grid-row: 2;
+  }
+
+  .flow-links a > svg {
+    grid-row: 1 / 3;
+    grid-column: 2;
+  }
+
+  .flow-foot .button {
+    flex: 1;
+    justify-content: center;
+  }
+}
+
+@media print {
+  .flow-foot,
+  .flow-back,
+  .flow-contents,
+  .flow-progress {
+    display: none;
+  }
+}

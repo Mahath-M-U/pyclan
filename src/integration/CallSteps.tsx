@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { TriangleAlert, Wrench } from 'lucide-react'
 import { RunTabs, StepTrace, TraceControls } from '../components/StepTrace'
-import type { CallSettings, Fault } from './callTrace'
+import type { CallSettings, Fault, Place } from './callTrace'
 import { FAULTS, statesAt } from './callView'
 import { LayerMap } from './LayerMap'
 import type { LayerId, Plan } from './plan'
@@ -53,8 +53,20 @@ export function CallBar({ call, onPlay, children }: { call: Call; onPlay?: () =>
   )
 }
 
+interface CallPictureProps {
+  p: Plan
+  c: CallSettings
+  call: Call
+  onFault: (f: Fault) => void
+  /** What to show beside the picture in place of the steps. Null leaves the picture the full width. */
+  side?: (steps: ReactNode) => ReactNode
+  changed?: LayerId[]
+  /** Told when the reader chooses a part of the picture: a layer, or one of the services. */
+  onPick?: (what: 'layer' | 'steps') => void
+}
+
 /** The picture with every layer, and beside it the step the reader is at (or what `side` shows instead). */
-export function CallPicture({ p, c, call, onFault, side, changed }: { p: Plan; c: CallSettings; call: Call; onFault: (f: Fault) => void; side?: (steps: ReactNode) => ReactNode; changed?: LayerId[] }) {
+export function CallPicture({ p, c, call, onFault, side, changed, onPick }: CallPictureProps) {
   const { trace, player, here, layers, selected, show, select } = call
   const { at, open } = player
   const waits = trace.steps.some((s) => s.at === 'middle')
@@ -73,21 +85,29 @@ export function CallPicture({ p, c, call, onFault, side, changed }: { p: Plan; c
       }
     />
   )
+  const beside = side ? side(steps) : steps
+  const showPart = (place: Place) => {
+    show(place)
+    onPick?.('steps')
+  }
   return (
     <div className="call">
-      <div className="call-main">
+      <div className={beside ? 'call-main' : 'call-main is-alone'}>
         <LayerMap
           p={p}
           still
           selected={selected}
-          onSelect={select}
+          onSelect={(id) => {
+            select(id)
+            onPick?.('layer')
+          }}
           changed={changed}
           states={statesAt(trace, at)}
           broken={c.fault !== 'none' && layers.has(c.fault) ? (c.fault as LayerId) : undefined}
-          middle={waits ? { name: { api: 'Queue', events: 'Topic', cdc: 'Change log', batch: 'Files' }[c.style], on: at !== null && trace.steps[at].at === 'middle', onOpen: () => show('middle') } : undefined}
-          onEnd={show}
+          middle={waits ? { name: { api: 'Queue', events: 'Topic', cdc: 'Change log', batch: 'Files' }[c.style], on: at !== null && trace.steps[at].at === 'middle', onOpen: () => showPart('middle') } : undefined}
+          onEnd={showPart}
         />
-        <div className="call-side">{side ? side(steps) : steps}</div>
+        {beside && <div className="call-side">{beside}</div>}
       </div>
     </div>
   )

@@ -28,7 +28,7 @@ Checked against the OWASP Top 10 (2021) and the client-side items of the OWASP A
 - **Navigation:** in-site links change page only for the same origin, and route parts select items from fixed lists, so there is no open redirect.
 - **Components (A06):** `npm audit` reports 0 vulnerabilities. Pyodide is served from our own origin, not a CDN.
 - **Secrets (A02):** no keys or tokens in the code or its history; examples use placeholders.
-- **Storage:** only the theme choice is stored, under `pyclan:theme`. Saved courses are switched off.
+- **Storage:** the theme choice is stored under `pyclan:theme`, and the learning plan and progress under `pyclan:path`, and the finished parts of lessons under `pyclan:lessons`. All three stay in the browser. Saved progress is checked against the known topics, modules and lesson parts when it is read. Saved courses are switched off.
 - **Clickjacking:** `frame-ancestors 'none'` and `X-Frame-Options: DENY`.
 - **Not applicable:** access control, authentication, sessions, server logging and SSRF, because there is no server code.
 

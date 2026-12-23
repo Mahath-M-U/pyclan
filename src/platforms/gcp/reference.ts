@@ -102,6 +102,21 @@ export const GCP_REFERENCE: RefTopic[] = [
     docs: [{ label: 'Bucket locations', url: `${D}/storage/docs/locations` }],
   },
   {
+    id: 'filestore-tiers',
+    kind: 'files',
+    title: 'Filestore service tiers',
+    lede: 'The tier decides whether your files survive a zone outage, and whether you can shrink the instance again.',
+    rows: ['Capacity', 'Resizing', 'Where it runs', 'Protocols'],
+    options: [
+      { name: 'Zonal', icon: 'fast', what: 'Fast file storage in one zone.', choose: 'speed matters most and the machines are in the same zone.', watch: 'It is unavailable while its zone is down.', facts: ['100 GiB to 100 TiB', 'Up and down', 'One zone', 'NFSv3 and NFSv4.1'] },
+      { name: 'Regional', icon: 'region', what: 'File storage kept across zones.', choose: 'the files must stay available when a zone fails.', watch: 'It costs more per GiB than Zonal.', facts: ['100 GiB to 100 TiB', 'Up and down', 'Several zones', 'NFSv3 and NFSv4.1'] },
+      { name: 'Enterprise multishares', icon: 'managed', what: 'Many shares on one regional instance, for GKE.', choose: 'many pods each need a small volume.', watch: 'It is made for GKE only.', facts: ['1 TiB to 10 TiB', 'Up and down', 'Several zones', 'NFSv3'] },
+      { name: 'Basic HDD', icon: 'archive', what: 'An older tier on hard disks.', choose: 'you already use it, or need the lowest price per GiB.', watch: 'You cannot make it smaller later.', facts: ['1 TiB to 63.9 TiB', 'Up only', 'One zone', 'NFSv3'] },
+      { name: 'Basic SSD', icon: 'storage', what: 'An older tier on solid-state disks.', choose: 'you already use it.', watch: 'The smallest size is 2.5 TiB, and it cannot shrink.', facts: ['2.5 TiB to 63.9 TiB', 'Up only', 'One zone', 'NFSv3'] },
+    ],
+    docs: [{ label: 'Filestore service tiers', url: `${D}/filestore/docs/service-tiers` }, { label: 'Filestore pricing', url: 'https://cloud.google.com/filestore/pricing' }],
+  },
+  {
     id: 'sql-editions',
     kind: 'sql',
     title: 'Cloud SQL editions',

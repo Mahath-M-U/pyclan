@@ -80,7 +80,8 @@ function middleOfRoute(p: Plan, style: CallSettings['style']): Middle {
 
 const HOST = /^Host: (.+)$/
 const hostOf = (e: Exchange, p: Plan) => e.req.map((l) => HOST.exec(l)?.[1]).find(Boolean) ?? connectLines(p)[0].replace(/^(host=|mongodb\+srv:\/\/|rediss:\/\/)/, '').split(/[ /]/)[0]
-const isDb = (e: Exchange) => e.family === 'sql' || e.family === 'mongo' || e.family === 'redis'
+const CONNECTION: Record<string, string> = { file: 'mount', kafka: 'Kafka connection' }
+const isDb = (e: Exchange) => e.family === 'sql' || e.family === 'mongo' || e.family === 'redis' || e.family === 'file' || e.family === 'kafka'
 const why = (l: Layer): [string, string][] => [
   ['What you see', l.fail.sign],
   ['Usual cause', l.fail.cause],
@@ -346,14 +347,14 @@ export function callTrace(p: Plan, c: CallSettings): Trace {
       return stop('entry', f.code, 'The door stays shut', wrongName ? 'The call comes to the public address, where the target refuses everybody.' : layer('entry').fail.cause, [request, wire('Answer', door, sender, f.res, { code: f.code, tone: 'bad', ...doorHow })])
     }
     add({
-      title: push ? 'The message is delivered' : db ? 'The database connection is opened' : 'The request is sent',
+      title: push ? 'The message is delivered' : db ? `The ${CONNECTION[ex.family] ?? 'database connection'} is opened` : 'The request is sent',
       sub: `${ex.what}, to: ${layer('entry').name}`,
-      text: `${helper ? `The helper takes a small, fixed set of calls and turns them into the real ones. ${from.name} never sees credentials for ${to.name}.` : db ? 'The sign-in is sent once, when the connection opens. The queries that follow use the same connection, so keep it in a pool.' : `This is the full request as ${door} receives it.`} ${auth.wires.length ? '' : auth.text}`.trim(),
+      text: `${helper ? `The helper takes a small, fixed set of calls and turns them into the real ones. ${from.name} never sees credentials for ${to.name}.` : ex.family === 'file' ? 'The sign-in is sent once, when the file system is mounted. The reads and writes that follow use the same mount.' : ex.family === 'kafka' ? 'The sign-in is sent once, when the client connects. The records that follow use the same connection.' : db ? 'The sign-in is sent once, when the connection opens. The queries that follow use the same connection, so keep it in a pool.' : `This is the full request as ${door} receives it.`} ${auth.wires.length ? '' : auth.text}`.trim(),
       tone: 'ok',
       code: helper ? 'POST' : db ? 'Connected' : ex.req[0].split(' ')[0],
       ...layered('entry'),
       wires: [request],
-      facts: [['The door', layer('entry').name], ['Inside the encryption', db ? 'Database user, password or token, and every query' : 'Path, token and body'], ...(ex.note && !helper ? ([['Good to know', ex.note]] as [string, string][]) : [])],
+      facts: [['The door', layer('entry').name], ['Inside the encryption', ex.family === 'file' ? 'The signed request for access, file names and contents' : ex.family === 'kafka' ? 'The sign-in and every record' : db ? 'Database user, password or token, and every query' : 'Path, token and body'], ...(ex.note && !helper ? ([['Good to know', ex.note]] as [string, string][]) : [])],
     })
 
     // Is it believed, and is it allowed?
@@ -538,6 +539,7 @@ const sampleKey = (group: string) => (group === 'Storage and databases' || group
 function resource(p: Plan) {
   const { to } = p
   if (to.kind === 'storage') return 'acme-orders, folder incoming/'
+  if (to.kind === 'files') return 'the shared folder, folder incoming/'
   if (to.group === 'Agents and models') return 'this one model or agent'
   if (to.platform === 'sap' || to.platform === 'infor') return 'the sales order service'
   return 'the orders resource only'

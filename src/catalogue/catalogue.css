@@ -1,0 +1,296 @@
+/* The /learn page: every topic on the site, with its filters. */
+
+[data-subject='python'] {
+  --cat: var(--cat-basics);
+}
+
+[data-subject='git'] {
+  --cat: var(--cat-files);
+}
+
+[data-subject='cloud'] {
+  --cat: var(--cat-data);
+}
+
+[data-subject='ai'] {
+  --cat: var(--cat-oop);
+}
+
+[data-subject='erp'] {
+  --cat: var(--cat-functions);
+}
+
+[data-subject='design'] {
+  --cat: var(--cat-projects);
+}
+
+.cat-filters {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 32px;
+  padding: 16px 18px 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.cat-row {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  align-items: start;
+}
+
+.cat-row-label {
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 34px;
+}
+
+.cat-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cat-chips .chip {
+  flex: none;
+  gap: 7px;
+  height: 34px;
+  padding: 0 12px;
+  white-space: nowrap;
+}
+
+.cat-chips .chip-swatch,
+.cat-chips .chip[aria-pressed='true'] .chip-swatch {
+  background: var(--cat);
+}
+
+.cat-chips .chip:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.cat-chips .chip:disabled:hover {
+  border-color: var(--line-strong);
+}
+
+.cat-chips .chip:disabled:active {
+  transform: none;
+}
+
+.cat-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  min-height: 48px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.cat-count {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.cat-count strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.cat-clear {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 0 10px 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--coral-wash);
+  color: var(--coral-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.cat-clear:hover {
+  text-decoration: underline;
+}
+
+.cat-sort {
+  margin-left: auto;
+}
+
+.cat-group {
+  margin-bottom: 40px;
+}
+
+.cat-group-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.cat-group-head h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.cat-group-head a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  padding: 4px 0;
+  color: var(--coral-text);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.cat-group-head a:hover {
+  text-decoration: underline;
+}
+
+/*
+ * Two full rows of courses before "Show all", and no button when they all fit.
+ * One step for each number of columns: cards are at least 300px wide with a
+ * 20px gap (.course-grid). A single column shows three.
+ */
+.cat-group:has(> .course-grid) {
+  container: courses / inline-size;
+}
+
+@container courses (max-width: 619.98px) {
+  .cat-preview .course-cell:nth-child(n + 4),
+  .course-grid:not(:has(.course-cell:nth-child(4))) ~ .cat-more {
+    display: none;
+  }
+}
+
+@container courses (min-width: 620px) and (max-width: 939.98px) {
+  .cat-preview .course-cell:nth-child(n + 5),
+  .course-grid:not(:has(.course-cell:nth-child(5))) ~ .cat-more {
+    display: none;
+  }
+}
+
+@container courses (min-width: 940px) and (max-width: 1259.98px) {
+  .cat-preview .course-cell:nth-child(n + 7),
+  .course-grid:not(:has(.course-cell:nth-child(7))) ~ .cat-more {
+    display: none;
+  }
+}
+
+@container courses (min-width: 1260px) and (max-width: 1579.98px) {
+  .cat-preview .course-cell:nth-child(n + 9),
+  .course-grid:not(:has(.course-cell:nth-child(9))) ~ .cat-more {
+    display: none;
+  }
+}
+
+@container courses (min-width: 1580px) and (max-width: 1899.98px) {
+  .cat-preview .course-cell:nth-child(n + 11),
+  .course-grid:not(:has(.course-cell:nth-child(11))) ~ .cat-more {
+    display: none;
+  }
+}
+
+@container courses (min-width: 1900px) and (max-width: 2219.98px) {
+  .cat-preview .course-cell:nth-child(n + 13),
+  .course-grid:not(:has(.course-cell:nth-child(13))) ~ .cat-more {
+    display: none;
+  }
+}
+
+@container courses (min-width: 2220px) and (max-width: 2539.98px) {
+  .cat-preview .course-cell:nth-child(n + 15),
+  .course-grid:not(:has(.course-cell:nth-child(15))) ~ .cat-more {
+    display: none;
+  }
+}
+
+@container courses (min-width: 2540px) {
+  .cat-preview .course-cell:nth-child(n + 17),
+  .course-grid:not(:has(.course-cell:nth-child(17))) ~ .cat-more {
+    display: none;
+  }
+}
+
+.cat-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+}
+
+.cat-tile {
+  align-items: flex-start;
+  text-decoration: none;
+}
+
+.cat-sum {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.cat-facts {
+  margin-top: 3px;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cat-more {
+  margin-top: 14px;
+}
+
+@media (max-width: 720px) {
+  .cat-filters {
+    gap: 14px;
+    padding: 14px 14px 10px;
+  }
+
+  .cat-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .cat-row-label {
+    line-height: 1.3;
+  }
+
+  /* One line per row that slides sideways, so the topics stay near the top. */
+  .cat-chips {
+    flex-wrap: nowrap;
+    margin-right: -14px;
+    padding: 3px 28px 3px 3px;
+    margin-left: -3px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+  }
+
+  .cat-chips .chip {
+    height: 38px;
+  }
+
+  /* A shorter preview of each section; "Show all" opens it. */
+  .cat-preview .cat-grid > li:nth-child(n + 4) {
+    display: none;
+  }
+
+  .cat-sort {
+    flex-basis: 100%;
+    justify-content: space-between;
+    margin-left: 0;
+  }
+}

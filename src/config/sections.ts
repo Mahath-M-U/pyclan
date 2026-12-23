@@ -94,7 +94,7 @@ export const NAV_GROUPS: NavGroup[] = [
 
 const LEARN_ROUTES = new Set<Route>([
   'start',
-  'courses',
+  'learn',
   'lesson',
   'saved',
   ...NAV_GROUPS.flatMap((g) => g.items.map((i) => i.route)),

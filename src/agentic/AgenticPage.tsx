@@ -1,29 +1,32 @@
 import { ActiveMark, TabPanel } from '../motion/Motion'
 import { navigate, onNavigate, pathParts } from '../lib/router'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Binary, BookOpenCheck, Bot, Boxes, Building2, CircleCheck, CircleX, CircuitBoard, Code, Gauge, HandCoins, Headset, Info, Landmark, LibraryBig, MessageSquareText, MonitorCog, Network, Plug, Server, Shapes, ShieldAlert, ShoppingCart, SlidersHorizontal, TriangleAlert, Truck, Users, Workflow } from 'lucide-react'
+import { Binary, BookOpenCheck, Bot, Boxes, Building2, CircleCheck, CircleX, CircuitBoard, Code, Gauge, HandCoins, Headset, Info, Landmark, LayoutTemplate, LibraryBig, Lightbulb, MessageSquareText, MonitorCog, Network, Plug, Server, Shapes, ShieldAlert, ShoppingCart, SlidersHorizontal, TriangleAlert, Truck, Users, Waypoints, Workflow } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { DesignLibrary } from '../components/DesignLibrary'
 import type { LibraryItem } from '../components/DesignLibrary'
 import { PageMeta } from '../components/PageMeta'
 import { CountChip } from '../layout/ItemLayout'
 import { TabIcon } from '../layout/TabIcon'
+import { ListCard, SourceCards, plain } from './Cards'
 import { CostLab } from './CostLab'
 import { DEFAULT_ANSWERS, METHODS, recommend } from './chooser'
 import type { Answers, Change, MethodId, Size } from './chooser'
 import { Flow } from './FlowView'
 import type { FlowSpec } from './flowSpec'
+import { PartTabs } from './PartTabs'
 import { PlatformBar, ReadyAgents, ServiceDoes, ServiceName } from './PlatformParts'
-import { SERVICES, methodStack, platformName, stackOf } from './platforms'
+import { SERVICES, flowTitle, methodStack, platformName, stackOf } from './platforms'
 import type { PlatformChoice } from './platforms'
 import { PRACTICE } from './practice'
 import { READY } from './readyAgents'
 import { SCENARIOS } from './scenarios'
 import { AREAS, SHAPES } from './scenarioTypes'
 import type { Area, Scenario } from './scenarioTypes'
-import { SourceLink } from './SourceLink'
+import { topicSeo } from '../seo/itemSeo'
+import { useItemSeo } from '../seo/useItemSeo'
 import { PATH, TOPICS } from './topics'
-import { Panel, TopicView } from './TopicView'
+import { TopicView } from './TopicView'
 import './agentic.css'
 
 type Tab = 'learn' | 'scenarios' | 'chooser' | 'cost'
@@ -34,15 +37,15 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'cost', label: 'Cost calculator' },
 ]
 
-function readPath(): { tab: Tab; item: string } {
+/** The tab, the open item, and the open part of that item: "/agentic/learn/rag/compare". */
+function readPath(): { tab: Tab; item: string; view: string } {
   const parts = pathParts()
   const tab = TABS.some((t) => t.id === parts[1]) ? (parts[1] as Tab) : 'learn'
-  return { tab, item: parts[2] ?? '' }
+  return { tab, item: parts[2] ?? '', view: parts[3] ?? '' }
 }
 
-const go = (tab: Tab, item?: string) => {
-  navigate(`/agentic/${tab}${item ? `/${encodeURIComponent(item)}` : ''}`)
-}
+const pathFor = (tab: Tab, item?: string) => `/agentic/${tab}${item ? `/${encodeURIComponent(item)}` : ''}`
+const go = (tab: Tab, item?: string) => navigate(pathFor(tab, item))
 
 /** Each step of the path: its icon and colour on the tiles, and who it is for. */
 const STEP_LOOK: { icon: LucideIcon; color: string; level: Level }[] = [
@@ -93,7 +96,7 @@ const topicLibrary = (platform: PlatformChoice): LibraryItem[] => PATH.flatMap((
   })
 })
 
-function Learn({ item, platform }: { item: string; platform: PlatformChoice }) {
+function Learn({ item, view, platform }: { item: string; view: string; platform: PlatformChoice }) {
   const items = useMemo(() => topicLibrary(platform), [platform])
   return (
     <DesignLibrary
@@ -105,7 +108,8 @@ function Learn({ item, platform }: { item: string; platform: PlatformChoice }) {
       placeholder="token, RAG, swarm, cost, approval…"
       selected={item}
       onSelect={(id) => go('learn', id)}
-      detail={(id) => <TopicView key={id} t={TOPICS.find((t) => t.id === id)!} platform={platform} />}
+      hrefFor={(id) => pathFor('learn', id)}
+      detail={(id) => <TopicView key={id} t={TOPICS.find((t) => t.id === id)!} platform={platform} view={view} />}
     />
   )
 }
@@ -285,7 +289,7 @@ function caseLibrary(platform: PlatformChoice): LibraryItem[] {
   })
 }
 
-function Scenarios({ item, platform, onTry }: { item: string; platform: PlatformChoice; onTry: (id: string) => void }) {
+function Scenarios({ item, view, platform, onTry }: { item: string; view: string; platform: PlatformChoice; onTry: (id: string) => void }) {
   const items = useMemo(() => caseLibrary(platform), [platform])
   return (
     <DesignLibrary
@@ -299,12 +303,12 @@ function Scenarios({ item, platform, onTry }: { item: string; platform: Platform
       placeholder="invoice, GPU, supplier, approval…"
       selected={item}
       onSelect={(id) => go('scenarios', id)}
-      detail={(id) => <CaseView key={id} s={SCENARIOS.find((x) => x.id === id)!} platform={platform} onTry={onTry} />}
+      detail={(id) => <CaseView key={id} s={SCENARIOS.find((x) => x.id === id)!} platform={platform} view={view} onTry={onTry} />}
     />
   )
 }
 
-function CaseView({ s, platform, onTry }: { s: Scenario; platform: PlatformChoice; onTry: (id: string) => void }) {
+function CaseView({ s, platform, view, onTry }: { s: Scenario; platform: PlatformChoice; view: string; onTry: (id: string) => void }) {
   const topicTitle = (id: string) => TOPICS.find((t) => t.id === id)?.title ?? id
   return (
     <article className="gcp-detail comp-detail bp-detail ag-topic">
@@ -316,42 +320,65 @@ function CaseView({ s, platform, onTry }: { s: Scenario; platform: PlatformChoic
           <ShieldAlert aria-hidden="true" /> {s.review}
         </p>
       )}
-      <Flow spec={s.flow} title={s.title} platform={platform} />
-      {s.ready && <ReadyAgents ids={s.ready} platform={platform} />}
-      <h3 className="gcp-h2">The design we would start with</h3>
-      <ol className="ag-steps">
-        {s.design.map((d) => (
-          <li key={d}>{d}</li>
-        ))}
-      </ol>
-      <p className="ag-body">
-        <strong>Why:</strong> {s.why}
-      </p>
-      <div className="cheat-extra">
-        <section className="cheat-panel" aria-label="Ruled out">
-          <h3>
-            <CircleX aria-hidden="true" /> Ruled out
-          </h3>
-          <ul>
-            {s.ruledOut.map((r) => (
-              <li key={r.option}>
-                <strong>{r.option}:</strong> {r.why}
-              </li>
-            ))}
-          </ul>
-        </section>
-        <Panel title="Risks to design for" icon={TriangleAlert} items={s.risks} />
-      </div>
-      {s.sources && (
-        <>
-          <h3 className="gcp-h2">Sources</h3>
-          <ul className="ag-sources">
-            {s.sources.map((x) => (
-              <SourceLink key={x.url} s={x} />
-            ))}
-          </ul>
-        </>
-      )}
+      <PartTabs
+        label="Parts of this use case"
+        base={pathFor('scenarios', s.id)}
+        view={view}
+        parts={[
+          { id: 'flow', label: 'How it flows', title: flowTitle(platform), icon: Waypoints, body: <Flow spec={s.flow} title={s.title} platform={platform} /> },
+          s.ready && { id: 'ready', label: 'Ready-made agents', title: 'Before you build: ready-made ERP agents', icon: Bot, body: <ReadyAgents ids={s.ready} platform={platform} /> },
+          {
+            id: 'design',
+            label: 'The design',
+            title: 'The design we would start with',
+            icon: LayoutTemplate,
+            body: (
+              <div className="ag-split">
+                <ol className="ag-design">
+                  {s.design.map((d) => (
+                    <li key={d}>{d}</li>
+                  ))}
+                </ol>
+                <section className="ag-card" aria-label="Why this design">
+                  <h3>
+                    <Lightbulb aria-hidden="true" /> Why this design
+                  </h3>
+                  <p>{s.why}</p>
+                </section>
+              </div>
+            ),
+          },
+          {
+            id: 'risks',
+            label: 'Risks and ruled out',
+            icon: TriangleAlert,
+            body: (
+              <div className="ag-cards">
+                <ListCard title="Risks to design for" icon={TriangleAlert} tone="warn" items={plain(s.risks)} />
+                <ListCard
+                  title="Ruled out"
+                  icon={CircleX}
+                  tone="bad"
+                  items={s.ruledOut.map((r) => ({
+                    key: r.option,
+                    text: (
+                      <>
+                        <strong>{r.option}:</strong> {r.why}
+                      </>
+                    ),
+                  }))}
+                />
+              </div>
+            ),
+          },
+          s.sources && {
+            id: 'sources',
+            label: 'Sources',
+            icon: LibraryBig,
+            body: <SourceCards sources={s.sources} />,
+          },
+        ]}
+      />
       <div className="skill-actions">
         <button type="button" className="button button-accent" onClick={() => onTry(s.id)}>
           <SlidersHorizontal aria-hidden="true" />
@@ -378,7 +405,9 @@ function CaseView({ s, platform, onTry }: { s: Scenario; platform: PlatformChoic
  * vendor in the first three. Nothing is stored.
  */
 export function AgenticPage() {
-  const [{ tab, item }, setRoute] = useState(readPath)
+  const [{ tab, item, view }, setRoute] = useState(readPath)
+  const topic = tab === 'learn' ? TOPICS.find((t) => t.id === item) : undefined
+  useItemSeo(topic && topicSeo(topic), view)
   const [answers, setAnswers] = useState<Answers>(DEFAULT_ANSWERS)
   const [from, setFrom] = useState<string | undefined>()
   const [platform, setPlatform] = useState<PlatformChoice>('general')
@@ -435,7 +464,7 @@ export function AgenticPage() {
       </nav>
       {tab !== 'cost' && <PlatformBar platform={platform} onPlatform={setPlatform} />}
       <TabPanel id={tab} order={TABS.map((t) => t.id)}>
-        {tab === 'learn' && <Learn item={item} platform={platform} />}
+        {tab === 'learn' && <Learn item={item} view={view} platform={platform} />}
         {tab === 'chooser' && (
           <Chooser
             answers={answers}
@@ -448,7 +477,7 @@ export function AgenticPage() {
           />
         )}
         {tab === 'cost' && <CostLab />}
-        {tab === 'scenarios' && <Scenarios item={item} platform={platform} onTry={tryScenario} />}
+        {tab === 'scenarios' && <Scenarios item={item} view={view} platform={platform} onTry={tryScenario} />}
       </TabPanel>
     </article>
   )

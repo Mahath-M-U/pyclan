@@ -12,7 +12,7 @@ import { secured } from './fields'
 import { FlowScene } from './FlowScene'
 import { QUESTIONS } from './quiz'
 import { openSimulator } from './session'
-import { Source } from './shared'
+import { Caution, Source } from './shared'
 import { CompareStyles, GuidePart, GuideViews, KindsAndLayers } from './StyleGuide'
 import type { GuideView } from './StyleGuide'
 
@@ -107,6 +107,7 @@ function StyleDetail({ s, view, onView }: { s: Style; view: GuideView; onView: (
                 {examples.map((x) => (
                   <li key={x.id}>
                     {x.name} ({x.direction}) <Source a={x.source} />
+                    {x.caution && <Caution c={x.caution} />}
                   </li>
                 ))}
               </ul>

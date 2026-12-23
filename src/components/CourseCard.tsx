@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react'
+import { courseHref } from '../data/courses'
 import type { Course } from '../data/courses'
 import { FEATURES } from '../config/features'
 import { CodeLine } from './CodeLine'
@@ -66,7 +67,7 @@ export function CourseCard({
         <h3 id={titleId} className="card-title">
           {/* Stretched link: the whole card is clickable, but only this
               element is a link, so the save button stays a real button. */}
-          <a className="card-link" href={`/learn/${course.slug}`}>
+          <a className="card-link" href={courseHref(course.slug)}>
             {course.title}
           </a>
         </h3>

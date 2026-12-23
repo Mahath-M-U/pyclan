@@ -2,6 +2,7 @@ import { createContext, useContext } from 'react'
 import type { Binding, Category, DocLink, Graph, Kind, NodeConfig, PrincipalId, RoleId, SimNode } from './types'
 import type { RunResult } from './engine'
 import type { RefTopic } from './reference'
+import type { TierMap } from './tiers'
 
 /**
  * Everything that differs between cloud platforms. The simulation engine and
@@ -193,7 +194,7 @@ export type EngineDocKey =
   | 'saPermissions'
 
 /** Component settings the inspector can show. */
-export type SettingKey = 'auth' | 'minInstances' | 'ha' | 'tier' | 'cache' | 'clusterType' | 'model' | 'retry' | 'locationType'
+export type SettingKey = 'auth' | 'minInstances' | 'ha' | 'fileZones' | 'tier' | 'cache' | 'clusterType' | 'model' | 'retry' | 'locationType'
 
 export interface PlatformUi {
   /** Option lists for a setting, replacing the default wording. */
@@ -231,6 +232,8 @@ export interface Platform {
   disclaimer: string
   catalog: Record<Kind, ComponentInfo>
   details: Partial<Record<Kind, ComponentDetail>>
+  /** Tiers and settings that change cost, speed or storage, for each component. */
+  tiers: TierMap
   categoryOrder: Category[]
   reference: RefTopic[]
   regions: Region[]

@@ -10,6 +10,8 @@ import { ToggleGroup } from '../components/ToggleGroup'
 import { CountChip, ItemLayout } from '../layout/ItemLayout'
 import type { LayoutGroup } from '../layout/items'
 import { navigate, pathParts, usePath } from '../lib/router'
+import { referenceSeo } from '../seo/itemSeo'
+import { useItemSeo } from '../seo/useItemSeo'
 import { KindIcon } from './KindIcon'
 import { usePlatform } from './platform'
 import type { Platform } from './platform'
@@ -200,14 +202,16 @@ export function Reference() {
       items: section.topics.map((t) => ({ id: t.id, label: t.title, meta: `${t.options.length} options` })),
     })),
   ]
-  const select = (id: string) => navigate(`/${p.route}/reference${id === 'all' ? '' : `/${id}`}`)
+  const hrefFor = (id: string) => `/${p.route}/reference${id === 'all' ? '' : `/${id}`}`
+  const select = (id: string) => navigate(hrefFor(id))
+  useItemSeo(topic && referenceSeo(topic, p.name))
 
   return (
     <section className="gcp-learn ref-library" aria-labelledby="ref-library-title">
       <h2 id="ref-library-title" className="gcp-h2">
         Component comparisons <CountChip count={topics.length} noun="topics" />
       </h2>
-      <ItemLayout listLabel="Comparisons" groups={groups} selected={topic?.id ?? 'all'} onSelect={select}>
+      <ItemLayout listLabel="Comparisons" groups={groups} selected={topic?.id ?? 'all'} onSelect={select} hrefFor={hrefFor}>
         {topic ? <ComparisonDetail topic={topic} platform={p} isService={serviceTopics.includes(topic)} /> : (
           <div className="ref-overview">
             <p className="gcp-section-lede">Compare {p.name} services, then explore their tiers, editions, pricing models and deployment options.</p>

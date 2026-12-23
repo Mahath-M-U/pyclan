@@ -1,5 +1,6 @@
 import { ActiveMark, TabPanel } from '../motion/Motion'
 import { navigate, onNavigate, pathParts } from '../lib/router'
+import { O2C_ROWS, P2P_ROWS, S2P_ROWS, R2R_ROWS } from './rows'
 import { useEffect, useState } from 'react'
 import { PageMeta } from '../components/PageMeta'
 import { CountChip, ItemLayout } from '../layout/ItemLayout'
@@ -16,6 +17,7 @@ import type { ProcessStart } from '../process/ProcessSimulator'
 import { TabIcon } from '../layout/TabIcon'
 import { SdkPage } from '../sdk/SdkPage'
 import { SAP_SDK } from '../sdk/sap'
+import { LessonLink } from '../components/LessonLink'
 import { LoadedDesign, ProcessDesigns } from '../components/ProcessDesigns'
 import { changedSettings } from '../lib/settings'
 import { SAP_DESIGNS, SAP_DESIGN_CATEGORIES, SAP_SIZES } from './designs'
@@ -48,48 +50,6 @@ function DocLinkView({ doc }: { doc?: DocLink }) {
     </a>
   )
 }
-
-const O2C_ROWS = [
-  ['Sales order', 'Sales representative', 'VA01', 'Sales order', 'Nothing'],
-  ['Credit and availability checks', 'System, credit analyst', '', 'Credit case if blocked', 'Nothing'],
-  ['Outbound delivery', 'Shipping specialist', 'VL01N', 'Delivery', 'Nothing'],
-  ['Goods issue', 'Shipping specialist', 'VL02N', 'Material document', 'Cost of goods sold to inventory'],
-  ['Billing', 'Billing clerk', 'VF01', 'Billing document', 'Receivables to sales revenue'],
-  ['Incoming payment', 'Accounts receivable', 'F-28', 'Journal entry', 'Bank to receivables'],
-]
-
-const P2P_ROWS = [
-  ['Purchase requisition', 'Requester', 'ME51N', 'Requisition', 'Nothing'],
-  ['Purchase order', 'Purchaser', 'ME21N', 'Purchase order', 'Nothing'],
-  ['Goods receipt', 'Warehouse clerk', 'MIGO', 'Material document', 'Inventory to GR/IR clearing'],
-  ['Supplier invoice', 'Accounts payable clerk', 'MIRO', 'Supplier invoice', 'GR/IR clearing to payables'],
-  ['Release blocked invoice', 'Accounts payable', 'MRBR', 'Removes the payment block', 'Nothing'],
-  ['Payment run', 'Accounts payable', 'F110', 'Payment document', 'Payables to bank'],
-]
-
-const S2P_ROWS = [
-  ['Look for a source', 'System', '', 'Assigns a contract, if there is one', 'Nothing'],
-  ['Request for quotation', 'Purchaser', 'Manage RFQs (app)', 'Request for quotation', 'Nothing'],
-  ['Compare and award', 'Purchaser, manager', 'Compare Supplier Quotations (app)', 'Awarded quotation', 'Nothing'],
-  ['Contract', 'Purchaser', 'ME31K', 'Purchase contract', 'Nothing'],
-  ['Source list', 'Purchaser', 'ME01', 'Source list entry', 'Nothing'],
-  ['Release order', 'Purchaser', 'ME21N', 'Purchase order that refers to the contract', 'Nothing'],
-  ['Receipt, invoice, payment', 'As in procure to pay', 'MIGO, MIRO, F110', 'The same documents', 'The same postings'],
-  ['Supplier evaluation', 'Category manager', 'ME61', 'Scores', 'Nothing'],
-]
-
-const R2R_ROWS = [
-  ['Journal entry', 'Accountant', 'FB50', 'Journal entry', 'Any accounts, debit equals credit'],
-  ['Reversal', 'Accountant', 'FB08', 'Journal entry with the opposite lines', 'The original, turned round'],
-  ['Bank statement', 'System, cash accountant', 'FF_5', 'Journal entry', 'Bank clearing to bank'],
-  ['Depreciation', 'Asset accountant', 'AFAB', 'Journal entry', 'Depreciation expense to accumulated depreciation'],
-  ['Accrual', 'Accountant', 'FBS1', 'Journal entry with a reversal date', 'Expense to accrued liabilities'],
-  ['GR/IR regrouping', 'Accountant', 'F.19', 'Journal entry', 'GR/IR clearing to goods not yet invoiced'],
-  ['Currency valuation', 'Accountant', 'FAGL_FCV', 'Journal entry', 'Unrealised result to a valuation account'],
-  ['Close the period', 'Close manager', 'OB52', 'Closed posting period', 'Nothing'],
-  ['Financial statements', 'Financial accountant', 'F.01', 'Balance sheet, income statement', 'Nothing'],
-  ['Balance carryforward', 'Close manager', 'FAGLGVTR', 'Opening balances', 'No journal entry'],
-]
 
 /** The processes on the Learn page: what each is, step by step. */
 const PROCESSES: { id: string; body: string; rows: string[][] }[] = [
@@ -176,7 +136,7 @@ function Learn({ onRun }: { onRun: (s: ProcessStart) => void }) {
         {selected === ALL_MODULES ? (
           <ModuleGrid mods={SAP_MODULES} colors={SAP_MODULE_COLORS} onOpen={setSelected} />
         ) : mod ? (
-          <ModuleDetail mod={mod} colors={SAP_MODULE_COLORS} />
+          <ModuleDetail area="sap" mod={mod} colors={SAP_MODULE_COLORS} />
         ) : (
         <article className="gcp-detail comp-detail">
           {selected === 'chain' && (
@@ -199,6 +159,7 @@ function Learn({ onRun }: { onRun: (s: ProcessStart) => void }) {
               <p className="sim-inspect-cat">Process</p>
               <h3>{sapProcess(process.id).name}</h3>
               <p className="comp-overview">{process.body}</p>
+              <LessonLink href={`/learn/sap/${process.id}`} />
               <ProcessGuide kit={SAP_KIT} id={process.id} onRun={onRun} />
               <h3 className="sap-h3">Step by step</h3>
               <ProcessTable rows={process.rows} caption={`${sapProcess(process.id).name} steps`} />

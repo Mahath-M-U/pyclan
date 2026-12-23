@@ -3,6 +3,8 @@ export interface LayoutItem {
   label: string
   /** A short note under the label, such as a level or a count. */
   meta?: string
+  /** How much of the item is done, from 0 to 1, shown as a small ring. */
+  progress?: number
 }
 
 export interface LayoutGroup {

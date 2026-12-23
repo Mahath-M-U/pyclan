@@ -27,12 +27,16 @@ export function Slider({ label, shown, value, min, max, step, onChange }: Slider
   )
 }
 
-function Demo({ title, children, note }: { title: string; children: ReactNode; note: string }) {
+/** What you set, and what it does: side by side where there is room. */
+function Demo({ title, controls, children, note }: { title: string; controls: ReactNode; children: ReactNode; note: string }) {
   return (
     <section className="ag-demo" aria-label={title}>
-      <h3 className="gcp-h2">{title}</h3>
-      {children}
-      <p className="sim-note">{note}</p>
+      <div className="ag-demo-set">
+        <h3 className="gcp-h2">{title}</h3>
+        {controls}
+        <p className="sim-note">{note}</p>
+      </div>
+      <div className="ag-demo-out">{children}</div>
     </section>
   )
 }
@@ -76,12 +80,19 @@ function TokenDemo() {
   const ids = useMemo(() => new Map([...new Set(tokens)].map((t, i) => [t, i + 1])), [tokens])
   const characters = [...text].length
   return (
-    <Demo title="Try it: build a tokeniser" note="This toy learns only from the text in the box. A real tokeniser learns its merges once, from a huge collection, so its tokens will differ.">
-      <label className="sim-field">
-        <span>Your text</span>
-        <textarea rows={2} maxLength={MOST_TEXT} value={text} onChange={(e) => setText(cleanText(e.target.value, MOST_TEXT))} />
-      </label>
-      <Slider label="Pairs joined so far" shown={`${joined.length}${joined.length < merges ? ' (no pair repeats any more)' : ''}`} value={merges} min={0} max={MOST_MERGES} step={1} onChange={setMerges} />
+    <Demo
+      title="Build a tokeniser"
+      note="This toy learns only from the text in the box. A real tokeniser learns its merges once, from a huge collection, so its tokens will differ."
+      controls={
+        <>
+          <label className="sim-field">
+            <span>Your text</span>
+            <textarea rows={4} maxLength={MOST_TEXT} value={text} onChange={(e) => setText(cleanText(e.target.value, MOST_TEXT))} />
+          </label>
+          <Slider label="Pairs joined so far" shown={`${joined.length}${joined.length < merges ? ' (no pair repeats any more)' : ''}`} value={merges} min={0} max={MOST_MERGES} step={1} onChange={setMerges} />
+        </>
+      }
+    >
       <p className="ag-counts">
         <strong>{characters}</strong> characters → <strong>{tokens.length}</strong> tokens, from a vocabulary of <strong>{ids.size}</strong>
       </p>
@@ -140,14 +151,25 @@ function SampleDemo() {
   }
 
   return (
-    <Demo title="Try it: pick the next word" note="The scores are made up. A real model scores its whole vocabulary, often more than 100,000 tokens, at every step.">
-      <p className="ag-body">
-        “The invoice was <strong>…</strong>”
-      </p>
-      <div className="ag-sliders">
-        <Slider label="Temperature" shown={temperature.toFixed(1)} value={temperature} min={0.2} max={2} step={0.1} onChange={change(setTemperature)} />
-        <Slider label="Top-p" shown={topP.toFixed(2)} value={topP} min={0.1} max={1} step={0.05} onChange={change(setTopP)} />
-      </div>
+    <Demo
+      title="Pick the next word"
+      note="The scores are made up. A real model scores its whole vocabulary, often more than 100,000 tokens, at every step."
+      controls={
+        <>
+          <p className="ag-body">
+            “The invoice was <strong>…</strong>”
+          </p>
+          <div className="ag-sliders">
+            <Slider label="Temperature" shown={temperature.toFixed(1)} value={temperature} min={0.2} max={2} step={0.1} onChange={change(setTemperature)} />
+            <Slider label="Top-p" shown={topP.toFixed(2)} value={topP} min={0.1} max={1} step={0.05} onChange={change(setTopP)} />
+          </div>
+          <button type="button" className="button button-outline" onClick={draw}>
+            <Dices aria-hidden="true" />
+            Write it 12 times
+          </button>
+        </>
+      }
+    >
       <ul className="ag-bars">
         {rows.map((r) => (
           <li key={r.word} className={r.kept ? '' : 'is-cut'}>
@@ -159,10 +181,6 @@ function SampleDemo() {
           </li>
         ))}
       </ul>
-      <button type="button" className="button button-outline" onClick={draw}>
-        <Dices aria-hidden="true" />
-        Write it 12 times
-      </button>
       <p className="ag-hint" aria-live="polite">
         {drawn.length > 0 && `The invoice was: ${drawn.join(', ')}.`}
       </p>

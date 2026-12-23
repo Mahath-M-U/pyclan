@@ -30,7 +30,7 @@ interface TrustedTypePolicyFactory {
  * The CSP requires Trusted Types, so a script URL must come from a policy.
  * This one allows the practice worker and nothing else.
  */
-const workerPolicy = (window as unknown as { trustedTypes?: TrustedTypePolicyFactory }).trustedTypes?.createPolicy('pyclan-worker', {
+const workerPolicy = (globalThis as unknown as { trustedTypes?: TrustedTypePolicyFactory }).trustedTypes?.createPolicy('pyclan-worker', {
   createScriptURL: (url) => {
     if (url !== WORKER_URL) throw new TypeError(`Blocked script URL: ${url}`)
     return url

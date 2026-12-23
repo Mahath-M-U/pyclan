@@ -6,6 +6,8 @@ import { CountChip, ItemLayout } from '../layout/ItemLayout'
 import { groupBy, pickSelected } from '../layout/items'
 import { downloadText } from '../lib/markdown'
 import { useSubRoute } from '../lib/useSubRoute'
+import { agentSeo } from '../seo/itemSeo'
+import { useItemSeo } from '../seo/useItemSeo'
 import { TOPICS } from '../agentic/topics'
 import { ACCESS_LABEL, AGENTS, AGENT_GROUPS, agentFile } from './data'
 import type { Agent } from './data'
@@ -126,6 +128,7 @@ export function AgentsPage({ query }: { query: string }) {
   const groups = groupBy(ordered, (a) => a.group, (a) => ({ id: a.id, label: a.title }))
   const selected = pickSelected(groups, wanted)
   const a = shown.find((x) => x.id === selected)
+  useItemSeo(a && a.id === wanted ? agentSeo(a) : undefined)
 
   return (
     <article className="skills agents" aria-labelledby="agents-title">
@@ -152,7 +155,7 @@ export function AgentsPage({ query }: { query: string }) {
       {!a ? (
         <p className="empty-state">No agents match “{query}”.</p>
       ) : (
-        <ItemLayout listLabel="Agents" groups={groups} selected={selected} onSelect={select}>
+        <ItemLayout listLabel="Agents" groups={groups} selected={selected} onSelect={select} hrefFor={(id) => `/agents/${id}`}>
           <AgentView a={a} />
         </ItemLayout>
       )}

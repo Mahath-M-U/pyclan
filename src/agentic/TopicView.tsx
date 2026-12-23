@@ -1,30 +1,17 @@
-import { BookMarked, Building2, CircleCheck, CircleX, TriangleAlert, TrendingUp } from 'lucide-react'
+import { BookMarked, BookOpen, Building2, CircleCheck, CircleX, Code2, Columns3, FlaskConical, LibraryBig, Lightbulb, TriangleAlert, TrendingUp, Waypoints } from 'lucide-react'
 import type { CSSProperties } from 'react'
-import type { LucideIcon } from 'lucide-react'
 import { CodeBlock } from '../components/CodeBlock'
+import { LessonLink } from '../components/LessonLink'
+import { ListCard, SourceCards, plain } from './Cards'
 import { TopicDemo } from './demos'
+import { hasDemo } from './demoTopics'
 import { PARTS } from './flowSpec'
 import { Flow } from './FlowView'
+import { PartTabs } from './PartTabs'
 import { PRACTICE } from './practice'
-import { SourceLink } from './SourceLink'
+import { flowTitle } from './platforms'
 import type { PlatformChoice } from './platforms'
 import type { Topic } from './topics'
-
-export function Panel({ title, icon: Icon, items }: { title: string; icon: LucideIcon; items?: string[] }) {
-  if (!items?.length) return null
-  return (
-    <section className="cheat-panel" aria-label={title}>
-      <h3>
-        <Icon aria-hidden="true" /> {title}
-      </h3>
-      <ul>
-        {items.map((x) => (
-          <li key={x}>{x}</li>
-        ))}
-      </ul>
-    </section>
-  )
-}
 
 /** One colour for each column, so a column can be followed down the table. */
 const COLUMN_COLORS = ['var(--cat-data)', 'var(--cat-functions)', 'var(--cat-oop)', 'var(--cat-projects)']
@@ -75,8 +62,8 @@ function CompareTable({ caption, columns, rows }: NonNullable<Topic['compare']>)
   )
 }
 
-/** One topic: what it is, a moving diagram, something to try, an example at work, and how to improve and run it. */
-export function TopicView({ t, platform }: { t: Topic; platform: PlatformChoice }) {
+/** One topic: what it is, then a tab for each part, opening on the moving diagram. */
+export function TopicView({ t, platform, view }: { t: Topic; platform: PlatformChoice; view: string }) {
   const p = PRACTICE[t.id]
   return (
     <article key={t.id} className="gcp-detail comp-detail bp-detail ag-topic">
@@ -87,77 +74,106 @@ export function TopicView({ t, platform }: { t: Topic; platform: PlatformChoice 
         </div>
       </div>
       <p className="ag-summary">{t.summary}</p>
+      <LessonLink href={`/learn/agentic/${t.id}`} />
 
-      {t.compare && (
-        <>
-          <h3 className="gcp-h2">Side by side</h3>
-          <CompareTable {...t.compare} />
-        </>
-      )}
-
-      <Flow spec={p.flow} title={t.title} platform={platform} topic={t.id} />
-
-      <TopicDemo id={t.id} />
-
-      <h3 className="gcp-h2">In plain words</h3>
-      {t.body.map((text) => (
-        <p key={text.slice(0, 40)} className="ag-body">
-          {text}
-        </p>
-      ))}
-
-      <section className="ag-case" aria-label="Example at work">
-        <p className="sim-inspect-cat">Example at work</p>
-        <h3>{p.useCase.title}</h3>
-        <p>{p.useCase.text}</p>
-      </section>
-
-      <h3 className="gcp-h2">
-        <TrendingUp aria-hidden="true" /> How to optimise it
-      </h3>
-      <dl className="bp-decisions">
-        {p.optimise.map(([lever, effect]) => (
-          <div key={lever}>
-            <dt>{lever}</dt>
-            <dd>{effect}</dd>
-          </div>
-        ))}
-      </dl>
-
-      <div className="cheat-extra">
-        <Panel title="Before it goes live in a company" icon={Building2} items={p.enterprise} />
-        <Panel title="Common mistakes" icon={TriangleAlert} items={t.pitfalls} />
-        <Panel title="Use it when" icon={CircleCheck} items={t.useWhen} />
-        <Panel title="Avoid it when" icon={CircleX} items={t.avoidWhen} />
-        {t.terms && (
-          <section className="cheat-panel" aria-label="Terms explained">
-            <h3>
-              <BookMarked aria-hidden="true" /> Terms explained
-            </h3>
-            <dl className="cheat-terms">
-              {t.terms.map(([term, meaning]) => (
-                <div key={term}>
-                  <dt>{term}</dt>
-                  <dd>{meaning}</dd>
+      <PartTabs
+        label="Parts of this topic"
+        base={`/agentic/learn/${t.id}`}
+        view={view}
+        parts={[
+          { id: 'flow', label: 'How it flows', title: flowTitle(platform), icon: Waypoints, body: <Flow spec={p.flow} title={t.title} platform={platform} topic={t.id} /> },
+          t.compare && { id: 'compare', label: 'Side by side', icon: Columns3, body: <CompareTable {...t.compare} /> },
+          {
+            id: 'words',
+            label: 'In plain words',
+            icon: BookOpen,
+            body: (
+              <div className="ag-split">
+                <div className="ag-prose">
+                  {t.body.map((text) => (
+                    <p key={text.slice(0, 40)}>{text}</p>
+                  ))}
                 </div>
-              ))}
-            </dl>
-          </section>
-        )}
-      </div>
-      {t.code && (
-        <>
-          <h3 className="gcp-h2">In Python</h3>
-          <CodeBlock code={t.code.lines} label={t.code.label} />
-          {t.code.note && <p className="ag-note">{t.code.note}</p>}
-        </>
-      )}
-      <h3 className="gcp-h2">Sources</h3>
-      <ul className="ag-sources">
-        {t.sources.map((s) => (
-          <SourceLink key={s.url} s={s} />
-        ))}
-      </ul>
+                <div className="ag-aside">
+                  <section className="ag-card" aria-label="Example at work">
+                    <p className="sim-inspect-cat">Example at work</p>
+                    <h3>{p.useCase.title}</h3>
+                    <p>{p.useCase.text}</p>
+                  </section>
+                  {t.terms && (
+                    <section className="ag-card" aria-label="Terms explained">
+                      <h3>
+                        <BookMarked aria-hidden="true" /> Terms explained
+                      </h3>
+                      <dl className="ag-terms">
+                        {t.terms.map(([term, meaning]) => (
+                          <div key={term}>
+                            <dt>{term}</dt>
+                            <dd>{meaning}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </section>
+                  )}
+                </div>
+              </div>
+            ),
+          },
+          hasDemo(t.id) && { id: 'try', label: 'Try it', icon: FlaskConical, body: <TopicDemo id={t.id} /> },
+          {
+            id: 'optimise',
+            label: 'How to optimise it',
+            icon: TrendingUp,
+            body: (
+              <dl className="ag-cards">
+                {p.optimise.map(([lever, effect]) => (
+                  <div key={lever} className="ag-card">
+                    <dt>{lever}</dt>
+                    <dd>{effect}</dd>
+                  </div>
+                ))}
+              </dl>
+            ),
+          },
+          {
+            id: 'practice',
+            label: 'In practice',
+            icon: Building2,
+            body: (
+              <div className="ag-cards">
+                <ListCard title="Use it when" icon={CircleCheck} tone="good" items={plain(t.useWhen)} />
+                <ListCard title="Avoid it when" icon={CircleX} tone="bad" items={plain(t.avoidWhen)} />
+                <ListCard title="Before it goes live in a company" icon={Building2} tone="todo" items={plain(p.enterprise)} />
+                <ListCard title="Common mistakes" icon={TriangleAlert} tone="warn" items={plain(t.pitfalls)} />
+              </div>
+            ),
+          },
+          t.code && {
+            id: 'python',
+            label: 'In Python',
+            icon: Code2,
+            body: (
+              <div className={t.code.note ? 'ag-split is-code' : undefined}>
+                <CodeBlock code={t.code.lines} label={t.code.label} />
+                {t.code.note && (
+                  <section className="ag-card" aria-label="Good to know">
+                    <h3>
+                      <Lightbulb aria-hidden="true" /> Good to know
+                    </h3>
+                    <p>{t.code.note}</p>
+                  </section>
+                )}
+              </div>
+            ),
+          },
+          {
+            id: 'sources',
+            label: 'Sources',
+            icon: LibraryBig,
+            body: <SourceCards sources={t.sources} />,
+          },
+        ]}
+      />
     </article>
   )
 }

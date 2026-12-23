@@ -27,6 +27,8 @@ export function reviewDesign(p: Platform, g: Graph, t: Traffic): ReviewQuestion[
       out.push({ topic: 'Performance', question: `At this traffic most requests to ${name(n.kind)} may start a new instance. Can your users accept that first slow response?`, why: 'Scale to zero saves money; a minimum instance avoids cold starts but is billed while idle.' })
     if (n.kind === 'sql' && !n.config.ha)
       out.push({ topic: 'Reliability', question: `${name('sql')} runs in one zone. What happens to orders if that zone fails?`, why: 'High availability keeps a standby in another zone; without it you restore from backup.' })
+    if (n.kind === 'files' && !n.config.ha)
+      out.push({ topic: 'Reliability', question: `${name('files')} keeps its files in one zone. What still works if that zone fails?`, why: 'Every machine that mounts the folder loses it at the same moment. A regional choice keeps the files in several zones, and backups cover mistakes.' })
     if (n.kind === 'memorystore' && n.config.tier !== 'standard' && rps > 50)
       out.push({ topic: 'Reliability', question: `If the cache restarts, can the database take about ${Math.round(rps)} requests a second on its own?`, why: 'A cache without a replica loses its data on failure, and every request falls through to the database.' })
     if (n.kind === 'gce' && rps > 20)

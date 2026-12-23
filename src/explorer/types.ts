@@ -9,6 +9,7 @@ export type Kind =
   | 'gke'
   | 'gce'
   | 'storage'
+  | 'files'
   | 'sql'
   | 'firestore'
   | 'memorystore'

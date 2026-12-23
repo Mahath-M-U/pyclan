@@ -72,6 +72,22 @@ const GROUPS: DesignSpec[] = [
     links: 'users>search search>emb search>vs',
   },
   {
+    id: 'shared-files',
+    title: 'Shared files for containers',
+    category: 'Files and documents',
+    size: 'group',
+    summary: 'Containers on {run} come and go, and lose what they wrote to their own disk. Files that must stay, and that every container needs, live in {files}, mounted as a folder.',
+    tryThis: 'Switch the file system to one zone, then take that zone down: every container loses the folder at the same moment.',
+    bestPractices: [
+      'Use a shared file system only when software needs real file paths. For uploads and downloads, {storage} is cheaper and scales further.',
+      'Keep the file system and the containers in the same region, and allow only their network to reach it.',
+      'Let one program write a given file at a time, or write new files instead of changing old ones.',
+      'Turn on backups. Copies in several zones do not help when someone deletes a file.',
+    ],
+    columns: [users, [part('lb', 'lb')], [code('app', 'behind', 'run')], [part('files', 'files')]],
+    links: 'users>lb lb>app app>files',
+  },
+  {
     id: 'model-cache',
     title: 'Answer cache in front of a model',
     category: 'AI assistants and search',

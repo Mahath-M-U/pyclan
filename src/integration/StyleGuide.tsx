@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { ArrowRight, Check, CircleDollarSign, Hammer, Info, ListTree, PencilRuler, X } from 'lucide-react'
+import { Activity, ArrowRight, Check, Hammer, Info, ListTree, PencilRuler, ShieldCheck, X } from 'lucide-react'
 import { CodeBlock } from '../components/CodeBlock'
+import { PlatformIcon } from '../components/PlatformIcon'
 import { RunTabs } from '../components/StepTrace'
 import { ToggleGroup } from '../components/ToggleGroup'
 import { TabIcon } from '../layout/TabIcon'
@@ -27,8 +28,8 @@ const VIEWS = [
   { id: 'about', label: 'Overview', icon: <Info {...icon} /> },
   { id: 'steps', label: 'Step by step', icon: <ListTree {...icon} /> },
   { id: 'design', label: 'Design it', icon: <PencilRuler {...icon} /> },
-  { id: 'run', label: 'Run it', icon: <CircleDollarSign {...icon} /> },
   { id: 'build', label: 'Build it', icon: <Hammer {...icon} /> },
+  { id: 'run', label: 'Operate it', icon: <Activity {...icon} /> },
 ] satisfies { id: GuideView; label: string; icon: React.ReactNode }[]
 
 export const GuideViews = ({ view, onView }: { view: GuideView; onView: (v: GuideView) => void }) => <ToggleGroup label="Part of the guide" options={VIEWS} on={[view]} onToggle={onView} />
@@ -91,23 +92,49 @@ function TracedRun({ id }: { id: TracedStyle }) {
   )
 }
 
-function Table({ heads, rows, label, pinned }: { heads: string[]; rows: React.ReactNode[][]; label: string; /** Keeps the first column in view while the rest scrolls. */ pinned?: boolean }) {
+interface TableProps {
+  heads: string[]
+  rows: React.ReactNode[][]
+  label: string
+  /** Keeps the first column in view while the rest scrolls. */
+  pinned?: boolean
+  /** Turns each row into a card on phones. Lists the columns that keep their heading there. */
+  stacked?: string[]
+}
+
+/** Roles are written out because the display: block of a stacked table drops them in some browsers. */
+function Table({ heads, rows, label, pinned, stacked }: TableProps) {
   return (
     <div className="gcp-table-wrap" tabIndex={0} role="region" aria-label={label}>
-      <table className={pinned ? 'gcp-table style-table is-pinned' : 'gcp-table style-table'}>
-        <thead>
-          <tr>
+      <table className={`gcp-table style-table${pinned ? ' is-pinned' : ''}${stacked ? ' is-stacked' : ''}`} role="table">
+        <thead role="rowgroup">
+          <tr role="row">
             {heads.map((h) => (
-              <th key={h} scope="col">
+              <th key={h} scope="col" role="columnheader">
                 {h}
               </th>
             ))}
           </tr>
         </thead>
-        <tbody>
+        <tbody role="rowgroup">
           {rows.map((r, i) => (
-            <tr key={i}>
-              {r.map((c, j) => (j === 0 ? <th key={j} scope="row">{c}</th> : <td key={j}>{c}</td>))}
+            <tr key={i} role="row">
+              {r.map((c, j) =>
+                j === 0 ? (
+                  <th key={j} scope="row" role="rowheader">
+                    {c}
+                  </th>
+                ) : (
+                  <td key={j} role="cell">
+                    {stacked?.includes(heads[j]) && (
+                      <span className="style-stack-label" aria-hidden="true">
+                        {heads[j]}
+                      </span>
+                    )}
+                    {c}
+                  </td>
+                ),
+              )}
             </tr>
           ))}
         </tbody>
@@ -115,6 +142,8 @@ function Table({ heads, rows, label, pinned }: { heads: string[]; rows: React.Re
     </div>
   )
 }
+
+const PLATFORM_ICONS: Record<string, 'gcp' | 'aws' | 'azure' | 'sap' | 'infor'> = { 'Google Cloud': 'gcp', AWS: 'aws', Azure: 'azure', SAP: 'sap', Infor: 'infor' }
 
 /** Ticks last until the page is reloaded; nothing is stored. */
 const ticked = new Set<string>()
@@ -125,8 +154,11 @@ function Checklist({ id }: { id: StyleId }) {
   const done = items.filter((x) => ticked.has(id + x)).length
   return (
     <>
-      <h4>Before you go live</h4>
-      <progress className="style-progress" max={items.length} value={done} aria-label="Points checked" />
+      <h4>Checklist before you go live</h4>
+      <div className="style-progress">
+        <progress max={items.length} value={done} aria-label="Points checked" />
+        <span role="status">{done === items.length ? 'Every point is checked' : `${done} of ${items.length} checked`}</span>
+      </div>
       <ul className="style-checks">
         {items.map((x) => (
           <li key={x}>
@@ -145,9 +177,7 @@ function Checklist({ id }: { id: StyleId }) {
           </li>
         ))}
       </ul>
-      <p className="sim-note" role="status">
-        {done === items.length ? 'Every point is checked.' : `${done} of ${items.length} checked. Your ticks are gone when you reload the page.`}
-      </p>
+      <p className="sim-note">Your ticks are not saved: they are gone when you reload the page.</p>
     </>
   )
 }
@@ -159,7 +189,7 @@ export function GuidePart({ id, view }: { id: StyleId; view: Exclude<GuideView, 
   if (view === 'design')
     return (
       <>
-        <h4>What to decide</h4>
+        <h4>Decisions to make first</h4>
         <dl className="style-decide">
           {g.decide.map((d) => (
             <div key={d.ask}>
@@ -170,8 +200,8 @@ export function GuidePart({ id, view }: { id: StyleId; view: Exclude<GuideView, 
             </div>
           ))}
         </dl>
-        <h4>Limits to plan for</h4>
-        <Table label="Limits" heads={['Limit', 'Value', 'Source']} rows={g.limits.map((l) => [l.what, l.value, <Source key="s" a={l.doc} />])} />
+        <h4>Vendor limits to plan around</h4>
+        <Table label="Vendor limits" stacked={[]} heads={['Limit', 'Value', 'Source']} rows={g.limits.map((l) => [l.what, l.value, <Source key="s" a={l.doc} />])} />
         <p className="sim-note">Read in December 2026. Vendors change limits, so check the source before you rely on one.</p>
         <h4>Common mistakes</h4>
         <ul className="style-mistakes">
@@ -193,35 +223,54 @@ export function GuidePart({ id, view }: { id: StyleId; view: Exclude<GuideView, 
   if (view === 'run')
     return (
       <>
-        <h4>What you get back, and what to do</h4>
-        <Table label="Status codes and results" heads={['You see', 'It means', 'Do this']} rows={g.codes.map((c) => [<code key="c">{c.code}</code>, c.means, c.todo])} />
-        <h4>What to watch</h4>
-        <Table label="What to watch" heads={['Measure', 'Raise an alarm at']} rows={g.watch.map((w) => [w.what, w.alarm])} />
+        <h4>Results, and how to respond</h4>
+        <Table label="Status codes and results" stacked={['Do this']} heads={['You see', 'It means', 'Do this']} rows={g.codes.map((c) => [c.code, c.means, <>{c.todo} {c.doc && <Source a={c.doc} />}</>])} />
+        <h4>What to monitor</h4>
+        <dl className="style-decide">
+          {g.watch.map((w) => (
+            <div key={w.what}>
+              <dt>{w.what}</dt>
+              <dd>
+                <span className="style-alarm">Raise an alarm at</span> {w.alarm}
+              </dd>
+            </div>
+          ))}
+        </dl>
         <p className="sim-note">The alarm values are pyclan’s starting points. Set your own after a few weeks of normal traffic.</p>
         <h4>Keep it secure</h4>
-        <ul>
-          {g.secure.map((x) => (
-            <li key={x}>{x}</li>
-          ))}
+        <ul className="style-secure">
+          {g.secure.map((x) => {
+            const { text, doc } = typeof x === 'string' ? { text: x, doc: undefined } : x
+            return (
+              <li key={text}>
+                <ShieldCheck size={16} aria-hidden="true" />
+                <span>
+                  {text} {doc && <Source a={doc} />}
+                </span>
+              </li>
+            )
+          })}
         </ul>
+        <p className="sim-note">Advice without a link is pyclan’s own.</p>
       </>
     )
   return (
     <>
-      <h4>Services for it</h4>
-      <Table
-        label="Services on each platform"
-        heads={['Platform', 'Services']}
-        rows={g.services.map((s) => [
-          s.platform,
-          <span key="s" className="style-links">
+      <h4>Services you can build it with</h4>
+      <ul className="style-services">
+        {g.services.map((s) => (
+          <li key={s.platform}>
+            <strong>
+              <PlatformIcon id={PLATFORM_ICONS[s.platform]} />
+              {s.platform}
+            </strong>
             {s.items.map((d) => (
               <Source key={d.label} a={d} />
             ))}
-          </span>,
-        ])}
-      />
-      <h4>An example to start from</h4>
+          </li>
+        ))}
+      </ul>
+      <h4>An example to adapt</h4>
       <CodeBlock key={id} label={g.code.title} code={g.code.lines} plain={g.code.plain} />
       <Checklist key={`${id}-checks`} id={id} />
     </>
@@ -233,9 +282,9 @@ export function KindsAndLayers({ id }: { id: StyleId }) {
   const g = GUIDES[id]
   return (
     <>
-      <h4>The kinds there are</h4>
-      <Table label="Kinds" heads={['Kind', 'How it works', 'Pick it for']} rows={g.kinds.map((k) => [k.name, k.what, k.pick])} />
-      <h4>The layers it needs</h4>
+      <h4>Types to choose from</h4>
+      <Table label="Types" stacked={['Pick it for']} heads={['Type', 'How it works', 'Pick it for']} rows={g.kinds.map((k) => [k.name, <>{k.what} {k.doc && <Source a={k.doc} />}</>, k.pick])} />
+      <h4>Layers you need</h4>
       <ol className="style-layers">
         {g.layers.map(([name, what]) => (
           <li key={name}>

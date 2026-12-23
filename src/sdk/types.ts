@@ -19,7 +19,7 @@ export interface SdkGuide {
   packages: DocLink[]
   /** One sentence: what the library lets your code do with this component. */
   summary: string
-  /** When the library is not the vendor's own (redis-py for a Redis cache, say). */
+  /** What the vendor's library does not cover, or a caution. Guides use only the vendor's own libraries. */
   note?: string
   steps: SdkStep[]
   /** The official pages the steps were written from. */

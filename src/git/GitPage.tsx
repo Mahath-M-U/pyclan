@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { LessonLink } from '../components/LessonLink'
 import { PageMeta } from '../components/PageMeta'
 import { CountChip, ItemLayout } from '../layout/ItemLayout'
 import { useSubRoute } from '../lib/useSubRoute'
+import { storySeo } from '../seo/itemSeo'
+import { useItemSeo } from '../seo/useItemSeo'
 import { ancestors, currentBranch, headCommit, SIMPLIFICATIONS, treeOf } from './model'
 import type { Repo } from './model'
 import { advance, runLine, STORIES, TOPIC_ORDER } from './stories'
@@ -368,6 +371,7 @@ function StoryPanel({ story, repo, index, notes, onAction, onSave, onRestart }: 
         </p>
         <h2 id="git-story-title">{story.ticket.title}</h2>
         <p>{story.ticket.body}</p>
+        <LessonLink href={`/learn/git/${story.id}`} />
       </div>
       {notes.length > 0 && (
         <ul className="git-notes" aria-live="polite">
@@ -447,6 +451,7 @@ function fresh(story: Story): StoryState {
 export function GitPage() {
   const [wanted, select] = useSubRoute('git')
   const story = STORIES.find((s) => s.id === wanted) ?? STORIES[0]
+  useItemSeo(story.id === wanted ? storySeo(story) : undefined)
   const [states, setStates] = useState<Record<string, StoryState>>({})
   const state = states[story.id] ?? fresh(story)
 
@@ -494,7 +499,7 @@ export function GitPage() {
       </header>
 
 
-      <ItemLayout listLabel="Stories" groups={groups} selected={story.id} onSelect={select}>
+      <ItemLayout listLabel="Stories" groups={groups} selected={story.id} onSelect={select} hrefFor={(id) => `/git/${id}`}>
         <div className="gitp-layout">
           <div className="gitp-left">
             <StoryPanel

@@ -8,7 +8,7 @@ import type { Route } from '../lib/router'
 export const GO_KEYS: { key: string; route: Route; label: string }[] = [
   { key: 'h', route: 'cheatsheet', label: 'Python cheat sheet' },
   { key: 'i', route: 'idioms', label: 'Idiomatic Python' },
-  { key: 'c', route: 'courses', label: 'Learn' },
+  { key: 'c', route: 'learn', label: 'Learn' },
   { key: 'k', route: 'skills', label: 'Skills' },
   { key: 'm', route: 'compare', label: 'Compare' },
   { key: 'g', route: 'git', label: 'Git practice' },

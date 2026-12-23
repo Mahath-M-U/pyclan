@@ -1,8 +1,8 @@
 /**
- * The guided learning path behind "Start learning": five tracks, each with
+ * The guided learning path behind the "Learning path" button: five tracks, each with
  * modules that get harder step by step. Every module says what you will be
  * able to do, explains its terms, has an example to run and a question to
- * check yourself, and sends you to the hands-on page that goes deeper.
+ * check yourself, and sends you to hands-on pages. Its lessons are in lessons.ts.
  *
  * Python examples are run by scripts/check-path.py, which compares what they
  * print with `output`. Git output was copied from real Git 2.x runs.
@@ -10,6 +10,8 @@
  */
 
 export type TrackId = 'python' | 'git' | 'cloud' | 'ai' | 'erp'
+/** What a reader can put in their plan. Cloud and ERP are split by platform, because few people need them all. */
+export type Topic = 'python' | 'git' | 'gcp' | 'aws' | 'azure' | 'ai' | 'sap' | 'infor'
 export type Level = 'Foundation' | 'Practitioner' | 'Advanced'
 
 export interface Track {
@@ -17,6 +19,8 @@ export interface Track {
   label: string
   /** One sentence: why a developer needs this. */
   why: string
+  /** The track is in a plan when any of these is. */
+  topics: Topic[]
 }
 
 export interface PathExample {
@@ -42,15 +46,36 @@ export interface PathModule {
   example?: PathExample
   check: { question: string; options: string[]; answer: number; why: string }
   /** Hands-on pages in PyClan that go deeper. */
-  practice: { label: string; href: string; what: string }[]
+  practice: PracticeLink[]
+  /** Counts only in a plan that has all of these. */
+  needs?: Topic[]
+}
+
+export interface PracticeLink {
+  label: string
+  href: string
+  what: string
+  /** Shown only to people who have this platform in their plan. Left out when it suits everyone. */
+  topic?: Topic
 }
 
 export const TRACKS: Track[] = [
-  { id: 'python', label: 'Python', why: 'The language every other track uses for scripts, services and agents.' },
-  { id: 'git', label: 'Git', why: 'How teams share code safely, review it and undo mistakes.' },
-  { id: 'cloud', label: 'Cloud', why: 'Where your code runs, stores data and scales, and how to choose the parts.' },
-  { id: 'ai', label: 'AI and agents', why: 'How language models work, and how to build agents that are grounded, safe and measured.' },
-  { id: 'erp', label: 'ERP', why: 'The business systems companies run on, and how to connect them to cloud and AI.' },
+  { id: 'python', label: 'Python', why: 'The language every other track uses for scripts, services and agents.', topics: ['python'] },
+  { id: 'git', label: 'Git', why: 'How teams share code safely, review it and undo mistakes.', topics: ['git'] },
+  { id: 'cloud', label: 'Cloud', why: 'Where your code runs, stores data and scales, and how to choose the parts.', topics: ['gcp', 'aws', 'azure'] },
+  { id: 'ai', label: 'AI and agents', why: 'How language models work, and how to build agents that are grounded, safe and measured.', topics: ['ai'] },
+  { id: 'erp', label: 'ERP', why: 'The business systems companies run on, and how to connect them to cloud and AI.', topics: ['sap', 'infor'] },
+]
+
+export const TOPICS: { id: Topic; group: string; label: string; what: string }[] = [
+  { id: 'python', group: 'Core skills', label: 'Python', what: 'Scripts, functions, classes' },
+  { id: 'git', group: 'Core skills', label: 'Git', what: 'Branches, reviews, conflicts' },
+  { id: 'gcp', group: 'Cloud', label: 'Google Cloud', what: 'Cloud Run, Cloud Storage, IAM' },
+  { id: 'aws', group: 'Cloud', label: 'AWS', what: 'Fargate, S3, IAM' },
+  { id: 'azure', group: 'Cloud', label: 'Azure', what: 'Container Apps, Blob Storage' },
+  { id: 'ai', group: 'Core skills', label: 'AI and agents', what: 'Models, RAG, safe agents' },
+  { id: 'sap', group: 'ERP', label: 'SAP', what: 'S/4HANA processes' },
+  { id: 'infor', group: 'ERP', label: 'Infor LN', what: 'Formerly Baan' },
 ]
 
 export const LEVELS: { level: Level; meaning: string }[] = [
@@ -91,8 +116,8 @@ export const MODULES: PathModule[] = [
       why: 'int() turns the text "42" into the number 42, so adding 1 gives 43.',
     },
     practice: [
-      { label: 'Hello, Python', href: '/learn/hello-python', what: 'Four short lessons with practice you run in the browser.' },
-      { label: 'Variables and types', href: '/learn/variables-and-types', what: 'Numbers, strings and converting between them.' },
+      { label: 'Getting started on one page', href: '/cheatsheet/getting-started', what: 'Look things up while you write your own first program.' },
+      { label: 'Strings', href: '/cheatsheet/strings', what: 'Slicing, methods and f-strings, with examples to run.' },
     ],
   },
   {
@@ -134,8 +159,8 @@ export const MODULES: PathModule[] = [
       why: 'Python checks the branches in order and runs the first true one. else runs only when nothing above matched.',
     },
     practice: [
-      { label: 'Making decisions', href: '/learn/making-decisions', what: 'if, elif, else and comparisons.' },
-      { label: 'Loops', href: '/learn/loops', what: 'for, while, range, break and continue.' },
+      { label: 'Conditionals', href: '/cheatsheet/conditionals', what: 'Every form of if, with examples to run.' },
+      { label: 'Loops', href: '/cheatsheet/loops', what: 'Loop patterns to copy and change.' },
     ],
   },
   {
@@ -176,9 +201,8 @@ export const MODULES: PathModule[] = [
       why: 'A dictionary finds a value by its key in one step, however many customers there are.',
     },
     practice: [
-      { label: 'Lists', href: '/learn/lists', what: 'Adding, slicing and sorting.' },
-      { label: 'Dictionaries', href: '/learn/dictionaries', what: 'Lookups, get() and looping over items.' },
-      { label: 'Comprehensions', href: '/learn/comprehensions', what: 'When a comprehension helps, and when a loop reads better.' },
+      { label: 'Dictionaries', href: '/cheatsheet/dicts', what: 'The methods you will use most.' },
+      { label: 'Sorting, lambda and functools', href: '/cheatsheet/functional-tools', what: 'Sort real data by any part of it.' },
     ],
   },
   {
@@ -221,8 +245,8 @@ export const MODULES: PathModule[] = [
       why: 'Catching everything silently hides real bugs. Catch the specific error you expect.',
     },
     practice: [
-      { label: 'Your first functions', href: '/learn/your-first-functions', what: 'Parameters, return values and scope.' },
-      { label: 'Handling errors', href: '/learn/handling-errors', what: 'try, except, else, finally and raising your own errors.' },
+      { label: 'Errors and exceptions', href: '/cheatsheet/exceptions', what: 'The common exceptions and how to handle each.' },
+      { label: 'Testing with pytest', href: '/cheatsheet/testing', what: 'Check that your functions do what you think.' },
     ],
   },
   {
@@ -270,9 +294,6 @@ export const MODULES: PathModule[] = [
       why: 'From the annotated fields, @dataclass generates __init__, __repr__ and __eq__.',
     },
     practice: [
-      { label: 'Classes', href: '/learn/classes', what: 'Objects, methods and dataclasses.' },
-      { label: 'Decorators', href: '/learn/decorators', what: 'How @ works, step by step.' },
-      { label: 'Expense tracker project', href: '/learn/expense-tracker', what: 'A small project that puts it all together.' },
       { label: 'Idiomatic Python', href: '/idioms', what: 'Habits that make code read like an expert wrote it.' },
     ],
   },
@@ -461,7 +482,9 @@ export const MODULES: PathModule[] = [
       why: 'A zone outage takes down everything in that zone. Spread copies across zones.',
     },
     practice: [
-      { label: 'Google Cloud component library', href: '/gcp/learn', what: 'Every component with what it is for and when to avoid it.' },
+      { label: 'Google Cloud component library', href: '/gcp/learn', what: 'Every component with what it is for and when to avoid it.', topic: 'gcp' },
+      { label: 'AWS component library', href: '/aws/learn', what: 'Every component with what it is for and when to avoid it.', topic: 'aws' },
+      { label: 'Azure component library', href: '/azure/learn', what: 'Every component with what it is for and when to avoid it.', topic: 'azure' },
       { label: 'Compare clouds', href: '/compare', what: 'The same job on Google Cloud, AWS and Azure.' },
     ],
   },
@@ -490,7 +513,6 @@ export const MODULES: PathModule[] = [
       why: 'Read-only access on just that bucket is all the job needs.',
     },
     practice: [
-      { label: 'IAM in the component library', href: '/gcp/learn/iam', what: 'Roles, principals and policies.' },
       { label: 'Auth explorer', href: '/auth', what: 'OAuth, tokens and sign-in flows, step by step.' },
     ],
   },
@@ -519,9 +541,9 @@ export const MODULES: PathModule[] = [
       why: 'Serverless scales with the bursts and costs nothing while idle.',
     },
     practice: [
-      { label: 'Cloud Run', href: '/gcp/learn/run', what: 'Serverless containers in depth.' },
-      { label: 'Cloud Storage', href: '/gcp/learn/storage', what: 'Buckets, classes and lifecycle rules.' },
-      { label: 'Reference comparisons', href: '/gcp/reference', what: 'Tiers, editions and pricing models side by side.' },
+      { label: 'Google Cloud reference', href: '/gcp/reference', what: 'Tiers, editions and pricing models side by side.', topic: 'gcp' },
+      { label: 'AWS reference', href: '/aws/reference', what: 'Tiers, editions and pricing models side by side.', topic: 'aws' },
+      { label: 'Azure reference', href: '/azure/reference', what: 'Tiers, editions and pricing models side by side.', topic: 'azure' },
     ],
   },
   {
@@ -549,9 +571,15 @@ export const MODULES: PathModule[] = [
       why: 'If that database or its zone fails, every request fails with it.',
     },
     practice: [
-      { label: 'Starter designs', href: '/gcp/designs', what: 'Ready-made architectures with good practice explained.' },
-      { label: 'Simulator', href: '/gcp/simulator', what: 'Build, run traffic and see live cost.' },
-      { label: 'Challenges', href: '/gcp/challenges', what: 'Broken designs to fix.' },
+      { label: 'Google Cloud starter designs', href: '/gcp/designs', what: 'Ready-made architectures with good practice explained.', topic: 'gcp' },
+      { label: 'AWS starter designs', href: '/aws/designs', what: 'Ready-made architectures with good practice explained.', topic: 'aws' },
+      { label: 'Azure starter designs', href: '/azure/designs', what: 'Ready-made architectures with good practice explained.', topic: 'azure' },
+      { label: 'Google Cloud simulator', href: '/gcp/simulator', what: 'Build, run traffic and see live cost.', topic: 'gcp' },
+      { label: 'AWS simulator', href: '/aws/simulator', what: 'Build, run traffic and see live cost.', topic: 'aws' },
+      { label: 'Azure simulator', href: '/azure/simulator', what: 'Build, run traffic and see live cost.', topic: 'azure' },
+      { label: 'Google Cloud challenges', href: '/gcp/challenges', what: 'Broken designs to fix.', topic: 'gcp' },
+      { label: 'AWS challenges', href: '/aws/challenges', what: 'Broken designs to fix.', topic: 'aws' },
+      { label: 'Azure challenges', href: '/azure/challenges', what: 'Broken designs to fix.', topic: 'azure' },
     ],
   },
   {
@@ -579,9 +607,9 @@ export const MODULES: PathModule[] = [
       why: 'The attached service account gives short-lived tokens with no secret to leak.',
     },
     practice: [
-      { label: 'Google Cloud Python SDK', href: '/gcp/sdk', what: 'Step-by-step guides for each component.' },
-      { label: 'AWS Python SDK', href: '/aws/sdk', what: 'Boto3, service by service.' },
-      { label: 'Azure Python SDK', href: '/azure/sdk', what: 'azure-identity and each service library.' },
+      { label: 'Google Cloud Python SDK', href: '/gcp/sdk', what: 'Step-by-step guides for each component.', topic: 'gcp' },
+      { label: 'AWS Python SDK', href: '/aws/sdk', what: 'Boto3, service by service.', topic: 'aws' },
+      { label: 'Azure Python SDK', href: '/azure/sdk', what: 'azure-identity and each service library.', topic: 'azure' },
     ],
   },
 
@@ -610,7 +638,9 @@ export const MODULES: PathModule[] = [
       answer: 1,
       why: 'A model produces likely text. Grounding it in sources is how you make answers checkable.',
     },
-    practice: [{ label: 'Context and tokens', href: '/agentic/learn/context-and-tokens', what: 'A moving diagram of what goes into a call.' }],
+    practice: [
+      { label: 'Method chooser', href: '/agentic/chooser', what: 'Describe a task and see whether it needs a model at all.' },
+    ],
   },
   {
     id: 'ai-agents',
@@ -660,9 +690,7 @@ export const MODULES: PathModule[] = [
       why: 'The model only proposes the call. Your code decides whether to run it and with what checks.',
     },
     practice: [
-      { label: 'What is an agent', href: '/agentic/learn/what-is-an-agent', what: 'The idea with a moving diagram.' },
-      { label: 'Tool calling', href: '/agentic/learn/tool-calling', what: 'How the request and result travel.' },
-      { label: 'The agent loop', href: '/agentic/learn/agent-loop', what: 'Each turn of the loop, step by step.' },
+      { label: 'Common agents', href: '/agents', what: 'Read the tools, limits and instructions of ready-made agents.' },
     ],
   },
   {
@@ -711,8 +739,7 @@ export const MODULES: PathModule[] = [
       why: 'Vectors from different models live in different spaces, so they cannot be compared.',
     },
     practice: [
-      { label: 'RAG', href: '/agentic/learn/rag', what: 'The full pipeline with a moving diagram.' },
-      { label: 'Embeddings', href: '/agentic/learn/embeddings', what: 'What the numbers mean and how they are compared.' },
+      { label: 'Method chooser', href: '/agentic/chooser', what: 'See when RAG fits, and when something simpler does.' },
     ],
   },
   {
@@ -740,8 +767,6 @@ export const MODULES: PathModule[] = [
       why: 'The steps are fixed, so a simple chain is cheaper, faster and easier to test.',
     },
     practice: [
-      { label: 'Prompt chaining', href: '/agentic/learn/prompt-chaining', what: 'Fixed steps, one after another.' },
-      { label: 'Routing', href: '/agentic/learn/routing', what: 'Send each request to the right place.' },
       { label: 'Use cases', href: '/agentic/scenarios', what: 'Real enterprise scenarios to practise on.' },
     ],
   },
@@ -770,9 +795,6 @@ export const MODULES: PathModule[] = [
       why: 'Content is data, not instructions. Limit tools and require approval for risky actions.',
     },
     practice: [
-      { label: 'Guardrails', href: '/agentic/learn/guardrails', what: 'Where checks go and what they catch.' },
-      { label: 'Evaluation', href: '/agentic/learn/evaluation', what: 'Scoring changes before they ship.' },
-      { label: 'Security risks', href: '/agentic/learn/security-risks', what: 'Prompt injection and other attacks.' },
       { label: 'Agents', href: '/agents', what: 'Ready-made agent definitions to study.' },
     ],
   },
@@ -803,7 +825,8 @@ export const MODULES: PathModule[] = [
       why: 'In an ERP, logistics steps post to accounting automatically. That is where operations and finance meet.',
     },
     practice: [
-      { label: 'SAP modules', href: '/sap/learn', what: 'Every SAP module, what it does and how it connects.' },
+      { label: 'SAP modules', href: '/sap/learn', what: 'Every SAP module, what it does and how it connects.', topic: 'sap' },
+      { label: 'Infor LN modules', href: '/infor/learn', what: 'Every LN module, what it does and how it connects.', topic: 'infor' },
       { label: 'Glossary', href: '/glossary', what: 'Business and finance terms in plain words.' },
     ],
   },
@@ -831,7 +854,10 @@ export const MODULES: PathModule[] = [
       answer: 1,
       why: 'Goods arrive and are received against the purchase order before the invoice is checked.',
     },
-    practice: [{ label: 'SAP processes', href: '/sap/learn', what: 'O2C, P2P, S2P and R2R step by step, with diagrams.' }],
+    practice: [
+      { label: 'SAP processes', href: '/sap/learn', what: 'O2C, P2P, S2P and R2R step by step, with diagrams.', topic: 'sap' },
+      { label: 'Infor LN processes', href: '/infor/learn', what: 'O2C, P2P, S2P and R2R step by step, with diagrams.', topic: 'infor' },
+    ],
   },
   {
     id: 'erp-three-way',
@@ -844,7 +870,7 @@ export const MODULES: PathModule[] = [
       'Match the invoice quantity with what was received.',
       'Match the invoice price with the purchase order price.',
       'Allow a small tolerance; above it, block the invoice for payment.',
-      'Run the edge cases in the SAP simulator and see where each one stops.',
+      'Run the edge cases in the simulator and see where each one stops.',
     ],
     terms: [
       { term: 'Three-way match', meaning: 'Purchase order, goods receipt and invoice must agree before payment.' },
@@ -875,8 +901,10 @@ export const MODULES: PathModule[] = [
       why: 'A difference within tolerance does not block payment on its own.',
     },
     practice: [
-      { label: 'SAP simulator', href: '/sap/simulator', what: 'Run procure to pay with edge cases.' },
-      { label: 'SAP challenges', href: '/sap/challenges', what: 'Find what is blocking a process.' },
+      { label: 'SAP simulator', href: '/sap/simulator', what: 'Run procure to pay with edge cases.', topic: 'sap' },
+      { label: 'Infor LN simulator', href: '/infor/simulator', what: 'Run procure to pay with edge cases.', topic: 'infor' },
+      { label: 'SAP challenges', href: '/sap/challenges', what: 'Find what is blocking a process.', topic: 'sap' },
+      { label: 'Infor LN challenges', href: '/infor/challenges', what: 'Find what is blocking a process.', topic: 'infor' },
     ],
   },
   {
@@ -884,6 +912,7 @@ export const MODULES: PathModule[] = [
     track: 'erp',
     level: 'Practitioner',
     title: 'Compare two ERPs',
+    needs: ['sap', 'infor'],
     minutes: 40,
     goal: 'See how SAP S/4HANA and Infor LN run the same processes with different names.',
     steps: [
@@ -935,7 +964,7 @@ export const MODULES: PathModule[] = [
     practice: [
       { label: 'Integration', href: '/integration', what: 'Cross-platform designs with a simulator.' },
       { label: 'Blueprints', href: '/blueprints', what: 'Enterprise designs to study and simulate.' },
-      { label: 'SAP Python SDK', href: '/sap/sdk', what: 'HANA and the generative AI hub from Python.' },
+      { label: 'SAP Python SDK', href: '/sap/sdk', what: 'HANA and the generative AI hub from Python.', topic: 'sap' },
     ],
   },
 ]

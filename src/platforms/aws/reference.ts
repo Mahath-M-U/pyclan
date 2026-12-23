@@ -110,6 +110,20 @@ export const AWS_REFERENCE: RefTopic[] = [
     docs: [{ label: 'EC2 purchasing options', url: `${D}/AWSEC2/latest/UserGuide/instance-purchasing-options.html` }],
   },
   {
+    id: 'file-systems', kind: 'files', title: 'AWS shared file systems',
+    lede: 'Start with the protocol your clients speak. EFS serves Linux over NFS; the Amazon FSx family runs well-known file systems for other needs.',
+    rows: ['Clients reach it over', 'Capacity', 'Typical workload'],
+    options: [
+      { name: 'Amazon EFS', icon: 'serverless', what: 'Serverless NFS file system that grows and shrinks with your files.', choose: 'Linux servers, containers or functions share files.', watch: 'Windows instances are not supported.', facts: ['NFS 4.0 and 4.1', 'Automatic', 'Containers, web content and home folders'] },
+      { name: 'S3 Files', icon: 'storage', what: 'A shared file system on top of an S3 bucket, with the data still in S3.', choose: 'Software needs file paths for data that lives in S3.', watch: 'Changes are copied between the file system and the bucket in the background.', facts: ['NFS 4.1 and 4.2', 'Follows the bucket', 'Working on S3 data with file tools'] },
+      { name: 'FSx for Windows File Server', icon: 'managed', what: 'Managed Windows file servers.', choose: 'Windows machines need a shared drive with Active Directory permissions.', watch: 'You choose capacity and throughput yourself.', facts: ['SMB', 'You set it', 'Windows apps and department drives'] },
+      { name: 'FSx for NetApp ONTAP', icon: 'balanced', what: 'NetApp’s storage system, run by AWS.', choose: 'You use NetApp today, or need NFS, SMB and iSCSI together.', watch: 'More settings to learn than EFS.', facts: ['NFS, SMB and iSCSI', 'You set it', 'Moving NetApp storage to AWS'] },
+      { name: 'FSx for OpenZFS', icon: 'fast', what: 'Managed OpenZFS file systems with snapshots and clones.', choose: 'You move ZFS or other Linux file servers.', watch: 'You choose capacity and throughput yourself.', facts: ['NFS', 'You set it', 'Linux file servers that need low latency'] },
+      { name: 'FSx for Lustre', icon: 'compute', what: 'A parallel file system for very high throughput.', choose: 'Many machines read training or simulation data at once.', watch: 'Clients need the Lustre software.', facts: ['Lustre client', 'You set it', 'Model training and high-performance computing'] },
+    ],
+    docs: [DOCS.efs, { label: 'Amazon FSx', url: 'https://aws.amazon.com/fsx/' }, { label: 'Choosing an Amazon FSx file system', url: 'https://aws.amazon.com/fsx/when-to-choose-fsx/' }, { label: 'Working with Amazon S3 Files', url: `${D}/AmazonS3/latest/userguide/s3-files.html` }],
+  },
+  {
     id: 'rds-availability', kind: 'sql', title: 'RDS availability designs',
     lede: 'Compare automatic recovery from zone failure with read scaling. This is for RDS database instances and Multi-AZ DB clusters.',
     rows: ['Database instances', 'Automatic standby failover', 'Readable standby', 'Cost footprint'],

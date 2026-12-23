@@ -126,6 +126,7 @@ function nodeSubtitle(p: Platform, n: SimNode): string {
     if (shows(p, n.kind, 'minInstances')) parts.push(`min ${c.minInstances ?? 0}`)
   }
   if (n.kind === 'sql') parts.push(c.ha ? 'HA' : 'single zone')
+  if (n.kind === 'files') parts.push(c.ha ? 'several zones' : 'one zone')
   if (n.kind === 'memorystore') parts.push(c.tier === 'standard' ? 'Standard' : 'Basic', c.cache === 'hit' ? 'hit' : 'miss')
   if (n.kind === 'cdn') parts.push(c.cache === 'hit' ? 'hit' : 'miss')
   if (n.kind === 'gke') parts.push(c.clusterType === 'regional' ? 'regional' : 'zonal')
@@ -1403,7 +1404,7 @@ function Inspector({ node, graph, canCall, onConfig, onRemove, onRemoveEdge, onC
           select('Region', c.region, REGIONS.map((r) => [r.id, r.label]), (region) =>
             onConfig({ region, ...(c.zone ? { zone: p.zoneId(region, 0) } : {}) }),
           )}
-        {c.zone !== undefined &&
+        {c.zone !== undefined && !(node.kind === 'files' && c.ha) &&
           select('Zone', c.zone, [0, 1, 2].map((i) => [p.zoneId(c.region ?? '', i), p.zoneId(c.region ?? '', i)]), (zone) => onConfig({ zone }))}
         {node.kind === 'storage' && (
           <>
@@ -1425,6 +1426,7 @@ function Inspector({ node, graph, canCall, onConfig, onRemove, onRemoveEdge, onC
           </>
         )}
         {node.kind === 'sql' && select(label('ha', 'High availability'), c.ha ? 'on' : 'off', opt('ha', [['off', 'Off: one zone'], ['on', 'On: standby in a second zone']]), (v) => onConfig({ ha: v === 'on' }))}
+        {node.kind === 'files' && select(label('fileZones', 'Where files are kept'), c.ha ? 'on' : 'off', opt('fileZones', [['off', 'One zone'], ['on', 'Several zones']]), (v) => onConfig({ ha: v === 'on' }))}
         {node.kind === 'memorystore' && (
           <>
             {select(label('tier', 'Tier'), c.tier ?? 'basic', opt('tier', [['basic', 'Basic: one node'], ['standard', 'Standard: replica in another zone']]) as ['basic' | 'standard', string][], (tier) => onConfig({ tier }))}

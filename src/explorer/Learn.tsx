@@ -4,9 +4,14 @@ import { useEffect, useState } from 'react'
 import { navigate, onNavigate, pathParts } from '../lib/router'
 import { KindIcon } from './KindIcon'
 import { usePlatform } from './platform'
+import { componentSeo } from '../seo/itemSeo'
+import { useItemSeo } from '../seo/useItemSeo'
 import type { Kind } from './types'
+import { ComponentTierTable, SimilarComponents } from './LearnParts'
+import { LessonLink } from '../components/LessonLink'
 import { CountChip, ItemLayout } from '../layout/ItemLayout'
 import type { LayoutGroup } from '../layout/items'
+import type { ComponentKind } from './tiers'
 
 const ALL = 'all'
 
@@ -34,11 +39,14 @@ export function Learn() {
   })).filter((g) => g.items.length > 0)
   const [sel, setShown] = useState<string>(() => componentFromPath(CATALOG))
   useEffect(() => onNavigate(() => setShown(componentFromPath(CATALOG))), [CATALOG])
-  const setSel = (id: string) => navigate(`/${p.route}/learn${id === ALL ? '' : `/${id}`}`)
+  const hrefFor = (id: string) => `/${p.route}/learn${id === ALL ? '' : `/${id}`}`
+  const setSel = (id: string) => navigate(hrefFor(id))
+  useItemSeo(sel === ALL ? undefined : componentSeo(CATALOG[sel as Kind], p.name))
   const listGroups: LayoutGroup[] = [{ id: 'start', label: 'Start here', items: [{ id: ALL, label: 'All components' }] }, ...groups]
-  const selected = (sel === ALL ? kinds[0] : sel) as Kind
+  const selected = (sel === ALL ? kinds[0] : sel) as ComponentKind
   const info = CATALOG[selected]
   const detail = DETAILS[selected]
+  const docs = [...new Map([...info.docs, ...p.tiers[selected].docs].map((d) => [d.url, d])).values()]
   const useCases = [...info.bestFor, ...(detail?.useCases ?? [])]
 
   return (
@@ -47,7 +55,7 @@ export function Learn() {
         <h2 id="gcp-library-title" className="gcp-h2">
           Component library <CountChip count={kinds.length} noun="components" />
         </h2>
-        <ItemLayout listLabel="Components" groups={listGroups} selected={sel} onSelect={setSel}>
+        <ItemLayout listLabel="Components" groups={listGroups} selected={sel} onSelect={setSel} hrefFor={hrefFor}>
           {sel === ALL ? (
             <div className="lib-grid-wrap">
               {groups.map((g) => (
@@ -89,6 +97,7 @@ export function Learn() {
             </div>
             <p className="gcp-detail-summary">{info.summary}</p>
             {detail && <p className="comp-overview">{detail.overview}</p>}
+            <LessonLink href={`/learn/${p.route}/${selected}`} />
             <dl className="gcp-facts">
               <div>
                 <dt>Where it runs</dt>
@@ -133,6 +142,8 @@ export function Learn() {
                 </ul>
               </>
             )}
+            <ComponentTierTable kind={selected} />
+            <SimilarComponents kind={selected} />
             {detail && detail.examAngle.length > 0 && (
               <>
                 <h4>For design reviews and certification exams</h4>
@@ -155,7 +166,7 @@ export function Learn() {
             )}
             <h4>Official documentation</h4>
             <ul className="sim-docs">
-              {info.docs.map((d) => (
+              {docs.map((d) => (
                 <li key={d.url}>
                   <a href={d.url} target="_blank" rel="noreferrer">
                     {d.label}

@@ -1,6 +1,8 @@
 import { ArrowRight, BadgeCheck, ExternalLink, Info, Package, Terminal } from 'lucide-react'
 import { CodeBlock } from '../components/CodeBlock'
 import { CountChip, ItemLayout } from '../layout/ItemLayout'
+import { sdkSeo } from '../seo/itemSeo'
+import { useItemSeo } from '../seo/useItemSeo'
 import type { LayoutGroup } from '../layout/items'
 import { navigate, pathParts, usePath } from '../lib/router'
 import type { DocLink, Kind } from '../explorer/types'
@@ -177,14 +179,16 @@ export function SdkPage({ host }: { host: SdkHost }) {
       items: sdk.guides.filter((g) => groupOf(g) === label).map((g) => ({ id: g.kind, label: nameOf(host, g) })),
     })),
   ]
-  const select = (id: string) => navigate(id === 'all' ? host.base : `${host.base}/${id}`)
+  const hrefFor = (id: string) => (id === 'all' ? host.base : `${host.base}/${id}`)
+  const select = (id: string) => navigate(hrefFor(id))
+  useItemSeo(guide && sdkSeo(guide, nameOf(host, guide), host.name))
 
   return (
     <section className="gcp-learn ref-library sdk-library" aria-labelledby="sdk-title">
       <h2 id="sdk-title" className="gcp-h2">
         Python SDK <CountChip count={sdk.guides.length} noun="guides" />
       </h2>
-      <ItemLayout listLabel="Guides" groups={groups} selected={guide?.kind ?? 'all'} onSelect={select}>
+      <ItemLayout listLabel="Guides" groups={groups} selected={guide?.kind ?? 'all'} onSelect={select} hrefFor={hrefFor}>
         {guide ? <Guide host={host} guide={guide} /> : <Overview host={host} onOpen={select} />}
       </ItemLayout>
     </section>

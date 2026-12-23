@@ -2,6 +2,8 @@ import { Download, ExternalLink, FolderOpen } from 'lucide-react'
 import { AGENT_SKILLS, skillFile } from '../data/agentSkills'
 import { downloadText } from '../lib/markdown'
 import { useSubRoute } from '../lib/useSubRoute'
+import { skillSeo } from '../seo/itemSeo'
+import { useItemSeo } from '../seo/useItemSeo'
 import { CountChip, ItemLayout } from '../layout/ItemLayout'
 import { groupBy, pickSelected } from '../layout/items'
 import { PageMeta } from './PageMeta'
@@ -19,6 +21,7 @@ export function SkillsPage({ query }: { query: string }) {
   const groups = groupBy(shown, (s) => s.group, (s) => ({ id: s.id, label: s.title }))
   const selectedId = pickSelected(groups, wanted)
   const s = shown.find((x) => x.id === selectedId)
+  useItemSeo(s && s.id === wanted ? skillSeo(s) : undefined)
 
   return (
     <article className="skills" aria-labelledby="skills-title">
@@ -47,7 +50,7 @@ export function SkillsPage({ query }: { query: string }) {
       {!s ? (
         <p className="empty-state">No skills match “{query}”.</p>
       ) : (
-        <ItemLayout listLabel="Skills" groups={groups} selected={selectedId} onSelect={select}>
+        <ItemLayout listLabel="Skills" groups={groups} selected={selectedId} onSelect={select} hrefFor={(id) => `/skills/${id}`}>
           <article key={s.id} className="gcp-pattern skill-card skill-detail">
             <div className="item-head">
               <div>

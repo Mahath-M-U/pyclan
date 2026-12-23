@@ -16,17 +16,18 @@ interface FlowProps {
   platform: PlatformChoice
   /** The topic the flow explains, when it is one. */
   topic?: string
+  /** Leaves out the steps and services below the diagram, for pages that show them their own way. */
+  diagramOnly?: boolean
 }
 
 /** A flow as a moving diagram, with its stages in words below and the services it needs. */
-export function Flow({ spec, title, platform, topic }: FlowProps) {
+export function Flow({ spec, title, platform, topic, diagramOnly = false }: FlowProps) {
   const { flow, parts } = useMemo(() => flowOf(spec), [spec])
   const named = platform !== 'general' && [...parts].some(([id, p]) => serviceFor(platform, p, !id.includes('.')))
   const stack = platform !== 'general' ? stackOf(platform, spec, topic) : undefined
   const on = platformName(platform)
   return (
     <>
-      <h3 className="gcp-h2">How it flows{platform === 'general' ? '' : ` on ${on}`}</h3>
       {named && (
         <p className="ag-legend" style={{ '--cat': PLATFORM_COLOR[platform] } as CSSProperties}>
           Parts in this colour use {on} services. Grey parts are people, documents, other systems or your own steps.
@@ -49,35 +50,39 @@ export function Flow({ spec, title, platform, topic }: FlowProps) {
           return { name, cat, service: service?.name, color: !named ? undefined : service ? PLATFORM_COLOR[platform] : 'var(--ink-soft)', icon: own ?? <Icon size={20} strokeWidth={1.8} />, outside, link: t ? { href: `/agentic/learn/${t.id}`, label: `Read: ${t.title}` } : undefined }
         }}
       />
-      <h3 className="gcp-h2">Step by step</h3>
-      <ol className="bp-flow">
-        {spec.stages.map((s, i) => (
-          <li key={s.name} className="bp-stage">
-            <span className="bp-step" aria-hidden="true">
-              {i + 1}
-            </span>
-            <div>
-              <p className="bp-stage-name">{s.name}</p>
-              <p className="bp-parts">
-                {s.parts
-                  .map((p) => {
-                    const service = serviceFor(platform, p, false)
-                    return service ? `${p[1]}: ${service.name}` : p[1]
-                  })
-                  .join(' · ')}
-              </p>
-              <p>{s.what}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
+      {!diagramOnly && (
+        <>
+          <h3 className="gcp-h2">Step by step</h3>
+          <ol className="bp-flow">
+            {spec.stages.map((s, i) => (
+              <li key={s.name} className="bp-stage">
+                <span className="bp-step" aria-hidden="true">
+                  {i + 1}
+                </span>
+                <div>
+                  <p className="bp-stage-name">{s.name}</p>
+                  <p className="bp-parts">
+                    {s.parts
+                      .map((p) => {
+                        const service = serviceFor(platform, p, false)
+                        return service ? `${p[1]}: ${service.name}` : p[1]
+                      })
+                      .join(' · ')}
+                  </p>
+                  <p>{s.what}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </>
+      )}
       {stack && (
         <>
           <h3 className="gcp-h2">What to use on {on}</h3>
           {stack.inside && <p className="ag-body">There is nothing to set up here: this happens inside the model. What you choose is the model.</p>}
-          <dl className="bp-modules">
+          <dl className="ag-cards is-many">
             {stack.used.map(({ service, role, for: jobs }) => (
-              <div key={service.name}>
+              <div key={service.name} className="ag-card">
                 <dt>
                   {platform !== 'general' && (
                     <span className="ag-service-icon" style={{ '--cat': PLATFORM_COLOR[platform] } as CSSProperties} aria-hidden="true">

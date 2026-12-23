@@ -1,6 +1,7 @@
 import { BrandCrest } from './BrandMark'
 import { FEATURES } from '../config/features'
 import { NAV_GROUPS } from '../config/sections'
+import { routeHref } from '../lib/router'
 
 const YEAR = new Date().getFullYear()
 
@@ -9,9 +10,9 @@ const COLUMNS: { title: string; links: { label: string; href: string; external?:
     title: 'Learn',
     links: [
       ...NAV_GROUPS.flatMap((g) =>
-        g.items.map((i) => ({ label: i.badge ? `${i.label} (${i.badge.toLowerCase()})` : i.label, href: `/${i.route}` })),
+        g.items.map((i) => ({ label: i.badge ? `${i.label} (${i.badge.toLowerCase()})` : i.label, href: routeHref(i.route) })),
       ),
-      { label: 'All courses', href: '/courses' },
+      { label: 'All courses', href: '/learn' },
       { label: 'Agent skills', href: '/skills' },
       { label: 'Agents', href: '/agents' },
       { label: 'Glossary', href: '/glossary' },

@@ -24,6 +24,8 @@ export const PLATFORMS: { id: PlatformChoice; name: string }[] = [
   { id: 'infor', name: 'Infor' },
 ]
 export const platformName = (id: PlatformChoice) => PLATFORMS.find((p) => p.id === id)!.name
+/** The heading over a flow, with the platform whose services it names. */
+export const flowTitle = (id: PlatformChoice) => (id === 'general' ? 'How it flows' : `How it flows on ${platformName(id)}`)
 
 /** A job that some service does, whatever it is called. */
 export const ROLES = {
