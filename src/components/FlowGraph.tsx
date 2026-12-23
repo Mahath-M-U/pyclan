@@ -4,7 +4,7 @@ import { flushSync } from 'react-dom'
 import { Maximize, Pause, Play, RotateCcw, ZoomIn, ZoomOut } from 'lucide-react'
 import { columnsFor, freeRoute, layOut, pathOf } from '../lib/flowLayout'
 import type { Box, FlowCells } from '../lib/flowLayout'
-import { useFlowSpeed } from '../lib/flowSpeed'
+import { COMPOSITE_SPEED, useFlowSpeed } from '../lib/flowSpeed'
 import { FlowSpeed } from './FlowSpeed'
 
 /** Seconds a piece of work takes to cross one link at normal speed; the CSS cycle is eight of these. */
@@ -57,7 +57,7 @@ export function FlowGraph({ flow, stages, label, look, tileHeight, stage: walked
   const [room, setRoom] = useState(0)
   const [zoom, setZoom] = useState(1)
   const [paused, setPaused] = useState(false)
-  const [speed, setSpeed] = useFlowSpeed()
+  const [speed, setSpeed] = useFlowSpeed(COMPOSITE_SPEED)
   const [selected, setSelected] = useState<string | null>(null)
   const [moved, setMoved] = useState<Record<string, [number, number]>>({})
   const drag = useRef<{ id: string; x: number; y: number; from: [number, number]; far: boolean } | null>(null)

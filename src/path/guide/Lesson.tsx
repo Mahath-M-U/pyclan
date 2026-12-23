@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, Check, Circle, Compass, Pause, Play, RotateCcw, 
 import { CodeBlock } from '../../components/CodeBlock'
 import { CodeText } from '../../components/CodeText'
 import { FlowSpeed } from '../../components/FlowSpeed'
-import { CLOUD_SPEED, useFlowSpeed } from '../../lib/flowSpeed'
+import { CLOUD_SPEED, COMPOSITE_SPEED, useFlowSpeed } from '../../lib/flowSpeed'
 import { trackOf } from '../course'
 import type { PathModule } from '../modules'
 import { journeyOf, openLesson, solve as save, useProgress } from '../progress'
@@ -142,7 +142,7 @@ function Run({ lesson, entry, module, cloud }: RunProps) {
   const [replay, setReplay] = useState(0)
   const [reset, setReset] = useState(0)
   const [tries, setTries] = useState<number[]>([])
-  const usual = lesson.bench === 'cloud' ? CLOUD_SPEED : 1
+  const usual = lesson.bench === 'cloud' ? CLOUD_SPEED : ['flow', 'connect', 'landscape', 'erp'].includes(lesson.bench) ? COMPOSITE_SPEED : 1
   const [speed, setSpeed] = useFlowSpeed(usual)
   const reduced = useReducedMotion()
   const frame = useRef<HTMLDivElement>(null)
@@ -200,8 +200,8 @@ function Run({ lesson, entry, module, cloud }: RunProps) {
   }, [])
 
   const guide = useMemo<Guide | undefined>(
-    () => task && { task, visit, before, done: isDone && !before, paused, replay, solve, say: setFeedback, cue: point, busy: setBusy, miss },
-    [task, visit, before, isDone, paused, replay, solve, point, miss],
+    () => task && { task, visit, before, done: isDone && !before, paused, replay, solve, say: setFeedback, cue: point, busy: setBusy, miss, usual },
+    [task, visit, before, isDone, paused, replay, solve, point, miss, usual],
   )
 
   const said = (missed && !fresh ? feedback : why || task?.why) || 'Done.'

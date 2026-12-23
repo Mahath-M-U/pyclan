@@ -1,4 +1,4 @@
-const SPEEDS = [0.25, 0.5, 1, 1.5, 2, 3]
+const SPEEDS = [0.25, 0.5, 0.75, 1, 1.5, 2, 3]
 
 /** The speed setting shown beside a diagram that plays. Pair it with useFlowSpeed. */
 export function FlowSpeed({ value, onChange, className }: { value: number; onChange: (v: number) => void; className: string }) {

@@ -4,7 +4,7 @@ import { useReducedMotion } from 'motion/react'
 import { Files, Globe, Inbox, KeyRound, ListOrdered, Lock, MailX, Pause, Play, Plus, RadioTower, Repeat2, RotateCcw, ShieldCheck } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { FlowSpeed } from '../components/FlowSpeed'
-import { useFlowSpeed } from '../lib/flowSpeed'
+import { COMPOSITE_SPEED, useFlowSpeed } from '../lib/flowSpeed'
 import type { SystemId } from './data'
 import { endName } from './ends'
 import { isQueued } from './engine'
@@ -84,7 +84,7 @@ interface FlowSceneProps {
  */
 export function FlowScene({ s, r, onChange, editable, plain, lead }: FlowSceneProps) {
   const still = useReducedMotion() ?? false
-  const [speed, setSpeed] = useFlowSpeed()
+  const [speed, setSpeed] = useFlowSpeed(COMPOSITE_SPEED)
   const [paused, setPaused] = useState(false)
   const [phase, setPhase] = useState<Phase>(s.outage ? 'down' : 'normal')
   // Choosing a phase stays on it; "Replay" goes back to playing all three.
