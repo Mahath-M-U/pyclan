@@ -91,8 +91,36 @@ function split(text: string): { headText: string; rest: string } {
 
 const head = (text: string, word: string) => text.slice(word.length, text.endsWith(':') ? -1 : undefined).trim()
 
+/**
+ * The target and the value of "a = b", or nothing. A scan, not a regular
+ * expression, so a long line costs one pass: the editor reads every keystroke.
+ */
+function assignment(text: string): [string, string] | undefined {
+  let open = 0
+  let quote = ''
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i]
+    if (quote) {
+      if (c === '\\') i++
+      else if (c === quote) quote = ''
+    } else if (c === '"' || c === "'") quote = c
+    else if ('([{'.includes(c)) open++
+    else if (')]}'.includes(c)) open--
+    else if (c === '=' && open === 0 && text[i + 1] !== '=' && !'=!<>+-*/%&|^:'.includes(text[i - 1] ?? '')) {
+      const target = text.slice(0, i).replace(/:[^=]*$/, '').trim()
+      const value = text.slice(i + 1).trim()
+      return /^[A-Za-z_][\w.[\]'", ]*$/.test(target) && value ? [target, value] : undefined
+    }
+  }
+  return undefined
+}
+
+/** Longer lines are shown as code: the patterns below are meant for ordinary statements. */
+const LONGEST = 400
+
 /** One plain line for a simple statement. */
 export function describe(text: string): string {
+  if (text.length > LONGEST) return `Run ${code(text)}`
   let m: RegExpMatchArray | null
   if ((m = text.match(/^print\((.*)\)$/))) return m[1].trim() ? `Show ${code(m[1].trim())} in the terminal` : 'Show an empty line in the terminal'
   if ((m = text.match(/^([A-Za-z_][\w.]*(?:\s*,\s*[A-Za-z_][\w.]*)*)\s*=\s*(?:int|float)?\(?\s*input\((.*)\)\)?$/)))
@@ -102,7 +130,8 @@ export function describe(text: string): string {
     const join = { '+': 'to', '-': 'from', '*': 'by', '/': 'by', '%': 'by', '//': 'by', '**': 'to the power' }[m[2]]!
     return m[2] === '+' || m[2] === '-' ? `${what} ${code(m[3])} ${join} ${code(m[1])}` : `${what} ${code(m[1])} ${join} ${code(m[3])}`
   }
-  if ((m = text.match(/^([A-Za-z_][\w.[\]'", ]*?)\s*(?::\s*[\w[\], |]+)?\s*=\s*(?!=)(.+)$/))) return `Set ${code(m[1].trim())} to ${code(m[2])}`
+  const set = assignment(text)
+  if (set) return `Set ${code(set[0])} to ${code(set[1])}`
   if ((m = text.match(/^return\b\s*(.*)$/))) return m[1] ? `Give back ${code(m[1])}` : 'Give back nothing and leave the function'
   if ((m = text.match(/^yield\b\s*(.*)$/))) return `Hand out ${code(m[1])} and wait for the next request`
   if ((m = text.match(/^import\s+(.+)$/))) return `Load the ${code(m[1])} module`
