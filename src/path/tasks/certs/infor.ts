@@ -42,8 +42,8 @@ export const LESSONS: CertLessonDef[] = [
       end: 'The consultant finds the setting in the right session and company',
       stages: [
         ['Company', 'Make sure you are in the logistic company the planner uses', 'logistic company'],
-        ['Package', 'Planning of items is in Enterprise Planning', 'cp package'],
-        ['Item data', 'Check the item’s planning settings', 'item sessions in tc'],
+        ['Package', 'Planning of items is in Enterprise Planning', 'Enterprise Planning (cp) package'],
+        ['Item data', 'Check the item’s planning settings', 'item sessions in the tc package'],
         ['Parameters', 'Check the planning parameters for the company', 'parameter session'],
         ['Record', 'Note the session code and the change for the team', 'session code'],
       ],
