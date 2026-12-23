@@ -13,6 +13,11 @@ const GROUPS: Record<string, (cloud: CloudId, erp: ErpId) => Promise<PathLesson[
   agentic: () => import('./agentic').then((m) => m.all()),
   sap: () => import('./sap').then((m) => m.all()),
   infor: () => import('./infor').then((m) => m.all()),
+  'aws-cert': () => import('./certs').then((m) => m.certLessonsOf('aws')),
+  'gcp-cert': () => import('./certs').then((m) => m.certLessonsOf('gcp')),
+  'azure-cert': () => import('./certs').then((m) => m.certLessonsOf('azure')),
+  'sap-cert': () => import('./certs').then((m) => m.certLessonsOf('sap')),
+  'infor-cert': () => import('./certs').then((m) => m.certLessonsOf('infor')),
   design: async (cloud) => {
     const [{ designTasks }, p] = await Promise.all([import('./design'), platformOf(cloud)])
     return designTasks(cloud, p)

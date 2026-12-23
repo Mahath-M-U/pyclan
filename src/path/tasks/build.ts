@@ -13,13 +13,19 @@ import * as gcp from './gcp'
 import * as git from './git'
 import * as infor from './infor'
 import { startLessons } from './modules'
+import { toLesson } from './certs'
+import { LESSONS as AWS_CERT } from './certs/aws'
+import { LESSONS as GCP_CERT } from './certs/gcp'
+import { LESSONS as AZURE_CERT } from './certs/azure'
+import { LESSONS as SAP_CERT } from './certs/sap'
+import { LESSONS as INFOR_CERT } from './certs/infor'
 import * as python from './python'
 import * as sap from './sap'
 import { inPhases, weightOf } from './types'
 import type { PathEntry, PathLesson } from './types'
 import { clip } from '../../seo/pageSeo'
 
-export const allLessons = (): PathLesson[] => [...startLessons(), ...python.all(), ...git.all(), ...gcp.all(), ...aws.all(), ...azure.all(), ...agentic.all(), ...sap.all(), ...infor.all(), ...designTasks('gcp', GCP)]
+export const allLessons = (): PathLesson[] => [...startLessons(), ...python.all(), ...git.all(), ...gcp.all(), ...aws.all(), ...azure.all(), ...agentic.all(), ...sap.all(), ...infor.all(), ...designTasks('gcp', GCP), ...[...AWS_CERT, ...GCP_CERT, ...AZURE_CERT, ...SAP_CERT, ...INFOR_CERT].map(toLesson)]
 
 const lessons = allLessons()
 const ids = lessons.map((l) => l.id)
