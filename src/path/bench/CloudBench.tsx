@@ -112,7 +112,7 @@ function Build({ p, ch, work }: { p: Platform; ch: Challenge; work: Extract<Work
   useCue(on && !(before && !done) ? checkCue(p, ch, graph, passed, parts.needs, graph === start) : undefined)
   return (
     <div className="cb">
-      <div className="cb-task" data-guide-clear>
+      <div className="cb-task" data-guide-clear="3">
         <p>{ch.brief}</p>
         <ul className="cb-checks" aria-label="Checks">
           {ch.checks.map((c, i) => {

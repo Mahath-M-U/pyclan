@@ -54,7 +54,7 @@ const nameOf = (t: Task) => t.name ?? NAMES[t.kind] ?? t.ask
 
 function TeachView({ teach }: { teach: Teach }) {
   return (
-    <div className="gd-brief" data-guide-clear>
+    <div className="gd-brief" data-guide-clear="3">
       {teach.text?.map((t) => (
         <p key={t}>
           <CodeText text={t} />
