@@ -198,6 +198,8 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
+  /* As tall as the phone crest, so the bar keeps its height on the landing page, which shows the name alone. */
+  min-height: 46px;
   color: inherit;
   text-decoration: none;
 }
@@ -221,12 +223,10 @@
   display: block;
 }
 
+/* The same type as the name in the footer. */
 .brand-word {
-  font-family: var(--font-display);
-  font-size: 26px;
-  font-weight: 500;
-  letter-spacing: -0.015em;
-  line-height: 1;
+  font-size: 18px;
+  font-weight: 600;
 }
 
 .masthead-nav {
@@ -371,20 +371,21 @@
   align-items: center;
   height: 40px;
   padding: 0 20px;
+  border: 1px solid var(--line-strong);
   border-radius: var(--pill);
-  background: var(--coral);
-  color: #ffffff;
+  background: var(--bar-raised);
+  color: var(--on-bar);
   font-size: 15px;
   font-weight: 500;
   white-space: nowrap;
   text-decoration: none;
   transition:
-    background-color 150ms ease,
+    border-color 150ms ease,
     transform 120ms var(--ease-out);
 }
 
 .masthead-cta:hover {
-  background: var(--coral-hover);
+  border-color: var(--on-bar);
 }
 
 .masthead-cta:active {
@@ -1462,8 +1463,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 36px;
-  padding: 0 8px 0 16px;
+  gap: 12px;
+  min-height: 36px;
+  padding: 5px 8px 5px 16px;
   border-bottom: 1px solid var(--chrome-line);
   background: var(--chrome-raised);
   color: var(--on-chrome-soft);
@@ -1657,82 +1659,52 @@
    Legal pages
    ================================================================== */
 
-.legal-date {
-  margin: 10px 0 0;
+/* Each section is a row in the page's card: its heading, then its text beside it. */
+.legal-sections {
+  display: grid;
+  gap: 12px;
+}
+
+.legal-section {
+  display: grid;
+  grid-template-columns: minmax(0, 220px) minmax(0, 76ch);
+  gap: 8px 32px;
+}
+
+.cheat-panel.legal-section h3 {
+  align-self: start;
+  margin: 0;
+  color: var(--ink);
+  line-height: 1.55;
+}
+
+.legal-text {
+  display: grid;
+  gap: 10px;
+}
+
+.legal-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 24px;
+  margin-top: 20px;
   color: var(--ink-soft);
   font-size: 13px;
 }
 
-.legal-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin-bottom: 24px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--line);
-}
-
-.legal-tabs a {
-  padding: 6px 12px;
-  border-radius: 999px;
-  color: var(--ink-soft);
-  font-size: 14px;
-  text-decoration: none;
-  transition:
-    background-color 150ms ease,
-    color 150ms ease;
-}
-
-.legal-tabs a:hover {
-  background: var(--surface-hover);
-  color: var(--ink);
-}
-
-.legal-tabs a[aria-current='page'] {
-  background: var(--coral-wash);
-  color: var(--coral-text);
-  font-weight: 600;
-}
-
-.legal-body {
-  max-width: 72ch;
-}
-
-.legal-body section + section {
-  margin-top: 24px;
-}
-
-.legal-body h2 {
-  margin: 0 0 8px;
-  font-size: 18px;
-}
-
-.legal-body p,
-.legal-body li {
-  color: var(--ink-soft);
-  font-size: 15px;
-  line-height: 1.7;
-}
-
-.legal-body p {
-  margin: 0 0 10px;
-}
-
-.legal-body ul {
+.legal-foot p {
   margin: 0;
-  padding-left: 20px;
 }
 
-.legal-contact {
-  margin-top: 32px !important;
-}
-
-.legal-body a {
+.legal-foot a {
   color: var(--coral-text);
 }
 
-.legal-note {
-  font-size: 13px !important;
+@media (max-width: 1199px) {
+  .legal-section {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* ==================================================================
@@ -1770,20 +1742,27 @@
 }
 
 .footer-name {
-  margin: 4px 0 6px;
+  margin: 0 0 8px;
   color: var(--on-bar);
   font-size: 18px;
   font-weight: 600;
+  line-height: 1.3;
 }
 
 .footer-brand p:not(.footer-name) {
   max-width: 40ch;
-  margin: 0 0 14px;
+  margin: 0 0 16px;
   font-size: 14px;
   line-height: 1.6;
 }
 
 .footer-prompt {
+  /* The crest's green, blue and yellow, and the app's coral for the link. The box is
+     dark in both themes, so the coral is always the dark theme's. */
+  --prompt-mark: #8cc152;
+  --prompt-keyword: #7ab3e0;
+  --prompt-module: #ffd43b;
+  --prompt-link: #ff8a78;
   display: inline-block;
   margin: 0;
   padding: 6px 10px;
@@ -1792,13 +1771,71 @@
   color: #e8e6e3;
   font-family: var(--mono);
   font-size: 13px;
+  letter-spacing: 0;
+}
+
+/* In the dark theme the box has the footer's own colour, so the code lines up with the text above. */
+:root[data-theme='dark'] .footer-prompt {
+  padding-inline: 0;
+}
+
+.footer-prompt .tok-comment {
+  color: var(--prompt-mark);
+  font-style: normal;
+}
+
+.footer-prompt .tok-keyword {
+  color: var(--prompt-keyword);
+}
+
+.footer-prompt .tok-number {
+  color: var(--prompt-module);
+}
+
+.footer-prompt .tok-builtin {
+  color: var(--prompt-link);
+}
+
+/* The second line opens the home page: coral, underlined, with an arrow. */
+.footer-prompt a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding-block: 2px;
+  color: var(--prompt-link);
+  text-decoration: none;
+}
+
+.footer-prompt-call {
+  text-decoration: underline;
+  text-decoration-color: rgb(255 138 120 / 50%);
+  text-underline-offset: 4px;
+  transition: text-decoration-color 150ms ease;
+}
+
+.footer-prompt a svg {
+  flex: none;
+  transition: transform 180ms var(--ease-out);
+}
+
+.footer-prompt a:hover {
+  color: #ffb0a3;
+}
+
+.footer-prompt a:hover .footer-prompt-call {
+  text-decoration-color: currentColor;
+}
+
+.footer-prompt a:hover svg {
+  transform: translateX(3px);
 }
 
 .footer-col h2 {
-  margin: 4px 0 14px;
+  margin: 0 0 16px;
   color: var(--on-bar);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
+  line-height: 1.5;
 }
 
 .footer-col ul {
@@ -2448,19 +2485,16 @@
 
 .sim-node.is-ok {
   border-color: var(--green);
-  border-left-color: var(--cat);
 }
 
 .sim-node.is-denied,
 .sim-node.is-failed {
   border-color: var(--coral-text);
-  border-left-color: var(--cat);
   background: var(--coral-wash);
 }
 
 .sim-node.is-warning {
   border-color: var(--cat-functions);
-  border-left-color: var(--cat);
 }
 
 .sim-node-text {
@@ -3767,6 +3801,8 @@
 
 .lesson-panel {
   display: grid;
+  /* Wide content, such as a diagram, scrolls inside the panel instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   max-width: 860px;
 }
@@ -3865,8 +3901,45 @@
   display: grid;
   gap: 10px;
   margin: 0;
-  padding-left: 20px;
+  padding: 0;
   line-height: 1.6;
+  list-style: none;
+}
+
+.lesson-mistakes li {
+  display: flex;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.lesson-mistakes li > span {
+  min-width: 0;
+}
+
+.lesson-mistakes svg {
+  flex: none;
+  margin-top: 5px;
+  color: var(--coral-text);
+}
+
+.lesson-mistakes code,
+.lesson-quiz legend code {
+  padding: 2px 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--page);
+  font-family: var(--mono);
+  font-size: 0.88em;
+  overflow-wrap: anywhere;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.lesson-mistakes code.is-error {
+  color: var(--coral-text);
 }
 
 .lesson-quiz {
@@ -3926,6 +3999,24 @@
 .lesson-score {
   margin: 0;
   font-weight: 600;
+}
+
+.lesson-link {
+  margin: 0 0 16px;
+}
+
+.lesson-link a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--coral-text);
+  font-size: 14.5px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.lesson-link a:hover {
+  text-decoration: underline;
 }
 
 .lesson-pager {
@@ -4297,6 +4388,24 @@
   }
 }
 
+/* All five links fit on a phone without sliding. */
+@media (max-width: 430px) {
+  .masthead-nav {
+    gap: 0;
+    margin-left: -6px;
+  }
+
+  .masthead-link {
+    padding: 0 6px;
+    font-size: 14px;
+  }
+
+  .masthead-link::after {
+    left: 6px;
+    right: 6px;
+  }
+}
+
 @media (max-width: 420px) {
   .masthead-cta {
     display: none;
@@ -4304,6 +4413,10 @@
 
   .theme-toggle {
     margin-left: auto;
+  }
+
+  .theme-toggle ~ .theme-toggle {
+    margin-left: 0;
   }
 }
 
@@ -4481,15 +4594,9 @@
   container: cmp / inline-size;
 }
 
-/* Column names stop under the site header, or at the top of the pane where the pane scrolls. */
+/* Column names stop under the site header. */
 .compare {
   --cmp-top: 68px;
-}
-
-@media (min-width: 1024px) {
-  .compare .il-main {
-    --cmp-top: 0px;
-  }
 }
 
 .cmp-bar-top {
@@ -5065,48 +5172,154 @@
   color: var(--ink-soft);
 }
 
-/* Within one cloud: the cloud, then one toggle group for each kind of service. */
+/* Within one cloud: the cloud and the picked services. The full list is in a side panel. */
 .cmp-within {
   display: grid;
   justify-items: start;
   gap: 16px;
-  margin: 20px 0 28px;
+  margin: 20px 0 24px;
 }
 
-.cmp-picked {
+.cmp-chosen-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 14px;
-  min-height: 30px;
+  gap: 10px;
+}
+
+.cmp-chosen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   margin: 0;
-  color: var(--ink-soft);
-  font-size: 14px;
+  padding: 0;
+  list-style: none;
 }
 
-.cmp-picks {
-  display: grid;
-  gap: 12px;
-  width: 100%;
-}
-
-.cmp-pick-group {
-  display: grid;
-  grid-template-columns: 180px minmax(0, 1fr);
-  gap: 6px 16px;
+.cmp-chosen li {
+  display: inline-flex;
   align-items: center;
-  justify-items: start;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 4px 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 14px;
+  font-weight: 500;
 }
 
-.cmp-pick-cat {
+.cmp-chosen .kind-icon,
+.cmp-options .kind-icon {
+  flex: none;
+  width: auto;
+  height: auto;
+  background: none;
+  color: inherit;
+}
+
+.cmp-chosen button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.cmp-chosen button:hover {
+  background: var(--surface-hover);
+  color: var(--ink);
+}
+
+.cmp-choose-top {
+  display: grid;
+  gap: 10px;
+}
+
+.cmp-choose-top p {
   margin: 0;
   color: var(--ink-soft);
   font-size: 14px;
 }
 
-@container cmp (max-width: 760px) {
-  .cmp-pick-group {
-    grid-template-columns: minmax(0, 1fr);
+.cmp-options {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cmp-options button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 60px;
+  padding: 10px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  transition: background-color 150ms ease;
+}
+
+.cmp-options button > span:not(.kind-icon) {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+}
+
+.cmp-options strong {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.cmp-options small {
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.cmp-options svg {
+  flex: none;
+}
+
+.cmp-options button:hover:not(:disabled) {
+  background: var(--surface-hover);
+}
+
+.cmp-options button[aria-pressed='true'] {
+  background: var(--surface-hover);
+  color: var(--coral-text);
+}
+
+.cmp-options button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.side-panel-foot .button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+@media (pointer: coarse) {
+  .cmp-chosen li {
+    min-height: 44px;
+  }
+
+  .cmp-chosen button {
+    width: 44px;
+    height: 44px;
   }
 }
 
@@ -5200,7 +5413,8 @@
   }
 }
 
-/* A joined row of buttons; the selected ones take the accent colour. */
+/* A joined row of buttons. The selected ones take accent text on a raised, neutral
+   fill, so the solid accent is left for a page's main action. */
 .toggle-group {
   display: inline-flex;
   flex-wrap: wrap;
@@ -5236,12 +5450,13 @@
 }
 
 .toggle-group button[aria-pressed='true'] {
-  background: var(--coral);
-  color: #fff;
+  background: var(--surface-hover);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  color: var(--coral-text);
 }
 
-.toggle-group button[aria-pressed='true']:hover:not(:disabled) {
-  background: var(--coral-hover);
+.toggle-group button svg {
+  flex: none;
 }
 
 .toggle-group button:disabled {
@@ -5267,16 +5482,123 @@
   }
 }
 
-/* The category filter on Find a service follows the same accent. */
+/* The category filter on Find a service follows the same look. */
 .cmp-toggles .chip[aria-pressed='true'] {
-  border-color: var(--coral);
-  background: var(--coral);
-  color: #fff;
+  border-color: var(--line-strong);
+  background: var(--surface-hover);
+  color: var(--coral-text);
 }
 
 /* ---------------------------------------------------------------- Blueprints */
-.bp-why p {
-  margin: 0 0 8px;
+.bp-why,
+.gcp-detail .bp-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bp-why p,
+.bp-card {
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--page);
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+.bp-why strong {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--coral-text);
+  font-size: 13px;
+  font-weight: 500;
+}
+.gcp-detail .bp-cards > li {
+  margin: 0;
+}
+.bp-card :is(dt, strong) {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+.bp-card dd {
+  margin: 4px 0 0;
+  color: var(--ink-soft);
+}
+.bp-card .sim-doc {
+  display: block;
+  width: fit-content;
+  margin-top: 8px;
+}
+.bp-part {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  height: 100%;
+  color: var(--ink-soft);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 150ms ease;
+}
+.bp-part:hover {
+  border-color: var(--ink-soft);
+}
+.bp-part-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 6px;
+  color: var(--coral-text);
+  font-size: 13px;
+  font-weight: 500;
+}
+.gcp-detail .bp-points {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  font-size: 14.5px;
+  list-style: none;
+}
+.bp-points li {
+  display: flex;
+  gap: 10px;
+}
+.gcp-detail .bp-points li {
+  margin: 0;
+}
+.bp-points svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--green);
+}
+.bp-points.is-cost svg {
+  color: var(--cat-functions);
+}
+.bp-points.is-guide svg {
+  color: var(--ink-soft);
+}
+.bp-points .sim-doc {
+  margin: 0;
+}
+/* The two lists sit side by side at the same height. */
+.bp-detail .comp-cols {
+  gap: 0 12px;
+}
+.bp-detail .comp-cols > section {
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+.bp-points {
+  align-content: start;
 }
 .bp-flow {
   list-style: none;
@@ -5380,6 +5702,7 @@
 
 .gitp-right {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   min-width: 0;
 }
@@ -5701,7 +6024,7 @@
 .il-list {
   position: sticky;
   top: 92px;
-  max-height: calc(100vh - 112px);
+  max-height: calc(100vh - var(--il-top, 92px) - 20px);
   overflow-y: auto;
   padding: 12px;
   border: 1px solid var(--line);
@@ -5751,6 +6074,7 @@
   font: inherit;
   font-size: 15px;
   text-align: left;
+  text-decoration: none;
   cursor: pointer;
 }
 
@@ -5800,6 +6124,7 @@
   font: inherit;
   font-size: 14px;
   text-align: left;
+  text-decoration: none;
   cursor: pointer;
 }
 
@@ -6287,76 +6612,180 @@ body.is-resizing {
   }
 }
 .kbd-dialog {
-  width: min(640px, calc(100vw - 32px));
-  max-height: calc(100vh - 64px);
+  width: min(920px, calc(100vw - 32px));
+  max-height: calc(100dvh - 48px);
   padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius);
   background: var(--surface);
   color: var(--ink);
 }
+
 .kbd-dialog::backdrop {
   background: rgb(0 0 0 / 45%);
 }
-.kbd-body {
-  padding: 20px 24px 24px;
+
+/* The page behind keeps its place while the list is open. */
+html:has(.kbd-dialog[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
 }
+
 .kbd-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 16px;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
 }
+
 .kbd-head h2 {
   margin: 0;
-  font-size: 1.25rem;
+  font-family: var(--font-sans);
+  font-size: 18px;
   font-weight: 600;
+  letter-spacing: normal;
 }
-.kbd-group h3 {
-  margin: 20px 0 4px;
-  font-size: 1rem;
-  font-weight: 600;
+
+.kbd-head h2:focus {
+  outline: none;
 }
-.kbd-group .sim-note {
-  margin: 0 0 8px;
-}
-.kbd-group dl {
+
+.kbd-head p,
+.kbd-group > p {
   margin: 0;
-  display: grid;
-  gap: 6px;
-}
-.kbd-go {
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-}
-.kbd-row {
-  display: grid;
-  grid-template-columns: minmax(120px, auto) 1fr;
-  gap: 12px;
-  align-items: baseline;
-}
-.kbd-go .kbd-row {
-  grid-template-columns: 32px 1fr;
-}
-.kbd-row dt {
   color: var(--ink-soft);
-  font-size: 0.85rem;
+  font-size: 13px;
+  line-height: 1.5;
 }
+
+.kbd-body {
+  display: grid;
+  gap: 24px 40px;
+  padding: 20px 24px 24px;
+}
+
+.kbd-col {
+  display: grid;
+  align-content: start;
+  gap: 24px;
+  min-width: 0;
+}
+
+@media (min-width: 800px) {
+  .kbd-body {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  /* The last, short group runs along the bottom, in the same two columns. */
+  .kbd-body > .kbd-group:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .kbd-body > .kbd-group:last-child dl {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 40px;
+  }
+
+  .kbd-body > .kbd-group:last-child .kbd-row:nth-child(2) {
+    border-top: 0;
+  }
+}
+
+.kbd-group h3 {
+  margin: 0 0 2px;
+  color: var(--coral-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.kbd-group dl {
+  margin: 4px 0 0;
+}
+
+/* What it does on the left, its keys in a column on the right. */
+.kbd-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 34px;
+  padding: 3px 0;
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.kbd-row + .kbd-row {
+  border-top: 1px solid var(--line);
+}
+
 .kbd-row dd {
+  display: flex;
+  flex: none;
+  gap: 4px;
   margin: 0;
 }
-.kbd-row kbd {
-  display: inline-block;
-  min-width: 24px;
-  padding: 1px 6px;
-  margin-right: 4px;
-  border: 1px solid var(--line-strong);
-  border-bottom-width: 2px;
-  border-radius: 6px;
-  font: inherit;
-  font-size: 0.85rem;
-  text-align: center;
+
+.kbd-go {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 8px;
+  margin: 6px -8px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kbd-go a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 34px;
+  padding: 3px 8px;
+  border-radius: 8px;
   color: var(--ink);
+  font-size: 14px;
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+.kbd-go a:hover {
+  background: var(--surface-hover);
+}
+
+/* A key cap: every single key is the same square. */
+.kbd-dialog kbd {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
   background: var(--page);
+  box-shadow: 0 1px 0 var(--line-strong);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.kbd-group > p kbd {
+  min-width: 22px;
+  height: 22px;
+  margin: 0 2px;
+  padding: 0 5px;
+  vertical-align: middle;
 }
 
 /* Section headings inside a detail card stay in the body face. */
@@ -6534,21 +6963,6 @@ body.is-resizing {
 .ag-h3 {
   margin: 32px 0 12px;
   font-size: 16px;
-  font-weight: 500;
-}
-
-.ag-steps {
-  display: grid;
-  gap: 8px;
-  max-width: 75ch;
-  margin: 0 0 16px;
-  padding-left: 22px;
-  color: var(--ink-soft);
-  line-height: 1.55;
-}
-
-.ag-steps li::marker {
-  color: var(--coral-text);
   font-weight: 500;
 }
 
@@ -7015,15 +7429,16 @@ body.is-resizing {
    Sidebar and footer refinements
    ================================================================== */
 
-/* A thin line, always visible, between the section sidebar and the page.
-   It thickens on hover, where it is also the resize handle. */
-.shell > .resize-handle::after {
+/* A thin line, always visible, between the section sidebar and the page, and
+   between a page's own list and its content. It thickens on hover, where it
+   is also the resize handle. */
+:is(.shell, .il, .gcp-challenges) > .resize-handle::after {
   width: 1px;
   background: var(--line);
 }
 
-.shell > .resize-handle:hover::after,
-.shell > .resize-handle:focus-visible::after {
+:is(.shell, .il, .gcp-challenges) > .resize-handle:hover::after,
+:is(.shell, .il, .gcp-challenges) > .resize-handle:focus-visible::after {
   width: 2px;
   background: var(--line-strong);
 }
@@ -7079,6 +7494,27 @@ body.is-resizing {
   columns: 2;
 }
 
+/* The first column holds the crest with the prompt's import line beside it; one Legal column makes the room. */
+@media (min-width: 1024px) {
+  .footer-main {
+    grid-template-columns: minmax(364px, 1.1fr) minmax(0, 2.6fr) minmax(190px, 0.8fr);
+  }
+
+  .footer-col-legal ul {
+    columns: 1;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .footer-main {
+    column-gap: 32px;
+  }
+
+  .footer-col-learn ul {
+    columns: 2;
+  }
+}
+
 @media (max-width: 1023px) {
   .footer-main {
     grid-template-columns: minmax(0, 1fr);
@@ -7112,16 +7548,26 @@ body.is-resizing {
     height: 96px;
   }
 
-  .footer-brand p:not(.footer-name) {
-    margin: 0;
-  }
-
-  .footer-prompt {
-    display: none;
-  }
-
   .footer-col li {
     margin-bottom: 6px;
+  }
+}
+
+@media (max-width: 480px) {
+  .footer-brand {
+    align-items: flex-start;
+  }
+
+  .footer-crest img {
+    width: 80px;
+    height: 80px;
+  }
+}
+
+/* The narrowest phones: the prompt starts under the crest, where its import line fits. */
+@media (max-width: 359px) {
+  .footer-prompt {
+    margin-left: -94px;
   }
 }
 
@@ -7299,9 +7745,9 @@ select:hover {
   color: var(--ink);
 }
 
-/* Item pages fill the screen; Previous and Next stay at its bottom edge. */
+/* Items fill the screen at least; Previous and Next stay at its bottom edge. */
 .il-main {
-  /* Hidden link text is placed inside this pane, not below the page, where it would add empty space. */
+  /* Hidden link text is placed inside the item, not below the page, where it would add empty space. */
   position: relative;
   display: flex;
   flex-direction: column;
@@ -7340,13 +7786,6 @@ select:hover {
 .sim-node:hover {
   border-color: var(--line-strong);
   box-shadow: 0 2px 8px rgb(0 0 0 / 0.12);
-}
-
-.sim-node.is-ok,
-.sim-node.is-denied,
-.sim-node.is-failed,
-.sim-node.is-warning {
-  border-left-color: inherit;
 }
 
 .sim-node-icon {
@@ -7915,6 +8354,9 @@ select,
 /* Five top-bar links: on narrow screens they scroll sideways instead of pushing the page wider. */
 @media (max-width: 720px) {
   .masthead-nav {
+    /* Its own row, under the logo and buttons and above the search. */
+    order: 2;
+    flex-basis: 100%;
     max-width: 100%;
     overflow-x: auto;
     scrollbar-width: none;
@@ -7937,8 +8379,7 @@ select,
 .chip[aria-pressed='true'],
 .gcp-ch-item[aria-pressed='true'],
 .sap-option:has(input:checked),
-.ag-seg label.is-on,
-.legal-tabs a[aria-current='page'] {
+.ag-seg label.is-on {
   border-color: color-mix(in srgb, var(--ink) 38%, transparent);
   background: color-mix(in srgb, var(--ink) 12%, var(--surface));
   color: var(--ink);
@@ -8616,55 +9057,38 @@ select:focus-visible {
 }
 
 /*
- * Item pages fit the screen on wide screens: the list and the item each
- * scroll inside their own pane, and Previous / Next sit at the pane's foot.
- * A short screen falls back to page scrolling below 460px of room.
+ * Item pages have one main scroll, the page's own, so the wheel always moves
+ * the page and the footer can be reached. The section sidebar and the item
+ * list stay beside it; when one is taller than the screen it scrolls under
+ * the pointer, then hands over to the page. A fade at its foot says there is
+ * more, since its scrollbar shows only on hover.
  */
-@media (min-width: 1024px) {
-  .il:not(.il-wide) {
-    height: max(460px, calc(100dvh - var(--il-top, 200px) - 16px));
-    align-items: stretch;
+@property --more-fade {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes more-fade {
+  from {
+    --more-fade: 40px;
   }
 
-  .il:not(.il-wide) > .il-list {
-    position: static;
-    max-height: none;
-    height: 100%;
-    padding-right: 0;
-    overflow-y: auto;
-    scrollbar-gutter: stable;
-  }
-
-  .il:not(.il-wide) > .il-main {
-    min-height: 0;
-    height: 100%;
-    overflow-y: auto;
-    scrollbar-gutter: stable;
-    overscroll-behavior: contain;
+  to {
+    --more-fade: 0px;
   }
 }
 
-@media (min-width: 1500px) {
-  .il-wide {
-    height: max(460px, calc(100dvh - var(--il-top, 200px) - 16px));
-    align-items: stretch;
-  }
-
-  .il-wide > .il-list {
-    position: static;
-    max-height: none;
-    height: 100%;
-    padding-right: 0;
-    overflow-y: auto;
-    scrollbar-gutter: stable;
-  }
-
-  .il-wide > .il-main {
-    min-height: 0;
-    height: 100%;
-    overflow-y: auto;
-    scrollbar-gutter: stable;
-    overscroll-behavior: contain;
+@media (min-width: 1024px) {
+  @supports (animation-timeline: scroll()) {
+    .sidenav,
+    .il-list,
+    .gcp-ch-list {
+      mask-image: linear-gradient(to top, transparent, #000 var(--more-fade));
+      animation: more-fade linear both;
+      animation-timeline: scroll(self);
+      animation-range: calc(100% - 60px) 100%;
+    }
   }
 }
 
@@ -8793,7 +9217,7 @@ select:focus-visible {
 
   .skill-detail > .skill-info {
     position: sticky;
-    top: 0;
+    top: 84px;
     display: grid;
     gap: 12px;
   }
@@ -9084,6 +9508,133 @@ select:focus-visible {
   }
 }
 
+/* ------------------------------------------------- Side panel */
+
+.side-panel {
+  width: min(460px, 100vw);
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0 0 0 auto;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: -24px 0 60px rgb(0 0 0 / 30%);
+  translate: 40px 0;
+}
+
+/* Lighter than behind a dialog, so a change can be seen on the page. */
+.side-panel::backdrop {
+  background: rgb(0 0 0 / 28%);
+}
+
+.side-panel,
+.side-panel::backdrop {
+  opacity: 0;
+  transition:
+    opacity 180ms ease,
+    translate 240ms var(--ease-out),
+    overlay 240ms allow-discrete,
+    display 240ms allow-discrete;
+}
+
+.side-panel[open],
+.side-panel[open]::backdrop {
+  opacity: 1;
+  translate: 0 0;
+}
+
+@starting-style {
+  .side-panel[open] {
+    opacity: 0;
+    translate: 40px 0;
+  }
+
+  .side-panel[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .side-panel {
+    translate: none;
+  }
+}
+
+/* The page behind keeps its place while the panel is open. */
+html:has(.side-panel[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+.side-panel-in {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.side-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.side-panel-head h2 {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: normal;
+}
+
+.side-panel-close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.side-panel-close:hover {
+  background: var(--surface-hover);
+}
+
+.side-panel-body {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: 20px;
+  min-height: 0;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.side-panel-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--line);
+}
+
+@media (pointer: coarse) {
+  .side-panel-close {
+    width: 44px;
+    height: 44px;
+  }
+}
+
 /* A page that failed to load: a calm message in place of a blank screen. */
 .page-error {
   max-width: 560px;
@@ -9184,36 +9735,6 @@ select:focus-visible {
 .int-swap-inline:disabled {
   cursor: not-allowed;
   opacity: 0.4;
-}
-
-/*
- * The list's resize bar must not set the row height. Its own height
- * (the viewport less the header) made the row taller than the fitted
- * frame, so on pages with a tall heading the list and the item ran past
- * the frame and over the footer.
- */
-@media (min-width: 1024px) {
-  .il:not(.il-wide) {
-    grid-template-rows: minmax(0, 1fr);
-  }
-
-  .il:not(.il-wide) > .resize-handle {
-    position: static;
-    align-self: stretch;
-    height: auto;
-  }
-}
-
-@media (min-width: 1500px) {
-  .il-wide {
-    grid-template-rows: minmax(0, 1fr);
-  }
-
-  .il-wide > .resize-handle {
-    position: static;
-    align-self: stretch;
-    height: auto;
-  }
 }
 
 /* Starter designs: colour on the icons only; tags, chips and checks stay neutral. */
@@ -9656,7 +10177,7 @@ details[open]::details-content {
     padding: 0;
   }
 
-  /* The item prints in full instead of inside its scrolling pane. */
+  /* The item prints as plain blocks, at its own height. */
   .il,
   .il-main {
     display: block;
@@ -9747,8 +10268,14 @@ details[open]::details-content {
   gap: 8px;
 }
 
-.sd-related li {
+.sd-related li,
+.gcp-detail .sd-related li {
   margin: 0;
+}
+
+/* The lists in a detail panel are indented for their bullets; this one has none. */
+.gcp-detail .sd-related {
+  padding: 0;
 }
 
 .sd-try {
@@ -10205,8 +10732,8 @@ details[open]::details-content {
 }
 
 /* ==================================================================
-   The second sidebar, on every page that has one: each item is its own
-   card, like the cards beside it, and the open one is filled in coral.
+   The second sidebar, on every page that has one: plain, compact rows, so
+   the cards beside it stand out. Only the open one has a border and a fill.
    Below 1024px the lists are menus or chips and keep their own look.
    ================================================================== */
 
@@ -10217,8 +10744,6 @@ details[open]::details-content {
     border: 0;
     border-radius: 0;
     background: none;
-    scrollbar-color: var(--line-strong) transparent;
-    scrollbar-width: thin;
   }
 
   .gcp-ch-title {
@@ -10241,7 +10766,7 @@ details[open]::details-content {
   .gcp-ch-group ul,
   .gl-side ul {
     display: grid;
-    gap: 6px;
+    gap: 2px;
     margin: 0;
   }
 
@@ -10254,11 +10779,11 @@ details[open]::details-content {
   .il-item,
   .gcp-ch-item,
   .gl-side-item {
-    min-height: 40px;
-    padding: 8px 12px;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    background: var(--surface);
+    min-height: 34px;
+    padding: 6px 10px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: none;
     font-size: 14px;
     line-height: 1.35;
     transition: border-color 150ms ease, background-color 150ms ease;
@@ -10272,8 +10797,8 @@ details[open]::details-content {
   .il-item:hover,
   .gcp-ch-item:hover,
   .gl-side-item:hover {
-    border-color: var(--ink-soft);
-    background: var(--surface);
+    border-color: var(--line);
+    background: var(--surface-hover);
   }
 
   .il-item[aria-current='true'],
@@ -10291,7 +10816,7 @@ details[open]::details-content {
 
   .il-item > .fill-mark,
   .gl-side-item > .fill-mark {
-    border-radius: 9px;
+    border-radius: 7px;
     background: var(--coral-wash);
   }
 
@@ -10324,15 +10849,16 @@ details[open]::details-content {
     margin: 0 6px 0 auto;
     border: solid var(--ink-soft);
     border-width: 0 2px 2px 0;
-    rotate: -45deg;
+    /* Before rotate: the build drops a rotate that comes first. */
     transform: none;
+    rotate: -45deg;
     transition: rotate 150ms ease;
   }
 
   .il-group[open] > summary::after,
   .gcp-ch-group[open] > summary::after {
-    rotate: 45deg;
     transform: none;
+    rotate: 45deg;
   }
 
   .il-group .sim-count,
@@ -10345,6 +10871,59 @@ details[open]::details-content {
   .gcp-ch-group ul {
     margin-bottom: 8px;
   }
+}
+
+/* An icon before the label, level with the label's first line. */
+:is(.il-item, .gcp-ch-item):has(> .il-item-icon) {
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 10px;
+}
+
+.il-item-icon ~ :is(.il-item-meta, .gcp-ch-meta) {
+  grid-column: 2;
+}
+
+.il-item-icon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 16px;
+  height: 1.35em;
+  color: var(--ink-soft);
+}
+
+.il-item-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.il-item-icon .kind-icon {
+  width: 16px;
+  height: 16px;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+}
+
+:is(.il-item, .gcp-ch-item, .gl-side-item):hover > .il-item-icon,
+.il-item[aria-current='true'] > .il-item-icon,
+:is(.gcp-ch-item, .gl-side-item)[aria-pressed='true'] > .il-item-icon {
+  color: var(--ink);
+}
+
+.gl-side-item > .il-item-icon + span {
+  margin-right: auto;
+}
+
+/* The overview row has its count at the end of the line. */
+.il-lead .il-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.il-lead .il-item-label {
+  flex: 1;
 }
 
 /* As a menu the list does not scroll, so it must not clip its label or focus ring. */
@@ -10684,7 +11263,7 @@ details[open]::details-content {
   border-color: var(--chrome-line);
 }
 
-:root[data-theme='light'] :is(.gl-card, .lib-tile, .il-item, .course-card, .cmp-card, .path-track, .ref-option, .gcp-pattern, .cheat-card, .git-story, .git-graph, .git-state, .git-remote, .il-pager-btn, .start-here, .st) {
+:root[data-theme='light'] :is(.gl-card, .lib-tile, .course-card, .cmp-card, .ref-option, .gcp-pattern, .cheat-card, .git-story, .git-graph, .git-state, .git-remote, .il-pager-btn, .start-here, .st) {
   box-shadow: var(--shadow-card);
 }
 

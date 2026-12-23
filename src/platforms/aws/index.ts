@@ -9,6 +9,7 @@ import { AWS_CHALLENGES } from './challenges'
 import { AWS_DEMOS } from './demos'
 import { PATTERNS } from './patterns'
 import { AWS_DETAILS } from './details'
+import { AWS_TIERS } from './tiers'
 
 /**
  * AWS. Same engine and component kinds as Google Cloud; what differs is the
@@ -22,6 +23,8 @@ function requiredRoles(node: SimNode, upload: boolean): RoleId[][] | null {
       return node.config.auth === 'public' ? null : [['lambda:InvokeFunctionUrl'], ['lambda:InvokeFunction']]
     case 'storage':
       return upload ? [['s3:PutObject']] : [['s3:GetObject']]
+    case 'files':
+      return [['elasticfilesystem:ClientMount']]
     case 'sql':
       return [['rds-db:connect']]
     case 'firestore':
@@ -62,6 +65,7 @@ const RESOURCE: Record<Kind, string> = {
   gke: 'AWS::EKS::Cluster',
   gce: 'AWS::EC2::Instance',
   storage: 'AWS::S3::Bucket',
+  files: 'AWS::EFS::FileSystem',
   sql: 'AWS::RDS::DBInstance',
   firestore: 'AWS::DynamoDB::Table',
   memorystore: 'AWS::ElastiCache::ReplicationGroup',
@@ -80,6 +84,7 @@ const RESOURCE: Record<Kind, string> = {
 const IAM_DOC: Partial<Record<Kind, DocLink>> = {
   functions: DOCS.lambdaUrlAuth,
   storage: DOCS.s3Access,
+  files: DOCS.efsIam,
   sql: DOCS.rdsIamAuth,
   bigquery: DOCS.athenaAccess,
   gemini: DOCS.bedrockIam,
@@ -178,6 +183,21 @@ const COPY: Record<string, CopyOverride> = {
     doc: DOCS.ecsAz,
     simplified: 'Assumes the service has subnets in several AZs and more than one task. Lambda functions also run across AZs in a Region.',
   },
+  'outage.files.regional': {
+    title: 'File system still available from the other AZs',
+    why: 'A Regional EFS file system stores data across at least three Availability Zones. Clients in the healthy AZs keep using the mount target in their own AZ.',
+    simplified: 'Assumes there is a mount target in every AZ you use.',
+  },
+  'outage.files.zonal': {
+    realLabel: 'until the AZ recovers',
+    title: 'File system unavailable: One Zone',
+    why: 'A One Zone file system keeps its data only in {zone}. It is unavailable while the AZ is down, and AWS says data can be lost if the AZ is destroyed.',
+  },
+  files: {
+    title: 'Reads a file from the EFS mount',
+    why: 'The app opens the file by its path, as if it were on a local disk. The first read of small files takes about a millisecond from Standard storage, and every machine that mounts the file system sees the same files.',
+    simplified: 'The app must be in the VPC, and its security group must be allowed to reach the mount target on port 2049.',
+  },
   'outage.storage': {
     title: 'Bucket still available',
     why: 'Every S3 class used here stores data in at least three Availability Zones, so one AZ failing does not lose access. (S3 One Zone-IA, not offered here, keeps data in a single AZ.)',
@@ -264,6 +284,8 @@ function standingNote(n: SimNode): string | null | undefined {
       return 'Running tasks are billed per second for their vCPU and memory, with or without requests.'
     case 'sql':
       return n.config.ha ? 'Billed while running; the Multi-AZ standby adds a second instance.' : 'Billed while running, with or without queries.'
+    case 'files':
+      return 'Stored files are billed per GB-month. You do not set or pay for capacity in advance.'
     case 'memorystore':
       return n.config.tier === 'standard' ? 'Nodes, including the replica, are billed per hour.' : 'Nodes are billed per hour.'
     case 'vectorsearch':
@@ -289,6 +311,7 @@ const base: Omit<Platform, 'challenges'> = withSharedDesigns({
     'A teaching simulation, not AWS itself. It follows AWS documentation and links every step to its source, but times and costs are illustrative and some behaviour is simplified (each simplification is labelled). AWS and its service names are trademarks of Amazon.com, Inc. or its affiliates; pyclan is not affiliated with or endorsed by AWS.',
   catalog: CATALOG,
   details: AWS_DETAILS,
+  tiers: AWS_TIERS,
   categoryOrder: CATEGORY_ORDER,
   reference: AWS_REFERENCE,
   regions: REGIONS,
@@ -329,6 +352,7 @@ const base: Omit<Platform, 'challenges'> = withSharedDesigns({
     pubsub: 'SNS.Publish',
     tasks: 'SQS.SendMessage',
     secret: 'SecretsManager.GetSecretValue',
+    files: 'EFS read (NFS)',
     firestore: 'DynamoDB.Query',
     agent: 'AgentCore.InvokeAgentRuntime',
   },
@@ -347,6 +371,10 @@ const base: Omit<Platform, 'challenges'> = withSharedDesigns({
         ['off', 'Single-AZ'],
         ['on', 'Multi-AZ: standby in another AZ'],
       ],
+      fileZones: [
+        ['on', 'Regional: three or more AZs'],
+        ['off', 'One Zone: a single AZ, costs less'],
+      ],
       tier: [
         ['basic', 'No replica'],
         ['standard', 'Replica in another AZ, Multi-AZ on'],
@@ -356,7 +384,7 @@ const base: Omit<Platform, 'challenges'> = withSharedDesigns({
         ['regional', 'Nodes across AZs'],
       ],
     },
-    labels: { auth: 'Authentication', minInstances: 'Provisioned concurrency', ha: 'Deployment', tier: 'Replicas', clusterType: 'Worker nodes' },
+    labels: { auth: 'Authentication', minInstances: 'Provisioned concurrency', ha: 'Deployment', fileZones: 'File system type', tier: 'Replicas', clusterType: 'Worker nodes' },
     hidden: { run: ['auth', 'minInstances'], storage: ['locationType'], pubsub: ['retry'] },
     logsNote: 'Simulated entries, shaped like CloudWatch Logs and CloudTrail. Times are from the start of the request.',
     traceNote: 'A waterfall like AWS X-Ray: each bar is one call, placed by when it started and sized by how long it took. Background work is striped.',

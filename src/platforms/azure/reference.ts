@@ -75,6 +75,17 @@ export const AZURE_REFERENCE: RefTopic[] = [
     docs: [{ label: 'Azure virtual machine size overview', url: `${L}/virtual-machines/sizes/overview` }],
   },
   {
+    id: 'file-shares', kind: 'files', title: 'Azure shared file storage',
+    lede: 'All of these give several machines one folder. They differ in protocol, speed and how you pay.',
+    rows: ['Clients reach it over', 'Smallest size', 'Top throughput', 'Best workload'],
+    options: [
+      { name: 'Azure Files, HDD', icon: 'balanced', what: 'File shares on hard disks.', choose: 'People share documents, or apps read files now and then.', watch: 'Latency is higher than on SSD.', facts: ['SMB; NFS in preview', '32 GiB', '5,120 MiB/s', 'Department drives and backups'] },
+      { name: 'Azure Files, SSD', icon: 'fast', what: 'File shares on solid-state disks.', choose: 'Apps and containers read and write all day.', watch: 'You pay for the provisioned size, used or not.', facts: ['SMB or NFS 4.1', '32 GiB', '10,340 MiB/s', 'Shared app data and databases on files'] },
+      { name: 'Azure NetApp Files', icon: 'premium', what: 'NetApp storage, run as an Azure service.', choose: 'You need latency under a millisecond, or SMB and NFS on one volume.', watch: 'You reserve a capacity pool first.', facts: ['SMB, NFS or both', 'See its documentation', 'Depends on the service level', 'SAP HANA and high-performance computing'] },
+    ],
+    docs: [DOCS.filesPlanning, { label: 'Azure Files scale targets', url: `${L}/storage/files/storage-files-scale-targets` }, { label: 'What is Azure NetApp Files?', url: `${L}/azure-netapp-files/azure-netapp-files-introduction` }],
+  },
+  {
     id: 'postgres-tiers', kind: 'sql', title: 'PostgreSQL Flexible Server compute tiers',
     lede: 'Choose based on sustained CPU usage, memory requirements and performance predictability.',
     rows: ['CPU behavior', 'Memory per vCore', 'High availability', 'Typical workload'],

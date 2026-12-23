@@ -34,7 +34,7 @@ export const NAV_GROUPS: NavGroup[] = [
     area: 'basics',
     label: 'Python',
     items: [
-      { route: 'start', label: 'Learning path', icon: RouteIcon },
+      { route: 'learning-path', label: 'Learning path', icon: RouteIcon },
       {
         route: 'cheatsheet',
         label: 'Python cheat sheet',
@@ -93,8 +93,8 @@ export const NAV_GROUPS: NavGroup[] = [
 ]
 
 const LEARN_ROUTES = new Set<Route>([
-  'start',
-  'courses',
+  'learning-path',
+  'learn',
   'lesson',
   'saved',
   ...NAV_GROUPS.flatMap((g) => g.items.map((i) => i.route)),

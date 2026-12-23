@@ -1,4 +1,4 @@
-import { ArrowLeftRight, Building2, Cloud, Factory, Plug } from 'lucide-react'
+import { ArrowLeftRight, Building2, Cloud, Factory, Plug, TriangleAlert } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { SYSTEMS, styleOf } from './data'
 import type { Approach, SystemId } from './data'
@@ -18,6 +18,17 @@ export function Source({ a }: { a: { label: string; url: string } }) {
   )
 }
 
+export function Caution({ c }: { c: NonNullable<Approach['caution']> }) {
+  return (
+    <p className="int-caution">
+      <TriangleAlert size={16} role="img" aria-label="Warning:" />
+      <span>
+        {c.text} <Source a={c.doc} />
+      </span>
+    </p>
+  )
+}
+
 export function ApproachCard({ a }: { a: Approach }) {
   const style = styleOf(a.style)
   return (
@@ -31,6 +42,7 @@ export function ApproachCard({ a }: { a: Approach }) {
       <div className="int-card-body">
         <div>
           <p>{a.what}</p>
+          {a.caution && <Caution c={a.caution} />}
           <p className="int-cost">
             <strong>Cost:</strong> {a.cost}
           </p>

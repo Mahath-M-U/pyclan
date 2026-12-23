@@ -67,7 +67,7 @@ export function runTrace(p: Platform, graph: Graph, r: RunResult, sent: Sent): T
     const facts: [string, string][] = []
     const from = s.call?.from ?? s.fromId
     const inside = (tag: string, lines: string[], code?: string, tone: Tone = TONE[s.status]): Wire => ({ tag, from: who, to: who, lines, code, tone })
-    const between = (tag: string, a: string, b: string, lines: string[], family: Family, more: Partial<Wire> = {}): Wire => ({ tag, from: a, to: b, lines: lines.length ? lines : ['(no body)'], tone: 'info', sealed: true, how: carried(family), ...more })
+    const between = (tag: string, a: string, b: string, lines: string[], family: Family, more: Partial<Wire> = {}): Wire => ({ tag, from: a, to: b, lines: lines.length ? lines : ['(no body)'], tone: 'info', sealed: family !== 'file', how: carried(family), ...more })
     const done = (wires: Wire[], code?: string): TraceStep => {
       if (s.call?.caller) facts.unshift(['Runs as', s.call.caller])
       if (s.call?.needs.length) facts.push([p.id === 'aws' ? 'Needs the action' : 'Needs the role', s.call.needs.join(', and ')])
@@ -108,7 +108,7 @@ export function runTrace(p: Platform, graph: Graph, r: RunResult, sent: Sent): T
     const caller = from ? name(from) : 'Users'
     const lines = ex?.req.flatMap((l) => (l === '{auth}' ? auth(s) : [l])) ?? []
     const family = ex?.family ?? 'http'
-    const request = ex && between(ex.family === 'sql' ? 'Query' : 'Request', caller, who, lines, family)
+    const request = ex && between(ex.family === 'sql' ? 'Query' : ex.family === 'file' ? 'File call' : 'Request', caller, who, lines, family)
     const check = c.needs.length ? inside('Check', [`who:   ${c.caller}`, `needs: ${c.needs.join(', and ')}`, `found: ${s.status === 'denied' ? 'not granted' : 'granted'}`], s.status === 'denied' ? 'Denied' : 'Allowed', s.status === 'denied' ? 'bad' : 'ok') : undefined
 
     if (passesBack(s)) {

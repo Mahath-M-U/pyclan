@@ -1381,6 +1381,34 @@
   }
 }
 
+/* A restriction to know before choosing a service. */
+.int-caution {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--page);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.int-caution > span {
+  color: var(--ink);
+}
+
+/* Keeps the points together when the text beside them is longer. */
+.int-card-body .gcp-bp {
+  align-content: start;
+}
+
+.int-caution svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--coral-text);
+}
+
 /* ---------------------------------------------------------------- Style guides */
 
 .style-part {
@@ -1419,6 +1447,49 @@
   }
 }
 
+/* On phones each result is a card, so no column gets too narrow to read. */
+@media (max-width: 640px) {
+  .style-table.is-stacked :is(tbody, tr, th, td) {
+    display: block;
+  }
+
+  .style-table.is-stacked thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .style-table.is-stacked tbody {
+    display: grid;
+    gap: 10px;
+  }
+
+  .style-table.is-stacked tbody tr {
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+  }
+
+  .style-table.is-stacked tbody :is(th, td) {
+    padding: 0;
+    border: 0;
+  }
+
+  .style-table.is-stacked td {
+    margin-top: 4px;
+  }
+
+  .style-table.is-stacked td:last-child {
+    margin-top: 8px;
+  }
+
+  .style-table.is-stacked .style-stack-label {
+    display: block;
+  }
+}
+
 .style-table.is-pinned th:first-child {
   position: sticky;
   left: 0;
@@ -1427,18 +1498,30 @@
   box-shadow: inset 0 -1px var(--line);
 }
 
-.style-table th[scope='row'] code {
-  font-size: 12.5px;
-  white-space: normal;
+.style-services {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
 }
 
-.style-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 16px;
+.style-services li {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--page);
 }
 
-.style-links .sim-doc {
+.style-services strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.style-services .sim-doc {
   margin: 0;
 }
 
@@ -1465,7 +1548,20 @@
   font-size: 14.5px;
 }
 
+.style-alarm,
+.style-stack-label {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.style-stack-label {
+  display: none;
+}
+
 .gcp-detail .style-mistakes,
+.gcp-detail .style-secure,
+.gcp-detail .style-services,
 .gcp-detail .style-checks,
 .gcp-detail .style-layers {
   display: grid;
@@ -1476,9 +1572,15 @@
 }
 
 .gcp-detail .style-mistakes li,
+.gcp-detail .style-secure li,
+.gcp-detail .style-services li,
 .gcp-detail .style-checks li,
 .gcp-detail .style-layers li {
   margin: 0;
+}
+
+.style-mistakes {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
 }
 
 .style-mistakes li {
@@ -1495,6 +1597,7 @@
 
 .style-mistakes p + p {
   margin-top: 6px;
+  color: var(--ink);
 }
 
 .style-mistakes svg {
@@ -1504,6 +1607,20 @@
 }
 
 .style-mistakes p + p svg {
+  color: var(--green);
+}
+
+.style-secure li {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.style-secure svg {
+  flex: none;
+  margin-top: 4px;
   color: var(--green);
 }
 
@@ -1536,8 +1653,25 @@
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  min-height: 28px;
+  height: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
   cursor: pointer;
+  transition: border-color 150ms ease;
+}
+
+.style-checks label:hover {
+  border-color: var(--ink-soft);
+}
+
+.style-checks label:has(:checked) {
+  border-color: var(--coral);
+  color: var(--ink);
+}
+
+.style-checks {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
 }
 
 .style-checks input {
@@ -1549,8 +1683,36 @@
 }
 
 .style-progress {
-  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
   margin-bottom: 12px;
+  color: var(--ink-soft);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.style-progress progress {
+  flex: 1;
+  min-width: 0;
+  height: 6px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 3px;
+  background: var(--line-strong);
+  appearance: none;
+}
+
+.style-progress ::-webkit-progress-bar {
+  background: var(--line-strong);
+}
+
+.style-progress ::-webkit-progress-value {
+  background: var(--coral);
+}
+
+.style-progress ::-moz-progress-bar {
+  background: var(--coral);
 }
 
 .style-next {

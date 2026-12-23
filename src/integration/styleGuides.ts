@@ -11,12 +11,13 @@ import type { StyleId } from './data'
 export interface StyleGuide {
   /** For the comparison: one short phrase each. */
   compare: { fresh: string; waits: string; volume: string; down: string; twice: string; order: string; success: string }
-  kinds: { name: string; what: string; pick: string }[]
+  kinds: { name: string; what: string; pick: string; doc?: DocLink }[]
   decide: { ask: string; answer: string; doc?: DocLink }[]
   layers: [string, string][]
-  codes: { code: string; means: string; todo: string }[]
+  /** What you see: a status code, or a plain description of the result. */
+  codes: { code: string; means: string; todo: string; doc?: DocLink }[]
   limits: { what: string; value: string; doc: DocLink }[]
-  secure: string[]
+  secure: (string | { text: string; doc: DocLink })[]
   watch: { what: string; alarm: string }[]
   mistakes: { wrong: string; right: string }[]
   services: { platform: string; items: DocLink[] }[]
@@ -31,6 +32,7 @@ const SAP_IS: DocLink = { label: 'SAP Integration Suite', url: 'https://learning
 const ION: DocLink = { label: 'Infor ION', url: 'https://docs.infor.com/inforos/2026.11/en-us/useradminlib_cloud/iontechconceag_cloud_osm/pkn1519738008732.html' }
 const ION_API: DocLink = { label: 'Infor OS API Gateway', url: 'https://docs.infor.com/ionapi/latest/en-us/ionapiag_cloud/cover.html' }
 const RETRIES: DocLink = { label: 'AWS Well-Architected: control and limit retry calls', url: `${A}/wellarchitected/latest/reliability-pillar/rel_mitigate_interaction_failure_limit_retries.html` }
+const SAP_ODP: DocLink = { label: 'SAPinsider: SAP Note 3255746 and ODP over RFC', url: 'https://sapinsider.org/blogs/sap-note-3255746-odp-rfc-deadline-2026/' }
 const HTTP: DocLink = { label: 'RFC 9110: HTTP semantics', url: 'https://datatracker.ietf.org/doc/html/rfc9110' }
 
 export const GUIDES: Record<StyleId, StyleGuide> = {
@@ -99,7 +101,7 @@ export const GUIDES: Record<StyleId, StyleGuide> = {
     ],
     code: {
       title: 'Python: a call with a time limit, careful retries and an idempotency key',
-      lines: ['import random', 'import time', 'import uuid', '', 'import httpx', '', 'RETRY = {429, 500, 502, 503, 504}', '', '', 'def create_order(client: httpx.Client, order: dict) -> dict:', '    key = str(uuid.uuid4())  # the same key for every try of this order', '    for attempt in range(4):', '        try:', '            r = client.post("/orders", json=order, headers={"Idempotency-Key": key}, timeout=5)', '        except httpx.TransportError:', '            r = None  # no answer: unknown whether it worked', '        if r is not None and r.status_code not in RETRY:', '            r.raise_for_status()  # 4xx: do not try again', '            return r.json()', '        # This example reads Retry-After in seconds only; it can also be a date.', '        wait = r.headers.get("Retry-After", "") if r is not None else ""', '        time.sleep(int(wait) if wait.isdigit() else 2**attempt + random.random())', '    raise RuntimeError("The orders API did not answer after 4 tries")'],
+      lines: ['import json', 'import random', 'import time', 'import urllib.error', 'import urllib.request', 'import uuid', '', 'RETRY = {429, 500, 502, 503, 504}', '', '', 'def create_order(url: str, order: dict) -> dict:', '    request = urllib.request.Request(url, data=json.dumps(order).encode(), method="POST")', '    request.add_header("Content-Type", "application/json")', '    request.add_header("Idempotency-Key", str(uuid.uuid4()))  # the same key for every try', '    for attempt in range(4):', '        wait = ""', '        try:', '            with urllib.request.urlopen(request, timeout=5) as response:', '                return json.load(response)', '        except urllib.error.HTTPError as error:', '            if error.code not in RETRY:', '                raise  # our mistake, such as 400: do not try again', '            # This example reads Retry-After in seconds only; it can also be a date.', '            wait = error.headers.get("Retry-After", "")', '        except OSError:', '            pass  # no answer: unknown whether it worked', '        time.sleep(int(wait) if wait.isdigit() else 2**attempt + random.random())', '    raise RuntimeError("The orders API did not answer after 4 tries")'],
     },
     checklist: ['Every call has a time limit', 'Only temporary errors are retried, with growing pauses', 'Creating twice is impossible, or harmless', 'The caller has its own identity with one role', 'You know the target’s rate limit and stay below it', 'Someone is told when the error rate rises'],
   },
@@ -177,7 +179,7 @@ export const GUIDES: Record<StyleId, StyleGuide> = {
     kinds: [
       { name: 'Log-based', what: 'Reads the database’s own transaction log. Hardly any load, and deletes are seen.', pick: 'Your own databases: PostgreSQL, MySQL, Oracle, SQL Server.' },
       { name: 'Trigger-based', what: 'Triggers write each change to a logging table. SAP LT Replication Server works this way.', pick: 'SAP ECC and S/4HANA in your own network.' },
-      { name: 'Delta queue', what: 'The application itself keeps a list of what changed, such as ODP or CDS views with delta in SAP.', pick: 'When you want business objects and not raw tables.' },
+      { name: 'Delta queue', what: 'The application itself keeps a list of what changed, such as ODP in SAP. SAP Note 3255746 is reported to prohibit customer and third-party apps from reading ODP over RFC, so check the note and how your tool connects.', pick: 'When you want business objects and not raw tables, over a route SAP permits.', doc: SAP_ODP },
       { name: 'Query by time stamp', what: 'Asks for rows changed since the last run. Simple, but it misses deletes.', pick: 'Small tables with a reliable “changed at” column.' },
       { name: 'Compare snapshots', what: 'Compares today’s copy with yesterday’s.', pick: 'Sources that offer only full exports.' },
     ],
@@ -198,10 +200,10 @@ export const GUIDES: Record<StyleId, StyleGuide> = {
     ],
     codes: [
       { code: 'Position moved on', means: 'These changes are safely in the target', todo: 'The source may now clean its log' },
-      { code: 'Position not found, or slot lost', means: 'The log was cleaned too early', todo: 'Changes are missing. Copy the table again from the start' },
+      { code: 'Position not found, or slot lost', means: 'The log was cleaned too early, or the slot was dropped or made invalid', todo: 'Changes may be missing. Copy the table again from the start', doc: { label: 'PostgreSQL: why a slot is lost', url: 'https://www.postgresql.org/docs/current/view-pg-replication-slots.html' } },
       { code: 'Schema mismatch', means: 'The source’s table changed', todo: 'Stop, change the target, go on from the same position' },
       { code: 'Duplicate key', means: 'The change was applied before', todo: 'Merge by key, so that it changes nothing' },
-      { code: '429 or quota exceeded at the target', means: 'Writing too often', todo: 'Write larger groups, less often' },
+      { code: '403, 429 or quota exceeded at the target', means: 'Writing too often, or a limit is used up', todo: 'Read the reason first, as a 403 can also mean a missing role. Then write larger groups, less often', doc: { label: 'BigQuery: quota errors', url: `${G}/bigquery/docs/troubleshoot-quotas` } },
     ],
     limits: [
       { what: 'Amazon DynamoDB Streams: how long changes are kept', value: '24 hours', doc: { label: 'DynamoDB Streams', url: `${A}/amazondynamodb/latest/developerguide/Streams.html` } },
@@ -209,7 +211,7 @@ export const GUIDES: Record<StyleId, StyleGuide> = {
       { what: 'PostgreSQL: a replication slot nobody reads', value: 'Keeps the log for ever, until the disk is full', doc: { label: 'PostgreSQL: logical decoding', url: 'https://www.postgresql.org/docs/current/logicaldecoding-explanation.html' } },
       { what: 'BigQuery change data capture: columns in the key', value: 'A primary key is required, with up to 16 columns', doc: { label: 'BigQuery: change data capture', url: `${G}/bigquery/docs/change-data-capture` } },
     ],
-    secure: ['The reader sees every change of a table, so treat its user as an administrator’s', 'Leave out or mask personal columns before they leave the source', 'Rights in the ERP do not travel with the data: set them again in the warehouse', 'Check your SAP licence before you copy data out of the database'],
+    secure: [{ text: 'The reader sees every change of a table, so treat its user as an administrator’s', doc: { label: 'PostgreSQL: the REPLICATION role', url: 'https://www.postgresql.org/docs/current/sql-createrole.html' } }, 'Leave out or mask personal columns before they leave the source', 'Rights in the ERP do not travel with the data: set them again in the warehouse', { text: 'Before you copy data out of SAP, check that your licence allows it and that SAP permits the route your tool uses', doc: SAP_ODP }],
     watch: [
       { what: 'Delay between the source and the target', alarm: 'More than the reports allow' },
       { what: 'Size of the log that waits', alarm: 'Growing, or above half of the disk' },

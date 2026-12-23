@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import * as m from 'motion/react-m'
 import { ActiveMark } from '../motion/Motion'
-import { navigate } from '../lib/router'
+import { navigate, routeHref } from '../lib/router'
 import { NAV_AREAS, NAV_GROUPS } from '../config/sections'
 import type { Route } from '../lib/router'
 
@@ -70,7 +70,7 @@ export function SideNav({ route }: SideNavProps) {
                     const active = route === item.route
                     return (
                       <li key={item.route}>
-                        <a className="sidenav-link" href={`/${item.route}`} aria-current={active ? 'page' : undefined}>
+                        <a className="sidenav-link" href={routeHref(item.route)} aria-current={active ? 'page' : undefined}>
                           <Icon className="sidenav-icon" aria-hidden="true" />
                           {item.label}
                           {item.badge && <span className="sidenav-badge">{item.badge}</span>}

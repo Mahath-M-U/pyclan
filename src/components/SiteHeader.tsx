@@ -51,15 +51,17 @@ export function SiteHeader({
 
   return (
     <header className="masthead">
-      <a className="brand" href="/" aria-label="PyClan home">
-        <BrandMark />
+      <a className="brand" href="/learn" aria-label="PyClan, all topics">
+        {/* The landing page shows the crest larger, above its headline. */}
+        {route !== 'home' && <BrandMark />}
         <span className="brand-word">PyClan</span>
       </a>
 
       <nav className="masthead-nav" aria-label="Main">
-        <a className="masthead-link" href="/courses" aria-current={isLearnRoute(route) ? 'page' : undefined}>
+        <a className="masthead-link" href="/learn" aria-current={isLearnRoute(route) ? 'page' : undefined}>
           Learn
         </a>
+        {route === 'home' && <a className="masthead-link" href="/cheatsheet">Cheat sheet</a>}
         <a className="masthead-link" href="/skills" aria-current={route === 'skills' ? 'page' : undefined}>
           Skills
         </a>
@@ -110,8 +112,8 @@ export function SiteHeader({
         <span className="search-spacer" />
       )}
 
-      <a className="masthead-cta" href="/start">
-        Start learning
+      <a className="masthead-cta" href="/learning-path">
+        Learning path
       </a>
 
       <ShortcutsHelp onToggleTheme={onToggleTheme} />

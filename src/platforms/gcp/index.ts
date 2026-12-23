@@ -9,6 +9,7 @@ import { GCP_CHALLENGES } from './challenges'
 import { GCP_DEMOS } from './demos'
 import { PATTERNS } from './patterns'
 import { GCP_DETAILS } from './details'
+import { GCP_TIERS } from './tiers'
 
 /** Google Cloud: the platform the explorer was first built for. */
 
@@ -85,6 +86,7 @@ const RESOURCE: Record<Kind, string> = {
   gke: 'k8s_container',
   gce: 'gce_instance',
   storage: 'gcs_bucket',
+  files: 'filestore_instance',
   sql: 'cloudsql_database',
   firestore: 'firestore_instance',
   memorystore: 'redis_instance',
@@ -110,6 +112,7 @@ const base: Omit<Platform, 'challenges'> = withSharedDesigns({
     'A teaching simulation, not Google Cloud itself. It follows Google’s documentation and links every step to its source, but times and costs are illustrative and some behaviour is simplified (each simplification is labelled).',
   catalog: CATALOG,
   details: GCP_DETAILS,
+  tiers: GCP_TIERS,
   categoryOrder: CATEGORY_ORDER,
   reference: GCP_REFERENCE,
   regions: REGIONS,
@@ -147,12 +150,18 @@ const base: Omit<Platform, 'challenges'> = withSharedDesigns({
     pubsub: 'topics.publish',
     tasks: 'tasks.create',
     secret: 'versions.access',
+    files: 'Filestore read (NFS)',
     firestore: 'documents.get',
     agent: 'agent.query',
   },
   ui: {
-    options: {},
-    labels: {},
+    options: {
+      fileZones: [
+        ['on', 'Regional: kept in several zones'],
+        ['off', 'Zonal: one zone, costs less'],
+      ],
+    },
+    labels: { fileZones: 'Service tier' },
     hidden: {},
     logsNote: 'Simulated entries, shaped like Cloud Logging. Times are from the start of the request.',
     traceNote: 'A waterfall like Cloud Trace: each bar is one call, placed by when it started and sized by how long it took. Background work is striped.',

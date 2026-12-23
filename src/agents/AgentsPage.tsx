@@ -1,11 +1,15 @@
-import { BookOpen, Download, FileInput, FileOutput, FlaskConical, ShieldCheck, TriangleAlert, Wrench } from 'lucide-react'
+import { BookOpen, Bot, Download, FileInput, FileOutput, FlaskConical, ShieldCheck, TriangleAlert, Wrench } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { PageMeta } from '../components/PageMeta'
 import { CodeBlock } from '../components/CodeBlock'
 import { CountChip, ItemLayout } from '../layout/ItemLayout'
+import { ItemIcon } from '../layout/ItemIcon'
+import { AGENT_ICONS } from './icons'
 import { groupBy, pickSelected } from '../layout/items'
 import { downloadText } from '../lib/markdown'
 import { useSubRoute } from '../lib/useSubRoute'
+import { agentSeo } from '../seo/itemSeo'
+import { useItemSeo } from '../seo/useItemSeo'
 import { TOPICS } from '../agentic/topics'
 import { ACCESS_LABEL, AGENTS, AGENT_GROUPS, agentFile } from './data'
 import type { Agent } from './data'
@@ -123,9 +127,10 @@ export function AgentsPage({ query }: { query: string }) {
   const q = query.trim().toLowerCase()
   const shown = AGENTS.filter((a) => !q || JSON.stringify(a).toLowerCase().includes(q))
   const ordered = AGENT_GROUPS.flatMap((g) => shown.filter((a) => a.group === g))
-  const groups = groupBy(ordered, (a) => a.group, (a) => ({ id: a.id, label: a.title }))
+  const groups = groupBy(ordered, (a) => a.group, (a) => ({ id: a.id, label: a.title, icon: <ItemIcon icon={AGENT_ICONS[a.id] ?? Bot} /> }))
   const selected = pickSelected(groups, wanted)
   const a = shown.find((x) => x.id === selected)
+  useItemSeo(a && a.id === wanted ? agentSeo(a) : undefined)
 
   return (
     <article className="skills agents" aria-labelledby="agents-title">
@@ -152,7 +157,7 @@ export function AgentsPage({ query }: { query: string }) {
       {!a ? (
         <p className="empty-state">No agents match “{query}”.</p>
       ) : (
-        <ItemLayout listLabel="Agents" groups={groups} selected={selected} onSelect={select}>
+        <ItemLayout listLabel="Agents" groups={groups} selected={selected} onSelect={select} hrefFor={(id) => `/agents/${id}`}>
           <AgentView a={a} />
         </ItemLayout>
       )}

@@ -1,5 +1,7 @@
 import { cheatSections } from '../data/cheatsheet'
+import type { CheatSection } from '../data/cheatsheet'
 import { idioms } from '../data/idioms'
+import { courseHref } from '../data/courses'
 import type { Course } from '../data/courses'
 import type { Lesson } from '../data/lessons'
 import type { ContentMeta } from '../data/contentMeta'
@@ -37,30 +39,38 @@ function metaLine({ python_version, verified, last_reviewed }: ContentMeta): str
   return parts.length ? [`_${parts.join(' · ')}_`, ''] : []
 }
 
-export function cheatSheetMarkdown(): string {
-  const out = ['# Python cheat sheet', '', `${SITE}/cheatsheet`, '']
-  for (const section of cheatSections) {
-    out.push(`## ${section.title}`, '', ...metaLine(section), section.intro, '')
-    for (const block of section.blocks) {
-      if (block.label) out.push(`**${block.label}**`, '')
-      out.push(...fence(block.code, block.lang ?? (block.shell ? 'bash' : 'python')), '')
-    }
-    if (section.table) {
-      out.push('| Syntax | Meaning |', '| --- | --- |')
-      for (const [syntax, meaning] of section.table) out.push(`| \`${cell(syntax)}\` | ${cell(meaning)} |`)
-      out.push('')
-    }
-    if (section.tip) out.push(`> **Tip:** ${section.tip}`, '')
-    if (section.terms) {
-      out.push('**Terms explained**', '')
-      for (const [term, meaning] of section.terms) out.push(`- **${term}:** ${meaning}`)
-      out.push('')
-    }
-    if (section.mistakes) out.push('**Common mistakes**', '', ...section.mistakes.map((m) => `- ${m}`), '')
-    if (section.inPractice) out.push(`**In real projects:** ${section.inPractice}`, '')
-    if (section.docs) out.push(`Read next: [${section.docs.label}](${section.docs.url})`, '')
+function cheatSectionLines(section: CheatSection): string[] {
+  const out = [...metaLine(section), section.intro, '']
+  for (const block of section.blocks) {
+    if (block.label) out.push(`**${block.label}**`, '')
+    out.push(...fence(block.code, block.lang ?? (block.shell ? 'bash' : 'python')), '')
   }
+  if (section.table) {
+    out.push('| Syntax | Meaning |', '| --- | --- |')
+    for (const [syntax, meaning] of section.table) out.push(`| \`${cell(syntax)}\` | ${cell(meaning)} |`)
+    out.push('')
+  }
+  if (section.tip) out.push(`> **Tip:** ${section.tip}`, '')
+  if (section.terms) {
+    out.push('**Terms explained**', '')
+    for (const [term, meaning] of section.terms) out.push(`- **${term}:** ${meaning}`)
+    out.push('')
+  }
+  if (section.mistakes) out.push('**Common mistakes**', '', ...section.mistakes.map((m) => `- ${m}`), '')
+  if (section.inPractice) out.push(`**In real projects:** ${section.inPractice}`, '')
+  if (section.docs) out.push(`Read next: [${section.docs.label}](${section.docs.url})`, '')
+  return out
+}
+
+export function cheatSheetMarkdown(): string {
+  const out = ['# Python cheat sheet', '', `${SITE}/`, '']
+  for (const section of cheatSections) out.push(`## ${section.title}`, '', ...cheatSectionLines(section))
   return [...out, ...FOOTER].join('\n')
+}
+
+/** One cheat sheet topic as a file of its own, written next to its page by the build. */
+export function cheatTopicMarkdown(section: CheatSection, heading: string): string {
+  return [`# ${heading}`, '', `${SITE}/cheatsheet/${section.id}`, '', ...cheatSectionLines(section), ...FOOTER].join('\n')
 }
 
 export function idiomsMarkdown(): string {
@@ -74,7 +84,7 @@ export function idiomsMarkdown(): string {
 }
 
 export function lessonMarkdown(course: Course, lesson: Lesson): string {
-  const out = [`# ${course.title}`, '', course.summary, '', `${SITE}/learn/${course.slug}`, '', ...metaLine(lesson), '## Mental model', '', lesson.model.idea, '']
+  const out = [`# ${course.title}`, '', course.summary, '', `${SITE}${courseHref(course.slug)}`, '', ...metaLine(lesson), '## Mental model', '', lesson.model.idea, '']
   out.push(lesson.model.boxes.map((b) => `${b.label} (${b.detail})`).join(' → '), '')
   for (const s of lesson.sections) {
     out.push(`## ${s.title}`, '', s.text, '', ...fence(s.code, 'python'), '')

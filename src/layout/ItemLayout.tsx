@@ -1,7 +1,8 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { ResizeHandle } from './ResizeHandle'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ItemIcon } from './ItemIcon'
+import { ChevronLeft, ChevronRight, LayoutGrid } from 'lucide-react'
 import type { LayoutGroup } from './items'
 import * as m from 'motion/react-m'
 import { useAnimate } from 'motion/react-mini'
@@ -14,6 +15,11 @@ interface ItemLayoutProps {
   groups: LayoutGroup[]
   selected: string
   onSelect: (id: string) => void
+  /**
+   * Each item's own address, for pages where every item has one. The list then
+   * uses links, so items open in a new tab and search engines can find them.
+   */
+  hrefFor?: (id: string) => string
   children: ReactNode
   /** Use the phone menu below 1500px too, for pages whose content needs the width. */
   wide?: boolean
@@ -21,23 +27,30 @@ interface ItemLayoutProps {
   animateItem?: boolean
 }
 
+/** A link when the item has an address, else a button. The router opens links without a reload. */
+function ItemControl({ href, onSelect, ...rest }: { href?: string; onSelect: () => void; className: string; 'aria-current'?: 'true'; children: ReactNode }) {
+  return href ? <a href={href} {...rest} /> : <button type="button" onClick={onSelect} {...rest} />
+}
+
 /**
  * The page's second sidebar: the items of the open section, grouped, with
  * only the chosen item shown beside it. On phones the list becomes one menu
  * above the item, and Previous / Next buttons step through the items.
  */
-export function ItemLayout({ listLabel, groups, selected, onSelect, children, wide, animateItem = true }: ItemLayoutProps) {
+export function ItemLayout({ listLabel, groups, selected, onSelect, hrefFor, children, wide, animateItem = true }: ItemLayoutProps) {
   const shown = groups.filter((g) => g.items.length > 0)
   const flat = shown.flatMap((g) => g.items)
   const index = flat.findIndex((i) => i.id === selected)
   const prev = index > 0 ? flat[index - 1] : undefined
   const next = index >= 0 && index < flat.length - 1 ? flat[index + 1] : undefined
+  const count = shown.reduce((n, g) => n + (g.lead ? 0 : g.items.length), 0)
+  const listRef = useRef<HTMLElement>(null)
   const [mainRef, animate] = useAnimate<HTMLDivElement>()
   const [listWidth, setListWidth] = useState(() => Math.round(Math.min(380, Math.max(300, window.innerWidth * 0.18))))
   const first = useRef(true)
 
-  // A new item starts at its top: the item pane scrolls on its own on wide
-  // screens, and the page scrolls on phones. The first render keeps both.
+  // A new item starts at its top, clear of the site header. The first render
+  // keeps the page where it is.
   useEffect(() => {
     if (first.current) {
       first.current = false
@@ -45,9 +58,52 @@ export function ItemLayout({ listLabel, groups, selected, onSelect, children, wi
     }
     const el = mainRef.current
     if (!el) return
-    el.scrollTop = 0
-    if (el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: 'start' })
+    const clear = parseFloat(getComputedStyle(el).scrollMarginTop) || 0
+    if (el.getBoundingClientRect().top < clear) el.scrollIntoView({ block: 'start', behavior: 'instant' })
   }, [selected, mainRef])
+
+  // The list ends at the bottom of the window. At the top of the page it
+  // starts lower, below the page's title, so it is shorter there.
+  useLayoutEffect(() => {
+    const list = listRef.current
+    if (!list) return
+    let frame = 0
+    const fit = () => {
+      frame = 0
+      const top = Math.min(Math.max(92, list.getBoundingClientRect().top), window.innerHeight / 2)
+      list.style.setProperty('--il-top', `${Math.round(top)}px`)
+    }
+    const queue = () => {
+      frame ||= requestAnimationFrame(fit)
+    }
+    fit()
+    window.addEventListener('scroll', queue, { passive: true })
+    window.addEventListener('resize', queue)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', queue)
+      window.removeEventListener('resize', queue)
+    }
+  }, [])
+
+  // The chosen item is always in view in the list: its group opens, and the
+  // list (never the page) scrolls to it, clear of the group's sticky heading.
+  useLayoutEffect(() => {
+    const list = listRef.current
+    const row = list?.querySelector<HTMLElement>('.il-item[aria-current="true"]')
+    if (!list || !row) return
+    const group = row.closest('details')
+    if (group) group.open = true
+    if (list.scrollHeight <= list.clientHeight) return
+    const box = list.getBoundingClientRect()
+    const at = row.getBoundingClientRect()
+    if (!at.height) return
+    const above = at.top - box.top - (group?.querySelector('summary')?.offsetHeight ?? 0)
+    const below = at.bottom - box.bottom
+    // Some room past the row, so the next one shows too.
+    if (above < 0) list.scrollTop += above - 8
+    else if (below > 0) list.scrollTop += below + 48
+  }, [selected])
 
   // The new item eases in. This animates the content in place instead of
   // remounting it, so anything typed or chosen inside it is kept.
@@ -63,34 +119,13 @@ export function ItemLayout({ listLabel, groups, selected, onSelect, children, wi
     animate(parts, still ? { opacity: [0, 1] } : { opacity: [0, 1], transform: ['translateY(12px)', 'none'] }, { duration: 0.28, ease: EASE_OUT })
   }, [selected, animateItem, animate, mainRef])
 
-  // On wide screens the list and the item fill the rest of the screen below
-  // the page heading, so the page itself stays put and each pane scrolls.
-  const rootRef = useRef<HTMLDivElement>(null)
-  useLayoutEffect(() => {
-    const el = rootRef.current
-    if (!el) return
-    const fit = () => {
-      // offsetTop ignores transforms, so a page still sliding in measures right.
-      let top = 0
-      for (let e: HTMLElement | null = el; e; e = e.offsetParent as HTMLElement | null) top += e.offsetTop
-      const v = `${top}px`
-      if (el.style.getPropertyValue('--il-top') !== v) el.style.setProperty('--il-top', v)
-    }
-    fit()
-    const ro = new ResizeObserver(fit)
-    ro.observe(document.body)
-    window.addEventListener('resize', fit)
-    return () => {
-      ro.disconnect()
-      window.removeEventListener('resize', fit)
-    }
-  }, [])
-
   // "[" and "]" step through the items, unless focus is in a field.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null
       if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || t?.closest('input, textarea, select, [contenteditable="true"]')) return
+      // An open dialog covers the list.
+      if (document.querySelector('dialog:modal')) return
       const to = e.key === '[' ? prev : e.key === ']' ? next : undefined
       if (!to) return
       e.preventDefault()
@@ -104,11 +139,11 @@ export function ItemLayout({ listLabel, groups, selected, onSelect, children, wi
   const grouped = shown.length > 1
 
   return (
-    <div ref={rootRef} className={wide ? 'il il-wide' : 'il'} style={{ '--il-w': `${listWidth}px` } as CSSProperties}>
-      <m.nav layoutScroll layoutRoot className="il-list" aria-label={listLabel}>
+    <div className={wide ? 'il il-wide' : 'il'} style={{ '--il-w': `${listWidth}px` } as CSSProperties}>
+      <m.nav ref={listRef} layoutScroll layoutRoot className="il-list" aria-label={listLabel}>
         <label className="il-select">
           <span className="il-select-label">
-            {listLabel} <span className="sim-count">{flat.length}</span>
+            {listLabel} <span className="sim-count">{count}</span>
           </span>
           <select value={index >= 0 ? selected : ''} onChange={(e) => e.target.value && onSelect(e.target.value)}>
             {index < 0 && <option value="">Choose one</option>}
@@ -136,21 +171,22 @@ export function ItemLayout({ listLabel, groups, selected, onSelect, children, wi
               <ul>
                 {g.items.map((i) => (
                   <li key={i.id}>
-                    <button
-                      type="button"
+                    <ItemControl
+                      href={hrefFor?.(i.id)}
                       className="il-item"
                       aria-current={i.id === selected ? 'true' : undefined}
-                      onClick={() => onSelect(i.id)}
+                      onSelect={() => onSelect(i.id)}
                     >
+                      {(i.icon || g.lead) && <span className="il-item-icon">{i.icon ?? <ItemIcon icon={LayoutGrid} />}</span>}
                       <span className="il-item-label">{i.label}</span>
                       {i.meta && <span className="il-item-meta">{i.meta}</span>}
                       <ActiveMark on={i.id === selected} group={markId} className="fill-mark" />
-                    </button>
+                    </ItemControl>
                   </li>
                 ))}
               </ul>
             )
-            return grouped ? (
+            return grouped && !g.lead ? (
               <details key={g.id} className="il-group" open>
                 <summary>
                   <span>{g.label}</span>
@@ -159,7 +195,7 @@ export function ItemLayout({ listLabel, groups, selected, onSelect, children, wi
                 {list}
               </details>
             ) : (
-              <div key={g.id} className="il-group">
+              <div key={g.id} className={g.lead ? 'il-group il-lead' : 'il-group'}>
                 {list}
               </div>
             )
@@ -169,33 +205,33 @@ export function ItemLayout({ listLabel, groups, selected, onSelect, children, wi
 
       <ResizeHandle value={listWidth} onChange={setListWidth} min={240} max={560} initial={300} label={`${listListLabel(listLabel)} list`} />
 
-      <m.div layoutScroll className="il-main" ref={mainRef}>
+      <div className="il-main" ref={mainRef}>
         {children}
         {(prev || next) && (
           <div className="il-pager">
             {prev ? (
-              <button type="button" className="il-pager-btn" onClick={() => onSelect(prev.id)}>
+              <ItemControl href={hrefFor?.(prev.id)} className="il-pager-btn" onSelect={() => onSelect(prev.id)}>
                 <ChevronLeft size={16} aria-hidden="true" />
                 <span>
                   <small>Previous</small>
                   {prev.label}
                 </span>
-              </button>
+              </ItemControl>
             ) : (
               <span />
             )}
             {next && (
-              <button type="button" className="il-pager-btn il-pager-next" onClick={() => onSelect(next.id)}>
+              <ItemControl href={hrefFor?.(next.id)} className="il-pager-btn il-pager-next" onSelect={() => onSelect(next.id)}>
                 <span>
                   <small>Next</small>
                   {next.label}
                 </span>
                 <ChevronRight size={16} aria-hidden="true" />
-              </button>
+              </ItemControl>
             )}
           </div>
         )}
-      </m.div>
+      </div>
     </div>
   )
 }

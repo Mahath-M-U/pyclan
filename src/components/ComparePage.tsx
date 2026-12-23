@@ -9,6 +9,7 @@ import { ASSUMPTIONS, CALCULATORS, TRAFFIC_LEVELS, formatUsd, monthlyCost } from
 import type { MonthlyCost, PlatformKey, Traffic } from '../explorer/pricing'
 import type { Kind } from '../explorer/types'
 import { ItemLayout } from '../layout/ItemLayout'
+import { PlatformIcon } from './PlatformIcon'
 import { ToggleGroup } from './ToggleGroup'
 import { TabIcon } from '../layout/TabIcon'
 import { navigate, onNavigate, pathParts } from '../lib/router'
@@ -17,9 +18,12 @@ import { CATALOG as AWS } from '../platforms/aws/catalog'
 import { CATALOG as AZURE } from '../platforms/azure/catalog'
 import { CATALOG as GCP, CATEGORY_ORDER } from '../platforms/gcp/catalog'
 import { PageMeta } from './PageMeta'
+import { compareSeo } from '../seo/itemSeo'
+import { useItemSeo } from '../seo/useItemSeo'
+import { SidePanel } from './SidePanel'
 import { StopSlider } from './StopSlider'
 import { LIMITS, cleanQuery } from '../lib/input'
-import { ArrowRight, CheckCircle2, ExternalLink, LayoutGrid, Table2, TriangleAlert } from 'lucide-react'
+import { ArrowLeftRight, ArrowRight, Check, CheckCircle2, ExternalLink, LayoutGrid, Plus, Table2, TriangleAlert, X } from 'lucide-react'
 import '../explorer/reference.css'
 
 /**
@@ -112,7 +116,7 @@ function PlatformToggles({ shown, onToggle }: { shown: PlatformKey[]; onToggle: 
   return (
     <ToggleGroup
       label="Clouds to show"
-      options={PLATFORMS.map((p) => ({ id: p.id, label: p.name }))}
+      options={PLATFORMS.map((p) => ({ id: p.id, label: p.name, icon: <PlatformIcon id={p.id} /> }))}
       on={shown}
       onToggle={onToggle}
       locked={(id) => (shown.length === 1 && shown[0] === id ? 'At least one cloud stays on' : undefined)}
@@ -326,6 +330,8 @@ function AspectView({ caption, columns }: { caption: string; columns: AspectColu
 /** A partial total is only a minimum, so it says so wherever it appears. */
 const totalText = (c: MonthlyCost) => (c.status === 'none' ? 'No price yet' : c.status === 'partial' ? `At least ${formatUsd(c.total)}` : formatUsd(c.total))
 
+const longDate = (day: string) => new Date(`${day}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+
 const round = (v: number) => v.toLocaleString('en-US', { maximumFractionDigits: v < 10 ? 2 : 0 })
 
 /** What one service costs in a month at the chosen traffic, on each cloud, with the prices behind it. */
@@ -337,6 +343,9 @@ function CostView({ kind, platforms, traffic }: { kind: JobKind; platforms: Plat
   const top = Math.max(0, ...costs.filter((c) => c.cost.status === 'complete').map((c) => c.cost.total))
   const priced = costs.filter((c) => c.cost.status !== 'none')
   const fixed = priced.length > 0 && priced.every(({ p, cost }) => monthlyCost(p.id, kind, { requests: traffic.requests * 10 }).total === cost.total && monthlyCost(p.id, kind, { requests: 1 }).total === cost.total)
+
+  // The oldest date, so it never claims a price is fresher than it is.
+  const read = costs.flatMap((c) => c.cost.lines.flatMap((l) => l.driver.price?.checked ?? [])).sort()[0]
 
   return (
     <>
@@ -365,6 +374,7 @@ function CostView({ kind, platforms, traffic }: { kind: JobKind; platforms: Plat
           </dl>
           {fixed && <p className="sim-note">This is one fixed size running all month, so the traffic level does not change it.</p>}
           {COST_NOTES[kind] && <p className="sim-note">{COST_NOTES[kind]}</p>}
+          {read && <p className="sim-note">Prices last read from the providers’ lists on {longDate(read)}.</p>}
         </section>
       )}
 
@@ -472,44 +482,111 @@ function Reports({ keys }: { keys: string[] }) {
   )
 }
 
-/** Several services of one cloud side by side. */
+/** The picked services, each with a button that takes it out. */
+function Picked({ catalog, picked, onRemove }: { catalog: PlatformInfo['catalog']; picked: JobKind[]; onRemove: (k: JobKind) => void }) {
+  if (picked.length === 0) return null
+  return (
+    <ul className="cmp-chosen" aria-label="Services to compare">
+      {picked.map((k) => (
+        <li key={k}>
+          <KindIcon kind={k} size={16} />
+          {catalog[k].name}
+          <button type="button" onClick={() => onRemove(k)} aria-label={`Remove ${catalog[k].name}`}>
+            <X size={15} aria-hidden="true" />
+          </button>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/** Several services of one cloud side by side. The full list opens in a side panel, one kind of service at a time. */
 function Within({ view, go }: { view: View; go: (v: Partial<View>) => void }) {
   const { platform, picked } = view
+  const [choosing, setChoosing] = useState(false)
+  const [cat, setCat] = useState<string>(byCategory[0].cat)
   const current = PLATFORMS.find((p) => p.id === platform)!
   const full = picked.length >= MAX_PICKS
   const toggle = (k: JobKind) => go({ picked: picked.includes(k) ? picked.filter((x) => x !== k) : [...picked, k] })
+  const choose = () => {
+    if (picked.length > 0) setCat(GCP[picked[0]].category)
+    setChoosing(true)
+  }
+  const count = `${picked.length} of ${MAX_PICKS} picked`
   return (
     <>
       <h2 className="gcp-h2">Compare services within one cloud</h2>
       <p className="gcp-section-lede">Choose a cloud, then up to three of its services to see side by side.</p>
-      <Reports keys={[platform, ...picked.map((k) => `${platform}:${k}`)]} />
       <div className="cmp-within">
-        <ToggleGroup label="Cloud" options={PLATFORMS.map((p) => ({ id: p.id, label: p.name }))} on={[platform]} onToggle={(v) => go({ platform: v })} />
-        <p className="cmp-picked">
-          <span role="status">{full ? 'Three services picked. Remove one to choose another.' : `${picked.length} of ${MAX_PICKS} services picked.`}</span>
-          {picked.length > 0 && (
-            <button type="button" className="text-button" onClick={() => go({ picked: [] })}>
-              Clear
-            </button>
-          )}
-        </p>
-        <div className="cmp-picks">
-          {byCategory.map((g) => (
-            <div key={g.cat} className="cmp-pick-group">
-              <p className="cmp-pick-cat">{g.cat}</p>
-              <ToggleGroup
-                label={g.cat}
-                options={g.kinds.map((k) => ({ id: k, label: current.catalog[k].name, icon: <KindIcon kind={k} size={16} /> }))}
-                on={picked}
-                onToggle={toggle}
-                locked={(k) => (full && !picked.includes(k) ? 'Three services picked. Remove one first.' : undefined)}
-              />
-            </div>
-          ))}
+        <ToggleGroup label="Cloud" options={PLATFORMS.map((p) => ({ id: p.id, label: p.name, icon: <PlatformIcon id={p.id} /> }))} on={[platform]} onToggle={(v) => go({ platform: v })} />
+        <div className="cmp-chosen-row">
+          <Picked catalog={current.catalog} picked={picked} onRemove={toggle} />
+          <button type="button" className="button button-outline" aria-haspopup="dialog" onClick={choose}>
+            {full ? <ArrowLeftRight aria-hidden="true" /> : <Plus aria-hidden="true" />}
+            {picked.length === 0 ? 'Choose services' : full ? 'Change services' : 'Add a service'}
+          </button>
         </div>
       </div>
+      <Reports keys={[platform, ...picked.map((k) => `${platform}:${k}`)]} />
+
+      <SidePanel
+        title={`${current.name} services`}
+        open={choosing}
+        onClose={() => setChoosing(false)}
+        foot={
+          <>
+            <button type="button" className="button button-outline" disabled={picked.length === 0} onClick={() => go({ picked: [] })}>
+              Clear
+            </button>
+            <button type="button" className="button button-accent" onClick={() => setChoosing(false)}>
+              Done
+            </button>
+          </>
+        }
+      >
+        <div className="cmp-choose-top">
+          <p role="status">{full ? `${count}. Remove one to choose another.` : count}</p>
+          <Picked catalog={current.catalog} picked={picked} onRemove={toggle} />
+        </div>
+        <div className="cmp-toggles" role="group" aria-label="Kind of service">
+          {byCategory.map((g) => {
+            const n = g.kinds.filter((k) => picked.includes(k)).length
+            return (
+              <button key={g.cat} type="button" className="chip" aria-pressed={cat === g.cat} onClick={() => setCat(g.cat)}>
+                {g.cat}
+                {n > 0 && (
+                  <span className="chip-count">
+                    {n}
+                    <span className="visually-hidden"> picked</span>
+                  </span>
+                )}
+              </button>
+            )
+          })}
+        </div>
+        <ul className="cmp-options" aria-label={cat}>
+          {byCategory
+            .find((g) => g.cat === cat)!
+            .kinds.map((k) => {
+              const on = picked.includes(k)
+              return (
+                <li key={k}>
+                  <button type="button" aria-pressed={on} disabled={full && !on} onClick={() => toggle(k)}>
+                    <KindIcon kind={k} size={20} />
+                    <span>
+                      <strong>{current.catalog[k].name}</strong>
+                      <small>{JOB[k]}</small>
+                    </span>
+                    {on ? <Check size={18} aria-hidden="true" /> : <Plus size={18} aria-hidden="true" />}
+                  </button>
+                </li>
+              )
+            })}
+        </ul>
+      </SidePanel>
+
       {picked.length === 0 ? (
-        <p className="cmp-empty">Pick at least one service to see it here.</p>
+        <p className="cmp-empty">Choose at least one service to see it here.</p>
       ) : (
         <AspectView
           caption={`${current.name} services compared`}
@@ -546,7 +623,7 @@ const ROWS: ServiceRow[] = [
   })),
   ...NOT_YET.map(({ job, cat, also, icon: Icon, names, about }) => ({ id: job, icon: <Icon size={20} strokeWidth={1.8} />, job, cat, also: also ?? '', names, about })),
 ]
-const ROW_CATS: string[] = [...CATEGORY_ORDER, 'Monitoring'].filter((c) => ROWS.some((r) => r.cat === c))
+const ROW_CATS: string[] = [...CATEGORY_ORDER, 'Monitoring', 'DevOps'].filter((c) => ROWS.some((r) => r.cat === c))
 
 /** The words that were searched for, marked where they appear. */
 function Marked({ text, words }: { text: string; words: string[] }) {
@@ -676,6 +753,8 @@ export function ComparePage() {
   const { tab, kind } = view
   const go = (next: Partial<View>) => navigate(pathTo({ ...view, ...next }))
   const platforms = PLATFORMS.filter((p) => shown.includes(p.id))
+  const [, , item] = pathParts()
+  useItemSeo(tab === 'jobs' && item === kind ? compareSeo({ aws: AWS[kind].name, azure: AZURE[kind].name, gcp: GCP[kind].name }) : undefined)
   const toggle = (id: PlatformKey) => setShown((list) => (list.includes(id) ? (list.length > 1 ? list.filter((x) => x !== id) : list) : [...list, id]))
 
   return (
@@ -707,10 +786,11 @@ export function ComparePage() {
             groups={byCategory.map((g) => ({
               id: g.cat,
               label: g.cat,
-              items: g.kinds.map((k) => ({ id: k, label: JOB[k], meta: tab !== 'cost' ? undefined : isFree(k) ? 'No charge' : hasPrice(k) ? undefined : 'Not priced yet' })),
+              items: g.kinds.map((k) => ({ id: k, label: JOB[k], icon: <KindIcon kind={k} size={16} />, meta: tab !== 'cost' ? undefined : isFree(k) ? 'No charge' : hasPrice(k) ? undefined : 'Not priced yet' })),
             }))}
             selected={kind}
             onSelect={(k) => go({ kind: k as JobKind })}
+            hrefFor={(k) => pathTo({ ...view, kind: k as JobKind })}
           >
             <div className="cmp-bar-top">
               <h2 className="gcp-h2">{JOB[kind]}</h2>

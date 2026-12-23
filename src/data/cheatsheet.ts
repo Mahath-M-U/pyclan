@@ -46,7 +46,7 @@ export const cheatSections: CheatSection[] = [
     "group": "Foundations",
     "python_version": "3.10+",
     "verified": true,
-    "last_reviewed": "2026-12-22",
+    "last_reviewed": "2026-12-23",
     "intro": "Python runs a file from top to bottom, one statement at a time. Run a file with python3 app.py, or type python3 alone for an interactive prompt (the REPL) where each line runs as you press Enter.",
     "blocks": [
       {
@@ -56,6 +56,15 @@ export const cheatSections: CheatSection[] = [
           "print(\"Hello, PyClan!\")",
           "name = \"Asha\"",
           "print(\"Nice to meet you,\", name)"
+        ]
+      },
+      {
+        "label": "Control what print shows",
+        "code": [
+          "print(\"Kochi\", \"Delhi\", sep=\" | \")   # Kochi | Delhi",
+          "print(\"Saving\", end=\"... \")          # stay on the same line",
+          "print(\"done\")",
+          "print()                              # an empty line"
         ]
       },
       {
@@ -109,7 +118,7 @@ export const cheatSections: CheatSection[] = [
     "group": "Foundations",
     "python_version": "3.10+",
     "verified": true,
-    "last_reviewed": "2026-12-22",
+    "last_reviewed": "2026-12-23",
     "intro": "A variable is a name that points to a value. Python is dynamically typed: the value has a type, the name does not, so the same name can later point to a value of another type.",
     "blocks": [
       {
@@ -133,6 +142,17 @@ export const cheatSections: CheatSection[] = [
           "float(\"3.5\")           # 3.5",
           "str(7) + \" days\"       # '7 days'",
           "bool(\"\")               # False: empty values are falsy"
+        ]
+      },
+      {
+        "label": "Conversions that surprise people",
+        "code": [
+          "bool(\"False\")          # True: any text that is not empty counts as true",
+          "bool(0), bool([])      # (False, False)",
+          "int(7.9)               # 7: drops the decimals, does not round",
+          "int(\"1f\", 16)          # 31: read text in another base",
+          "bin(10), hex(255)      # ('0b1010', '0xff')",
+          "(2 + 3j).imag          # 3.0: complex numbers are built in"
         ]
       },
       {
@@ -171,7 +191,7 @@ export const cheatSections: CheatSection[] = [
     "group": "Foundations",
     "python_version": "3.10+",
     "verified": true,
-    "last_reviewed": "2026-12-22",
+    "last_reviewed": "2026-12-23",
     "intro": "Arithmetic works as you expect, with separate operators for true division and whole-number (floor) division.",
     "blocks": [
       {
@@ -188,6 +208,16 @@ export const cheatSections: CheatSection[] = [
         ]
       },
       {
+        "label": "Bits, and why ^ is not a power",
+        "code": [
+          "2 ^ 3       # 1     compares bits (XOR)",
+          "2 ** 3      # 8     this is the power operator",
+          "6 & 3       # 2     bits set in both",
+          "6 | 3       # 7     bits set in either",
+          "1 << 4      # 16    shift left: doubles four times"
+        ]
+      },
+      {
         "label": "The math module",
         "code": [
           "import math",
@@ -195,6 +225,15 @@ export const cheatSections: CheatSection[] = [
           "math.floor(2.7), math.ceil(2.1)   # (2, 3)",
           "math.isclose(0.1 + 0.2, 0.3)      # True: compare floats this way",
           "math.pi"
+        ]
+      },
+      {
+        "label": "or gives back a value",
+        "code": [
+          "port = 0",
+          "port or 8080                           # 8080: 0 counts as empty",
+          "port if port is not None else 8080     # 0: keeps a real zero",
+          "0 <= port < 1024                       # True: both sides are checked"
         ]
       }
     ],
@@ -226,6 +265,10 @@ export const cheatSections: CheatSection[] = [
       [
         ":=",
         "assign inside an expression (walrus, 3.8+)"
+      ],
+      [
+        "& | ^ ~ << >>",
+        "work on the bits of whole numbers; sets use & | ^ too"
       ]
     ],
     "terms": [
@@ -253,7 +296,7 @@ export const cheatSections: CheatSection[] = [
     "group": "Foundations",
     "python_version": "3.10+",
     "verified": true,
-    "last_reviewed": "2026-12-22",
+    "last_reviewed": "2026-12-23",
     "intro": "Text in quotes. Strings are immutable: every method returns a new string and leaves the original unchanged.",
     "blocks": [
       {
@@ -275,7 +318,8 @@ export const cheatSections: CheatSection[] = [
           "word[0], word[-1]    # ('p', 'n')",
           "word[1:4]            # 'yth' start included, end excluded",
           "word[:2], word[2:]   # ('py', 'thon')",
-          "word[::-1]           # 'nohtyp' reversed"
+          "word[::-1]           # 'nohtyp' reversed",
+          "word[2:99]           # 'thon' stops at the end; word[99] is an error"
         ]
       },
       {
@@ -292,6 +336,29 @@ export const cheatSections: CheatSection[] = [
         ]
       },
       {
+        "label": "Search inside text",
+        "code": [
+          "line = \"disk full, retry; disk slow\"",
+          "\"retry\" in line               # True",
+          "line.count(\"disk\")            # 2",
+          "line.find(\"full\")             # 5: position of the first match",
+          "line.find(\"network\")          # -1: not there; line.index() raises ValueError",
+          "line.startswith((\"disk\", \"cpu\"))   # True: a tuple means any of these"
+        ]
+      },
+      {
+        "label": "Split and trim precisely",
+        "code": [
+          "\"red   green\".split()          # ['red', 'green']: any run of spaces",
+          "\"red   green\".split(\" \")       # ['red', '', '', 'green']: every single space",
+          "\"mode=a=b\".split(\"=\", 1)       # ['mode', 'a=b']: split once",
+          "\"host:8080\".partition(\":\")     # ('host', ':', '8080')",
+          "\"00042\".lstrip(\"0\")            # '42'",
+          "\"backup.tar.gz\".removesuffix(\".gz\")   # 'backup.tar'",
+          "\"Straße\".casefold() == \"STRASSE\".casefold()   # True: safest caseless match"
+        ]
+      },
+      {
         "label": "Multi-line and raw strings",
         "code": [
           "text = \"\"\"First line",
@@ -299,7 +366,50 @@ export const cheatSections: CheatSection[] = [
           "path = r\"C:\\new\\table\"   # raw: backslashes stay as typed",
           "len(text.splitlines())   # 2"
         ]
+      },
+      {
+        "label": "Escape sequences",
+        "code": [
+          "print(\"Item\\tQty\\nPens\\t12\")   # \\t is a tab, \\n starts a new line",
+          "len(\"\\n\"), len(r\"\\n\")          # (1, 2): raw text keeps the backslash",
+          "\"C:\\\\temp\"                     # two backslashes make one",
+          "\"\\u20b9 499\"                   # '₹ 499': a character by its code"
+        ]
       }
+    ],
+    "table": [
+      [
+        "\\n  \\t  \\r",
+        "new line, tab, return to the start of the line"
+      ],
+      [
+        "\\\\  \\'  \\\"",
+        "a backslash or a quote as ordinary text"
+      ],
+      [
+        "strip, lstrip, rstrip",
+        "trim both ends, the left or the right"
+      ],
+      [
+        "lower, upper, title, capitalize",
+        "change the case; casefold is for comparing"
+      ],
+      [
+        "isdigit, isalpha, isalnum, isspace",
+        "only digits, letters, either, or white space? False for \"\""
+      ],
+      [
+        "islower, isupper",
+        "are all its letters in that case?"
+      ],
+      [
+        "find, index, count",
+        "first position, the same but raising an error, how many"
+      ],
+      [
+        "ljust, rjust, center, zfill",
+        "pad to a width: \"7\".zfill(3) is \"007\""
+      ]
     ],
     "terms": [
       [
@@ -327,7 +437,7 @@ export const cheatSections: CheatSection[] = [
     "group": "Foundations",
     "python_version": "3.10+",
     "verified": true,
-    "last_reviewed": "2026-12-22",
+    "last_reviewed": "2026-12-23",
     "intro": "Run code only when a condition is true. Any value can be tested: empty and zero values count as false.",
     "blocks": [
       {
@@ -351,6 +461,16 @@ export const cheatSections: CheatSection[] = [
           "if not items:            # empty list is falsy",
           "    print(\"Nothing to do\")",
           "name = \"\" or \"guest\"     # first truthy value: 'guest'"
+        ]
+      },
+      {
+        "label": "Leave a branch empty",
+        "code": [
+          "stage = \"draft\"",
+          "if stage == \"draft\":",
+          "    pass                 # does nothing: Python needs a line here",
+          "elif stage == \"live\":",
+          "    print(\"Published\")"
         ]
       },
       {
@@ -404,7 +524,7 @@ export const cheatSections: CheatSection[] = [
     "group": "Foundations",
     "python_version": "3.10+",
     "verified": true,
-    "last_reviewed": "2026-12-22",
+    "last_reviewed": "2026-12-23",
     "intro": "for walks through any iterable (list, string, file, range, dict). while repeats until a condition becomes false.",
     "blocks": [
       {
@@ -418,6 +538,17 @@ export const cheatSections: CheatSection[] = [
           "    print(i, fruit)",
           "for fruit, price in zip(fruits, prices):",
           "    print(fruit, price)"
+        ]
+      },
+      {
+        "label": "range in steps",
+        "code": [
+          "list(range(0, 20, 5))        # [0, 5, 10, 15]",
+          "list(range(10, 0, -3))       # [10, 7, 4, 1]: count down",
+          "len(range(1_000_000))        # 1000000: it stores no list",
+          "range(5, 50, 5)[2]           # 15: index it like a list",
+          "for _ in range(2):           # _ says the number is not used",
+          "    print(\"ping\")"
         ]
       },
       {
@@ -452,6 +583,17 @@ export const cheatSections: CheatSection[] = [
           "for item in sorted(stock):       # keys in sorted order",
           "    print(item)"
         ]
+      },
+      {
+        "label": "Spot lists that do not match",
+        "code": [
+          "students, marks = [\"Asha\", \"Ben\"], [88]",
+          "list(zip(students, marks))   # [('Asha', 88)]: Ben is lost without a warning",
+          "try:",
+          "    list(zip(students, marks, strict=True))   # 3.10+",
+          "except ValueError:",
+          "    print(\"One list is shorter\")"
+        ]
       }
     ],
     "terms": [
@@ -479,7 +621,7 @@ export const cheatSections: CheatSection[] = [
     "group": "Collections",
     "python_version": "3.10+",
     "verified": true,
-    "last_reviewed": "2026-12-22",
+    "last_reviewed": "2026-12-23",
     "intro": "An ordered, changeable sequence. The most used collection in Python; it can hold values of any type.",
     "blocks": [
       {
@@ -497,6 +639,17 @@ export const cheatSections: CheatSection[] = [
         ]
       },
       {
+        "label": "Reorder, replace and empty",
+        "code": [
+          "queue = [\"mia\", \"raj\", \"lee\"]",
+          "queue.reverse()         # changes the list itself, returns None",
+          "queue[0] = \"zoe\"        # replace by position",
+          "queue                   # ['zoe', 'raj', 'mia']",
+          "queue.pop(1)            # 'raj': remove by position",
+          "queue.clear()           # now empty, still the same list"
+        ]
+      },
+      {
         "label": "Search and slice",
         "code": [
           "letters = [\"a\", \"b\", \"c\", \"b\"]",
@@ -505,6 +658,14 @@ export const cheatSections: CheatSection[] = [
           "\"c\" in letters          # True",
           "letters[1:3]            # ['b', 'c']",
           "letters[-2:]            # last two"
+        ]
+      },
+      {
+        "label": "Sort numbers stored as text",
+        "code": [
+          "sizes = [\"10\", \"9\", \"100\"]",
+          "sorted(sizes)            # ['10', '100', '9']: compared letter by letter",
+          "sorted(sizes, key=int)   # ['9', '10', '100']"
         ]
       },
       {
@@ -518,6 +679,17 @@ export const cheatSections: CheatSection[] = [
           "import copy",
           "nested = [[1], [2]]",
           "deep = copy.deepcopy(nested)   # copies the inner lists too"
+        ]
+      },
+      {
+        "label": "Build a grid",
+        "code": [
+          "shared = [[0] * 2] * 2                 # the same row, twice",
+          "shared[0][0] = 5",
+          "shared                                 # [[5, 0], [5, 0]]",
+          "grid = [[0] * 2 for _ in range(2)]     # a new row each time",
+          "grid[0][0] = 5",
+          "grid                                   # [[5, 0], [0, 0]]"
         ]
       }
     ],
@@ -547,7 +719,7 @@ export const cheatSections: CheatSection[] = [
     "group": "Collections",
     "python_version": "3.10+",
     "verified": true,
-    "last_reviewed": "2026-12-22",
+    "last_reviewed": "2026-12-23",
     "intro": "Tuples are fixed sequences, often a small record. Sets hold unique items with no order and make membership tests fast.",
     "blocks": [
       {
@@ -565,6 +737,16 @@ export const cheatSections: CheatSection[] = [
         ]
       },
       {
+        "label": "Look inside a tuple",
+        "code": [
+          "rolls = (4, 6, 4, 2)",
+          "rolls.count(4)               # 2",
+          "rolls.index(6)               # 1",
+          "head, *middle, tail = rolls",
+          "middle                       # [6, 4]: the starred name gets a list"
+        ]
+      },
+      {
         "label": "Sets",
         "code": [
           "tags = {\"py\", \"web\", \"py\"}   # {'py', 'web'}",
@@ -576,6 +758,18 @@ export const cheatSections: CheatSection[] = [
           "a - b    # {1} in a but not b",
           "a ^ b    # {1, 4} in one but not both",
           "empty = set()                # {} is an empty dict"
+        ]
+      },
+      {
+        "label": "Change and compare sets",
+        "code": [
+          "team = {\"asha\", \"ben\"}",
+          "team.update([\"chen\", \"ben\"])     # add several; repeats are ignored",
+          "len(team)                        # 3",
+          "team.remove(\"ben\")               # KeyError if absent; discard() never fails",
+          "{\"asha\"} <= team                 # True: is it a subset?",
+          "team.isdisjoint({\"dev\"})         # True: nothing in common",
+          "locked = frozenset(team)         # cannot change, so it can be a dict key"
         ]
       }
     ],
@@ -604,7 +798,7 @@ export const cheatSections: CheatSection[] = [
     "group": "Collections",
     "python_version": "3.10+",
     "verified": true,
-    "last_reviewed": "2026-12-22",
+    "last_reviewed": "2026-12-23",
     "intro": "Maps keys to values with fast lookup by key. Keys must be unique and hashable. Since Python 3.7 a dict keeps the order keys were added.",
     "blocks": [
       {
@@ -617,6 +811,18 @@ export const cheatSections: CheatSection[] = [
           "stock.setdefault(\"tape\", 0)   # add only if missing",
           "del stock[\"pads\"]",
           "stock.pop(\"ink\")          # remove and return 7"
+        ]
+      },
+      {
+        "label": "Check, build and empty",
+        "code": [
+          "seats = dict.fromkeys([\"A1\", \"A2\"], \"free\")",
+          "seats                           # {'A1': 'free', 'A2': 'free'}",
+          "\"A1\" in seats                   # True: in looks at the keys",
+          "\"free\" in seats.values()        # True",
+          "seats.popitem()                 # ('A2', 'free'): the last one added",
+          "seats.clear()",
+          "list(dict.fromkeys([3, 1, 3]))  # [3, 1]: drop repeats, keep the order"
         ]
       },
       {
@@ -640,6 +846,14 @@ export const cheatSections: CheatSection[] = [
           "for word in [\"apple\", \"avocado\", \"fig\"]:",
           "    groups[word[0]].append(word)",
           "dict(groups)   # {'a': ['apple', 'avocado'], 'f': ['fig']}"
+        ]
+      },
+      {
+        "label": "Dicts inside dicts",
+        "code": [
+          "order = {\"id\": 7, \"buyer\": {\"city\": \"Kochi\"}}",
+          "order[\"buyer\"][\"city\"]                       # 'Kochi'",
+          "order.get(\"courier\", {}).get(\"name\", \"none\") # 'none': no error on the way down"
         ]
       }
     ],
@@ -716,7 +930,7 @@ export const cheatSections: CheatSection[] = [
     "group": "Structure",
     "python_version": "3.10+",
     "verified": true,
-    "last_reviewed": "2026-12-22",
+    "last_reviewed": "2026-12-23",
     "intro": "Name a piece of work, give it inputs (parameters) and return a result. Functions are values too: you can pass them to other functions.",
     "blocks": [
       {
@@ -741,6 +955,16 @@ export const cheatSections: CheatSection[] = [
           "def move(x, y, /, *, speed=1):   # x, y positional only; speed keyword only",
           "    return (x * speed, y * speed)",
           "move(1, 2, speed=3)"
+        ]
+      },
+      {
+        "label": "Spread values into a call",
+        "code": [
+          "def label(item, price, currency=\"INR\"):",
+          "    return f\"{item}: {price} {currency}\"",
+          "",
+          "row, options = (\"pen\", 10), {\"currency\": \"USD\"}",
+          "label(*row, **options)       # 'pen: 10 USD'"
         ]
       },
       {
@@ -769,6 +993,28 @@ export const cheatSections: CheatSection[] = [
           "    return step",
           "step = counter()",
           "step(), step()          # (1, 2): n is remembered"
+        ]
+      },
+      {
+        "label": "Docstrings you can read back",
+        "code": [
+          "def area(width, height):",
+          "    \"\"\"Return the area of a rectangle.\"\"\"",
+          "    return width * height",
+          "",
+          "area.__doc__                 # 'Return the area of a rectangle.'",
+          "help(area)                   # the same text, with the signature"
+        ]
+      },
+      {
+        "label": "A function that calls itself",
+        "code": [
+          "def count_files(folder):",
+          "    if not isinstance(folder, list):",
+          "        return 1             # a file: stop here",
+          "    return sum(count_files(item) for item in folder)",
+          "",
+          "count_files([\"a.py\", [\"b.py\", [\"c.py\"]]])   # 3"
         ]
       }
     ],
@@ -802,7 +1048,7 @@ export const cheatSections: CheatSection[] = [
     "group": "Structure",
     "python_version": "3.10+",
     "verified": true,
-    "last_reviewed": "2026-12-22",
+    "last_reviewed": "2026-12-23",
     "intro": "A class bundles data (attributes) and behaviour (methods). Each object made from it is an instance with its own data.",
     "blocks": [
       {
@@ -824,6 +1070,28 @@ export const cheatSections: CheatSection[] = [
           "",
           "Dog(\"Milo\").speak()            # 'Milo says woof'",
           "isinstance(Dog(\"Milo\"), Pet)   # True"
+        ]
+      },
+      {
+        "label": "Extend a parent with super()",
+        "code": [
+          "class Ticket:",
+          "    def __init__(self, title):",
+          "        self.title = title",
+          "",
+          "    def summary(self):",
+          "        return self.title",
+          "",
+          "class Bug(Ticket):",
+          "    def __init__(self, title, severity):",
+          "        super().__init__(title)       # let the parent set its part",
+          "        self.severity = severity",
+          "",
+          "    def summary(self):",
+          "        return f\"[{self.severity}] {super().summary()}\"",
+          "",
+          "board = [Ticket(\"Add search\"), Bug(\"Crash on save\", \"high\")]",
+          "[t.summary() for t in board]   # ['Add search', '[high] Crash on save']"
         ]
       },
       {
@@ -875,6 +1143,10 @@ export const cheatSections: CheatSection[] = [
       [
         "Composition",
         "Building a class out of other objects it holds, instead of inheriting from them."
+      ],
+      [
+        "Polymorphism",
+        "Different classes answer the same method call in their own way, so the caller does not need to know which class it has."
       ]
     ],
     "mistakes": [
@@ -893,7 +1165,7 @@ export const cheatSections: CheatSection[] = [
     "group": "Structure",
     "python_version": "3.11+",
     "verified": true,
-    "last_reviewed": "2026-12-22",
+    "last_reviewed": "2026-12-23",
     "intro": "An exception stops normal flow and travels up the call stack until something handles it. Catch only the errors you expect and can do something about.",
     "blocks": [
       {
@@ -908,6 +1180,20 @@ export const cheatSections: CheatSection[] = [
           "    print(\"Thanks!\")           # only when no error",
           "finally:",
           "    print(\"Always runs\")      # clean-up"
+        ]
+      },
+      {
+        "label": "One handler for several errors",
+        "code": [
+          "def share(total, people):",
+          "    try:",
+          "        return int(total) / int(people)",
+          "    except (ValueError, ZeroDivisionError) as err:",
+          "        return f\"Cannot split: {type(err).__name__}\"",
+          "",
+          "share(\"90\", \"3\")     # 30.0",
+          "share(\"90\", \"0\")     # 'Cannot split: ZeroDivisionError'",
+          "share(\"90\", \"two\")   # 'Cannot split: ValueError'"
         ]
       },
       {
@@ -1573,7 +1859,7 @@ export const cheatSections: CheatSection[] = [
     "group": "Working with code",
     "python_version": "3.10+",
     "verified": true,
-    "last_reviewed": "2026-12-22",
+    "last_reviewed": "2026-12-23",
     "intro": "with open(...) reads or writes a file and always closes it. pathlib.Path handles file paths the same way on Windows, macOS and Linux.",
     "blocks": [
       {
@@ -1585,6 +1871,22 @@ export const cheatSections: CheatSection[] = [
           "",
           "with open(\"log.txt\", \"a\", encoding=\"utf-8\") as f:",
           "    f.write(\"Saved\\n\")"
+        ]
+      },
+      {
+        "label": "Read a line, the rest, or a list",
+        "code": [
+          "with open(\"notes.txt\", encoding=\"utf-8\") as f:",
+          "    title = f.readline().rstrip()    # the first line only",
+          "    rest = f.read()                  # everything after it",
+          "",
+          "with open(\"notes.txt\", encoding=\"utf-8\") as f:",
+          "    rows = f.read().splitlines()     # a list without the \\n endings",
+          "",
+          "try:",
+          "    open(\"notes.txt\", \"x\", encoding=\"utf-8\")   # \"x\" never overwrites",
+          "except FileExistsError:",
+          "    print(\"Already there, left alone\")"
         ]
       },
       {
@@ -1602,6 +1904,15 @@ export const cheatSections: CheatSection[] = [
           "p.read_text(encoding=\"utf-8\")            # 'hi'",
           "sorted(Path(\"tmp_demo\").glob(\"*.txt\"))   # find files",
           "p.unlink(); Path(\"tmp_demo\").rmdir()"
+        ]
+      },
+      {
+        "label": "Where am I?",
+        "code": [
+          "Path.cwd()                      # the folder you started Python from",
+          "Path(\"notes.txt\").resolve()     # the full path",
+          "Path(\"notes.txt\").exists()      # True",
+          "# In a script, Path(__file__).parent is the folder the script is in."
         ]
       }
     ],
@@ -1625,6 +1936,10 @@ export const cheatSections: CheatSection[] = [
       [
         "\"rb\", \"wb\"",
         "binary, for images and other bytes"
+      ],
+      [
+        "\"r+\", \"w+\", \"a+\"",
+        "read and write: keep the file, empty it first, or add to the end"
       ]
     ],
     "mistakes": [
@@ -1739,7 +2054,7 @@ export const cheatSections: CheatSection[] = [
     "group": "Working with code",
     "python_version": "3.10+",
     "verified": true,
-    "last_reviewed": "2026-12-22",
+    "last_reviewed": "2026-12-23",
     "intro": "A module is one .py file; a package is a folder of modules. import runs a module once and gives you its names.",
     "blocks": [
       {
@@ -1770,6 +2085,40 @@ export const cheatSections: CheatSection[] = [
         ],
         "noRun": "needs the shop package it describes"
       }
+    ],
+    "table": [
+      [
+        "math, statistics",
+        "square roots and rounding; mean and median"
+      ],
+      [
+        "random, secrets",
+        "random picks for games and tests; safe tokens and passwords"
+      ],
+      [
+        "datetime, zoneinfo",
+        "dates, times and time zones"
+      ],
+      [
+        "pathlib, shutil",
+        "file paths; copy and move files"
+      ],
+      [
+        "json, csv, tomllib (3.11+)",
+        "read common data formats"
+      ],
+      [
+        "re, textwrap",
+        "search with patterns; wrap long text"
+      ],
+      [
+        "collections, itertools",
+        "counters and queues; looping tools"
+      ],
+      [
+        "os, sys, subprocess",
+        "environment variables, the interpreter, other programs"
+      ]
     ],
     "terms": [
       [
@@ -1922,7 +2271,7 @@ export const cheatSections: CheatSection[] = [
     "group": "Working with code",
     "python_version": "3.10+",
     "verified": true,
-    "last_reviewed": "2026-12-22",
+    "last_reviewed": "2026-12-23",
     "intro": "Functions that are always available, no import needed.",
     "blocks": [
       {
@@ -1934,7 +2283,10 @@ export const cheatSections: CheatSection[] = [
           "any(n > 2 for n in nums), all(n > 0 for n in nums)",
           "list(zip(\"ab\", [1, 2]))       # [('a', 1), ('b', 2)]",
           "dict(enumerate(\"xy\"))         # {0: 'x', 1: 'y'}",
-          "isinstance(3, (int, float))   # True"
+          "isinstance(3, (int, float))   # True",
+          "max([], default=0)            # 0: no error when there is nothing",
+          "ord(\"A\"), chr(66)             # (65, 'B'): character to code and back",
+          "callable(print)               # True: can it be called?"
         ]
       }
     ],
@@ -1974,6 +2326,26 @@ export const cheatSections: CheatSection[] = [
       [
         "help(x), dir(x)",
         "read docs and attributes in the prompt"
+      ],
+      [
+        "abs, round, divmod, pow",
+        "everyday maths"
+      ],
+      [
+        "map(f, x), filter(f, x)",
+        "apply f to each item; keep the items f accepts"
+      ],
+      [
+        "next(it, default)",
+        "the next value of an iterator, or the default at its end"
+      ],
+      [
+        "type(x), id(x)",
+        "its type; which object it is"
+      ],
+      [
+        "repr(x)",
+        "text for developers, with quotes and escapes visible"
       ]
     ],
     "docs": {
@@ -2034,7 +2406,7 @@ export const cheatSections: CheatSection[] = [
     "title": "Virtual environments and packages",
     "group": "Tooling and practice",
     "verified": true,
-    "last_reviewed": "2026-12-22",
+    "last_reviewed": "2026-12-23",
     "intro": "A virtual environment is a private folder of installed packages for one project, so projects with different versions do not clash.",
     "blocks": [
       {
@@ -2042,6 +2414,7 @@ export const cheatSections: CheatSection[] = [
         "code": [
           "python3 -m venv .venv",
           "source .venv/bin/activate        # Windows: .venv\\Scripts\\activate",
+          "python -c \"import sys; print(sys.executable)\"   # should be inside .venv",
           "python -m pip install requests",
           "python -m pip freeze > requirements.txt",
           "deactivate"

@@ -49,6 +49,7 @@ const CATEGORY_OF: Record<Exclude<Kind, 'client'>, DesignCategory> = {
   tasks: 'Events and workflows',
   workflows: 'Events and workflows',
   storage: 'Files and documents',
+  files: 'Files and documents',
   docai: 'Files and documents',
   sql: 'Databases and caching',
   firestore: 'Databases and caching',

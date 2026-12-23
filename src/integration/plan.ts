@@ -98,8 +98,7 @@ const D = {
   natRun: doc('Static outbound IP for Cloud Run', `${G}/run/docs/configuring/static-outbound-ip`),
   adkMcp: doc('MCP tools in ADK', 'https://adk.dev/tools-custom/mcp-tools/'),
   adkInt: doc('ADK tools and integrations', 'https://adk.dev/integrations/'),
-  adkLite: doc('LiteLLM models in ADK', 'https://adk.dev/agents/models/litellm/'),
-  liteAzure: doc('Azure OpenAI in LiteLLM', 'https://docs.litellm.ai/docs/providers/azure/'),
+  adkFunction: doc('Function tools in ADK', 'https://adk.dev/tools-custom/function-tools/'),
   gateway: doc('AgentCore Gateway', `${A}/bedrock-agentcore/latest/devguide/gateway.html`),
   gatewayAuth: doc('AgentCore Gateway outbound sign-in', `${A}/bedrock-agentcore/latest/devguide/gateway-outbound-auth.html`),
   foundryMcp: doc('MCP servers in Foundry agents', `${M}/azure/foundry/agents/how-to/tools/model-context-protocol`),
@@ -663,10 +662,8 @@ function clientOf(from: Service, to: Service): { name: string; what: string; set
   const model = to.kind === 'gemini' || to.id === 'other-openai' || to.id === 'other-claude'
   const business = to.group === 'Business applications'
   if (from.platform === 'gcp' && from.call!.agent) {
-    if (model && to.platform !== 'gcp') {
-      const azure = to.id === 'azure-gemini'
-      return { name: 'LiteLLM model in ADK', what: `ADK reaches models outside Google Cloud through its LiteLLM wrapper. The rest of the agent stays the same${azure ? '. The model name is azure/ and your deployment’s name' : ''}.`, setup: `Set the agent’s model to LiteLlm with ${azure ? 'azure/ and the deployment name' : 'the vendor’s model name'}.`, sources: azure ? [D.adkLite, D.liteAzure] : [D.adkLite] }
-    }
+    if (model && to.platform !== 'gcp')
+      return { name: 'Function tool with the vendor’s SDK', what: `Wrap a call to ${to.name} in a function tool, made with this: ${t.client}. The agent keeps its own model and asks this one when it needs to.`, setup: 'Write one function that sends the question and returns only the answer text, with a time limit.', sources: [D.adkFunction, to.doc] }
     if (business) return { name: 'Function tool, or Application Integration', what: `Write a function tool that calls one ${to.name} operation, or use ADK’s Application Integration tool with a ready-made connector where one exists.`, setup: `Write one tool for each operation, for example “read an order”, with the fields the agent may see.`, sources: [D.adkInt, D.adkMcp] }
     return { name: 'Function tool, or MCP tools', what: `Wrap the ${t.client} in a function tool, or connect the agent to an MCP server with ADK’s MCP toolset.`, setup: 'Write one tool for each operation, and return only the fields the agent needs.', sources: [D.adkMcp, D.adkInt] }
   }
@@ -724,7 +721,7 @@ function snippets(p: Plan, native: boolean, push: boolean): Snippet[] {
       idp === 'google'
         ? ['from google.auth.transport.requests import Request', 'from google.oauth2 import id_token', '', '', 'def outside_token():', '    return id_token.fetch_id_token(Request(), "api://AzureADTokenExchange")']
         : ['import boto3', '', '', 'def outside_token():', '    answer = boto3.client("sts", region_name="eu-west-1").get_web_identity_token(', '        Audience=["api://AzureADTokenExchange"],', '        SigningAlgorithm="RS256",', '        DurationSeconds=300,', '    )', '    return answer["WebIdentityToken"]']
-    out.push({ title: `Python: ${from.name} signs in to Azure`, kind: 'python', lines: ['from azure.identity import ClientAssertionCredential, get_bearer_token_provider', ...get, '', '', 'credential = ClientAssertionCredential("TENANT_ID", "CLIENT_ID", outside_token)', ...azureUse(to)] })
+    out.push({ title: `Python: ${from.name} signs in to Azure`, kind: 'python', lines: ['from azure.identity import ClientAssertionCredential', ...get, '', '', 'credential = ClientAssertionCredential("TENANT_ID", "CLIENT_ID", outside_token)', ...azureUse(to)] })
   }
   if (trust === 'google' && (idp === 'aws' || idp === 'entra'))
     out.push({
@@ -746,7 +743,7 @@ const awsUse = (to: Service) =>
 
 const azureUse = (to: Service) =>
   to.kind === 'gemini' || to.kind === 'embeddings'
-    ? ['', 'from openai import AzureOpenAI', '', 'client = AzureOpenAI(', '    azure_endpoint="https://YOUR_RESOURCE.openai.azure.com",', '    api_version="2024-10-21",', '    azure_ad_token_provider=get_bearer_token_provider(', '        credential, "https://cognitiveservices.azure.com/.default"', '    ),', ')']
+    ? ['', 'from azure.ai.projects import AIProjectClient', '', 'project = AIProjectClient(', '    endpoint="https://YOUR_RESOURCE.services.ai.azure.com/api/projects/YOUR_PROJECT",', '    credential=credential,', ')', 'client = project.get_openai_client(', '    base_url="https://YOUR_RESOURCE.openai.azure.com/openai/v1/"', ')']
     : to.kind === 'storage'
       ? ['', 'from azure.storage.blob import BlobServiceClient', '', 'blobs = BlobServiceClient("https://YOUR_ACCOUNT.blob.core.windows.net", credential)']
       : ['# Pass credential to the Azure client library you use.']

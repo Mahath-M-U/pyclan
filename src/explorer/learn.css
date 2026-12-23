@@ -1,0 +1,170 @@
+/* Learn tab: the tier table and the links to similar components. */
+.tier-note,
+.tier-more {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.tier-note {
+  margin-bottom: 12px;
+}
+
+.tier-more {
+  margin-top: 10px;
+}
+
+.tier-more a {
+  color: var(--coral-text);
+  text-underline-offset: 3px;
+}
+
+.tier-wrap {
+  --grid-line: color-mix(in srgb, var(--ink) 24%, var(--surface));
+  overflow-x: auto;
+  border: 1px solid var(--grid-line);
+  border-radius: var(--radius-md);
+}
+
+.tier-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.tier-table th,
+.tier-table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--grid-line);
+  vertical-align: top;
+}
+
+.tier-table td {
+  color: var(--ink-soft);
+}
+
+.tier-table tr > * + * {
+  border-left: 1px solid var(--grid-line);
+}
+
+.tier-table tbody th {
+  width: 24%;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.tier-table thead th {
+  background: color-mix(in srgb, var(--ink) 6%, var(--surface));
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.tier-table .tier-setting th {
+  width: auto;
+  background: color-mix(in srgb, var(--ink) 3%, var(--surface));
+  color: var(--coral-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.tier-table tbody:last-child tr:last-child > * {
+  border-bottom: 0;
+}
+
+.gcp-detail .similar-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gcp-detail .similar-list li {
+  margin: 0;
+}
+
+.similar-link {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  height: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  color: inherit;
+  text-decoration: none;
+}
+
+.similar-link:hover {
+  border-color: var(--coral-text);
+}
+
+.similar-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.similar-name svg {
+  flex: none;
+  color: var(--ink-soft);
+}
+
+.similar-when {
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* On a phone each option becomes a block, so nobody has to scroll sideways. */
+@media (max-width: 640px) {
+  .tier-table,
+  .tier-table tbody,
+  .tier-table tr,
+  .tier-table th,
+  .tier-table td {
+    display: block;
+  }
+
+  .tier-table tbody th {
+    width: auto;
+  }
+
+  .tier-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .tier-table tr > * + * {
+    border-left: 0;
+  }
+
+  .tier-table tbody tr:not(.tier-setting) {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--grid-line);
+  }
+
+  .tier-table tbody:last-child tr:last-child {
+    border-bottom: 0;
+  }
+
+  .tier-table tbody tr:not(.tier-setting) > * {
+    padding: 2px 0;
+    border: 0;
+  }
+
+  .tier-table td::before {
+    content: attr(data-label) ': ';
+    color: var(--ink);
+  }
+}

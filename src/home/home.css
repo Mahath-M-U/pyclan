@@ -1,0 +1,1091 @@
+.app-home .shell {
+  padding: 0;
+}
+
+:root[data-theme='dark'] .app-home .shell {
+  background: var(--bar);
+}
+
+.home-page {
+  /* The same inset as the top bar, so the page starts under the site name. */
+  --home-gutter: 32px;
+  --home-max-width: 1760px;
+  letter-spacing: 0;
+}
+
+.home-width {
+  width: min(calc(100% - var(--home-gutter) * 2), var(--home-max-width));
+  margin-inline: auto;
+}
+
+.home-hero {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: clamp(36px, 5vw, 72px);
+  padding-block: clamp(36px, 4vw, 56px) clamp(40px, 4.5vw, 64px);
+}
+
+.home-intro {
+  min-width: 0;
+}
+
+/* The hero reads top to bottom: tagline, crest and headline, summary, actions, note. */
+.home-tagline {
+  width: fit-content;
+  margin: 0 0 24px;
+  padding-left: 12px;
+  border-left: 2px solid var(--coral-text);
+  color: var(--ink-soft);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.home-kicker {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 24px;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.home-kicker svg {
+  color: var(--coral-text);
+}
+
+/* The crest is sized in the headline's own units, so it always stands as tall as the two lines. */
+.home-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  font-size: clamp(48px, 5.2vw, 96px);
+}
+
+.home-title-row .brand-crest {
+  width: 1.9em;
+  height: 1.9em;
+}
+
+.home-intro h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: inherit;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.04;
+}
+
+.home-intro h1 em {
+  font-style: italic;
+}
+
+.home-title-period {
+  color: var(--coral-text);
+}
+
+.home-lede {
+  max-width: 58ch;
+  margin: 24px 0 32px;
+  color: var(--ink-soft);
+  font-size: 18px;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.home-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+}
+
+.home-primary,
+.home-secondary,
+.home-open-source > a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: fit-content;
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.home-primary {
+  min-height: 48px;
+  padding: 12px 22px;
+  gap: 10px;
+  font-size: 16px;
+  line-height: 1.5;
+  border-radius: var(--pill);
+  background: var(--coral);
+  color: #fff;
+  transition: background 150ms ease;
+}
+
+.home-primary:hover {
+  background: var(--coral-hover);
+}
+
+.home-secondary {
+  min-height: 48px;
+  gap: 8px;
+  font-size: 16px;
+}
+
+.home-secondary:hover,
+.home-open-source > a:hover {
+  color: var(--coral-text);
+}
+
+.home-note {
+  margin: 16px 0 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* The lesson is a small working preview of a PyClan walkthrough. */
+.home-demo {
+  --home-panel-inset: clamp(16px, 1.6vw, 24px);
+  min-width: 0;
+  margin: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.home-demo-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 12px var(--home-panel-inset);
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.home-demo-head > span {
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.home-demo-head > span,
+.home-demo-head a {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.home-demo-head > span svg {
+  color: var(--coral-text);
+  flex: none;
+}
+
+.home-demo-head a {
+  flex: none;
+  color: var(--ink-soft);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.home-demo-head a:hover {
+  color: var(--ink);
+}
+
+.home-demo-options {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 8px var(--home-panel-inset);
+  color: var(--ink-soft);
+  font-size: 13px;
+  border-bottom: 1px solid var(--line);
+}
+
+.home-demo-filename {
+  font: 13px/1.5 var(--mono);
+}
+
+.home-demo-filter {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: var(--pill);
+  background: var(--page);
+}
+
+.home-demo-filter button {
+  position: relative;
+  isolation: isolate;
+  min-width: 64px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: none;
+  border-radius: var(--pill);
+  background: transparent;
+  color: var(--ink-soft);
+  font: 500 13px/1 var(--font-sans);
+  cursor: pointer;
+}
+
+.home-demo-filter button[aria-pressed='true'] {
+  color: var(--coral-text);
+}
+
+.home-filter-mark {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  background: var(--coral-wash);
+}
+
+.home-demo-editor {
+  background: var(--chrome);
+  color: var(--on-chrome);
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.home-demo-code {
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.home-demo-code > div {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: baseline;
+  padding: 5px var(--home-panel-inset) 5px calc(var(--home-panel-inset) - 2px);
+  gap: 12px;
+  border-left: 2px solid transparent;
+  font: clamp(13px, 1.1vw, 15px)/1.6 var(--mono);
+  white-space: pre;
+}
+
+.home-code-mark {
+  position: absolute;
+  inset: 0 0 0 -2px;
+  z-index: -1;
+  pointer-events: none;
+  border-left: 2px solid #e8806f;
+  background: #292123;
+}
+
+.home-demo-code .home-line-number {
+  flex: 0 0 12px;
+  color: #a8a4a0;
+  text-align: right;
+  font-size: 12px;
+}
+
+.home-demo-code code {
+  font: inherit;
+}
+
+.home-demo-code .tok-keyword {
+  color: #ff8a78;
+}
+
+.home-demo-trace {
+  padding: 18px var(--home-panel-inset) 16px;
+}
+
+.home-demo-step-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.home-demo-trace h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+
+.home-demo-flow {
+  --home-flow-gap: clamp(18px, 2.5vw, 32px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) repeat(2, minmax(0, 1fr));
+  gap: var(--home-flow-gap);
+  margin-block: 10px 16px;
+  padding: 4px 0;
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--ink-soft) 32%, transparent) 0.7px, transparent 0.9px);
+  background-size: 15px 15px;
+}
+
+.home-demo-flow button {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: 6px;
+  align-content: center;
+  min-width: 0;
+  min-height: 76px;
+  padding: 10px 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.home-demo-flow button:hover {
+  background: color-mix(in srgb, var(--surface-hover) 70%, transparent);
+}
+
+.home-flow-mark {
+  position: absolute;
+  inset-inline: 8px;
+  bottom: 3px;
+  height: 2px;
+  pointer-events: none;
+  background: var(--coral-text);
+  border-radius: 2px;
+}
+
+.home-flow-label {
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.home-flow-connector {
+  position: absolute;
+  inset-inline-start: calc(100% + var(--home-flow-gap) / 2);
+  top: 50%;
+  transform: translate(-50%, -50%);
+  color: var(--ink-soft);
+  pointer-events: none;
+}
+
+.home-demo-flow code {
+  font: 500 clamp(13px, 1.1vw, 16px)/1.4 var(--mono);
+  overflow-wrap: anywhere;
+}
+
+.home-demo-flow button[aria-current='step'] .home-flow-label,
+.home-demo-flow button[aria-current='step'] code {
+  color: var(--coral-text);
+}
+
+.home-demo-explanation {
+  min-height: 64px;
+}
+
+.home-demo-step-content > p {
+  margin: 4px 0 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.home-demo-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px var(--home-panel-inset);
+  border-top: 1px solid var(--line);
+}
+
+.home-demo-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.home-demo-controls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: var(--pill);
+  font: 500 14px/1 var(--font-sans);
+  cursor: pointer;
+}
+
+.home-demo-back {
+  color: var(--ink);
+  background: var(--surface-hover);
+  width: 44px;
+  height: 44px;
+}
+
+.home-demo-controls .home-demo-play {
+  min-height: 44px;
+  padding: 8px 18px;
+  gap: 8px;
+  color: var(--ink);
+  background: var(--surface-hover);
+  border-color: var(--line-strong);
+}
+
+.home-demo-back:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.home-demo-controls .home-demo-next {
+  gap: 10px;
+  padding: 12px 20px;
+  min-height: 44px;
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+.home-demo-next:hover {
+  background: var(--surface-hover);
+}
+
+.home-demo-play:hover {
+  border-color: var(--ink-soft);
+}
+
+.home-demo button:focus-visible,
+.home-demo a:focus-visible {
+  outline-color: var(--coral-text);
+}
+
+.home-subjects {
+  padding-block: 28px clamp(40px, 4vw, 56px);
+  border-top: 1px solid var(--line-strong);
+}
+
+.home-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.home-section-head h2,
+.home-path h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(30px, 3vw, 42px);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+}
+
+.home-proof {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  margin: 0;
+  padding: 0;
+  color: var(--ink-soft);
+  font-size: 15px;
+  line-height: 1.5;
+  list-style: none;
+}
+
+.home-proof strong {
+  color: var(--ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.home-subject-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.home-subject {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0 24px;
+  border-right: 1px solid var(--line-strong);
+}
+
+.home-subject:first-child {
+  padding-left: 0;
+}
+
+.home-subject:last-child {
+  padding-right: 0;
+  border-right: 0;
+}
+
+.home-subject > svg {
+  color: var(--coral-text);
+  margin-bottom: 8px;
+}
+
+.home-subject h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 23px;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+
+.home-subject p {
+  margin: 6px 0 12px;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.home-subject ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.home-subject li + li {
+  border-top: 1px solid var(--line);
+}
+
+.home-subject li a {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 40px;
+  padding-block: 8px;
+  color: var(--ink);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.home-subject li a svg {
+  flex: none;
+  color: var(--ink-soft);
+}
+
+.home-subject li a:hover,
+.home-subject li a:hover svg {
+  color: var(--coral-text);
+}
+
+@supports (grid-template-rows: subgrid) {
+  .home-subject {
+    display: grid;
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+    align-items: start;
+  }
+}
+
+.home-path {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
+  min-width: 0;
+  align-items: center;
+  gap: clamp(32px, 4vw, 64px);
+  padding: clamp(28px, 3vw, 44px);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: var(--radius);
+}
+
+.home-path .home-kicker {
+  margin-bottom: 18px;
+}
+
+.home-path-intro > p:not(.home-kicker) {
+  max-width: 48ch;
+  margin: 18px 0 24px;
+  color: var(--ink-soft);
+  line-height: 1.65;
+}
+
+/* One box: the levels on the left choose the lesson shown on the right. */
+.home-path-picker {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
+  min-width: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.home-path-levels {
+  display: grid;
+  gap: 4px;
+  padding: 12px;
+  border-right: 1px solid var(--line-strong);
+}
+
+.home-path-levels button {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  width: 100%;
+  padding: 14px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.home-path-levels button:hover {
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+}
+
+/* The site's selected style: a quiet background, no coral fill or outline. */
+.home-level-mark {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+}
+
+.home-path-marker {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  color: var(--ink-soft);
+}
+
+.home-path-levels button[aria-pressed='true'] .home-path-marker {
+  color: var(--coral-text);
+}
+
+.home-path-level-text {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.home-path-level-text strong {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.home-path-level-text > span {
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Tall enough for the longest lesson, so the card keeps its size when the level changes. */
+.home-path-lesson {
+  display: grid;
+  min-width: 0;
+  min-height: 296px;
+  padding: 24px 28px;
+  background: color-mix(in srgb, var(--ink) 3%, var(--surface));
+}
+
+.home-path-lesson > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.home-path-lesson p {
+  max-width: 48ch;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.home-path-lesson .home-lesson-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  max-width: none;
+  font-size: 13px;
+}
+
+.home-lesson-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.home-path-lesson h3 {
+  margin: 12px 0 8px;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.home-path-lesson ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.home-path-lesson li {
+  padding: 3px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--pill);
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.home-path-lesson a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  margin-top: auto;
+  color: var(--coral-text);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.home-path-lesson a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.home-path-lesson a svg {
+  transition: transform 180ms var(--ease-out);
+}
+
+.home-path-lesson a:hover svg {
+  transform: translateX(3px);
+}
+
+.home-open-source {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 38px 72px;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.home-open-source p {
+  margin: 0;
+}
+
+.home-open-source > a {
+  flex: none;
+}
+
+/* Wide screens are read from further away, so the small text grows with the headline. */
+@media (min-width: 1600px) {
+  .home-tagline,
+  .home-proof {
+    font-size: 16px;
+  }
+
+  .home-lede {
+    font-size: 20px;
+  }
+
+  .home-note,
+  .home-demo-step-label,
+  .home-demo-head a,
+  .home-demo-filename,
+  .home-demo-filter button {
+    font-size: 15px;
+  }
+
+  .home-demo-code > div {
+    font-size: 17px;
+  }
+
+  .home-demo-code .home-line-number {
+    font-size: 14px;
+  }
+
+  .home-demo-flow code {
+    font-size: 18px;
+  }
+
+  .home-flow-label,
+  .home-demo-step-content > p,
+  .home-demo-controls button,
+  .home-subject p,
+  .home-subject li a,
+  .home-open-source {
+    font-size: 16px;
+  }
+
+  .home-subject h3 {
+    font-size: 26px;
+  }
+}
+
+/* Tall screens have room for the hero and the topics but not the card after them. The two fill
+   the space under the 68px top bar, so the card starts below the screen instead of showing its edge. */
+@media (min-width: 1001px) and (min-height: 1100px) and (max-height: 1560px) {
+  .home-first {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100svh - 68px);
+  }
+
+  .home-hero {
+    flex: 1;
+  }
+}
+
+/* The top bar's inset is smaller here too. */
+@media (max-width: 1199px) {
+  .home-page {
+    --home-gutter: 20px;
+  }
+}
+
+@media (max-width: 959px) {
+  .home-page {
+    --home-gutter: 16px;
+  }
+}
+
+@media (max-width: 1100px) {
+  .home-demo-code > div {
+    font-size: 13px;
+  }
+  .home-demo-flow button {
+    min-height: 72px;
+    padding: 8px 6px;
+  }
+  .home-flow-mark {
+    inset-inline: 6px;
+  }
+}
+
+@media (max-width: 950px) {
+  .home-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+    padding-block: 36px 48px;
+  }
+  .home-title-row {
+    font-size: clamp(44px, 7.2vw, 62px);
+  }
+  .home-demo {
+    width: 100%;
+  }
+}
+
+@media (max-width: 1000px) {
+  .home-subject-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .home-subject:nth-child(2n) {
+    padding-right: 0;
+    border-right: 0;
+  }
+  .home-subject:nth-child(2n + 1) {
+    padding-left: 0;
+  }
+  .home-subject:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+    padding-top: 24px;
+  }
+  .home-subject:nth-child(-n + 2) {
+    padding-bottom: 24px;
+  }
+}
+
+@media (max-width: 1100px) {
+  .home-path {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding: clamp(24px, 5vw, 40px);
+  }
+}
+
+@media (max-width: 1250px) {
+  .home-path-lesson {
+    min-height: 330px;
+  }
+}
+
+@media (max-width: 640px) {
+  .home-path-picker {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .home-path-levels {
+    padding: 8px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line-strong);
+  }
+  .home-path-lesson {
+    min-height: 322px;
+    padding: 20px;
+  }
+}
+
+@media (max-width: 720px) {
+  .app-home .masthead-nav {
+    order: 3;
+    flex-basis: 100%;
+  }
+  .home-section-head,
+  .home-open-source {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 480px) {
+  .home-path {
+    gap: 20px;
+    padding: 20px;
+  }
+  .home-hero {
+    gap: 32px;
+    padding-block: 28px 40px;
+  }
+  .home-tagline {
+    margin-bottom: 16px;
+    font-size: 14px;
+  }
+  /* The crest and headline are about 8.3em wide together, so they fill the row and never pass it. */
+  .home-title-row {
+    font-size: clamp(32px, calc((100vw - 2 * var(--home-gutter)) / 8.5), 50px);
+  }
+  .home-lede {
+    margin-block: 16px 24px;
+    font-size: 16px;
+  }
+  .home-hero-actions {
+    gap: 8px 16px;
+  }
+  .home-primary {
+    padding-inline: 18px;
+  }
+  .home-primary,
+  .home-secondary {
+    font-size: 15px;
+  }
+  .home-demo {
+    --home-panel-inset: 16px;
+  }
+  .home-demo-head {
+    font-size: 13px;
+  }
+  .home-demo-head > span {
+    font-size: 18px;
+  }
+  .home-demo-head a {
+    gap: 4px;
+    font-size: 12px;
+  }
+  .home-demo-filename {
+    font-size: 12px;
+  }
+  .home-demo-code > div {
+    padding-inline: 14px 16px;
+    gap: 9px;
+    font-size: 12px;
+  }
+  .home-demo-filter button {
+    padding-inline: 8px;
+    min-width: 0;
+    font-size: 12px;
+  }
+  .home-demo-flow {
+    --home-flow-gap: 18px;
+    margin-bottom: 16px;
+  }
+  .home-demo-flow button {
+    min-height: 72px;
+    padding: 8px;
+  }
+  .home-demo-flow code {
+    font-size: 14px;
+  }
+  .home-demo-explanation {
+    min-height: 86px;
+  }
+  .home-subject-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .home-subject {
+    padding: 20px 0;
+    border-right: 0;
+  }
+  .home-subject:first-child {
+    padding-top: 0;
+  }
+  .home-subject + .home-subject {
+    border-top: 1px solid var(--line);
+  }
+  .home-subject p {
+    margin-bottom: 12px;
+  }
+  .home-path-levels button {
+    gap: 10px;
+    padding: 10px;
+  }
+}
+
+@media (max-width: 520px) {
+  .home-demo-flow {
+    --home-flow-gap: 18px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .home-demo-flow button {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    min-height: 48px;
+    padding: 10px 12px;
+  }
+  .home-flow-connector {
+    inset-inline-start: 50%;
+    top: calc(100% + var(--home-flow-gap) / 2);
+    width: 16px;
+    height: 16px;
+    transform: translate(-50%, -50%) rotate(90deg);
+  }
+  .home-flow-mark {
+    inset-inline: 12px;
+  }
+}

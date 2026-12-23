@@ -1,6 +1,8 @@
+import { ArrowRight } from 'lucide-react'
 import { BrandCrest } from './BrandMark'
 import { FEATURES } from '../config/features'
 import { NAV_GROUPS } from '../config/sections'
+import { routeHref } from '../lib/router'
 
 const YEAR = new Date().getFullYear()
 
@@ -9,9 +11,9 @@ const COLUMNS: { title: string; links: { label: string; href: string; external?:
     title: 'Learn',
     links: [
       ...NAV_GROUPS.flatMap((g) =>
-        g.items.map((i) => ({ label: i.badge ? `${i.label} (${i.badge.toLowerCase()})` : i.label, href: `/${i.route}` })),
+        g.items.map((i) => ({ label: i.badge ? `${i.label} (${i.badge.toLowerCase()})` : i.label, href: routeHref(i.route) })),
       ),
-      { label: 'All courses', href: '/courses' },
+      { label: 'All courses', href: '/learn' },
       { label: 'Agent skills', href: '/skills' },
       { label: 'Agents', href: '/agents' },
       { label: 'Glossary', href: '/glossary' },
@@ -32,6 +34,11 @@ const COLUMNS: { title: string; links: { label: string; href: string; external?:
   },
 ]
 
+/** On the home page itself the link has nowhere to go, so it returns to the top. */
+const toTopIfHome = () => {
+  if (window.location.pathname === '/') window.scrollTo({ top: 0 })
+}
+
 export function SiteFooter() {
   return (
     <footer className="footer">
@@ -46,9 +53,18 @@ export function SiteFooter() {
               A free, open-source place to learn Python, Git, cloud and enterprise systems by doing. No
               account, no tracking, no ads.
             </p>
-            <pre className="footer-prompt" aria-hidden="true">
-              <span className="tok-comment">&gt;&gt;&gt;</span> <span className="tok-keyword">import</span>{' '}
-              this
+            <pre className="footer-prompt">
+              <span aria-hidden="true">
+                <span className="tok-comment">&gt;&gt;&gt;</span> <span className="tok-keyword">from</span>{' '}
+                <span className="tok-number">pyclan</span> <span className="tok-keyword">import</span>{' '}
+                <span className="tok-builtin">home</span>
+                {'\n'}
+                <span className="tok-comment">&gt;&gt;&gt;</span>{' '}
+              </span>
+              <a href="/" aria-label="home, go to the home page" title="Go to the home page" onClick={toTopIfHome}>
+                <span className="footer-prompt-call">home</span>
+                <ArrowRight size={13} aria-hidden="true" />
+              </a>
             </pre>
           </div>
         </div>

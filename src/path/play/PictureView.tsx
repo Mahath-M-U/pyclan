@@ -1,0 +1,50 @@
+import { Suspense, lazy } from 'react'
+import type { Picture } from '../tasks/types'
+
+// Each kind of picture brings its own engine or catalogue, so it loads with the lesson that shows it.
+const AgenticPicture = lazy(() => import('./AgenticPicture').then((m) => ({ default: m.AgenticPicture })))
+const BlueprintPicture = lazy(() => import('./BlueprintPicture').then((m) => ({ default: m.BlueprintPicture })))
+const ProcessView = lazy(() => import('./ProcessView').then((m) => ({ default: m.ProcessView })))
+const RunPicture = lazy(() => import('./RunPicture').then((m) => ({ default: m.RunPicture })))
+const AuthPicture = lazy(() => import('./AuthPicture').then((m) => ({ default: m.AuthPicture })))
+const TopicDemo = lazy(() => import('../../agentic/demos').then((m) => ({ default: m.TopicDemo })))
+
+function draw(of: Picture, whole: boolean) {
+  switch (of.type) {
+    case 'boxes': {
+      const List = of.chain ? 'ol' : 'ul'
+      return (
+        <List className={of.chain ? 'lp-boxes is-chain' : 'lp-boxes'}>
+          {of.boxes.map((b) => (
+            <li key={b.label}>
+              <strong>{b.label}</strong>
+              <span>{b.detail}</span>
+            </li>
+          ))}
+        </List>
+      )
+    }
+    case 'terminal':
+      return (
+        <pre className="lp-output">{of.lines.join('\n')}</pre>
+      )
+    case 'agentic':
+      return <AgenticPicture id={of.id} whole={whole} />
+    case 'blueprint':
+      return <BlueprintPicture id={of.id} cloud={of.cloud} whole={whole} />
+    case 'process':
+      return <ProcessView area={of.area} process={of.process} edge={of.edge} />
+    case 'auth':
+      return <AuthPicture method={of.method} settings={of.settings} />
+    case 'request':
+    case 'outage':
+      return <RunPicture of={of} />
+    case 'demo':
+      return <TopicDemo id={of.id} />
+  }
+}
+
+/** Something to look at. `whole` shows a diagram complete, once the reader has worked out how it goes. */
+export function PictureView({ of, whole = false }: { of: Picture; whole?: boolean }) {
+  return <Suspense fallback={<p className="lp-wait">Loading the picture…</p>}>{draw(of, whole)}</Suspense>
+}

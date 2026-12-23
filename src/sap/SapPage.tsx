@@ -1,8 +1,13 @@
 import { ActiveMark, TabPanel } from '../motion/Motion'
 import { navigate, onNavigate, pathParts } from '../lib/router'
+import { O2C_ROWS, P2P_ROWS, S2P_ROWS, R2R_ROWS } from './rows'
 import { useEffect, useState } from 'react'
 import { PageMeta } from '../components/PageMeta'
 import { CountChip, ItemLayout } from '../layout/ItemLayout'
+import { ItemIcon } from '../layout/ItemIcon'
+import { PROCESS_ICONS, challengeIcon } from '../process/icons'
+import { ArrowRightLeft, CalendarCheck, CalendarPlus, FileSignature, Landmark, Link2, LockOpen, PackageSearch, Scale, ShieldCheck, Sparkles } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import type { LayoutGroup } from '../layout/items'
 import type { DocLink } from '../explorer/types'
 import { SAP_CHALLENGES } from './challenges'
@@ -16,6 +21,7 @@ import type { ProcessStart } from '../process/ProcessSimulator'
 import { TabIcon } from '../layout/TabIcon'
 import { SdkPage } from '../sdk/SdkPage'
 import { SAP_SDK } from '../sdk/sap'
+import { LessonLink } from '../components/LessonLink'
 import { LoadedDesign, ProcessDesigns } from '../components/ProcessDesigns'
 import { changedSettings } from '../lib/settings'
 import { SAP_DESIGNS, SAP_DESIGN_CATEGORIES, SAP_SIZES } from './designs'
@@ -48,48 +54,6 @@ function DocLinkView({ doc }: { doc?: DocLink }) {
     </a>
   )
 }
-
-const O2C_ROWS = [
-  ['Sales order', 'Sales representative', 'VA01', 'Sales order', 'Nothing'],
-  ['Credit and availability checks', 'System, credit analyst', '', 'Credit case if blocked', 'Nothing'],
-  ['Outbound delivery', 'Shipping specialist', 'VL01N', 'Delivery', 'Nothing'],
-  ['Goods issue', 'Shipping specialist', 'VL02N', 'Material document', 'Cost of goods sold to inventory'],
-  ['Billing', 'Billing clerk', 'VF01', 'Billing document', 'Receivables to sales revenue'],
-  ['Incoming payment', 'Accounts receivable', 'F-28', 'Journal entry', 'Bank to receivables'],
-]
-
-const P2P_ROWS = [
-  ['Purchase requisition', 'Requester', 'ME51N', 'Requisition', 'Nothing'],
-  ['Purchase order', 'Purchaser', 'ME21N', 'Purchase order', 'Nothing'],
-  ['Goods receipt', 'Warehouse clerk', 'MIGO', 'Material document', 'Inventory to GR/IR clearing'],
-  ['Supplier invoice', 'Accounts payable clerk', 'MIRO', 'Supplier invoice', 'GR/IR clearing to payables'],
-  ['Release blocked invoice', 'Accounts payable', 'MRBR', 'Removes the payment block', 'Nothing'],
-  ['Payment run', 'Accounts payable', 'F110', 'Payment document', 'Payables to bank'],
-]
-
-const S2P_ROWS = [
-  ['Look for a source', 'System', '', 'Assigns a contract, if there is one', 'Nothing'],
-  ['Request for quotation', 'Purchaser', 'Manage RFQs (app)', 'Request for quotation', 'Nothing'],
-  ['Compare and award', 'Purchaser, manager', 'Compare Supplier Quotations (app)', 'Awarded quotation', 'Nothing'],
-  ['Contract', 'Purchaser', 'ME31K', 'Purchase contract', 'Nothing'],
-  ['Source list', 'Purchaser', 'ME01', 'Source list entry', 'Nothing'],
-  ['Release order', 'Purchaser', 'ME21N', 'Purchase order that refers to the contract', 'Nothing'],
-  ['Receipt, invoice, payment', 'As in procure to pay', 'MIGO, MIRO, F110', 'The same documents', 'The same postings'],
-  ['Supplier evaluation', 'Category manager', 'ME61', 'Scores', 'Nothing'],
-]
-
-const R2R_ROWS = [
-  ['Journal entry', 'Accountant', 'FB50', 'Journal entry', 'Any accounts, debit equals credit'],
-  ['Reversal', 'Accountant', 'FB08', 'Journal entry with the opposite lines', 'The original, turned round'],
-  ['Bank statement', 'System, cash accountant', 'FF_5', 'Journal entry', 'Bank clearing to bank'],
-  ['Depreciation', 'Asset accountant', 'AFAB', 'Journal entry', 'Depreciation expense to accumulated depreciation'],
-  ['Accrual', 'Accountant', 'FBS1', 'Journal entry with a reversal date', 'Expense to accrued liabilities'],
-  ['GR/IR regrouping', 'Accountant', 'F.19', 'Journal entry', 'GR/IR clearing to goods not yet invoiced'],
-  ['Currency valuation', 'Accountant', 'FAGL_FCV', 'Journal entry', 'Unrealised result to a valuation account'],
-  ['Close the period', 'Close manager', 'OB52', 'Closed posting period', 'Nothing'],
-  ['Financial statements', 'Financial accountant', 'F.01', 'Balance sheet, income statement', 'Nothing'],
-  ['Balance carryforward', 'Close manager', 'FAGLGVTR', 'Opening balances', 'No journal entry'],
-]
 
 /** The processes on the Learn page: what each is, step by step. */
 const PROCESSES: { id: string; body: string; rows: string[][] }[] = [
@@ -129,16 +93,16 @@ function ProcessTable({ rows, caption }: { rows: string[][]; caption: string }) 
   )
 }
 
-const IDEAS: { title: string; body: string; doc: DocLink }[] = [
-  { title: 'Logistics posts to finance', body: 'Goods issue and billing create accounting documents automatically: goods issue debits cost of goods sold and credits stock; billing debits the customer and credits revenue.', doc: SAP_DOCS.sdIntegration },
-  { title: 'Credit check', body: 'An order that takes a customer over the limit in their credit segment is blocked, and a credit case goes to a credit analyst, who releases, rejects or rechecks it.', doc: SAP_DOCS.credit },
-  { title: 'Available to promise', body: 'When stock is short on the requested date, ATP proposes later dates. Whether the customer gets part now depends on the order’s delivery agreements.', doc: SAP_DOCS.atp },
-  { title: 'Three-way match and tolerances', body: 'Purchase order, goods receipt and invoice must agree. Above a tolerance the invoice still posts, but the whole invoice is blocked for payment.', doc: SAP_DOCS.variances },
-  { title: 'GR/IR clearing', body: 'Goods receipt credits GR/IR and the invoice debits it. When quantities and values match, the account clears to zero; a balance means something is still missing.', doc: SAP_DOCS.postings },
-  { title: 'Contracts and release orders', body: 'A purchase contract fixes a price for a quantity or a value over a period, but it orders nothing. Each release order takes the price from the contract and is added to its release documentation, which shows how much of the target is used.', doc: SAP_DOCS.contracts },
-  { title: 'Posting periods', body: 'Every entry belongs to a period, and periods are opened and closed for each account type. Subledgers such as customers and suppliers close first, the general ledger last. Special periods 13 to 16 hold year-end corrections.', doc: SAP_DOCS.periods },
-  { title: 'Accruals', body: 'A cost belongs to the month in which it arises, not the month of the bill. An accrual posts an estimate now and is reversed when the next month starts, so the real invoice does not count twice.', doc: SAP_DOCS.accruals },
-  { title: 'Releasing blocked invoices', body: 'Automatic release deletes blocking reasons that are no longer valid, such as after a later delivery, a credit memo or a PO price change. A manual header block always needs a separate release.', doc: SAP_DOCS.release },
+const IDEAS: { title: string; icon: LucideIcon; body: string; doc: DocLink }[] = [
+  { title: 'Logistics posts to finance', icon: Landmark, body: 'Goods issue and billing create accounting documents automatically: goods issue debits cost of goods sold and credits stock; billing debits the customer and credits revenue.', doc: SAP_DOCS.sdIntegration },
+  { title: 'Credit check', icon: ShieldCheck, body: 'An order that takes a customer over the limit in their credit segment is blocked, and a credit case goes to a credit analyst, who releases, rejects or rechecks it.', doc: SAP_DOCS.credit },
+  { title: 'Available to promise', icon: PackageSearch, body: 'When stock is short on the requested date, ATP proposes later dates. Whether the customer gets part now depends on the order’s delivery agreements.', doc: SAP_DOCS.atp },
+  { title: 'Three-way match and tolerances', icon: Scale, body: 'Purchase order, goods receipt and invoice must agree. Above a tolerance the invoice still posts, but the whole invoice is blocked for payment.', doc: SAP_DOCS.variances },
+  { title: 'GR/IR clearing', icon: ArrowRightLeft, body: 'Goods receipt credits GR/IR and the invoice debits it. When quantities and values match, the account clears to zero; a balance means something is still missing.', doc: SAP_DOCS.postings },
+  { title: 'Contracts and release orders', icon: FileSignature, body: 'A purchase contract fixes a price for a quantity or a value over a period, but it orders nothing. Each release order takes the price from the contract and is added to its release documentation, which shows how much of the target is used.', doc: SAP_DOCS.contracts },
+  { title: 'Posting periods', icon: CalendarCheck, body: 'Every entry belongs to a period, and periods are opened and closed for each account type. Subledgers such as customers and suppliers close first, the general ledger last. Special periods 13 to 16 hold year-end corrections.', doc: SAP_DOCS.periods },
+  { title: 'Accruals', icon: CalendarPlus, body: 'A cost belongs to the month in which it arises, not the month of the bill. An accrual posts an estimate now and is reversed when the next month starts, so the real invoice does not count twice.', doc: SAP_DOCS.accruals },
+  { title: 'Releasing blocked invoices', icon: LockOpen, body: 'Automatic release deletes blocking reasons that are no longer valid, such as after a later delivery, a credit memo or a PO price change. A manual header block always needs a separate release.', doc: SAP_DOCS.release },
 ]
 
 const CHAIN = {
@@ -152,14 +116,14 @@ function Learn({ onRun }: { onRun: (s: ProcessStart) => void }) {
     {
       id: 'ideas',
       label: 'Key ideas',
-      items: [{ id: 'chain', label: CHAIN.title }, ...IDEAS.map((i, n) => ({ id: `idea-${n}`, label: i.title }))],
+      items: [{ id: 'chain', label: CHAIN.title, icon: <ItemIcon icon={Link2} /> }, ...IDEAS.map((i, n) => ({ id: `idea-${n}`, label: i.title, icon: <ItemIcon icon={i.icon} /> }))],
     },
     {
       id: 'processes',
       label: 'Processes',
-      items: PROCESSES.map((p) => ({ id: p.id, label: sapProcess(p.id).name, meta: `${sapProcess(p.id).cases.length} edge cases` })),
+      items: PROCESSES.map((p) => ({ id: p.id, label: sapProcess(p.id).name, icon: <ItemIcon icon={PROCESS_ICONS[p.id]} />, meta: `${sapProcess(p.id).cases.length} edge cases` })),
     },
-    { id: 'ai', label: 'AI', items: [{ id: 'ai', label: 'Where SAP Business AI fits' }] },
+    { id: 'ai', label: 'AI', items: [{ id: 'ai', label: 'Where SAP Business AI fits', icon: <ItemIcon icon={Sparkles} /> }] },
   ]
   const [selected, setSelected] = useState(ALL_MODULES)
   const mod = moduleFromItem(SAP_MODULES, selected)
@@ -176,7 +140,7 @@ function Learn({ onRun }: { onRun: (s: ProcessStart) => void }) {
         {selected === ALL_MODULES ? (
           <ModuleGrid mods={SAP_MODULES} colors={SAP_MODULE_COLORS} onOpen={setSelected} />
         ) : mod ? (
-          <ModuleDetail mod={mod} colors={SAP_MODULE_COLORS} />
+          <ModuleDetail area="sap" mod={mod} colors={SAP_MODULE_COLORS} />
         ) : (
         <article className="gcp-detail comp-detail">
           {selected === 'chain' && (
@@ -199,6 +163,7 @@ function Learn({ onRun }: { onRun: (s: ProcessStart) => void }) {
               <p className="sim-inspect-cat">Process</p>
               <h3>{sapProcess(process.id).name}</h3>
               <p className="comp-overview">{process.body}</p>
+              <LessonLink href={`/learn/sap/${process.id}`} />
               <ProcessGuide kit={SAP_KIT} id={process.id} onRun={onRun} />
               <h3 className="sap-h3">Step by step</h3>
               <ProcessTable rows={process.rows} caption={`${sapProcess(process.id).name} steps`} />
@@ -329,6 +294,9 @@ function Challenges() {
                 {items.map((c) => (
                   <li key={c.id}>
                     <button type="button" className="gcp-ch-item" aria-pressed={c.id === ch.id} onClick={() => setActiveId(c.id)}>
+                      <span className="il-item-icon">
+                        <ItemIcon icon={challengeIcon(c.id)} />
+                      </span>
                       <span className="gcp-ch-title">{c.title}</span>
                       <span className="gcp-ch-meta">
                         {c.level}

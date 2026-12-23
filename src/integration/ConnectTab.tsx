@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { ChevronDown, Code2, Files, Hammer, HeartPulse, ListOrdered, Play, RadioTower, RotateCcw, SlidersHorizontal, TriangleAlert, Waves, Webhook } from 'lucide-react'
+import { Code2, Files, Hammer, HeartPulse, ListChecks, ListOrdered, PanelRight, Play, RadioTower, RotateCcw, TriangleAlert, Waves, Waypoints, Webhook, X } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { LoadedDesign } from '../components/ProcessDesigns'
+import { SidePanel } from '../components/SidePanel'
 import { Messages } from '../components/StepTrace'
 import { SubTabs } from '../components/SubTabs'
 import { ToggleGroup } from '../components/ToggleGroup'
@@ -15,7 +16,7 @@ import type { CallSettings, Fault } from './callTrace'
 import { callOf } from './callView'
 import { changeBetween } from './change'
 import type { Change } from './change'
-import { Blocked, Ends, Option, PlanOptions } from './ConnectParts'
+import { Blocked, Ends, Option, PlanOptions, Settings } from './ConnectParts'
 import { Care, Code, Faults, LayerCard, Setup } from './ConnectViews'
 import { flowPlan } from './ends'
 import { DEFAULT_FLOW, runFlow } from './engine'
@@ -79,8 +80,8 @@ export function ConnectTab() {
   const [kept] = useState(() => !handed && s === session.flow)
   const [loaded, setLoaded] = useState(kept ? session.loaded : undefined)
   const [fault, setFault] = useState<Fault>(kept ? session.fault : 'none')
-  /** On a phone the settings are folded away, so that the parts of the page are in reach. */
-  const [unfolded, setUnfolded] = useState(false)
+  /** The settings are in a panel of their own, so that the page starts with the picture. */
+  const [setting, setSetting] = useState(false)
   const [change, setChange] = useState<{ plan?: ReturnType<typeof planChange>; flow?: Change }>({})
 
   const start = (next: FlowSettings) => {
@@ -133,85 +134,84 @@ export function ConnectTab() {
   const waits = c.style !== 'api' || c.buffer
   const problem = (id: FlowSettings['style']) => styleProblem(p, id)
   const accessWhy = waits && p.to.accept?.write ? 'Records that wait on the way are always written at the end.' : undefined
-  // Under the options and in one place, so that a long reason does not push them apart.
-  const whys = Object.entries({ Network: p.locked.network, 'Sign-in': p.locked.signIn, Access: p.locked.access ?? accessWhy, Style: p.blocked ? undefined : STYLES.map((x) => problem(x.id)).find(Boolean) }).filter((x): x is [string, string] => !!x[1])
+  const style = STYLES.find((x) => x.id === c.style)!.label
+  const access = p.options.access === 'write' ? 'write' : p.to.accept?.write ? 'read' : 'use'
 
   return (
     <div className="con">
       <LoadedDesign design={loaded} />
       <Ends from={p.from} to={p.to} onChange={(f, t) => open(f, t)}>
-        <div className="con-option con-start">
-          <label className="sim-fault">
-            <span className="con-option-label">Example</span>
-            <select
-              value={example}
-              onChange={(e) => {
-                const x = PAIRS[Number(e.target.value)]
-                if (x) open(x.from, x.to, x.flow)
-              }}
-            >
-              <option value={-1} disabled>
-                Choose one to start from
-              </option>
-              {EXAMPLES.map((g) => (
-                <optgroup key={g.group} label={g.group}>
-                  {g.pairs.map((x) => (
-                    <option key={x.label} value={PAIRS.indexOf(x)}>
-                      {x.label}
-                    </option>
-                  ))}
-                </optgroup>
-              ))}
-            </select>
-          </label>
-          <button type="button" className="button button-outline" title="Back to sound settings for these two services" onClick={() => start(pairFlow(s.fromId!, s.toId!, example < 0 ? undefined : PAIRS[example].flow))}>
-            <RotateCcw size={15} aria-hidden="true" />
-            Reset
-          </button>
-        </div>
+        <Settings
+          main={p.blocked ? 'Not directly' : `${style}, ${access}`}
+          more={p.blocked ? 'See the examples' : `${p.options.network === 'private' ? 'Private' : 'Internet with TLS'}, ${p.options.signIn === 'key' ? 'stored secret' : 'no stored secret'}`}
+          open={setting}
+          onOpen={() => setSetting(true)}
+        />
       </Ends>
 
-      {p.blocked ? (
-        <Blocked p={p} onOpen={(f, t) => open(f, t)} />
-      ) : (
-        <>
-          <button type="button" className="con-fold" aria-expanded={unfolded} onClick={() => setUnfolded(!unfolded)}>
-            <SlidersHorizontal size={16} aria-hidden="true" />
-            <span>
-              <strong>Settings</strong>
-              <small>{[p.options.network === 'private' ? 'Private' : 'Internet with TLS', p.options.signIn === 'key' ? 'stored secret' : 'no stored secret', STYLES.find((x) => x.id === c.style)!.label.toLowerCase().replace('api', 'API')].join(', ')}</small>
-            </span>
-            <ChevronDown size={16} aria-hidden="true" />
-          </button>
-          <div className="con-joined" data-open={unfolded || undefined}>
-            <section className="con-options" aria-label="How they are joined">
-              <PlanOptions
-                p={p}
-                onChange={(o) => update({ ...(o.network && { network: o.network }), ...(o.signIn && { auth: o.signIn === 'keyless' ? 'federated' : 'keys' }), ...(o.access && { access: o.access }) })}
-                accessWhy={accessWhy}
-              />
-              <Option label="Style">
-                <ToggleGroup label="Style" options={STYLES.map(({ id, label, icon: Icon }) => ({ id, label, icon: <Icon size={15} aria-hidden="true" /> }))} on={[c.style]} onToggle={(id) => update({ style: id })} locked={problem} />
-              </Option>
-            </section>
-            {whys.length > 0 && (
-              <ul className="con-whys">
-                {whys.map(([label, why]) => (
-                  <li key={label}>
-                    <strong>{label}:</strong> {why}
-                  </li>
-                ))}
-              </ul>
-            )}
+      <SidePanel
+        title="How they are joined"
+        open={setting}
+        onClose={() => setSetting(false)}
+        foot={
+          <>
+            <button type="button" className="button button-outline" title="Back to sound settings for these two services" onClick={() => start(pairFlow(s.fromId!, s.toId!, example < 0 ? undefined : PAIRS[example].flow))}>
+              <RotateCcw size={15} aria-hidden="true" />
+              Reset
+            </button>
+            <button type="button" className="button button-accent" onClick={() => setSetting(false)}>
+              Done
+            </button>
+          </>
+        }
+      >
+        {!p.blocked && (
+          <>
             <p className="con-summary">
               {p.summary}{' '}
               <span className="con-change" role="status">
                 {change.plan && <span key={change.plan.text + JSON.stringify(p.options)}>{change.plan.text}</span>}
               </span>
             </p>
-          </div>
-          <Workspace p={p} c={c} view={view} onFault={setFault} changed={change.plan?.ids} toFix={r.findings.filter((f) => f.level !== 'good').length} traffic={<TrafficView p={p} s={flow} r={r} change={change.flow} onChange={update} />} />
-        </>
+            <Option label="Style" why={STYLES.map((x) => problem(x.id)).find(Boolean)}>
+              <ToggleGroup label="Style" options={STYLES.map(({ id, label, icon: Icon }) => ({ id, label, icon: <Icon size={15} aria-hidden="true" /> }))} on={[c.style]} onToggle={(id) => update({ style: id })} locked={problem} />
+            </Option>
+            <PlanOptions
+              p={p}
+              onChange={(o) => update({ ...(o.network && { network: o.network }), ...(o.signIn && { auth: o.signIn === 'keyless' ? 'federated' : 'keys' }), ...(o.access && { access: o.access }) })}
+              accessWhy={accessWhy}
+            />
+          </>
+        )}
+        <label className="con-option sim-fault con-example">
+          <span className="con-option-label">Or start from an example</span>
+          <select
+            value={example}
+            onChange={(e) => {
+              const x = PAIRS[Number(e.target.value)]
+              if (x) open(x.from, x.to, x.flow)
+            }}
+          >
+            <option value={-1} disabled>
+              Choose one
+            </option>
+            {EXAMPLES.map((g) => (
+              <optgroup key={g.group} label={g.group}>
+                {g.pairs.map((x) => (
+                  <option key={x.label} value={PAIRS.indexOf(x)}>
+                    {x.label}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+        </label>
+      </SidePanel>
+
+      {p.blocked ? (
+        <Blocked p={p} onOpen={(f, t) => open(f, t)} />
+      ) : (
+        <Workspace p={p} c={c} view={view} onFault={setFault} changed={change.plan?.ids} toFix={r.findings.filter((f) => f.level !== 'good').length} traffic={<TrafficView p={p} s={flow} r={r} change={change.flow} onChange={update} />} />
       )}
     </div>
   )
@@ -234,7 +234,20 @@ interface WorkspaceProps {
 /** The parts of the page under the two services, one at a time. */
 function Workspace({ p, c, view, onFault, changed, toFix, traffic }: WorkspaceProps) {
   const call = useCall(p, c)
-  const [side, setSide] = useState<'steps' | 'layer'>('steps')
+  /** The details beside the picture. Null once the reader has hidden them. */
+  const [side, setSide] = useState<'steps' | 'layer' | null>('steps')
+  const beside = useRef<HTMLDivElement>(null)
+  const [asks, setAsks] = useState(0)
+  const show = (what: 'steps' | 'layer') => {
+    setSide(what)
+    setAsks((n) => n + 1)
+  }
+  // Where the details open under the picture instead of beside it, they come into view.
+  useEffect(() => {
+    const el = beside.current
+    const picture = el?.closest('.call-main')?.firstElementChild
+    if (asks && el && picture && el.getBoundingClientRect().top >= picture.getBoundingClientRect().bottom) el.scrollIntoView({ block: 'start' })
+  }, [asks])
   const top = useRef<HTMLDivElement>(null)
   // Playing brings the picture into view, as it starts below the settings.
   const toPicture = () => {
@@ -253,32 +266,73 @@ function Workspace({ p, c, view, onFault, changed, toFix, traffic }: WorkspacePr
 
   const toLayer = (id: LayerId) => {
     call.select(id)
-    setSide('layer')
+    show('layer')
     go('call')
   }
   const toSteps = () => {
-    setSide('steps')
+    show('steps')
     go('call')
   }
   const layer = p.layers.find((l) => l.id === (call.selected ?? 'trust'))!
   const href = (v: ConnectView) => connectPath(p.from.id, p.to.id, v)
-  const views = [
-    { id: 'call' as const, label: 'Follow the call', icon: <Play {...icon} /> },
-    { id: 'messages' as const, label: 'All messages', icon: <ListOrdered {...icon} />, note: String(call.trace.steps.reduce((n, x) => n + x.wires.length, 0)) },
-    { id: 'traffic' as const, label: 'Traffic', icon: <Waves {...icon} />, note: toFix ? `${toFix} to fix` : undefined, alert: true },
-    { id: 'setup' as const, label: 'Set it up', icon: <Hammer {...icon} /> },
-    ...(p.snippets.length ? [{ id: 'code' as const, label: 'Code', icon: <Code2 {...icon} /> }] : []),
-    { id: 'care' as const, label: 'Look after it', icon: <HeartPulse {...icon} /> },
-    { id: 'faults' as const, label: 'When it breaks', icon: <TriangleAlert {...icon} /> },
-  ].map((v) => ({ ...v, href: href(v.id) }))
+  // Views that answer one question share a tab, and are a switch inside it.
+  const groups: { id: string; label: string; icon: ReactNode; note?: string; views: { id: ConnectView; label: string; icon: ReactNode; note?: string }[] }[] = [
+    {
+      id: 'follow',
+      label: 'Follow the call',
+      icon: <Play {...icon} />,
+      views: [
+        { id: 'call', label: 'Picture', icon: <Waypoints {...icon} /> },
+        { id: 'messages', label: 'Every message', icon: <ListOrdered {...icon} />, note: String(call.trace.steps.reduce((n, x) => n + x.wires.length, 0)) },
+      ],
+    },
+    { id: 'traffic', label: 'Traffic', icon: <Waves {...icon} />, note: toFix ? `${toFix} to fix` : undefined, views: [{ id: 'traffic', label: 'Traffic', icon: <Waves {...icon} /> }] },
+    {
+      id: 'build',
+      label: 'Build it',
+      icon: <Hammer {...icon} />,
+      views: [
+        { id: 'setup', label: 'Set it up', icon: <ListChecks {...icon} /> },
+        ...(p.snippets.length ? [{ id: 'code' as const, label: 'Code', icon: <Code2 {...icon} /> }] : []),
+      ],
+    },
+    {
+      id: 'run',
+      label: 'Run it',
+      icon: <HeartPulse {...icon} />,
+      views: [
+        { id: 'care', label: 'Look after it', icon: <HeartPulse {...icon} /> },
+        { id: 'faults', label: 'When it breaks', icon: <TriangleAlert {...icon} /> },
+      ],
+    },
+  ]
+  const group = groups.find((g) => g.views.some((v) => v.id === view))!
 
   return (
     <div className="con-work" ref={top}>
-      <SubTabs label="This connection" tabs={views} on={view} />
+      <SubTabs label="This connection" tabs={groups.map((g) => ({ id: g.id, label: g.label, icon: g.icon, note: g.note, alert: true, href: href(g.views[0].id) }))} on={group.id} />
+      {group.views.length > 1 && (
+        <nav className="sim-subtabs con-views" aria-label={group.label}>
+          {group.views.map((v) => (
+            <a key={v.id} className="sim-subtab" href={href(v.id)} aria-current={view === v.id ? 'page' : undefined}>
+              {v.icon}
+              {v.label}
+              {v.note && <span className="sub-tab-note">{v.note}</span>}
+              <ActiveMark on={view === v.id} group={`con-views-${group.id}`} className="seg-mark" />
+            </a>
+          ))}
+        </nav>
+      )}
       <TabPanel id={view} order={CONNECT_VIEWS}>
         {(view === 'call' || view === 'messages') && (
           <CallBar call={call} onPlay={toPicture}>
             <CallFault value={c.fault} onChange={onFault} />
+            {view === 'call' && (
+              <button type="button" className="button button-outline con-details" aria-expanded={!!side} onClick={() => (side ? setSide(null) : show('steps'))}>
+                <PanelRight size={16} aria-hidden="true" />
+                {side ? 'Hide details' : 'Show details'}
+              </button>
+            )}
           </CallBar>
         )}
         {view === 'call' && (
@@ -288,15 +342,21 @@ function Workspace({ p, c, view, onFault, changed, toFix, traffic }: WorkspacePr
             call={call}
             onFault={onFault}
             changed={changed}
-            side={(steps) => (
+            onPick={show}
+            side={(steps) => side && (
               <>
-                <div className="sim-subtabs" role="group" aria-label="Beside the picture">
-                  {(['steps', 'layer'] as const).map((x) => (
-                    <button key={x} type="button" className="sim-subtab" aria-pressed={side === x} onClick={() => setSide(x)}>
-                      {x === 'steps' ? 'Steps of the call' : 'About the layer'}
-                      <ActiveMark on={side === x} group="call-side" className="seg-mark" />
-                    </button>
-                  ))}
+                <div className="con-side-head" ref={beside}>
+                  <div className="sim-subtabs" role="group" aria-label="Beside the picture">
+                    {(['steps', 'layer'] as const).map((x) => (
+                      <button key={x} type="button" className="sim-subtab" aria-pressed={side === x} onClick={() => setSide(x)}>
+                        {x === 'steps' ? 'Steps of the call' : 'About the layer'}
+                        <ActiveMark on={side === x} group="call-side" className="seg-mark" />
+                      </button>
+                    ))}
+                  </div>
+                  <button type="button" className="side-panel-close" onClick={() => setSide(null)} aria-label="Hide details">
+                    <X size={18} aria-hidden="true" />
+                  </button>
                 </div>
                 {side === 'steps' ? steps : <LayerCard l={layer} broken={c.fault === layer.id} onBreak={layer.id === 'watch' ? undefined : () => onFault(c.fault === layer.id ? 'none' : (layer.id as Fault))} />}
               </>

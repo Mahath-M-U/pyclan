@@ -1,8 +1,9 @@
 import { navigate } from '../lib/router'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { Banknote, Calculator, ChartColumn, Combine, Factory, FlaskConical, Headset, HeartPulse, Landmark, Network, PackagePlus, Receipt, Server, ShieldCheck, ShoppingCart, Users, Warehouse, Workflow, Wrench } from 'lucide-react'
+import { ArrowRight, Banknote, BookOpen, Calculator, ChartColumn, Coins, Combine, Factory, FlaskConical, Headset, HeartPulse, Landmark, Network, PackagePlus, Receipt, Server, ShieldCheck, ShoppingCart, Users, Warehouse, Workflow, Wrench } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
+import { PlatformIcon } from '../components/PlatformIcon'
 import { DesignLibrary } from '../components/DesignLibrary'
 import type { PlatformModule } from '../components/moduleData'
 import { PageActions } from '../components/PageActions'
@@ -224,16 +225,16 @@ function BlueprintDetail({ b, cloud, onCloud }: { b: Blueprint; cloud: Cloud; on
       </div>
       <div className="bp-why">
         <p>
-          <strong>Problem:</strong> {b.problem}
+          <strong>Problem</strong> {b.problem}
         </p>
         <p>
-          <strong>Outcome:</strong> {b.outcome}
+          <strong>Outcome</strong> {b.outcome}
         </p>
       </div>
 
       <div className="bp-diagram-head">
         <h3 className="gcp-h2">How it flows on {platform.name}</h3>
-        <ToggleGroup label="Run it on" options={CLOUDS.map((c) => ({ id: c.id, label: c.name }))} on={[cloud]} onToggle={onCloud} />
+        <ToggleGroup label="Run it on" options={CLOUDS.map((c) => ({ id: c.id, label: c.name, icon: <PlatformIcon id={c.id} /> }))} on={[cloud]} onToggle={onCloud} />
       </div>
       <FlowDiagram b={b} cloud={cloud} platformName={platform.name} catalog={platform.catalog} />
 
@@ -262,14 +263,18 @@ function BlueprintDetail({ b, cloud, onCloud }: { b: Blueprint; cloud: Cloud; on
       {parts.length > 0 && (
         <>
           <h3 className="gcp-h2">
-            Reusable component groups <CountChip count={parts.length} noun="groups" />
+            Reusable component groups <CountChip count={parts.length} noun={parts.length === 1 ? 'group' : 'groups'} />
           </h3>
           <p>Smaller designs you can use to build this one. Each opens in the {platform.name} simulator.</p>
-          <ul className="sd-related">
+          <ul className="bp-cards">
             {parts.map((d) => (
               <li key={d.id}>
-                <button type="button" className="chip" onClick={() => openDesign(d.id)}>
-                  {d.title}
+                <button type="button" className="bp-card bp-part" onClick={() => openDesign(d.id)}>
+                  <strong>{d.title}</strong>
+                  <span>{d.summary.replace(/\{(\w+)\}/g, (_, k: string) => platform.catalog[k as Kind].name)}</span>
+                  <span className="bp-part-open">
+                    Open in the simulator <ArrowRight size={14} aria-hidden="true" />
+                  </span>
                 </button>
               </li>
             ))}
@@ -282,9 +287,9 @@ function BlueprintDetail({ b, cloud, onCloud }: { b: Blueprint; cloud: Cloud; on
           <h3 className="gcp-h2">
             ERP modules involved <CountChip count={modules.length} noun={modules.length === 1 ? 'module' : 'modules'} />
           </h3>
-          <dl className="bp-modules">
+          <dl className="bp-cards">
             {modules.map(({ system, mod }) => (
-              <div key={`${system}-${mod.id}`}>
+              <div key={`${system}-${mod.id}`} className="bp-card">
                 <dt>
                   {/^(SAP|Infor) /.test(mod.name) ? mod.name : `${system}: ${mod.name}`}
                 </dt>
@@ -300,9 +305,9 @@ function BlueprintDetail({ b, cloud, onCloud }: { b: Blueprint; cloud: Cloud; on
       <h3 className="gcp-h2">
         Decisions to make <CountChip count={b.decisions.length} noun="decisions" />
       </h3>
-      <dl className="bp-decisions">
+      <dl className="bp-cards">
         {b.decisions.map((d) => (
-          <div key={d.question}>
+          <div key={d.question} className="bp-card">
             <dt>{d.question}</dt>
             <dd>{d.options}</dd>
           </div>
@@ -312,17 +317,23 @@ function BlueprintDetail({ b, cloud, onCloud }: { b: Blueprint; cloud: Cloud; on
       <div className="comp-cols">
         <section>
           <h3 className="gcp-h2">Controls</h3>
-          <ul className="sap-list">
+          <ul className="bp-points">
             {b.controls.map((c) => (
-              <li key={c}>{c}</li>
+              <li key={c}>
+                <ShieldCheck size={16} aria-hidden="true" />
+                {c}
+              </li>
             ))}
           </ul>
         </section>
         <section>
           <h3 className="gcp-h2">What drives the cost</h3>
-          <ul className="sap-list">
+          <ul className="bp-points is-cost">
             {b.costDrivers.map((c) => (
-              <li key={c}>{c}</li>
+              <li key={c}>
+                <Coins size={16} aria-hidden="true" />
+                {c}
+              </li>
             ))}
           </ul>
         </section>
@@ -331,7 +342,7 @@ function BlueprintDetail({ b, cloud, onCloud }: { b: Blueprint; cloud: Cloud; on
       {approaches.length > 0 && (
         <>
           <h3 className="gcp-h2">
-            {approaches.every((a) => a.between.includes('sap') || a.between.includes('infor')) ? `Connecting ${platform.name}${b.erp === 'both' ? ', ' : ' and '}${ERP_LABEL[b.erp]}` : `Connecting ${platform.name} and other clouds`} <CountChip count={approaches.length} noun="approaches" />
+            {approaches.every((a) => a.between.includes('sap') || a.between.includes('infor')) ? `Connecting ${platform.name}${b.erp === 'both' ? ', ' : ' and '}${ERP_LABEL[b.erp]}` : `Connecting ${platform.name} and other clouds`} <CountChip count={approaches.length} noun={approaches.length === 1 ? 'approach' : 'approaches'} />
           </h3>
           <div className="sap-ideas int-approaches">
             {approaches.map((a) => (
@@ -346,9 +357,10 @@ function BlueprintDetail({ b, cloud, onCloud }: { b: Blueprint; cloud: Cloud; on
           <h3 className="gcp-h2">
             Guidance it follows <CountChip count={b.guides.length} noun={b.guides.length === 1 ? 'source' : 'sources'} />
           </h3>
-          <ul className="sap-list">
+          <ul className="bp-points is-guide">
             {b.guides.map((g) => (
               <li key={g.url}>
+                <BookOpen size={16} aria-hidden="true" />
                 <DocLinkView doc={g} />
               </li>
             ))}

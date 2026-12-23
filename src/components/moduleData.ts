@@ -1,4 +1,6 @@
+import { createElement } from 'react'
 import type { LucideIcon } from 'lucide-react'
+import { ItemIcon } from '../layout/ItemIcon'
 import type { DocLink } from '../explorer/types'
 import type { LayoutGroup } from '../layout/items'
 
@@ -36,11 +38,11 @@ export function moduleFromItem(mods: PlatformModule[], itemId: string): Platform
 export function moduleGroups(mods: PlatformModule[], startLabel: string): LayoutGroup[] {
   const groups = [...new Set(mods.map((m) => m.group))]
   return [
-    { id: 'mod-start', label: 'Start here', items: [{ id: ALL_MODULES, label: startLabel, meta: `${mods.length}` }] },
+    { id: 'mod-start', label: 'Start here', lead: true, items: [{ id: ALL_MODULES, label: startLabel, meta: `${mods.length}` }] },
     ...groups.map((g) => ({
       id: `mod-g-${g}`,
       label: g,
-      items: mods.filter((m) => m.group === g).map((m) => ({ id: moduleItemId(m.id), label: m.code ? `${m.name} (${m.code})` : m.name })),
+      items: mods.filter((m) => m.group === g).map((m) => ({ id: moduleItemId(m.id), label: m.code ? `${m.name} (${m.code})` : m.name, icon: createElement(ItemIcon, { icon: m.icon }) })),
     })),
   ]
 }

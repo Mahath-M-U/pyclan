@@ -52,7 +52,7 @@ export const AWS_DETAILS: Partial<Record<Kind, ComponentDetail>> = {
       'AWS Lambda runs code in response to events without servers. Triggers include API Gateway, S3, SQS, EventBridge and DynamoDB Streams. You pay per request and per duration, and Lambda scales by running more copies in parallel.',
     useCases: ['Processing S3 uploads', 'Consuming SQS messages in batches', 'Scheduled jobs with EventBridge Scheduler'],
     examAngle: [
-      'A function runs for at most 15 minutes; longer work belongs in ECS, Batch or Step Functions.',
+      'A function runs for at most 30 minutes per invocation (90 for some invocations on Lambda Managed Instances); longer work belongs in ECS, Batch or Step Functions.',
       'Provisioned concurrency keeps copies warm to avoid cold starts (the delay while a new copy starts); reserved concurrency caps how many copies may run at once.',
     ],
   },
@@ -79,6 +79,17 @@ export const AWS_DETAILS: Partial<Record<Kind, ComponentDetail>> = {
       'Block Public Access is on by default; use bucket policies, IAM and presigned URLs for sharing.',
       'Unknown or changing access patterns point to S3 Intelligent-Tiering.',
       'Versioning plus Object Lock protects against deletion and ransomware.',
+    ],
+  },
+  files: {
+    overview:
+      'Amazon Elastic File System (EFS) is a managed NFS file system. Servers, containers and Lambda functions mount it as a folder and all see the same files, with ordinary paths, folders and permissions. You do not set a size: it grows to petabytes and shrinks again as files are deleted. Each Availability Zone gets a mount target, a private address that clients there connect to.',
+    useCases: ['Persistent storage for Kubernetes pods that must share files', 'Large libraries or model files for Lambda functions', 'Moving Linux software that expects a shared drive to AWS without changing it'],
+    examAngle: [
+      'Many Linux clients that share files point to EFS; a disk for one instance points to EBS; objects over HTTPS point to S3.',
+      'Windows file shares (SMB) point to Amazon FSx for Windows File Server, and high-performance computing to FSx for Lustre.',
+      'Lower cost for files that are rarely read points to lifecycle management with Infrequent Access and Archive.',
+      'Keep a mount target in every AZ you use: reading through another AZ adds a transfer charge and depends on that AZ.',
     ],
   },
   sql: {

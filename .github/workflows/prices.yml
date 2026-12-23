@@ -1,0 +1,27 @@
+name: Prices
+
+# Compares the prices on the site with the providers' live lists. It changes
+# nothing: a failed run means a price or a model needs updating.
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        cloud: [gcp, aws, azure]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      # Needs Node alone, so no npm install.
+      - run: node scripts/check-prices.mjs ${{ matrix.cloud }}

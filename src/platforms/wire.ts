@@ -8,7 +8,7 @@ import type { Kind } from '../explorer/types'
  */
 
 /** How a service words its errors. */
-export type Family = 'google' | 's3' | 'aws' | 'awsjson' | 'azure' | 'azureai' | 'sql' | 'redis' | 'odata' | 'http' | 'openai' | 'claude' | 'mongo' | 'slack'
+export type Family = 'google' | 's3' | 'aws' | 'awsjson' | 'azure' | 'azureai' | 'sql' | 'redis' | 'odata' | 'http' | 'openai' | 'claude' | 'mongo' | 'slack' | 'file' | 'kafka'
 
 export interface Exchange {
   /** The operation in a few words. */
@@ -74,6 +74,12 @@ const redis: Record<string, Op> = {
 const toolCall = (s: Sample) => ({ name: 'search', args: { query: s.question } })
 const asked = (s: Sample) => (s.passages?.length ? `Answer only from these passages and cite them:\n1. ${short(s.passages[0], 80)}\n…\nQuestion: ${s.question}` : s.question)
 
+/** A mounted share is used with ordinary file calls; the operating system turns them into NFS or SMB. */
+const files = (mount: string, note: string): Record<string, Op> => ({
+  'files.read': (s) => ({ what: 'Read a shared file', family: 'file', req: [`# mounted once: ${mount}`, `open("/mnt/shared/${s.file}", "r")`, 'read()', 'close()'], code: 'Read', res: content(s.file), note }),
+  'files.write': (s) => ({ what: 'Write a shared file', family: 'file', req: [`# mounted once: ${mount}`, `open("/mnt/shared/${s.file}", "w")`, 'write(…)', 'close()', '', ...content(s.file)], code: 'Written', res: ['Saved. Every machine that mounts the share can now read the file.'], note }),
+})
+
 /* ------------------------------------------------------------------ Google Cloud */
 
 const GP = 'projects/PROJECT_ID'
@@ -81,6 +87,9 @@ const GL = `${GP}/locations/us-central1`
 const AI = 'us-central1-aiplatform.googleapis.com'
 
 const gcp: Record<string, Op> = {
+  'kafka.write': () => ({ what: 'Send a record', family: 'kafka', req: ['PRODUCE topic=orders acks=all', 'key: 1000123', 'value: { "order": "1000123" }'], code: 'Acknowledged', res: ['partition: 0', 'offset: 5012'], note: 'Records with the same key stay in order, because they go to the same partition.' }),
+  'kafka.read': () => ({ what: 'Read records', family: 'kafka', req: ['FETCH topic=orders group=orders-worker', 'from offset: 5012'], code: 'Records', res: ['partition: 0, offset: 5012', 'key: 1000123', 'value: { "order": "1000123" }'], note: 'Reading does not delete a record. The group stores how far it has read.' }),
+  ...files('mount -t nfs 10.0.0.2:/shared /mnt/shared', 'File locks do not work when Cloud Run mounts the share, so let one writer change a file at a time.'),
   ...sql(),
   ...redis,
   'storage.read': (s) => ({ what: 'Read one object', family: 'google', req: http(`GET /storage/v1/b/acme-orders/o/${path(s.file)}?alt=media`, 'storage.googleapis.com'), code: '200 OK', res: answer(content(s.file), type(s.file), 'x-goog-generation: 1766448000123456') }),
@@ -126,6 +135,7 @@ const target = (host: string, action: string, body: unknown, version = '1.1') =>
 const BEDROCK = `bedrock-runtime.${R}.amazonaws.com`
 
 const aws: Record<string, Op> = {
+  ...files('mount -t efs -o tls,iam fs-0123456789abcdef0:/ /mnt/shared', 'NFS locks are advisory: they protect a file only if every program asks for the lock.'),
   ...sql(),
   ...redis,
   'storage.read': (s) => ({ what: 'Read one object', family: 's3', req: http(`GET /${s.file}`, `acme-orders.s3.${R}.amazonaws.com`), code: '200 OK', res: answer(content(s.file), type(s.file), 'ETag: "9b2cf535f27731c974343645a3985328"', 'x-amz-request-id: 4F1C8B2E9D7A6053'), note: 'Keep x-amz-request-id in your logs. AWS Support asks for it.' }),
@@ -180,6 +190,9 @@ const ARM = 'management.azure.com'
 const RG = '/subscriptions/SUBSCRIPTION_ID/resourceGroups/shop'
 
 const azure: Record<string, Op> = {
+  'files-rest.read': (s) => ({ what: 'Read a file from the share', family: 'azure', req: http(`GET /shared/${s.file}`, 'acmeorders.file.core.windows.net', [], 'x-ms-version: 2025-05-05', 'x-ms-file-request-intent: backup'), code: '200 OK', res: answer(content(s.file), type(s.file)), note: 'The intent header is required with an Entra sign-in. Access lists on single files are skipped.' }),
+  'files-rest.write': (s) => ({ what: 'Write a file to the share', family: 'azure', req: http(`PUT /shared/${s.file}?comp=range`, 'acmeorders.file.core.windows.net', content(s.file), 'x-ms-version: 2025-05-05', 'x-ms-file-request-intent: backup', 'x-ms-write: update', 'x-ms-range: bytes=0-94'), code: '201 Created', res: ['ETag: "0x8DD…"'], note: 'A first call creates the empty file with its size. This one fills it. The SDK does both.' }),
+  ...files('mount -t cifs //acmeorders.file.core.windows.net/shared /mnt/shared', 'Networks often block SMB (port 445) to the internet, so reach the share through a private endpoint or a VPN.'),
   ...sql(),
   ...redis,
   'storage.read': (s) => ({ what: 'Read one blob', family: 'azure', req: http(`GET /${s.file}`, BLOB, [], VER), code: '200 OK', res: answer(content(s.file), type(s.file), 'ETag: "0x8DD23A1B2C3D4E5"', 'x-ms-request-id: 4f1c8b2e-901e-0043-1a2b-3c4d5e000000') }),
@@ -302,6 +315,10 @@ export function failure(family: Family, trouble: Trouble, about = 'this resource
       return { refused: say('SQLSTATE 42501', ['ERROR: permission denied for table orders']), signin: say('SQLSTATE 28P01', ['FATAL: password authentication failed for user "app"']), busy: say('SQLSTATE 53300', ['FATAL: too many connections']), down: say('SQLSTATE 57P03', ['FATAL: the database system is not accepting connections']), invalid: say('SQLSTATE 22008', ['ERROR: date/time field value out of range: "2026-31-12"']) }[trouble]
     case 'redis':
       return { refused: say('NOPERM', ['(error) NOPERM this user has no permissions to run the command']), signin: say('WRONGPASS', ['(error) WRONGPASS invalid username-password pair or user is disabled.']), busy: say('ERR', ['(error) ERR max number of clients reached']), down: say('No answer', ['Connection refused']), invalid: say('WRONGTYPE', ['(error) WRONGTYPE Operation against a key holding the wrong kind of value']) }[trouble]
+    case 'file':
+      return { refused: say('EACCES', ['Permission denied']), signin: say('EACCES', ['mount: access denied by server']), busy: say('EDQUOT', ['Disk quota exceeded']), down: say('No answer', ['The server is not responding, still trying']), invalid: say('ENOENT', ['No such file or directory']) }[trouble]
+    case 'kafka':
+      return { refused: say('Error 29', ['TOPIC_AUTHORIZATION_FAILED: Not authorized to access topics: [orders]']), signin: say('Error 58', ['SASL_AUTHENTICATION_FAILED: SASL Authentication failed.']), busy: say('Throttled', ['throttle_time_ms: 1200']), down: say('Error 5', ['LEADER_NOT_AVAILABLE: There is no leader for this topic-partition.']), invalid: say('Error 87', ['INVALID_RECORD: The broker could not validate the record.']) }[trouble]
     case 'mongo':
       return { refused: say('Code 13', ['MongoServerError: not authorized on shop to execute command', 'codeName: Unauthorized']), signin: say('Code 18', ['MongoServerError: Authentication failed.', 'codeName: AuthenticationFailed']), busy: say('Code 262', ['MongoServerError: operation exceeded time limit', 'codeName: ExceededTimeLimit']), down: say('No answer', ['MongoServerSelectionError: connection timed out']), invalid: say('Code 121', ['MongoServerError: Document failed validation', 'codeName: DocumentValidationFailure']) }[trouble]
     case 'odata': {
@@ -328,4 +345,4 @@ export function failure(family: Family, trouble: Trouble, about = 'this resource
 }
 
 /** The way a call travels, for the line under a message. */
-export const carried = (f: Family) => ({ sql: 'SQL over TLS', redis: 'Redis protocol', mongo: 'MongoDB protocol over TLS' })[f as string] ?? 'HTTPS'
+export const carried = (f: Family) => ({ sql: 'SQL over TLS', redis: 'Redis protocol', mongo: 'MongoDB protocol over TLS', file: 'NFS or SMB file protocol', kafka: 'Kafka protocol over TLS' })[f as string] ?? 'HTTPS'

@@ -641,12 +641,16 @@ function runOne(input: Repo, line: string): CommandResult {
         if (!force && !leaseOk)
           return fail(r, 'To github.com:team/shop.git', ` ! [rejected]        ${branch} -> ${name} (${lease ? 'stale info' : 'non-fast-forward'})`, `error: failed to push some refs to 'github.com:team/shop.git'`, lease ? 'hint: Someone pushed since you last fetched. Fetch and look first.' : 'hint: Updates were rejected because the tip of your current branch is behind', lease ? '' : 'hint: its remote counterpart. If you rewrote history on purpose, use --force-with-lease.')
       }
+      if (remote === local) {
+        r.tracking[name] = local
+        if (setUp) r.upstream[branch] = name
+        return { repo: r, output: ['Everything up-to-date', ...(setUp ? [`branch '${branch}' set up to track 'origin/${name}'.`] : [])], ok: true }
+      }
       if (name === 'main' && r.protectMain) {
         return fail(r, 'remote: error: GH006: Protected branch update failed for refs/heads/main.', 'remote: error: Changes must be made through a pull request.', ' ! [remote rejected] main -> main (protected branch hook declined)')
       }
       const out = ['To github.com:team/shop.git']
       if (!remote) out.push(` * [new branch]      ${branch} -> ${name}`)
-      else if (remote === local) out.push('Everything up-to-date')
       else out.push(`   ${remote}..${local}  ${branch} -> ${name}${force || lease ? ' (forced update)' : ''}`)
       r.remote[name] = local
       r.tracking[name] = local

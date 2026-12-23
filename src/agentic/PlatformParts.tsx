@@ -1,3 +1,4 @@
+import { PlatformIcon } from '../components/PlatformIcon'
 import { ToggleGroup } from '../components/ToggleGroup'
 import { PLATFORMS } from './platforms'
 import type { PlatformChoice, Service } from './platforms'
@@ -12,7 +13,7 @@ export function PlatformBar({ platform, onPlatform }: { platform: PlatformChoice
       <span className="ag-platform-label" aria-hidden="true">
         Platform
       </span>
-      <ToggleGroup label="Platform" options={PLATFORMS.map((p) => ({ id: p.id, label: p.name }))} on={[platform]} onToggle={onPlatform} />
+      <ToggleGroup label="Platform" options={PLATFORMS.map((p) => ({ id: p.id, label: p.name, icon: <PlatformIcon id={p.id} /> }))} on={[platform]} onToggle={onPlatform} />
       {platform === 'general' && <span className="ag-hint">Choose one to see its own services in the diagrams.</span>}
     </div>
   )
@@ -45,21 +46,24 @@ export function ReadyAgents({ ids, platform }: { ids: ReadyId[]; platform: Platf
   const vendor = platform === 'sap' ? 'SAP' : 'Infor'
   return (
     <>
-      <h3 className="gcp-h2">Before you build: ready-made ERP agents</h3>
       {shown.length === 0 ? (
         <p className="ag-body">We found no ready-made agent for this on the {vendor} pages we read.</p>
       ) : (
         <>
-          <dl className="bp-modules">
+          <dl className="ag-cards">
             {shown.map((a) => (
-              <div key={a.name}>
+              <div key={a.name} className="ag-card">
                 <dt>
-                  {a.platform === 'sap' ? 'SAP' : 'Infor'}: <ServiceName s={{ name: a.name, href: a.url }} />
+                  <span className="ag-vendor">
+                    <PlatformIcon id={a.platform} /> {a.platform === 'sap' ? 'SAP' : 'Infor'}
+                    <span className="visually-hidden">: </span>
+                  </span>
+                  <ServiceName s={{ name: a.name, href: a.url }} />
                 </dt>
                 <dd>
                   <ServiceDoes s={a} />
                 </dd>
-                <dd className="ag-used">{a.status}</dd>
+                <dd className="ag-status">{a.status}</dd>
               </div>
             ))}
           </dl>

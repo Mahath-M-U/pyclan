@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 import type { LucideIcon } from 'lucide-react'
 import {
+  AppWindow,
   ArrowRightLeft,
   Bot,
   Brain,
@@ -139,6 +140,7 @@ const KIND_GROUP: Partial<Record<Kind, Group>> = {
   gke: 'Apps and compute',
   gce: 'Apps and compute',
   storage: 'Storage and databases',
+  files: 'Storage and databases',
   sql: 'Storage and databases',
   firestore: 'Storage and databases',
   memorystore: 'Storage and databases',
@@ -190,6 +192,7 @@ const ACCEPT: Record<'gcp' | 'aws' | 'azure', Partial<Record<Kind, Acc>>> = {
   },
   aws: {
     storage: { place: 'api', protocol: 'HTTPS, S3 API', client: SDK.aws, read: 's3:GetObject on the prefix and s3:ListBucket on the bucket', write: 's3:PutObject on the prefix', privately: NET.s3 },
+    files: { place: 'net', protocol: 'NFS over TLS', client: 'EFS mount helper (amazon-efs-utils)', read: 'elasticfilesystem:ClientMount through one access point', write: 'elasticfilesystem:ClientMount and elasticfilesystem:ClientWrite through one access point', privateOnly: true, privately: NET.inside('EFS mount target in your subnet', link('Using IAM to control access to EFS', `${A}/efs/latest/ug/iam-access-control-nfs-efs.html`)) },
     sql: { place: 'net', protocol: 'PostgreSQL or MySQL over TLS', client: 'Database driver with an IAM token as its password', read: 'rds-db:connect and SELECT in the database', write: 'rds-db:connect and INSERT or UPDATE in the database', privately: NET.inside('Private subnet', link('IAM authentication for RDS', `${A}/AmazonRDS/latest/UserGuide/UsingWithRDS.IAMDBAuth.html`)) },
     firestore: { place: 'api', protocol: 'HTTPS, DynamoDB API', client: SDK.aws, read: 'dynamodb:GetItem and dynamodb:Query', write: 'dynamodb:PutItem and dynamodb:UpdateItem', privately: NET.awsApi },
     memorystore: { place: 'net', protocol: 'Redis or Valkey protocol', client: 'Redis client', read: 'elasticache:Connect for one cache user', privateOnly: true, privately: NET.inside('Cache subnet', link('IAM authentication for ElastiCache', `${A}/AmazonElastiCache/latest/dg/auth-iam.html`)) },
@@ -213,6 +216,7 @@ const ACCEPT: Record<'gcp' | 'aws' | 'azure', Partial<Record<Kind, Acc>>> = {
   },
   azure: {
     storage: { place: 'api', protocol: 'HTTPS, Blob API', client: SDK.azure, read: 'Storage Blob Data Reader', write: 'Storage Blob Data Contributor', privately: NET.azure },
+    files: { place: 'api', protocol: 'HTTPS, Azure Files REST API', client: SDK.azure, read: 'Storage File Data Privileged Reader', write: 'Storage File Data Privileged Contributor', privately: NET.azure },
     sql: { place: 'net', protocol: 'PostgreSQL over TLS', client: 'Database driver with an Entra token as its password', read: 'An Entra role in the database with SELECT', write: 'An Entra role in the database with INSERT or UPDATE', privately: { ...NET.azure, doc: link('Entra authentication for PostgreSQL', `${M}/azure/postgresql/security/security-entra-configure`) } },
     firestore: { place: 'api', protocol: 'HTTPS, Cosmos DB API', client: SDK.azure, read: 'Cosmos DB Built-in Data Reader', write: 'Cosmos DB Built-in Data Contributor', privately: NET.azure },
     memorystore: { place: 'api', protocol: 'Redis protocol over TLS', client: 'Redis client with an Entra token', read: 'An access policy for the Entra identity', privately: { ...NET.azure, doc: link('Entra authentication for Azure Managed Redis', `${M}/azure/redis/entra-for-authentication`) } },
@@ -221,8 +225,8 @@ const ACCEPT: Record<'gcp' | 'aws' | 'azure', Partial<Record<Kind, Acc>>> = {
     tasks: { place: 'api', protocol: 'AMQP or HTTPS', client: SDK.azure, read: 'Azure Service Bus Data Receiver', write: 'Azure Service Bus Data Sender', privately: NET.azure },
     workflows: { place: 'app', protocol: 'HTTPS trigger', client: 'HTTP client', read: 'An Entra policy on the workflow’s request trigger' },
     secret: { place: 'api', protocol: 'HTTPS, Key Vault API', client: SDK.azure, read: 'Key Vault Secrets User', write: 'Key Vault Secrets Officer', privately: NET.azure },
-    gemini: { place: 'api', protocol: 'HTTPS, OpenAI API', client: 'OpenAI SDK pointed at your Azure endpoint', read: 'Cognitive Services OpenAI User', privately: NET.azure },
-    embeddings: { place: 'api', protocol: 'HTTPS, OpenAI API', client: 'OpenAI SDK pointed at your Azure endpoint', read: 'Cognitive Services OpenAI User', privately: NET.azure },
+    gemini: { place: 'api', protocol: 'HTTPS, OpenAI API', client: 'Azure AI Projects SDK', read: 'Cognitive Services OpenAI User', privately: NET.azure },
+    embeddings: { place: 'api', protocol: 'HTTPS, OpenAI API', client: 'Azure AI Projects SDK', read: 'Cognitive Services OpenAI User', privately: NET.azure },
     vectorsearch: { place: 'api', protocol: 'HTTPS, Search API', client: SDK.azure, read: 'Search Index Data Reader', write: 'Search Index Data Contributor', privately: NET.azure },
     agent: { place: 'api', protocol: 'HTTPS, Foundry API', client: SDK.azure, read: 'Foundry Agent Consumer', privately: NET.azure },
     docai: { place: 'api', protocol: 'HTTPS, Document Intelligence API', client: SDK.azure, read: 'Cognitive Services User', privately: NET.azure },
@@ -329,6 +333,17 @@ const cloudExtras: Service[] = [
     call: { idp: 'google', speaks: 'code', runsAs: 'A service account that Google manages for the job' },
   },
   {
+    id: 'gcp-kafka',
+    platform: 'gcp',
+    name: 'Managed Service for Apache Kafka',
+    group: 'Messaging and workflow',
+    icon: RadioTower,
+    summary: 'Runs Apache Kafka clusters for you. Google sizes and replaces the brokers, and existing Kafka clients keep working.',
+    doc: link('Managed Service for Apache Kafka', `${G}/managed-service-for-apache-kafka/docs/overview`),
+    words: 'stream events kafka',
+    accept: { trust: 'google', place: 'net', protocol: 'Kafka protocol over TLS', client: 'Kafka client with Google’s sign-in library', read: 'roles/managedkafka.client and a Kafka access list for the topic', privateOnly: true, privately: NET.inside('Cluster address in your VPC', link('Configure SASL authentication', `${G}/managed-service-for-apache-kafka/docs/authentication-kafka`)), permDoc: link('Configure SASL authentication', `${G}/managed-service-for-apache-kafka/docs/authentication-kafka`) },
+  },
+  {
     id: 'gcp-dataflow',
     platform: 'gcp',
     name: 'Dataflow',
@@ -406,6 +421,18 @@ const cloudExtras: Service[] = [
     doc: link('What is Azure Event Hubs?', `${M}/azure/event-hubs/event-hubs-about`),
     words: 'stream kafka events',
     accept: { trust: 'entra', place: 'api', protocol: 'AMQP or Kafka protocol over TLS', client: SDK.azure, read: 'Azure Event Hubs Data Receiver', write: 'Azure Event Hubs Data Sender', privately: NET.azure, permDoc: link('Azure built-in roles', 'https://learn.microsoft.com/azure/role-based-access-control/built-in-roles') },
+  },
+  {
+    id: 'azure-appservice',
+    platform: 'azure',
+    name: 'Azure App Service',
+    group: 'Apps and compute',
+    icon: AppWindow,
+    summary: 'Hosts web apps and APIs in .NET, Java, Node.js, Python or PHP, or in your own container, without servers to manage.',
+    doc: link('App Service overview', `${M}/azure/app-service/overview`),
+    words: 'web app hosting webapp paas',
+    call: { idp: 'entra', speaks: 'code', runsAs: 'The app’s managed identity', egress: { name: 'Virtual network integration', how: 'The app’s outgoing calls leave through a subnet of yours, so your routes and firewall rules apply.', doc: link('App Service virtual network integration', `${M}/azure/app-service/overview-vnet-integration`) } },
+    accept: { trust: 'entra', place: 'app', protocol: 'HTTPS, your own API', client: 'HTTP client', read: 'An app role assigned to the caller in Entra ID', privately: NET.azure, permDoc: link('App Service authentication', `${M}/azure/app-service/overview-authentication-authorization`) },
   },
   {
     id: 'azure-datafactory',

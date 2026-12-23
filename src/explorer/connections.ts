@@ -16,14 +16,17 @@ const FROM_CODE: Kind[] = [
   'pubsub', 'tasks', 'workflows', 'secret', 'gemini', 'embeddings', 'vectorsearch', 'agent', 'docai',
 ]
 
+/** Code on a machine, in a container or in a function can also mount a shared file system. */
+const WITH_FILES: Kind[] = [...FROM_CODE, 'files']
+
 type Rules = Partial<Record<Kind, Kind[]>>
 
 const SHARED: Rules = {
-  client: ['cdn', ...FROM_CODE],
-  run: FROM_CODE,
-  functions: FROM_CODE,
-  gke: FROM_CODE,
-  gce: FROM_CODE,
+  client: ['cdn', ...WITH_FILES],
+  run: WITH_FILES,
+  functions: WITH_FILES,
+  gke: WITH_FILES,
+  gce: WITH_FILES,
   agent: FROM_CODE,
   // Workflow engines call HTTP APIs and connectors; a cache speaks neither.
   workflows: FROM_CODE.filter((k) => k !== 'memorystore'),
@@ -44,6 +47,8 @@ const RULES: Record<PlatformKey, Rules> = {
   },
   aws: {
     ...SHARED,
+    // https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-persistent-filesystems.html
+    agent: WITH_FILES,
     lb: COMPUTE,
     // https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/DownloadDistS3AndCustomOrigins.html
     cdn: ['storage', 'lb', 'functions', 'apigw', 'gce'],

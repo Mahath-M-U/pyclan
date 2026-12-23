@@ -1,0 +1,223 @@
+// oxlint-disable react/only-export-components -- build-time code, never hot-reloaded
+/**
+ * Lists every page search engines should know, and renders each to HTML at
+ * build time for scripts/prerender.mjs. This file is never sent to visitors.
+ */
+import { StrictMode } from 'react'
+import { renderToString } from 'react-dom/server'
+import App from './App'
+import catalogue from 'virtual:catalogue'
+import { PATH, TOPICS } from './agentic/topics'
+import { AGENTS } from './agents/data'
+import { AGENT_SKILLS } from './data/agentSkills'
+import { cheatSections } from './data/cheatsheet'
+import { courseHref, courses } from './data/courses'
+import { idioms } from './data/idioms'
+import { lessons } from './data/lessons'
+import { SERVICE_TOPICS } from './explorer/reference'
+import type { Kind } from './explorer/types'
+import { STORIES } from './git/stories'
+import { GLOSSARY } from './glossary/data'
+import { cheatSheetMarkdown, cheatTopicMarkdown, idiomsMarkdown, lessonMarkdown } from './lib/markdown'
+import { canonicalPath, currentRoute, routeHref } from './lib/router'
+import type { Route } from './lib/router'
+import { MotionRoot } from './motion/Motion'
+import { LAZY_PAGES } from './pages'
+import type { LazyRoute } from './pages'
+import { MODULES, TRACKS } from './path/modules'
+import { AWS } from './platforms/aws'
+import { AZURE } from './platforms/azure'
+import { GCP } from './platforms/gcp'
+import { SDK_BY_PLATFORM } from './sdk'
+import { SITE } from './seo/head'
+import { agentSeo, compareSeo, componentSeo, moduleSeo, referenceSeo, sdkSeo, skillSeo, storySeo, topicSeo } from './seo/itemSeo'
+import { TABS, cheatHeading, pageSeo } from './seo/pageSeo'
+import type { PageSeo } from './seo/pageSeo'
+import { article, cheatTopic, courseData, courseList, definedTerms, pageData, topicList } from './seo/structuredData'
+import type { Node, Trail } from './seo/structuredData'
+
+/** The file behind each page that loads on demand, so its HTML can link the styles and code it needs. */
+const FILES: Record<LazyRoute, string> = {
+  'learning-path': 'src/path/PathPage.tsx',
+  learn: 'src/catalogue/CoursesPage.tsx',
+  saved: 'src/catalogue/CoursesPage.tsx',
+  gcp: 'src/platforms/gcp/Page.tsx',
+  aws: 'src/platforms/aws/Page.tsx',
+  azure: 'src/platforms/azure/Page.tsx',
+  compare: 'src/components/ComparePage.tsx',
+  git: 'src/git/GitPage.tsx',
+  auth: 'src/auth/AuthPage.tsx',
+  sap: 'src/sap/SapPage.tsx',
+  infor: 'src/infor/InforPage.tsx',
+  integration: 'src/integration/IntegrationPage.tsx',
+  blueprints: 'src/blueprints/BlueprintsPage.tsx',
+  agentic: 'src/agentic/AgenticPage.tsx',
+  agents: 'src/agents/AgentsPage.tsx',
+  glossary: 'src/glossary/GlossaryPage.tsx',
+}
+
+export interface PrerenderPage {
+  path: string
+  seo: PageSeo
+  /** When the content was last checked. Left out where the site doesn't record it, rather than guessed. */
+  lastmod?: string
+  /** What the page is, beyond a plain web page. */
+  main?: Node
+  trail?: Trail
+  others?: Node[]
+  /** The same content as Markdown, which AI tools read more easily than HTML. */
+  markdown?: string
+  /** The heading it is listed under in llms.txt. */
+  group: string
+}
+
+const PYTHON = 'Python'
+const AI = 'Agentic AI'
+
+const SECTIONS: Partial<Record<Route, Pick<PrerenderPage, 'main' | 'others' | 'markdown'> & { group?: string }>> = {
+  home: { group: 'About' },
+  cheatsheet: { group: PYTHON, main: { '@type': 'CollectionPage' }, markdown: cheatSheetMarkdown() },
+  learn: { group: PYTHON, main: { '@type': 'CollectionPage', mainEntity: { '@id': `${SITE}/learn#list` } }, others: [courseList(), topicList(catalogue)] },
+  idioms: { group: PYTHON, main: { '@type': 'CollectionPage' }, markdown: idiomsMarkdown() },
+  'learning-path': { group: PYTHON },
+  git: {}, auth: {}, gcp: {}, aws: {}, azure: {}, compare: {}, integration: {}, blueprints: {}, agentic: { group: AI }, agents: { group: AI }, skills: { group: AI }, sap: {}, infor: {},
+  glossary: { main: { '@type': ['WebPage', 'DefinedTermSet'], hasDefinedTerm: definedTerms(GLOSSARY.map((g) => [g.term, g.meaning])) } },
+  privacy: { group: 'About' }, cookies: { group: 'About' }, terms: { group: 'About' }, copyright: { group: 'About' }, trademarks: { group: 'About' }, accessibility: { group: 'About' },
+}
+
+const SHEET: Trail[number] = ['Python cheat sheet', '/cheatsheet']
+
+const platformPages = [GCP, AWS, AZURE].flatMap((p): PrerenderPage[] => {
+  const home: Trail[number] = [`${p.name} explorer`, `/${p.route}`]
+  const kinds = (Object.keys(p.catalog) as Kind[]).filter((k) => k !== 'client')
+  return [
+    ...kinds.map((k) => {
+      const c = p.catalog[k]
+      const path = `/${p.route}/learn/${k}`
+      return { path, group: p.name, seo: componentSeo(c, p.name), main: article(c.name, c.summary, { about: { '@type': 'Service', name: c.name, provider: p.name } }), trail: [home, [c.name, path]] as Trail }
+    }),
+    ...[...SERVICE_TOPICS, ...p.reference].map((t) => {
+      const path = `/${p.route}/reference/${t.id}`
+      return { path, group: p.name, seo: referenceSeo(t, p.name), main: article(t.title, t.lede), trail: [home, ['Reference', `/${p.route}/reference`], [t.title, path]] as Trail }
+    }),
+  ]
+})
+
+const sdkPages = [...[GCP, AWS, AZURE].map((p) => ({ route: p.route, name: p.name, catalog: p.catalog as Record<string, { name: string }> })), { route: 'sap', name: 'SAP', catalog: {} as Record<string, { name: string }> }].flatMap((p) =>
+  SDK_BY_PLATFORM[p.route].guides.map((g): PrerenderPage => {
+    const name = g.title ?? p.catalog[g.kind]?.name ?? g.kind
+    const path = `/${p.route}/sdk/${g.kind}`
+    return {
+      path,
+      group: 'Python SDK guides',
+      seo: sdkSeo(g, name, p.name),
+      main: article(`${name} with Python`, g.summary, { about: [{ '@type': 'ComputerLanguage', name: 'Python' }, { '@type': 'Service', name }], teaches: g.steps.map((s) => s.title), citation: g.docs.map((d) => d.url) }),
+      trail: [[`${p.name} explorer`, `/${p.route}`], ['Python SDK', `/${p.route}/sdk`], [name, path]],
+    }
+  }),
+)
+
+/** Every page search engines should list. The sitemap and llms.txt are made from this. */
+export const pages: PrerenderPage[] = [
+  ...(Object.keys(SECTIONS) as Route[]).map((route) => ({ path: routeHref(route), seo: pageSeo(route), group: 'Explorers and tools', ...SECTIONS[route] })),
+  ...courses.map((c): PrerenderPage => {
+    const lesson = lessons.find((l) => l.slug === c.slug)!
+    const path = courseHref(c.slug)
+    return { path, group: 'Python tutorials', seo: pageSeo('lesson', c.slug), lastmod: lesson.last_reviewed, main: courseData(c, lesson), trail: [['Learn', '/learn'], [c.title, path]], markdown: lessonMarkdown(c, lesson) }
+  }),
+  ...cheatSections.map((s): PrerenderPage => {
+    const path = `/cheatsheet/${s.id}`
+    const heading = cheatHeading(s.id)
+    return { path, group: 'Python cheat sheet topics', seo: pageSeo('cheatsheet', s.id), lastmod: s.last_reviewed, main: cheatTopic(s, heading), trail: [SHEET, [s.title, path]], markdown: cheatTopicMarkdown(s, heading) }
+  }),
+  ...idioms.map((i): PrerenderPage => {
+    const path = `/idioms/${i.id}`
+    return {
+      path,
+      group: 'Idiomatic Python',
+      seo: pageSeo('idioms', i.id),
+      lastmod: i.last_reviewed,
+      main: article(i.title, i.why, { about: { '@type': 'ComputerLanguage', name: 'Python' }, learningResourceType: 'Guide', dateModified: i.last_reviewed, citation: i.source.url }),
+      trail: [['Idiomatic Python', '/idioms'], [i.title, path]],
+    }
+  }),
+  ...sdkPages,
+  ...MODULES.map((m): PrerenderPage => {
+    const path = `/learning-path/${m.id}`
+    return {
+      path,
+      group: 'Learning path',
+      seo: moduleSeo(m, TRACKS.find((t) => t.id === m.track)!.label),
+      main: article(m.title, m.goal, { '@type': 'LearningResource', learningResourceType: 'Tutorial', educationalLevel: m.level, teaches: m.goal, mentions: definedTerms(m.terms.map((t) => [t.term, t.meaning])) }),
+      trail: [['Learning path', '/learning-path'], [m.title, path]],
+    }
+  }),
+  ...PATH.flatMap((p) => p.topics).map((id): PrerenderPage => {
+    const t = TOPICS.find((x) => x.id === id)!
+    const path = `/agentic/learn/${id}`
+    return { path, group: AI, seo: topicSeo(t), main: article(t.title, t.summary, { mentions: definedTerms(t.terms) }), trail: [['Agentic AI', '/agentic'], [t.title, path]] }
+  }),
+  ...STORIES.map((s): PrerenderPage => {
+    const path = `/git/${s.id}`
+    return {
+      path,
+      group: 'Git practice',
+      seo: storySeo(s),
+      main: article(s.title, s.ticket.body, { '@type': 'LearningResource', learningResourceType: 'Interactive exercise', educationalLevel: s.level, teaches: s.steps.map((x) => x.title) }),
+      trail: [['Git practice', '/git'], [s.title, path]],
+    }
+  }),
+  ...AGENTS.map((a): PrerenderPage => ({ path: `/agents/${a.id}`, group: AI, seo: agentSeo(a), main: article(a.title, a.summary), trail: [['Agents', '/agents'], [a.title, `/agents/${a.id}`]] })),
+  ...AGENT_SKILLS.map((s): PrerenderPage => ({ path: `/skills/${s.id}`, group: AI, seo: skillSeo(s), main: article(s.title, s.summary), trail: [['Agent skills', '/skills'], [s.title, `/skills/${s.id}`]] })),
+  ...(Object.keys(GCP.catalog) as Kind[]).filter((k) => k !== 'client').map((k): PrerenderPage => {
+    const names = { aws: AWS.catalog[k].name, azure: AZURE.catalog[k].name, gcp: GCP.catalog[k].name }
+    const path = `/compare/jobs/${k}`
+    const heading = `${names.aws}, ${names.azure} and ${names.gcp} compared`
+    return { path, group: 'Cloud comparisons', seo: compareSeo(names), main: article(heading, compareSeo(names).description, { about: Object.values(names).map((name) => ({ '@type': 'Service', name })) }), trail: [['Compare cloud services', '/compare'], [heading, path]] }
+  }),
+  ...platformPages,
+  ...Object.keys(TABS).map((key): PrerenderPage => {
+    const [route, tab] = key.split('/')
+    return { path: `/${key}`, group: 'Explorers and tools', seo: pageSeo(route as Route, tab) }
+  }),
+]
+
+// The /learn page promises every topic, so a new page has to be in its list (src/catalogue/build.ts).
+const listed = new Set(catalogue.flatMap((g) => [g.href, ...g.items.map((i) => i.path)]))
+const missing = pages.filter((p) => p.group !== 'About' && p.path !== '/learn' && !listed.has(p.path))
+if (missing.length) throw new Error(`Not on the /learn page: ${missing.map((p) => p.path).join(', ')}`)
+
+export { SITE }
+
+/**
+ * Pages read the address and the screen while they render. Call this after the
+ * imports above, so libraries still see that they are not in a browser.
+ */
+export async function prepare() {
+  const nothing = () => undefined
+  Object.assign(globalThis, {
+    window: {
+      location: new URL(SITE),
+      innerWidth: 1440,
+      innerHeight: 900,
+      matchMedia: () => ({ matches: false, addEventListener: nothing, removeEventListener: nothing }),
+      localStorage: { getItem: () => null, setItem: nothing },
+      sessionStorage: { getItem: () => null, setItem: nothing, removeItem: nothing },
+    },
+  })
+  await Promise.all(Object.values(LAZY_PAGES).map((page) => page.preload()))
+}
+
+export function render({ path, seo, main, trail, others }: PrerenderPage) {
+  Object.assign(window, { location: new URL(path, SITE) })
+  const route = currentRoute()
+  if (canonicalPath() !== path) throw new Error(`${path} is not its own canonical address (${canonicalPath()})`)
+  const html = renderToString(
+    <StrictMode>
+      <MotionRoot>
+        <App />
+      </MotionRoot>
+    </StrictMode>,
+  )
+  return { html, jsonLd: pageData(path, seo, main, trail, others), file: route in FILES ? FILES[route as LazyRoute] : undefined }
+}

@@ -48,26 +48,45 @@
     gap: 12px;
   }
 
-  .con-start {
+  .con-settings {
     grid-column: 1 / -1;
   }
 }
 
 @media (min-width: 1240px) {
   .con-ends {
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) minmax(0, 1fr);
   }
 
-  .con-start {
+  .con-settings {
     grid-column: auto;
   }
 }
 
 /* Between these widths the arrow says enough, and the name keeps its one line. */
 @media (min-width: 1240px) and (max-width: 1599px) {
-  .con-end-button .con-end-change {
+  .con-end:not(.con-settings) .con-end-change {
     font-size: 0;
   }
+}
+
+/* The third card holds the settings; its text starts right after a plain icon. */
+.con-settings {
+  --cat: var(--coral-text);
+}
+
+.con-settings .con-end-button > svg {
+  flex: none;
+  color: var(--ink-soft);
+}
+
+.con-settings .con-end-button > span:first-of-type {
+  flex: 1;
+  min-width: 0;
+}
+
+.con-settings .con-end-button > .con-end-change {
+  flex: none;
 }
 
 .con-end {
@@ -326,116 +345,25 @@
 
 /* ---------------------------------------------------------------- Options */
 
-.con-options {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 14px;
-  margin-top: 14px;
-}
-
 .con-option {
-  max-width: 480px;
-}
-
-.con-start {
-  display: flex;
-  align-items: end;
-  gap: 8px;
-}
-
-.con-start .sim-fault {
-  flex: 1;
   min-width: 0;
 }
 
-.con-start .sim-fault select {
+.con-option .toggle-group button {
+  gap: 6px;
+  padding-inline: 11px;
+}
+
+.con-example {
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.con-example select {
   width: 100%;
-  min-width: 170px;
 }
 
-.con-start .button {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 44px;
-  padding: 6px 14px;
-  font-size: 14px;
-}
-
-.con-start .con-option-label {
-  color: var(--ink-soft);
-  font-size: 13px;
-}
-
-@media (min-width: 760px) {
-  .con-start {
-    padding-bottom: 6px;
-  }
-
-  .con-options .toggle-group button {
-    gap: 6px;
-    padding-inline: 9px;
-    font-size: 13.5px;
-  }
-
-  .con-fold {
-    display: none;
-  }
-}
-
-/* On a phone the settings are one line that opens. */
 @media (max-width: 759px) {
-  .con-fold {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    width: 100%;
-    min-height: 52px;
-    margin-top: 12px;
-    padding: 8px 14px;
-    border: 1px solid var(--line-strong);
-    border-radius: 10px;
-    background: var(--surface);
-    color: var(--ink);
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
-  }
-
-  .con-fold > span {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .con-fold strong,
-  .con-fold small {
-    display: block;
-    line-height: 1.35;
-  }
-
-  .con-fold strong {
-    font-size: 14.5px;
-    font-weight: 600;
-  }
-
-  .con-fold small {
-    color: var(--ink-soft);
-    font-size: 13px;
-  }
-
-  .con-fold > svg {
-    flex: none;
-    transition: rotate 200ms var(--ease-out);
-  }
-
-  .con-fold[aria-expanded='true'] > svg:last-child {
-    rotate: 180deg;
-  }
-
-  .con-joined:not([data-open]) {
-    display: none;
-  }
-
   .con-work {
     margin-top: 14px;
   }
@@ -457,21 +385,15 @@
   font-size: 13px;
 }
 
-.con-whys {
-  margin: 8px 0 0;
-  padding: 0;
+.con-option .con-option-why {
+  margin-top: 6px;
   color: var(--ink-soft);
   font-size: 13px;
   line-height: 1.5;
-  list-style: none;
-}
-
-.con-whys strong {
-  font-weight: 600;
 }
 
 .con-summary {
-  margin: 10px 0 14px;
+  margin: 0;
   font-size: 15px;
   line-height: 1.5;
 }
@@ -1014,6 +936,71 @@
 .sub-tabbed > .gcp-learn,
 .sub-tabbed > .sub-tabs + * {
   margin-top: 18px;
+}
+
+@media (min-width: 760px) {
+  .con-ends + .con-work,
+  .con-ends ~ .con-work {
+    margin-top: 18px;
+  }
+}
+
+/* The views inside one tab, as a small switch under the row. */
+.con-views {
+  width: fit-content;
+  max-width: 100%;
+  margin: 12px 0 0;
+}
+
+.con-views .sim-subtab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 34px;
+  padding-inline: 14px;
+  text-decoration: none;
+}
+
+.con-views .sim-subtab[aria-current='page'] {
+  color: var(--ink);
+}
+
+.con-views .sim-subtab[aria-current='page'] > svg {
+  color: var(--coral-text);
+}
+
+.con-views + .tab-panel {
+  margin-top: 14px;
+}
+
+.con-side-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  scroll-margin-top: 142px;
+}
+
+.con-side-head .sim-subtabs {
+  flex: 1;
+  margin: 0;
+}
+
+.con-details {
+  margin-left: auto;
+}
+
+/* On a phone, tapping a part of the picture opens its details, so the button would only take a line. */
+@media (max-width: 759px) {
+  .con-details {
+    display: none !important;
+  }
+
+  .call-bar-row .sim-fault,
+  .call-bar-row .sim-fault select {
+    width: 100%;
+  }
 }
 
 /* A panel that sticks stays under the sticky row of sub-tabs. */
@@ -1887,15 +1874,17 @@
   min-width: 0;
 }
 
-.call-side > .sim-subtabs {
-  margin-bottom: 10px;
-}
-
 @container call (min-width: 860px) {
   .call-main {
     /* The picture keeps the room it needs for its two sides. */
     grid-template-columns: minmax(0, 1fr) clamp(350px, 36%, 620px);
     align-items: start;
+  }
+
+  /* Details closed: the picture has the room, up to a width that still reads as one picture. */
+  .call-main.is-alone {
+    grid-template-columns: minmax(0, 1280px);
+    justify-content: center;
   }
 
   .call-side {

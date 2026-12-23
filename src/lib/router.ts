@@ -2,10 +2,11 @@ import { useEffect, useState, useSyncExternalStore } from 'react'
 import { FEATURES } from '../config/features'
 
 export type Route =
+  | 'home'
   | 'cheatsheet'
-  | 'start'
+  | 'learning-path'
   | 'idioms'
-  | 'courses'
+  | 'learn'
   | 'lesson'
   | 'saved'
   | 'compare'
@@ -29,8 +30,15 @@ export type Route =
   | 'trademarks'
   | 'accessibility'
 
-const ROUTES: Route[] = ['cheatsheet', 'start', 'idioms', 'courses', 'lesson', 'saved', 'compare', 'git', 'auth', 'skills', 'gcp', 'aws', 'azure', 'sap', 'infor', 'integration', 'blueprints', 'agentic', 'agents', 'glossary', 'privacy', 'cookies', 'terms', 'copyright', 'trademarks', 'accessibility']
+const ROUTES: Route[] = ['cheatsheet', 'learning-path', 'idioms', 'learn', 'lesson', 'saved', 'compare', 'git', 'auth', 'skills', 'gcp', 'aws', 'azure', 'sap', 'infor', 'integration', 'blueprints', 'agentic', 'agents', 'glossary', 'privacy', 'cookies', 'terms', 'copyright', 'trademarks', 'accessibility']
 const DEFAULT_ROUTE: Route = 'cheatsheet'
+const LEGAL_ROUTES: Route[] = ['privacy', 'cookies', 'terms', 'copyright', 'trademarks', 'accessibility']
+
+/**
+ * The page a route is shown on. The legal routes are items of one page, so
+ * moving between them changes the open item and does not start a new page.
+ */
+export const pageOf = (route: Route): string => (LEGAL_ROUTES.includes(route) ? 'legal' : route)
 
 const NAVIGATE = 'pyclan:navigate'
 
@@ -67,11 +75,16 @@ export function onNavigate(callback: () => void): () => void {
   }
 }
 
-/** Addresses used to look like "/#/gcp/simulator". Old links and bookmarks move to "/gcp/simulator". */
+/**
+ * Addresses used to look like "/#/gcp/simulator", and the Learn page was at
+ * "/courses" and the learning path at "/start". Old links and bookmarks move to the new addresses.
+ */
 function upgradeOldAddress() {
-  const { hash, search } = window.location
-  if (!hash.startsWith('#/')) return
-  window.history.replaceState(null, '', `/${hash.replace(/^#\/+/, '')}${search}`)
+  const { hash, pathname, search } = window.location
+  const old = hash.startsWith('#/')
+  const path = old ? `/${hash.replace(/^#\/+/, '')}` : pathname
+  const current = path.replace(/^\/courses\/?$/, '/learn').replace(/^\/start(?=\/|$)/, '/learning-path').replace(/^(\/learning-path)\/(score|levels)\/?$/, '$1')
+  if (old || current !== pathname) window.history.replaceState(null, '', `${current}${search}`)
 }
 
 /** Lets ordinary links change page without a reload. New-tab clicks, downloads and other sites are left alone. */
@@ -84,7 +97,7 @@ function onLinkClick(e: MouseEvent) {
   // In-page anchors such as "#main" scroll normally.
   if (url.hash) return
   const first = url.pathname.split('/')[1]
-  if (first !== '' && first !== 'learn' && !(ROUTES as string[]).includes(first)) return
+  if (first !== '' && !(ROUTES as string[]).includes(first)) return
   e.preventDefault()
   navigate(url.href)
 }
@@ -96,12 +109,13 @@ export function startRouter() {
   document.addEventListener('click', onLinkClick)
 }
 
-function currentRoute(): Route {
+export function currentRoute(): Route {
   const [first, second] = pathParts()
-  // /learn/<slug> is a course page; /learn alone is the catalogue.
-  if (first === 'learn') return second ? 'lesson' : 'courses'
-  // While saving is switched off, old /saved links land on the catalogue.
-  if (first === 'saved' && !FEATURES.savedCourses) return 'courses'
+  if (!first) return 'home'
+  // /learn/<slug> is a course and /learn/<area>/<item> a lesson; /learn alone lists every course and topic.
+  if (first === 'learn') return second ? 'lesson' : 'learn'
+  // While saving is switched off, old /saved links land on the Learn page.
+  if (first === 'saved' && !FEATURES.savedCourses) return 'learn'
   return (ROUTES as string[]).includes(first) ? (first as Route) : DEFAULT_ROUTE
 }
 
@@ -109,15 +123,33 @@ function currentRoute(): Route {
 export function canonicalPath(): string {
   const parts = pathParts()
   const route = currentRoute()
-  if (route === 'courses') return '/courses'
-  // The cheat sheet is the home page, and unknown addresses show it too.
-  if (route === DEFAULT_ROUTE && (parts[0] !== DEFAULT_ROUTE || parts.length === 1)) return '/'
+  if (route === 'home') return '/'
+  if (route === 'learn') return '/learn'
+  // Unknown addresses still show the cheat sheet.
+  if (route === DEFAULT_ROUTE && parts[0] !== DEFAULT_ROUTE) return '/cheatsheet'
+  // The Learn tab is what an explorer opens on, so both addresses show the same page.
+  if (parts.length === 2 && parts[1] === 'learn') return `/${route}`
+  // A lesson says in steps what a page of its own area explains in full, so that page is the one to list.
+  if (route === 'lesson' && parts.length > 2) {
+    const [, area, item] = parts
+    if (area === 'sap' || area === 'infor') return `/${area}`
+    return `/${(area === 'git' ? [area, item] : [area, 'learn', item]).map(encodeURIComponent).join('/')}`
+  }
+  // The parts of a topic or use case are tabs of one page, which already holds them all.
+  if (route === 'agentic') parts.splice(3)
+  // The stages of a module are steps through one page, which already holds them all.
+  if (route === 'learning-path') parts.splice(2)
   return `/${parts.map(encodeURIComponent).join('/')}`
 }
 
+/** Where a link to a section should point. */
+export const routeHref = (route: Route) => (route === 'home' ? '/' : `/${route}`)
+
+const readPath = () => window.location.pathname
+
 /** The current path, updated on every page change. */
 export function usePath(): string {
-  return useSyncExternalStore(onNavigate, () => window.location.pathname)
+  return useSyncExternalStore(onNavigate, readPath, readPath)
 }
 
 export function useRoute(): Route {
@@ -129,7 +161,7 @@ export function useRoute(): Route {
         setRoute((current) => {
           const next = currentRoute()
           // A new page starts at the top; moving within a page keeps its scroll.
-          if (next !== current) window.scrollTo({ top: 0 })
+          if (pageOf(next) !== pageOf(current)) window.scrollTo({ top: 0 })
           return next
         })
       }),

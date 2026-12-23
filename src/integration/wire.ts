@@ -136,11 +136,13 @@ const CALLS: Record<string, [Op, Op?]> = {
 }
 
 /** Cloud services without a kind of their own, by the name the shared table knows them by. */
-const CLOUD_NAME: Record<string, string> = { 'aws-gateway': 'gateway', 'aws-eventbridge': 'eventbridge', 'aws-kinesis': 'kinesis', 'aws-redshift': 'redshift', 'azure-eventhubs': 'eventhubs' }
+const CLOUD_NAME: Record<string, string> = { 'aws-gateway': 'gateway', 'gcp-kafka': 'kafka', 'azure-appservice': 'run', 'aws-eventbridge': 'eventbridge', 'aws-kinesis': 'kinesis', 'aws-redshift': 'redshift', 'azure-eventhubs': 'eventhubs' }
 
 export function exchangeOf(s: Service, access: 'read' | 'write', sample = SAMPLE): Exchange {
   const own = CALLS[s.id]
   const op = own ? ((access === 'write' ? own[1] : undefined) ?? own[0]) : isCloud(s.platform) ? cloudOp(s.platform, CLOUD_NAME[s.id] ?? s.kind ?? '', access) : undefined
+  // From outside, Azure Files is reached with its REST API; a mounted share is for machines close to it.
+  if (s.id === 'azure-files') return cloudOp('azure', 'files-rest', access)!(sample)
   if (!op) throw new Error(`No call for ${s.id}`)
   return op(sample)
 }

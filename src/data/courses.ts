@@ -199,3 +199,6 @@ export const courses: Course[] = [
     snippet: ['rows = csv.DictReader(f)', 'total = sum(...)'],
   },
 ]
+
+/** The address of a course page. */
+export const courseHref = (slug: string) => `/learn/${slug}`

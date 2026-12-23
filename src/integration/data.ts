@@ -61,7 +61,7 @@ export const STYLES: Style[] = [
     id: 'cdc',
     name: 'Change data capture and replication',
     oneLine: 'Copy every insert, update and delete from a source system’s tables as they happen.',
-    how: 'A replication tool reads changes from the source (for SAP, through SAP LT Replication Server or the ODP delta queues) and applies them to a target such as a data warehouse. The first run loads everything; later runs send only changes.',
+    how: 'A replication tool reads changes from the source (for SAP, often through SAP LT Replication Server) and applies them to a target such as a data warehouse. The first run loads everything; later runs send only changes.',
     freshness: 'Near real time to minutes, depending on the tool and schedule.',
     coupling: 'Loose for the business process, but tied to the source’s table structure.',
     failure: 'If the target is down, changes wait at the source (in a delta queue or replication log) and are sent when it comes back, as long as the source keeps them long enough.',
@@ -131,6 +131,8 @@ export interface Approach {
   points: string[]
   cost: string
   source: DocLink
+  /** A restriction to know before choosing it, with the page that states it. */
+  caution?: { text: string; doc: DocLink }
   /** Set when no vendor documents this route and it is pyclan’s suggestion. */
   suggestion?: boolean
 }
@@ -203,6 +205,10 @@ export const APPROACHES: Approach[] = [
     what: 'Change data capture from any SAP release that supports Operational Data Provisioning (ODP): SAP ECC, BW, S/4HANA, BW/4HANA and SAP LT Replication Server. It is a source in mapping data flows in Azure Data Factory or Azure Synapse.',
     points: ['Other Data Factory SAP connectors (SAP Table, SAP ECC, SAP HANA, BW Open Hub, BW via MDX, Cloud for Customer) copy data in batches.', 'Of these, only SAP CDC is described as change data capture.'],
     cost: 'Priced by Data Factory pipeline and data flow run time; this page did not check the current figures. See the Azure Data Factory pricing page.',
+    caution: {
+      text: 'This connector reads ODP over RFC. Microsoft says the security patch in SAP Note 3255746 blocks such calls from outside tools, including this connector. Check the note first, and see Microsoft’s list of alternatives.',
+      doc: { label: 'Microsoft Learn: SAP CDC architecture', url: 'https://learn.microsoft.com/en-us/azure/data-factory/sap-change-data-capture-introduction-architecture' },
+    },
     source: { label: 'Microsoft Learn: SAP connectors overview', url: 'https://learn.microsoft.com/en-us/azure/data-factory/industry-sap-connectors' },
   },
   {

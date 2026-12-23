@@ -1,6 +1,7 @@
 import * as m from 'motion/react-m'
 import { StaggerItem } from '../motion/Motion'
 import type { CSSProperties } from 'react'
+import { LessonLink } from './LessonLink'
 import { moduleItemId } from './moduleData'
 import type { PlatformModule } from './moduleData'
 
@@ -62,7 +63,7 @@ export function ModuleGrid({ mods, colors, onOpen, note }: GridProps) {
 }
 
 /** The detail view of one module. */
-export function ModuleDetail({ mod, colors }: { mod: PlatformModule; colors: Record<string, string> }) {
+export function ModuleDetail({ mod, colors, area }: { mod: PlatformModule; colors: Record<string, string>; area: 'sap' | 'infor' }) {
   const Icon = mod.icon
   return (
     <article className="gcp-detail comp-detail" aria-labelledby={`mod-${mod.id}-title`}>
@@ -79,6 +80,7 @@ export function ModuleDetail({ mod, colors }: { mod: PlatformModule; colors: Rec
         </div>
       </div>
       <p className="gcp-detail-summary">{mod.summary}</p>
+      <LessonLink href={`/learn/${area}/${mod.id}`} />
       <div className="mod-cols">
         <section>
           <h4 className="mod-h4">What it covers</h4>

@@ -82,7 +82,7 @@ export function LayerMap({ p, selected, onSelect, broken, hidden = [], changed =
     const state = states ? states[l.id] : l.id === 'watch' ? undefined : failed && i === stop ? 'failed' : at === i ? 'now' : at > i ? 'passed' : undefined
     return (
       <li key={l.id}>
-        <button type="button" className="lm-node" data-layer={l.id} data-need={secret ? 'hidden' : l.need} data-state={state} data-broken={(states && broken === l.id) || undefined} data-mark={marks[l.id]} data-changed={changed.includes(l.id) || undefined} aria-pressed={selected === l.id} onClick={() => onSelect(l.id)}>
+        <button type="button" className="lm-node" data-guide={`layer-${l.id}`} data-layer={l.id} data-need={secret ? 'hidden' : l.need} data-state={state} data-broken={(states && broken === l.id) || undefined} data-mark={marks[l.id]} data-changed={changed.includes(l.id) || undefined} aria-pressed={selected === l.id} onClick={() => onSelect(l.id)}>
           <span className="lm-icon" aria-hidden="true">
             {state === 'failed' || (states && broken === l.id) ? <TriangleAlert size={16} /> : <Icon size={16} />}
           </span>

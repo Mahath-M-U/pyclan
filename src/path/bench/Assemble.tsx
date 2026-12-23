@@ -1,0 +1,109 @@
+import { useState } from 'react'
+import type { ReactNode } from 'react'
+import { Check } from 'lucide-react'
+import { useCue, useGuide } from '../guide/guide'
+import { mix } from '../tasks/kit'
+
+export interface AssembleProps {
+  /** What belongs in each place, in order. */
+  items: string[]
+  /** Places that are filled from the start. */
+  given?: boolean[]
+  /** A heading for each place, when the places have names of their own. */
+  heads?: string[]
+  /** What the place is for. Left out when the reader works from memory. */
+  about?: string[]
+  /** The task it belongs to is on. */
+  on: boolean
+  /** Names for what is placed, such as "stage". */
+  noun: string
+  mixKey: string
+  start?: string
+  end?: string
+  /** What the guide says about an empty place. */
+  ask: (place: number) => { title: string; text?: string; hints: string[] }
+  /** Why something does not belong in a place. */
+  wrong: (item: string, place: number) => string
+  onDone: () => void
+  /** Stands below the places once they are full. */
+  children?: ReactNode
+}
+
+/**
+ * A chain that is built one place after the other. Click a card to put it in
+ * the marked place, or drag it to any place. A card that does not belong there
+ * goes back, and the guide says why.
+ */
+export function Assemble({ items, given, heads, about, on, noun, mixKey, start, end, ask, wrong, onDone, children }: AssembleProps) {
+  const { before, done, say } = useGuide()
+  const [full, setFull] = useState<boolean[]>(() => items.map((_, i) => before || !!given?.[i]))
+  const [chosen, setChosen] = useState<number>()
+  const [refused, setRefused] = useState<{ item: string; n: number }>()
+  const [pool] = useState(() => mix(items.filter((_, i) => !given?.[i]), mixKey))
+  const place = chosen !== undefined && !full[chosen] ? chosen : full.indexOf(false)
+  const left = pool.filter((x) => !full[items.indexOf(x)])
+  const over = place < 0
+  const cue = !over ? ask(place) : undefined
+  useCue(on && cue && !(done && !before) ? { ...cue, target: `slot-${place}` } : undefined)
+
+  const put = (item: string, to: number) => {
+    if (to < 0 || full[to]) return
+    setChosen(undefined)
+    if (items[to] !== item) {
+      setRefused((r) => ({ item, n: (r?.n ?? 0) + 1 }))
+      say(wrong(item, to))
+      return
+    }
+    setRefused(undefined)
+    say(undefined)
+    const next = full.map((x, i) => x || i === to)
+    setFull(next)
+    if (next.every(Boolean)) onDone()
+  }
+
+  return (
+    <div className={over ? 'as' : 'as is-open'}>
+      {!over && (
+        <div className="as-tray" role="group" aria-label={`Choose a ${noun} for place ${place + 1}`} data-guide="tray" data-guide-clear="" data-guide-keep="">
+          {left.map((x) => (
+            <button key={x === refused?.item ? `${x}${refused.n}` : x} type="button" className={`as-card${x === refused?.item ? ' is-refused' : ''}`} draggable onDragStart={(e) => e.dataTransfer.setData('text/plain', x)} onClick={() => put(x, place)}>
+              {x}
+            </button>
+          ))}
+        </div>
+      )}
+      <ol className="as-chain" data-guide-clear="">
+        {start && <li className="as-end">{start}</li>}
+        {items.map((item, i) => (
+          <li
+            key={item}
+            data-guide={`slot-${i}`}
+            className={`as-slot${full[i] ? ' is-full' : ''}${place === i ? ' is-next' : ''}`}
+            onDragOver={(e) => !full[i] && e.preventDefault()}
+            onDrop={(e) => {
+              e.preventDefault()
+              const x = e.dataTransfer.getData('text/plain')
+              if (items.includes(x)) put(x, i)
+            }}
+          >
+            <span className="as-n" aria-hidden="true">
+              {full[i] ? <Check size={14} strokeWidth={3} /> : i + 1}
+            </span>
+            {heads && <span className="as-head">{heads[i]}</span>}
+            {full[i] ? (
+              <strong>{item}</strong>
+            ) : (
+              <button type="button" aria-pressed={place === i} onClick={() => setChosen(i)}>
+                <span className="visually-hidden">{`Place ${i + 1} of ${items.length}, empty. `}</span>
+                {place === i ? `Which ${noun}?` : 'Empty'}
+              </button>
+            )}
+            {about && <span className="as-about">{about[i]}</span>}
+          </li>
+        ))}
+        {end && <li className="as-end">{end}</li>}
+      </ol>
+      {over && children}
+    </div>
+  )
+}

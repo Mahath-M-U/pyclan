@@ -1,6 +1,8 @@
-import { ArrowRight, BadgeCheck, ExternalLink, Info, Package, Terminal } from 'lucide-react'
+import { ArrowRight, BadgeCheck, Cpu, Database, ExternalLink, Info, Package, Terminal } from 'lucide-react'
 import { CodeBlock } from '../components/CodeBlock'
 import { CountChip, ItemLayout } from '../layout/ItemLayout'
+import { sdkSeo } from '../seo/itemSeo'
+import { useItemSeo } from '../seo/useItemSeo'
 import type { LayoutGroup } from '../layout/items'
 import { navigate, pathParts, usePath } from '../lib/router'
 import type { DocLink, Kind } from '../explorer/types'
@@ -22,6 +24,13 @@ export interface SdkHost {
   groupOrder?: string[]
   /** Draws the component's icon, when the platform has them. */
   icon?: boolean
+}
+
+/** A guide's icon: its cloud component's own, or one for the other platforms' products. */
+function GuideIcon({ host, kind, size }: { host: SdkHost; kind: string; size: number }) {
+  if (host.icon) return <KindIcon kind={kind as Kind} size={size} />
+  const Icon = kind === 'hana' ? Database : kind === 'btp' ? Cpu : Package
+  return <Icon size={size} strokeWidth={1.8} aria-hidden="true" />
 }
 
 function nameOf(host: SdkHost, guide: SdkGuide) {
@@ -61,7 +70,7 @@ function Guide({ host, guide }: { host: SdkHost; guide: SdkGuide }) {
     <article className="ref-detail sdk-guide" aria-labelledby="sdk-guide-title">
       <div className="ref-detail-heading">
         <span className="lib-tile-icon">
-          {host.icon ? <KindIcon kind={guide.kind as Kind} size={24} /> : <Package size={22} aria-hidden="true" />}
+          <GuideIcon host={host} kind={guide.kind} size={24} />
         </span>
         <div>
           <p className="sim-inspect-cat">{host.name} · Python</p>
@@ -126,7 +135,7 @@ function Overview({ host, onOpen }: { host: SdkHost; onOpen: (kind: string) => v
             <li key={g.kind}>
               <button type="button" className="lib-tile ref-topic" onClick={() => onOpen(g.kind)}>
                 <span className="lib-tile-icon">
-                  {host.icon ? <KindIcon kind={g.kind as Kind} size={22} /> : <Package size={20} aria-hidden="true" />}
+                  <GuideIcon host={host} kind={g.kind} size={22} />
                 </span>
                 <span className="lib-tile-text">
                   <span className="lib-tile-name">{nameOf(host, g)}</span>
@@ -170,21 +179,23 @@ export function SdkPage({ host }: { host: SdkHost }) {
     return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib)
   })
   const groups: LayoutGroup[] = [
-    { id: 'start', label: 'Start here', items: [{ id: 'all', label: 'Set-up and all guides' }] },
+    { id: 'start', label: 'Start here', lead: true, items: [{ id: 'all', label: 'Set-up and all guides' }] },
     ...labels.map((label) => ({
       id: label,
       label,
-      items: sdk.guides.filter((g) => groupOf(g) === label).map((g) => ({ id: g.kind, label: nameOf(host, g) })),
+      items: sdk.guides.filter((g) => groupOf(g) === label).map((g) => ({ id: g.kind, label: nameOf(host, g), icon: <GuideIcon host={host} kind={g.kind} size={16} /> })),
     })),
   ]
-  const select = (id: string) => navigate(id === 'all' ? host.base : `${host.base}/${id}`)
+  const hrefFor = (id: string) => (id === 'all' ? host.base : `${host.base}/${id}`)
+  const select = (id: string) => navigate(hrefFor(id))
+  useItemSeo(guide && sdkSeo(guide, nameOf(host, guide), host.name))
 
   return (
     <section className="gcp-learn ref-library sdk-library" aria-labelledby="sdk-title">
       <h2 id="sdk-title" className="gcp-h2">
         Python SDK <CountChip count={sdk.guides.length} noun="guides" />
       </h2>
-      <ItemLayout listLabel="Guides" groups={groups} selected={guide?.kind ?? 'all'} onSelect={select}>
+      <ItemLayout listLabel="Guides" groups={groups} selected={guide?.kind ?? 'all'} onSelect={select} hrefFor={hrefFor}>
         {guide ? <Guide host={host} guide={guide} /> : <Overview host={host} onOpen={select} />}
       </ItemLayout>
     </section>

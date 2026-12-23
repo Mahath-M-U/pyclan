@@ -21,7 +21,7 @@ import { Choice } from '../components/Choice'
 import { SequenceFlow, StepTrace } from '../components/StepTrace'
 import { ToggleGroup } from '../components/ToggleGroup'
 import { FlowSpeed } from '../components/FlowSpeed'
-import { useFlowSpeed } from '../lib/flowSpeed'
+import { CLOUD_SPEED, useFlowSpeed } from '../lib/flowSpeed'
 import { ResizeHandle } from '../layout/ResizeHandle'
 import { AnimatePresence } from 'motion/react'
 import * as m from 'motion/react-m'
@@ -86,6 +86,24 @@ const NODE_MOTION = {
   refused: { opacity: 1, scale: 1, x: [0, -6, 6, -4, 4, 0] },
 }
 
+/** How the learning path leads through the simulator: only the parts a step needs, and word of every run. */
+export interface SimGuide {
+  /** The parts to choose from. */
+  kinds: Kind[]
+  runAs?: PrincipalId
+  outage?: string
+  /** The design is there to be watched, not changed. */
+  fixed?: boolean
+  paused: boolean
+  /** Goes up to send the request from outside. */
+  go: number
+  /** Goes up to show the last run again. */
+  replay: number
+  onRun: (result: RunResult) => void
+  /** The run has been played to its end. */
+  onEnd: (result: RunResult) => void
+}
+
 interface SimulatorProps {
   graph: Graph
   onChange: (graph: Graph) => void
@@ -93,6 +111,7 @@ interface SimulatorProps {
   title?: string
   /** Offers to add what a failed request was missing. Off in challenges, where that is the exercise. */
   canFix?: boolean
+  guide?: SimGuide
 }
 
 function useReducedMotion(): boolean {
@@ -126,6 +145,7 @@ function nodeSubtitle(p: Platform, n: SimNode): string {
     if (shows(p, n.kind, 'minInstances')) parts.push(`min ${c.minInstances ?? 0}`)
   }
   if (n.kind === 'sql') parts.push(c.ha ? 'HA' : 'single zone')
+  if (n.kind === 'files') parts.push(c.ha ? 'several zones' : 'one zone')
   if (n.kind === 'memorystore') parts.push(c.tier === 'standard' ? 'Standard' : 'Basic', c.cache === 'hit' ? 'hit' : 'miss')
   if (n.kind === 'cdn') parts.push(c.cache === 'hit' ? 'hit' : 'miss')
   if (n.kind === 'gke') parts.push(c.clusterType === 'regional' ? 'regional' : 'zonal')
@@ -138,7 +158,27 @@ function nodeSubtitle(p: Platform, n: SimNode): string {
   return parts.join(' · ')
 }
 
-export function Simulator({ graph, onChange, title, canFix }: SimulatorProps) {
+/**
+ * Guided lessons: the design as large as the canvas takes, up to 1.4 times,
+ * and in the middle of it. `foot` is the band the canvas controls stand in,
+ * which the design keeps out of. `above` is the share of the spare height left
+ * over it. The shift is never negative, so nothing lands where the canvas
+ * cannot scroll to. `at` keeps a zoom the reader chose.
+ */
+function frameDesign(canvas: HTMLElement, nodes: SimNode[], foot: number, above: number, at?: number) {
+  if (!nodes.length) return { zoom: at ?? 1, x: 0, y: 0 }
+  const right = Math.max(...nodes.map((n) => n.x + W))
+  const bottom = Math.max(...nodes.map((n) => n.y + H))
+  const tall = canvas.clientHeight - foot
+  const zoom = at ?? Math.max(0.4, Math.floor(Math.min(1.4, canvas.clientWidth / (right + 20), tall / (bottom + 8)) * 20) / 20)
+  const place = (room: number, first: number, last: number, share: number) => Math.max(0, Math.round((room - (last - first) * zoom) * share - first * zoom))
+  return { zoom, x: place(canvas.clientWidth, Math.min(...nodes.map((n) => n.x)), right, 0.5), y: place(tall, Math.min(...nodes.map((n) => n.y)), bottom, above) }
+}
+
+/** How much of the foot of the canvas its controls take. */
+const footOf = (tools: HTMLElement | null) => (tools ? tools.offsetHeight + 16 : 0)
+
+export function Simulator({ graph, onChange, title, canFix, guide }: SimulatorProps) {
   const p = usePlatform()
   const markId = useId()
   const { catalog: CATALOG, categoryOrder: CATEGORY_ORDER, actions: ACTIONS, principals: PRINCIPALS } = p
@@ -161,9 +201,9 @@ export function Simulator({ graph, onChange, title, canFix }: SimulatorProps) {
   // Why the last attempted connection was not made.
   const [refusal, setRefusal] = useState<{ text: string; doc?: { label: string; url: string } } | null>(null)
   const [paletteQuery, setPaletteQuery] = useState('')
-  const [runAs, setRunAs] = useState<PrincipalId>('user:asha')
+  const [runAs, setRunAs] = useState<PrincipalId>(guide?.runAs ?? 'user:asha')
   const [continent, setContinent] = useState<Continent>('Americas')
-  const [outage, setOutage] = useState('')
+  const [outage, setOutage] = useState(guide?.outage ?? '')
   const [question, setQuestion] = useState('How long do I have to return an item?')
   const [startChoice, setStartChoice] = useState('')
   const [result, setResult] = useState<RunResult | null>(null)
@@ -171,14 +211,21 @@ export function Simulator({ graph, onChange, title, canFix }: SimulatorProps) {
   /** The step whose details are open; null shows the overview. */
   const [step, setStep] = useState<number | null>(null)
   const [shown, setShown] = useState(0)
-  const [speed, setSpeed] = useFlowSpeed()
-  const [tab, setTab] = useState<PanelTab>('request')
+  const [speed, setSpeed] = useFlowSpeed(CLOUD_SPEED)
+  const [tab, setTab] = useState<PanelTab>(guide ? 'config' : 'request')
   const [traffic, setTraffic] = useState<Traffic>({ requests: 1_000_000 })
   const [hiddenCats, setHiddenCats] = useState<Set<Category>>(new Set())
   const [hiddenOn, setHiddenOn] = useState<Set<PlatformKey>>(new Set())
   const [layersOpen, setLayersOpen] = useState(false)
   const [snap, setSnap] = useState(true)
   const [zoom, setZoom] = useState(1)
+  // Guided lessons only, and nothing otherwise: the shift that centres the design, and the size of the canvas around it.
+  const guided = !!guide
+  const [off, setOff] = useState({ x: 0, y: 0 })
+  const [room, setRoom] = useState<{ w: number; h: number; foot: number }>()
+  const toolsRef = useRef<HTMLDivElement>(null)
+  /** The reader zoomed or changed the design, so a new canvas size leaves the view alone. */
+  const byHand = useRef(false)
   // Undo and redo. Any new graph pushes the one before it, including a reset
   // or a new scenario chosen outside; a drag counts as one step.
   const [hist, setHist] = useState<{ past: Graph[]; future: Graph[]; seen: Graph }>({ past: [], future: [], seen: graph })
@@ -204,13 +251,14 @@ export function Simulator({ graph, onChange, title, canFix }: SimulatorProps) {
   const availableActions = Object.values(ACTIONS).filter((a) => startTargets.has(a.kind))
   const selected = selectedId ? byId.get(selectedId) : undefined
 
+  const paused = !!guide?.paused
   // Playback: reveal steps one by one at the stepped scale, never in real time.
   useEffect(() => {
-    if (!result || shown >= result.steps.length) return
+    if (!result || shown >= result.steps.length || paused) return
     const delay = reduced ? 0 : result.steps[shown].animMs / speed
     const timer = window.setTimeout(() => setShown((s) => s + 1), delay)
     return () => window.clearTimeout(timer)
-  }, [result, shown, reduced, speed])
+  }, [result, shown, reduced, speed, paused])
 
   const playing = !!result && shown < result.steps.length
   const trace = useMemo(() => (result && sent ? runTrace(p, graph, result, sent) : undefined), [p, graph, result, sent])
@@ -223,7 +271,9 @@ export function Simulator({ graph, onChange, title, canFix }: SimulatorProps) {
   // Graphs this editor made itself; any other graph (a new scenario) is fitted to the canvas.
   const own = useRef<Graph | null>(null)
   const emit = (next: Graph) => {
+    if (guide?.fixed) return
     own.current = next
+    byHand.current = true
     onChange(next)
   }
 
@@ -275,7 +325,7 @@ export function Simulator({ graph, onChange, title, canFix }: SimulatorProps) {
     // Without a given place: the first free one in the part of the canvas on show.
     const at =
       x === undefined || y === undefined
-        ? freeSpot(graph.nodes, snapped((canvas?.scrollLeft ?? 0) / zoom + GRID * 2), snapped((canvas?.scrollTop ?? 0) / zoom + GRID), ((canvas?.scrollTop ?? 0) + (canvas?.clientHeight ?? 480)) / zoom - H - GRID)
+        ? freeSpot(graph.nodes, snapped(Math.max(0, (canvas?.scrollLeft ?? 0) - off.x) / zoom + GRID * 2), snapped(Math.max(0, (canvas?.scrollTop ?? 0) - off.y) / zoom + GRID), ((canvas?.scrollTop ?? 0) - off.y + (canvas?.clientHeight ?? 480) - (room?.foot ?? 0)) / zoom - H - GRID)
         : { x: Math.max(0, snapped(x)), y: Math.max(0, snapped(y)) }
     change({
       nodes: [...graph.nodes, makeNode(id, kind, at.x, at.y)],
@@ -327,7 +377,7 @@ export function Simulator({ graph, onChange, title, canFix }: SimulatorProps) {
   const toDesign = (clientX: number, clientY: number) => {
     const canvas = canvasRef.current!
     const box = canvas.getBoundingClientRect()
-    return { x: (clientX - box.left - canvas.clientLeft + canvas.scrollLeft) / zoom, y: (clientY - box.top - canvas.clientTop + canvas.scrollTop) / zoom }
+    return { x: (clientX - box.left - canvas.clientLeft + canvas.scrollLeft - off.x) / zoom, y: (clientY - box.top - canvas.clientTop + canvas.scrollTop - off.y) / zoom }
   }
 
   /** Opens the list of components for a point in the design, kept inside the visible canvas. */
@@ -338,8 +388,8 @@ export function Simulator({ graph, onChange, title, canFix }: SimulatorProps) {
     setMenu({
       x,
       y,
-      left: within(x * zoom, canvas.scrollLeft, canvas.clientWidth, ADD_MENU.width),
-      top: within(y * zoom, canvas.scrollTop, canvas.clientHeight, ADD_MENU.height),
+      left: within(x * zoom, canvas.scrollLeft - off.x, canvas.clientWidth, ADD_MENU.width),
+      top: within(y * zoom, canvas.scrollTop - off.y, canvas.clientHeight, ADD_MENU.height),
       from: caller,
     })
   }
@@ -365,8 +415,8 @@ export function Simulator({ graph, onChange, title, canFix }: SimulatorProps) {
     const canvas = canvasRef.current
     if (!canvas) return
     startConnect(null)
-    const x = (canvas.scrollLeft + canvas.clientWidth / 2) / zoom
-    let y = (canvas.scrollTop + canvas.clientHeight / 2) / zoom
+    const x = (canvas.scrollLeft + canvas.clientWidth / 2 - off.x) / zoom
+    let y = (canvas.scrollTop + canvas.clientHeight / 2 - off.y) / zoom
     while (!free(x - W / 2, y - H / 2)) y += GRID
     openMenu(x, y)
   }
@@ -472,7 +522,28 @@ export function Simulator({ graph, onChange, title, canFix }: SimulatorProps) {
     setStep(null)
     setShown(reduced ? res.steps.length : 0)
     setTab('io')
+    guide?.onRun(res)
   }
+
+  // What the learning path asks for from outside, and what it hears back.
+  const asked = useRef({ go: guide?.go ?? 0, replay: guide?.replay ?? 0 })
+  const told = useRef<RunResult | null>(null)
+  useEffect(() => {
+    if (!guide) return
+    const was = asked.current
+    asked.current = { go: guide.go, replay: guide.replay }
+    if (guide.go !== was.go) run()
+    else if (guide.replay !== was.replay && result) {
+      setStep(null)
+      setShown(0)
+    }
+    if (result && shown >= result.steps.length && told.current !== result) {
+      told.current = result
+      guide.onEnd(result)
+    }
+  })
+  const [allParts, setAllParts] = useState(false)
+  const parts = guide && !allParts ? guide.kinds : (Object.keys(CATALOG) as Kind[])
 
   // ---- canvas interactions
 
@@ -488,8 +559,8 @@ export function Simulator({ graph, onChange, title, canFix }: SimulatorProps) {
     const canvas = canvasRef.current
     if (!d || !canvas) return
     const box = canvas.getBoundingClientRect()
-    const rawX = Math.round((e.clientX - box.left + canvas.scrollLeft) / zoom - d.dx)
-    const rawY = Math.round((e.clientY - box.top + canvas.scrollTop) / zoom - d.dy)
+    const rawX = Math.round((e.clientX - box.left + canvas.scrollLeft - off.x) / zoom - d.dx)
+    const rawY = Math.round((e.clientY - box.top + canvas.scrollTop - off.y) / zoom - d.dy)
     const n = byId.get(d.id)
     if (!n || (!d.moved && Math.abs(n.x - rawX) < 3 && Math.abs(n.y - rawY) < 3)) return
     const x = Math.max(0, snapped(rawX))
@@ -540,31 +611,75 @@ export function Simulator({ graph, onChange, title, canFix }: SimulatorProps) {
     if (!kind || !CATALOG[kind] || !canvas) return
     e.preventDefault()
     const box = canvas.getBoundingClientRect()
-    addNode(kind, Math.round((e.clientX - box.left + canvas.scrollLeft) / zoom - W / 2), Math.round((e.clientY - box.top + canvas.scrollTop) / zoom - H / 2))
+    addNode(kind, Math.round((e.clientX - box.left + canvas.scrollLeft - off.x) / zoom - W / 2), Math.round((e.clientY - box.top + canvas.scrollTop - off.y) / zoom - H / 2))
   }
 
-  const width = Math.max(960, ...nodes.map((n) => n.x + W + 40))
-  const height = Math.max(480, ...nodes.map((n) => n.y + H + 40))
+  // A guided canvas has no spare room to scroll into: the plane is as large as what is on show.
+  // A guided plane ends just past the design, so a fitted one does not scroll; below it there is room to scroll it clear of the controls.
+  const width = Math.max(room ? Math.floor((room.w - off.x) / zoom) : 960, ...nodes.map((n) => n.x + W + (guided ? 12 : 40)))
+  const height = Math.max(room ? Math.floor((room.h - off.y) / zoom) : 480, ...nodes.map((n) => n.y + H + (guided ? Math.floor((room?.foot ?? 0) / zoom) : 40)))
 
-  const setZoomTo = (z: number) => setZoom(Math.min(1.5, Math.max(0.4, Math.round(z * 10) / 10)))
+  const centre = (canvas: HTMLElement, design: SimNode[], at?: number) => {
+    // A design that is built on sits a little high: the guide and what gets added have room below it.
+    const view = frameDesign(canvas, design, footOf(toolsRef.current), guide?.fixed ? 0.5 : 0.35, at)
+    setZoom(view.zoom)
+    setOff({ x: view.x, y: view.y })
+    if (at === undefined) canvas.scrollTo({ left: 0, top: 0 })
+  }
+  const setZoomTo = (z: number) => {
+    const next = Math.min(1.5, Math.max(0.4, Math.round(z * 10) / 10))
+    byHand.current = true
+    // In a lesson the design stays in the middle at the new size.
+    if (guided && canvasRef.current) centre(canvasRef.current, nodes, next)
+    else setZoom(next)
+  }
   /** Fit every shown component into the visible canvas. */
   const fit = () => {
     const canvas = canvasRef.current
     if (!canvas || !nodes.length) return setZoomTo(1)
+    if (guided) {
+      byHand.current = false
+      return centre(canvas, nodes)
+    }
     const right = Math.max(...nodes.map((n) => n.x + W)) + 20
     const bottom = Math.max(...nodes.map((n) => n.y + H)) + 20
     setZoom(Math.min(1.5, Math.max(0.4, Math.min(canvas.clientWidth / right, canvas.clientHeight / bottom))))
     canvas.scrollTo({ left: 0, top: 0 })
   }
 
+  // The canvas of a lesson takes what the window leaves, so the design is centred again when that changes.
+  const latest = useRef({ centre, nodes: graph.nodes })
+  useEffect(() => {
+    latest.current = { centre, nodes: graph.nodes }
+  })
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!guided || !canvas) return
+    let last = ''
+    const watch = new ResizeObserver(() => {
+      setRoom({ w: canvas.clientWidth, h: canvas.clientHeight, foot: footOf(toolsRef.current) })
+      // The outer size, so a scrollbar that comes or goes does not count as a new canvas.
+      const size = `${canvas.offsetWidth} ${canvas.offsetHeight}`
+      if (size === last || byHand.current || !latest.current.nodes.length) return
+      last = size
+      latest.current.centre(canvas, latest.current.nodes)
+    })
+    watch.observe(canvas)
+    return () => watch.disconnect()
+  }, [guided])
+
   // A new design opens fitted to the canvas, shrunk if needed but never enlarged.
   useEffect(() => {
     if (graph === own.current) return
-    own.current = graph
     setView('flow')
     const id = requestAnimationFrame(() => {
+      own.current = graph
       const canvas = canvasRef.current
       if (!canvas || !graph.nodes.length) return
+      if (guided) {
+        byHand.current = false
+        return latest.current.centre(canvas, graph.nodes)
+      }
       const right = Math.max(...graph.nodes.map((n) => n.x + W)) + 20
       const bottom = Math.max(...graph.nodes.map((n) => n.y + H)) + 20
       const z = Math.min(1, canvas.clientWidth / right, canvas.clientHeight / bottom)
@@ -572,7 +687,7 @@ export function Simulator({ graph, onChange, title, canFix }: SimulatorProps) {
       canvas.scrollTo({ left: 0, top: 0 })
     })
     return () => cancelAnimationFrame(id)
-  }, [graph])
+  }, [graph, guided])
 
   const duplicate = (id: string) => {
     const n = byId.get(id)
@@ -645,32 +760,102 @@ export function Simulator({ graph, onChange, title, canFix }: SimulatorProps) {
   const reachedNodes = new Set(result ? result.steps.slice(0, shown).map((s) => s.nodeId) : [])
 
   const needle = paletteQuery.trim().toLowerCase()
-  const paletteKinds = (Object.keys(CATALOG) as Kind[]).filter((k) => {
+  const paletteKinds = parts.filter((k) => {
     const info = CATALOG[k]
     return !needle || `${info.name} ${info.summary} ${info.category}`.toLowerCase().includes(needle)
   })
 
+  const shelfRow = (k: Kind, marked: boolean) => (
+    <li key={k}>
+      <button
+        type="button"
+        className="sim-palette-item"
+        data-guide={marked ? `add-${k}` : undefined}
+        data-cat={CATALOG[k].category}
+        draggable
+        onDragStart={(e) => {
+          e.dataTransfer.setData('application/x-pyclan-kind', k)
+          e.dataTransfer.effectAllowed = 'copy'
+        }}
+        onClick={() => addNode(k)}
+      >
+        <KindIcon kind={k} size={16} />
+        <span className="sim-palette-name">
+          <span className="visually-hidden">Add </span>
+          {CATALOG[k].name}
+        </span>
+        <Plus size={14} aria-hidden="true" />
+      </button>
+    </li>
+  )
+
   return (
-    <section className="sim" aria-label={title ?? 'Simulator'} onKeyDown={onSimKeyDown}>
-      <div className="sim-topbar">
-        {!reduced && <FlowSpeed className="sim-field" value={speed} onChange={setSpeed} />}
+    <section className={guide ? `sim is-guided${guide.fixed ? ' is-fixed' : ''}` : 'sim'} aria-label={title ?? 'Simulator'} onKeyDown={onSimKeyDown}>
+      <div className="sim-topbar" data-guide-clear={guide ? true : undefined}>
+        {!reduced && !guide && <FlowSpeed className="sim-field" value={speed} onChange={setSpeed} />}
         {playing && (
           <button type="button" className="button button-outline" onClick={() => setShown(result!.steps.length)}>
             Skip to end
           </button>
         )}
-        {result && !playing && (
+        {result && !playing && !guide && (
           <button type="button" className="button button-outline" onClick={() => { setStep(null); setShown(0) }}>
             Replay
           </button>
         )}
-        <button type="button" className="button button-accent" onClick={() => run()} disabled={!startId}>
+        <button type="button" className="button button-accent" data-guide="send" onClick={() => run()} disabled={!startId}>
           Send request
         </button>
       </div>
       <div className="sim-layout" style={{ ['--pal-w' as string]: `${palW}px`, ['--insp-w' as string]: `${inspW}px` }}>
         {/* ---------------------------------------------------- palette */}
-        <aside className="sim-palette" aria-label="Components">
+        {guide && !guide.fixed && (
+          <aside className="sim-shelf" aria-label="Components" data-guide-clear>
+            <h2 className="sim-shelf-title">Components</h2>
+            <ul className="sim-parts" aria-label="Components this design needs">
+              {guide.kinds.map((k) => shelfRow(k, true))}
+            </ul>
+            <button
+              type="button"
+              className="sim-shelf-more"
+              data-guide-more
+              aria-expanded={allParts}
+              onClick={(e) => {
+                setPaletteQuery('')
+                setAllParts(!allParts)
+                const shelf = e.currentTarget.parentElement!
+                const more = e.currentTarget
+                // In the column, enough of what opened is scrolled up to be seen, and no more.
+                if (!allParts) requestAnimationFrame(() => shelf.scrollTo({ top: Math.max(0, Math.min(more.offsetTop - 8, more.offsetTop + 240 - shelf.clientHeight)) }))
+              }}
+            >
+              {allParts ? 'Show fewer' : 'Show all components'}
+            </button>
+            {allParts && (
+              <div className="sim-shelf-all">
+                <label className="sim-field">
+                  <span>Find a component</span>
+                  <input type="search" value={paletteQuery} maxLength={LIMITS.query} onChange={(e) => setPaletteQuery(cleanQuery(e.target.value))} placeholder="Vector Search, IAM…" />
+                </label>
+                {CATEGORY_ORDER.map((cat) => {
+                  const kinds = paletteKinds.filter((k) => CATALOG[k].category === cat)
+                  if (!kinds.length) return null
+                  return (
+                    <details key={cat} className="sim-palette-group" open={!!needle || cat === 'Compute' || cat === 'Storage and databases'}>
+                      <summary className="sim-palette-title">
+                        {cat} <span className="sim-count">{kinds.length}</span>
+                      </summary>
+                      {/* The callout finds a component by its name in the short list, so only the others carry it here. */}
+                      <ul>{kinds.map((k) => shelfRow(k, !guide.kinds.includes(k)))}</ul>
+                    </details>
+                  )
+                })}
+                {!paletteKinds.length && <p className="sim-note">No component matches that.</p>}
+              </div>
+            )}
+          </aside>
+        )}
+        {!guide && <aside className="sim-palette" aria-label="Components">
           <label className="sim-field">
             <span>Find a component</span>
             <input
@@ -712,8 +897,8 @@ export function Simulator({ graph, onChange, title, canFix }: SimulatorProps) {
               </details>
             )
           })}
-        </aside>
-        <ResizeHandle value={palW} onChange={setPalW} min={220} max={480} initial={fitWidth(0.15, 240, 370)} label="components panel" />
+        </aside>}
+        {!guide && <ResizeHandle value={palW} onChange={setPalW} min={220} max={480} initial={fitWidth(0.15, 240, 370)} label="components panel" />}
 
         {/* ---------------------------------------------------- canvas */}
         <div className="sim-centre">
@@ -750,10 +935,14 @@ export function Simulator({ graph, onChange, title, canFix }: SimulatorProps) {
               </>
             ) : connectFrom
               ? `Connecting from ${CATALOG[byId.get(connectFrom)?.kind ?? 'client'].name}: select a highlighted component, click an empty spot to add a new one, or press Escape.`
-              : 'Double-click the canvas to add a component. Drag from a ● handle to connect it, or to an empty spot to add the next one. Select a line and press × to disconnect it.'}
+              : guide
+                ? guide.fixed
+                  ? 'Send the request and follow it. Select a component to read about it.'
+                  : 'Add a component, and drag from a ● handle to connect it. Select one to change it.'
+                : 'Double-click the canvas to add a component. Drag from a ● handle to connect it, or to an empty spot to add the next one. Select a line and press × to disconnect it.'}
             {selected && !connectFrom && <span className="sim-help-below"> Settings for {CATALOG[selected.kind].name} are below.</span>}
           </p>
-          <Layers
+          {!guide && <Layers
             open={layersOpen}
             onToggle={() => setLayersOpen((o) => !o)}
             graph={graph}
@@ -799,9 +988,10 @@ export function Simulator({ graph, onChange, title, canFix }: SimulatorProps) {
                 </span>
               </>
             }
-          />
+          />}
           <div
             ref={canvasRef}
+            data-guide-spot={guide ? true : undefined}
             tabIndex={0}
             aria-label="Canvas. Press ? for keyboard shortcuts."
             className={`sim-canvas${connectFrom ? ' is-connecting' : ''}`}
@@ -820,7 +1010,7 @@ export function Simulator({ graph, onChange, title, canFix }: SimulatorProps) {
               }
             }}
           >
-            <div className="sim-plane" style={{ width: width * zoom, height: height * zoom }}>
+            <div className="sim-plane" style={{ width: width * zoom, height: height * zoom, left: off.x || undefined, top: off.y || undefined }}>
             <div className="sim-zoom" style={{ width, height, transform: zoom === 1 ? undefined : `scale(${zoom})` }}>
               <svg className="sim-edges" width={width} height={height} aria-hidden="true">
                 <defs>
@@ -890,6 +1080,8 @@ export function Simulator({ graph, onChange, title, canFix }: SimulatorProps) {
                   <m.div
                     key={n.id}
                     data-node={n.id}
+                    data-guide={`node-${n.kind}`}
+                    data-guide-clear={guide ? true : undefined}
                     variants={NODE_MOTION}
                     initial={from('hidden')}
                     animate={activeNode !== n.id ? 'idle' : status === 'denied' || status === 'failed' ? 'refused' : 'active'}
@@ -952,6 +1144,7 @@ export function Simulator({ graph, onChange, title, canFix }: SimulatorProps) {
                     {targetsOf(home, n.kind).length > 0 && (
                       <button
                         type="button"
+                        data-guide={`handle-${n.kind}`}
                         className={`sim-handle${connectFrom === n.id ? ' is-on' : ''}`}
                         aria-label={`Connect ${info.name} to a service it calls`}
                         title="Drag to a component to connect, or to an empty spot to add one"
@@ -1003,7 +1196,7 @@ export function Simulator({ graph, onChange, title, canFix }: SimulatorProps) {
             {menu && (
               <AddMenu
                 title={menu.from ? `Add what ${CATALOG[byId.get(menu.from)?.kind ?? 'client'].name} calls` : 'Add a component'}
-                kinds={menu.from ? targetsOf(home, byId.get(menu.from)?.kind ?? 'client') : (Object.keys(CATALOG) as Kind[])}
+                kinds={menu.from ? targetsOf(home, byId.get(menu.from)?.kind ?? 'client').filter((k) => parts.includes(k)) : parts}
                 catalog={CATALOG}
                 categoryOrder={CATEGORY_ORDER}
                 left={menu.left}
@@ -1014,19 +1207,48 @@ export function Simulator({ graph, onChange, title, canFix }: SimulatorProps) {
             )}
             </div>
           </div>
+          {/* A lesson has no toolbar above its canvas, so the few controls it needs stand in a corner of it. */}
+          {guide && (
+            <div ref={toolsRef} className="sim-view-tools" role="group" aria-label="Canvas controls" data-guide-clear>
+              <button type="button" className="button button-outline sim-tool" onClick={() => setZoomTo(zoom - 0.1)} aria-label="Zoom out" title="Zoom out" disabled={zoom <= 0.4}>
+                <ZoomOut aria-hidden="true" />
+              </button>
+              <button type="button" className="text-button sim-zoom-level" onClick={() => setZoomTo(1)} aria-label={`Zoom ${Math.round(zoom * 100)}%. Reset to 100%`} title="Reset zoom to 100%">
+                {Math.round(zoom * 100)}%
+              </button>
+              <button type="button" className="button button-outline sim-tool" onClick={() => setZoomTo(zoom + 0.1)} aria-label="Zoom in" title="Zoom in" disabled={zoom >= 1.5}>
+                <ZoomIn aria-hidden="true" />
+              </button>
+              <button type="button" className="button button-outline sim-tool" onClick={fit} aria-label="Fit to the canvas" title="Fit to the canvas">
+                <Maximize aria-hidden="true" />
+              </button>
+              {!guide.fixed && (
+                <>
+                  <button type="button" className="button button-outline sim-tool sim-undo" onClick={undo} disabled={!hist.past.length} aria-label="Undo" title="Undo">
+                    <Undo2 aria-hidden="true" />
+                  </button>
+                  <button type="button" className="button button-outline sim-tool" onClick={redo} disabled={!hist.future.length} aria-label="Redo" title="Redo">
+                    <Redo2 aria-hidden="true" />
+                  </button>
+                </>
+              )}
+            </div>
+          )}
             </>
           )}
 
-          <div className="sim-progress" aria-hidden="true">
+          {/* In a lesson the line shows only while the request is on its way. */}
+          <div className={guide && !playing ? 'sim-progress is-idle' : 'sim-progress'} aria-hidden="true">
             {result && <m.div className="sim-progress-bar" initial={{ scaleX: 0 }} animate={{ scaleX: result.steps.length ? shown / result.steps.length : 1 }} />}
           </div>
         </div>
 
-        <ResizeHandle value={inspW} onChange={setInspW} min={300} max={640} initial={fitWidth(0.2, 320, 500)} label="details panel" side="right" />
+        {!guide && <ResizeHandle value={inspW} onChange={setInspW} min={300} max={640} initial={fitWidth(0.2, 320, 500)} label="details panel" side="right" />}
         {/* ---------------------------------------------------- inspector */}
-        <aside className="sim-inspector" aria-label="Details">
+        {/* A lesson's callout keeps off the details: they hold the settings to change and the results to read. */}
+        <aside className="sim-inspector" aria-label="Details" data-guide="details" data-guide-clear={guide ? true : undefined}>
           <div className="sim-tabs" role="tablist" aria-label="Details">
-            {PANEL_GROUPS.map((g) => (
+            {PANEL_GROUPS.filter((g) => !guide || (g.id !== 'traffic' && !(guide.fixed && g.id === 'request'))).map((g) => (
               <button
                 key={g.id}
                 type="button"
@@ -1403,7 +1625,7 @@ function Inspector({ node, graph, canCall, onConfig, onRemove, onRemoveEdge, onC
           select('Region', c.region, REGIONS.map((r) => [r.id, r.label]), (region) =>
             onConfig({ region, ...(c.zone ? { zone: p.zoneId(region, 0) } : {}) }),
           )}
-        {c.zone !== undefined &&
+        {c.zone !== undefined && !(node.kind === 'files' && c.ha) &&
           select('Zone', c.zone, [0, 1, 2].map((i) => [p.zoneId(c.region ?? '', i), p.zoneId(c.region ?? '', i)]), (zone) => onConfig({ zone }))}
         {node.kind === 'storage' && (
           <>
@@ -1425,6 +1647,7 @@ function Inspector({ node, graph, canCall, onConfig, onRemove, onRemoveEdge, onC
           </>
         )}
         {node.kind === 'sql' && select(label('ha', 'High availability'), c.ha ? 'on' : 'off', opt('ha', [['off', 'Off: one zone'], ['on', 'On: standby in a second zone']]), (v) => onConfig({ ha: v === 'on' }))}
+        {node.kind === 'files' && select(label('fileZones', 'Where files are kept'), c.ha ? 'on' : 'off', opt('fileZones', [['off', 'One zone'], ['on', 'Several zones']]), (v) => onConfig({ ha: v === 'on' }))}
         {node.kind === 'memorystore' && (
           <>
             {select(label('tier', 'Tier'), c.tier ?? 'basic', opt('tier', [['basic', 'Basic: one node'], ['standard', 'Standard: replica in another zone']]) as ['basic' | 'standard', string][], (tier) => onConfig({ tier }))}

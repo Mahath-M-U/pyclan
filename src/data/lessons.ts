@@ -39,6 +39,7 @@ export interface Lesson extends ContentMeta {
   /** How to picture the idea, as a short chain of boxes. */
   model: { idea: string; boxes: { label: string; detail: string }[] }
   sections: LessonSection[]
+  /** Code stands between backticks. */
   mistakes: string[]
   exercises: Exercise[]
   quiz: QuizItem[]
@@ -79,10 +80,10 @@ export const lessons: Lesson[] = [
       { title: 'Asking for input', text: 'input() waits for the user to type and always returns a string. For a number, convert it with int(), which raises ValueError if the text is not a whole number.', code: ['name = input("Your name? ")', 'print(f"Nice to meet you, {name}")'] },
     ],
     mistakes: [
-      'Using a name before the line that sets it gives NameError.',
-      'Forgetting the closing quote or bracket gives SyntaxError. Python 3.10 and later point at the quote or bracket that was never closed; older versions often point at the next line.',
-      'Indenting a line that should not be indented gives IndentationError.',
-      'Passing text that is not a whole number to int(), such as int("ten"), gives ValueError.',
+      'Using a name before the line that sets it gives `NameError`.',
+      'Forgetting the closing quote or bracket gives `SyntaxError`. Python 3.10 and later point at the quote or bracket that was never closed; older versions often point at the next line.',
+      'Indenting a line that should not be indented gives `IndentationError`.',
+      'Passing text that is not a whole number to `int()`, such as `int("ten")`, gives `ValueError`.',
     ],
     exercises: [
       { task: 'Print your name and your favourite number on two lines.', hint: 'Call print() twice.', solution: ['print("Mahi")', 'print(7)'] },
@@ -115,9 +116,9 @@ export const lessons: Lesson[] = [
       { title: 'None', text: 'None means “no value yet”. Check it with is None.', code: ['result = None', 'if result is None:', '    print("not ready")'], output: ['not ready'] },
     ],
     mistakes: [
-      '"3" + 4 raises TypeError: convert one side first.',
-      'Floats are approximate: 0.1 + 0.2 prints 0.30000000000000004.',
-      'Naming a variable list or str hides the built-in of the same name.',
+      '`"3" + 4` raises `TypeError`: convert one side first.',
+      'Floats are approximate: `0.1 + 0.2` prints `0.30000000000000004`.',
+      'Naming a variable `list` or `str` hides the built-in of the same name.',
     ],
     exercises: [
       { task: 'Ask for two numbers and print their sum.', hint: 'input() gives strings; convert with float().', solution: ['a = float(input("First? "))', 'b = float(input("Second? "))', 'print(a + b)'] },
@@ -150,9 +151,9 @@ export const lessons: Lesson[] = [
       { title: 'One-line choice', text: 'A conditional expression picks between two values.', code: ['n = 7', 'kind = "even" if n % 2 == 0 else "odd"', 'print(kind)'], output: ['odd'] },
     ],
     mistakes: [
-      'Writing = (assignment) instead of == (comparison) in a condition is a SyntaxError.',
-      'Ordering elif checks wrongly: check the narrowest condition first.',
-      'Comparing to None with == instead of is.',
+      'Writing `=` (assignment) instead of `==` (comparison) in a condition is a `SyntaxError`.',
+      'Ordering `elif` checks wrongly: check the narrowest condition first.',
+      'Comparing to `None` with `==` instead of `is`.',
     ],
     exercises: [
       { task: 'Print “fizz” if n is divisible by 3, “buzz” if by 5, “fizzbuzz” if by both, else n.', hint: 'Check the “both” case first.', solution: ['n = 15', 'if n % 15 == 0:', '    print("fizzbuzz")', 'elif n % 3 == 0:', '    print("fizz")', 'elif n % 5 == 0:', '    print("buzz")', 'else:', '    print(n)'] },
@@ -185,9 +186,9 @@ export const lessons: Lesson[] = [
       { title: 'Position and item', text: 'enumerate gives both, so you do not keep a counter by hand.', code: ['for i, fruit in enumerate(["apple", "pear"], start=1):', '    print(i, fruit)'], output: ['1 apple', '2 pear'] },
     ],
     mistakes: [
-      'A while loop whose condition never becomes false runs forever.',
+      'A `while` loop whose condition never becomes false runs forever.',
       'Changing a list while looping over it skips items; loop over a copy instead.',
-      'range(1, 5) stops at 4, not 5.',
+      '`range(1, 5)` stops at 4, not 5.',
     ],
     exercises: [
       { task: 'Print the sum of the numbers 1 to 100.', hint: 'range(1, 101), or sum().', solution: ['total = 0', 'for n in range(1, 101):', '    total += n', 'print(total)  # 5050'] },
@@ -220,9 +221,9 @@ export const lessons: Lesson[] = [
       { title: 'Two names, one list', text: 'Assigning a list to another name does not copy it.', code: ['a = [1, 2]', 'b = a', 'b.append(3)', 'print(a)', 'c = a.copy()'], output: ['[1, 2, 3]'] },
     ],
     mistakes: [
-      'x = x.sort() sets x to None.',
-      'Indexing past the end raises IndexError.',
-      'b = a shares the list; use a.copy() or a[:] for a copy.',
+      '`x = x.sort()` sets `x` to `None`.',
+      'Indexing past the end raises `IndexError`.',
+      '`b = a` shares the list; use `a.copy()` or `a[:]` for a copy.',
     ],
     exercises: [
       { task: 'Given scores = [55, 91, 78], print the highest and the average.', hint: 'max(), sum() and len().', solution: ['scores = [55, 91, 78]', 'print(max(scores), sum(scores) / len(scores))'] },
@@ -255,7 +256,7 @@ export const lessons: Lesson[] = [
       { title: 'Nested records', text: 'Values can be lists or dicts, which is how JSON data looks in Python.', code: ['order = {"id": 7, "items": [{"sku": "A1", "qty": 2}]}', 'print(order["items"][0]["qty"])'], output: ['2'] },
     ],
     mistakes: [
-      'd["missing"] raises KeyError; use get() when the key may be absent.',
+      '`d["missing"]` raises `KeyError`; use `get()` when the key may be absent.',
       'Lists cannot be keys because they can change; tuples can.',
       'Since Python 3.7 dicts keep insertion order; older code may assume otherwise.',
     ],
@@ -290,8 +291,8 @@ export const lessons: Lesson[] = [
       { title: 'One-item tuple', text: 'The comma makes a tuple, not the brackets.', code: ['t = (5,)', 'print(type(t), type((5)))'], output: ["<class 'tuple'> <class 'int'>"] },
     ],
     mistakes: [
-      '{} is an empty dict; use set() for an empty set.',
-      'Trying to change a tuple item raises TypeError.',
+      '`{}` is an empty dict; use `set()` for an empty set.',
+      'Trying to change a tuple item raises `TypeError`.',
       'Sets print in no fixed order; sort them for stable output.',
     ],
     exercises: [
@@ -325,8 +326,8 @@ export const lessons: Lesson[] = [
       { title: 'When not to', text: 'If it needs several conditions or nested loops, a regular loop is easier to read.', code: ['# Hard to read:', '# [x for row in grid for x in row if x and x % 2]', 'flat = []', 'for row in [[1, 2], [3]]:', '    flat.extend(row)'] },
     ],
     mistakes: [
-      'Putting the if before the for in a filter is a SyntaxError; an if/else before for is a different thing (a choice, not a filter).',
-      'Using a comprehension just for side effects like print(); use a loop.',
+      'Putting the `if` before the `for` in a filter is a `SyntaxError`; an `if`/`else` before `for` is a different thing (a choice, not a filter).',
+      'Using a comprehension just for side effects like `print()`; use a loop.',
     ],
     exercises: [
       { task: 'Make a list of the lengths of words longer than 3 letters.', hint: '[len(w) for w in words if ...].', solution: ['words = ["a", "tree", "is", "green"]', 'print([len(w) for w in words if len(w) > 3])'] },
@@ -360,8 +361,8 @@ export const lessons: Lesson[] = [
     ],
     mistakes: [
       'Printing inside a function when the caller needs the value: return it instead.',
-      'Forgetting the brackets: area instead of area(3, 4) refers to the function itself.',
-      'Code after return in the same block never runs.',
+      'Forgetting the brackets: `area` instead of `area(3, 4)` refers to the function itself.',
+      'Code after `return` in the same block never runs.',
     ],
     exercises: [
       { task: 'Write is_even(n) that returns True or False.', hint: 'Return the comparison itself.', solution: ['def is_even(n):', '    return n % 2 == 0', 'print(is_even(4))'] },
@@ -394,7 +395,7 @@ export const lessons: Lesson[] = [
       { title: 'Keyword-only', text: 'Parameters after * must be passed by name, which prevents mix-ups.', code: ['def move(x, y, *, speed=1):', '    return x * speed, y * speed', '', 'print(move(1, 2, speed=3))'], output: ['(3, 6)'] },
     ],
     mistakes: [
-      'A mutable default like [] is shared between calls; use None and create it inside.',
+      'A mutable default like `[]` is shared between calls; use `None` and create it inside.',
       'Positional arguments cannot come after keyword arguments in a call.',
     ],
     exercises: [
@@ -428,9 +429,9 @@ export const lessons: Lesson[] = [
       { title: 'A timing decorator', text: 'A common real use: measure how long a call takes.', code: ['import time', '', 'def timed(func):', '    @functools.wraps(func)', '    def wrapper(*args, **kwargs):', '        start = time.perf_counter()', '        try:', '            return func(*args, **kwargs)', '        finally:', '            print(f"{func.__name__}: {time.perf_counter() - start:.3f}s")', '    return wrapper'] },
     ],
     mistakes: [
-      'Forgetting to return the wrapper, so the decorated name becomes None.',
-      'Calling the function instead of returning the wrapper: return wrapper, not wrapper().',
-      'Leaving out *args, **kwargs, so the wrapper rejects the original arguments.',
+      'Forgetting to return the wrapper, so the decorated name becomes `None`.',
+      'Calling the function instead of returning the wrapper: `return wrapper`, not `wrapper()`.',
+      'Leaving out `*args, **kwargs`, so the wrapper rejects the original arguments.',
     ],
     exercises: [
       { task: 'Write a decorator that prints the result of any function it wraps.', hint: 'Store the result, print it, return it.', solution: ['import functools', '', 'def show_result(func):', '    @functools.wraps(func)', '    def wrapper(*args, **kwargs):', '        result = func(*args, **kwargs)', '        print("result:", result)', '        return result', '    return wrapper'] },
@@ -463,9 +464,9 @@ export const lessons: Lesson[] = [
       { title: 'Paths', text: 'pathlib builds paths that work on every operating system.', code: ['from pathlib import Path', '', 'p = Path("data") / "notes.txt"', 'print(p.suffix)'], output: ['.txt'] },
     ],
     mistakes: [
-      'Opening with "w" by mistake wipes the existing file.',
-      'Leaving out encoding="utf-8" can break on another computer.',
-      'Reading a missing file raises FileNotFoundError; handle it or check first.',
+      'Opening with `"w"` by mistake wipes the existing file.',
+      'Leaving out `encoding="utf-8"` can break on another computer.',
+      'Reading a missing file raises `FileNotFoundError`; handle it or check first.',
     ],
     exercises: [
       { task: 'Count the lines in a text file.', hint: 'sum(1 for _ in f).', starter: ['with open("notes.txt", "w", encoding="utf-8") as f:', '    f.write("one\\ntwo\\nthree\\n")'], solution: ['with open("notes.txt", encoding="utf-8") as f:', '    print(sum(1 for _ in f))'] },
@@ -498,9 +499,9 @@ export const lessons: Lesson[] = [
       { title: 'Raising your own', text: 'Raise an exception with a clear message when input is wrong.', code: ['def withdraw(balance, amount):', '    if amount > balance:', '        raise ValueError("amount is more than the balance")', '    return balance - amount'] },
     ],
     mistakes: [
-      'A bare except: also catches Ctrl+C and typos; catch specific exceptions.',
-      'Hiding errors with except: pass makes bugs silent.',
-      'Putting too much code in the try block makes it unclear what you expected to fail.',
+      'A bare `except:` also catches Ctrl+C and typos; catch specific exceptions.',
+      'Hiding errors with `except: pass` makes bugs silent.',
+      'Putting too much code in the `try` block makes it unclear what you expected to fail.',
     ],
     exercises: [
       { task: 'Keep asking for a number until the user types a valid one.', hint: 'A while True loop with try/except ValueError and break.', solution: ['while True:', '    try:', '        n = int(input("Number? "))', '        break', '    except ValueError:', '        print("Not a number, try again")'] },
@@ -533,9 +534,9 @@ export const lessons: Lesson[] = [
       { title: 'Dataclasses', text: 'For classes that mainly hold data, @dataclass writes __init__ and __repr__ for you.', code: ['from dataclasses import dataclass', '', '@dataclass', 'class Point:', '    x: float', '    y: float', '', 'print(Point(1, 2))'], output: ['Point(x=1, y=2)'] },
     ],
     mistakes: [
-      'Forgetting self as the first method parameter.',
-      'Setting a list as a class attribute shares it between every object; set it in __init__.',
-      'Calling Account.deposit(50) on the class instead of an object.',
+      'Forgetting `self` as the first method parameter.',
+      'Setting a list as a class attribute shares it between every object; set it in `__init__`.',
+      'Calling `Account.deposit(50)` on the class instead of an object.',
     ],
     exercises: [
       { task: 'Add a withdraw method that refuses to go below zero.', hint: 'Raise ValueError when amount > balance.', solution: ['class Account:', '    def __init__(self, balance=0):', '        self.balance = balance', '    def withdraw(self, amount):', '        if amount > self.balance:', '            raise ValueError("insufficient funds")', '        self.balance -= amount'] },
@@ -568,9 +569,9 @@ export const lessons: Lesson[] = [
       { title: 'Making it shareable', text: 'Put the game in a main() function and run it only when the file is run directly.', code: ['def main():', '    ...', '', 'if __name__ == "__main__":', '    main()'] },
     ],
     mistakes: [
-      'Comparing the string from input() with the number: convert with int() first.',
+      'Comparing the string from `input()` with the number: convert with `int()` first.',
       'Picking a new secret inside the loop, so it changes every guess.',
-      'random is fine for games, but use the secrets module for passwords or tokens: random is predictable.',
+      '`random` is fine for games, but use the `secrets` module for passwords or tokens: `random` is predictable.',
     ],
     exercises: [
       { task: 'Limit the player to 5 tries and reveal the number if they lose.', hint: 'Use for attempt in range(5) with an else clause on the loop.', starter: ['import random', '', 'secret = random.randint(1, 20)'], solution: ['for attempt in range(5):', '    guess = int(input("Guess: "))', '    if guess == secret:', '        print("You win")', '        break', 'else:', '    print("Out of tries, it was", secret)'] },
@@ -604,7 +605,7 @@ export const lessons: Lesson[] = [
     ],
     mistakes: [
       'Writing the header every time a row is added.',
-      'Forgetting newline="" on CSV files, which adds blank lines on Windows.',
+      'Forgetting `newline=""` on CSV files, which adds blank lines on Windows.',
       'Adding up amounts as strings: convert them to numbers first.',
     ],
     exercises: [

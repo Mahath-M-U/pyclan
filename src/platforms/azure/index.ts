@@ -9,6 +9,7 @@ import { AZURE_CHALLENGES } from './challenges'
 import { AZURE_DEMOS } from './demos'
 import { PATTERNS } from './patterns'
 import { AZURE_DETAILS } from './details'
+import { AZURE_TIERS } from './tiers'
 
 /**
  * Microsoft Azure. Same engine and component kinds as Google Cloud and AWS;
@@ -64,6 +65,7 @@ const RESOURCE: Record<Kind, string> = {
   gke: 'Microsoft.ContainerService/managedClusters',
   gce: 'Microsoft.Compute/virtualMachines',
   storage: 'Microsoft.Storage/storageAccounts',
+  files: 'Microsoft.Storage/storageAccounts/fileServices/shares',
   sql: 'Microsoft.DBforPostgreSQL/flexibleServers',
   firestore: 'Microsoft.DocumentDB/databaseAccounts',
   memorystore: 'Microsoft.Cache/redisEnterprise',
@@ -83,6 +85,7 @@ const IAM_DOC: Partial<Record<Kind, DocLink>> = {
   run: DOCS.entraAssignment,
   functions: DOCS.entraAssignment,
   storage: DOCS.blobRoles,
+  files: DOCS.filesRoles,
   firestore: DOCS.cosmosRbac,
   bigquery: DOCS.fabricRoles,
   secret: DOCS.keyVaultRbac,
@@ -145,6 +148,22 @@ const COPY: Record<string, CopyOverride> = {
   'fail.model': {
     title: '429 Too Many Requests: rate limit reached',
     why: 'You switched on failure for this component. A model deployment refuses requests above its tokens-per-minute or requests-per-minute limit. Callers should retry after the time the response suggests, or queue requests on Service Bus.',
+  },
+  'outage.files.regional': {
+    title: 'File share still available',
+    why: 'With zone-redundant storage (ZRS), the share is copied to three or more zones as each write happens. Microsoft says you do not need to mount the share again when a zone fails.',
+    doc: DOCS.filesRedundancy,
+  },
+  'outage.files.zonal': {
+    title: 'File share unavailable: locally redundant',
+    why: 'With locally redundant storage (LRS), every copy is in one data centre, here in {zone}. Nothing can read the share until it recovers. ZRS keeps copies in other zones.',
+    doc: DOCS.filesRedundancy,
+  },
+  files: {
+    title: 'Reads a file from the mounted share',
+    why: 'The app opens the file by its path, as if it were on a local disk. The share is mounted by the platform, so the app itself needs no role: Container Apps signs in with the storage account key saved in its environment, or with the environment’s managed identity (in preview for SMB).',
+    doc: DOCS.filesMounts,
+    simplified: 'A virtual machine or a person can sign in to an SMB share with an Azure role instead. NFS shares are protected by network rules only.',
   },
   'outage.gce': {
     title: 'VM unavailable: its zone is down',
@@ -282,6 +301,8 @@ function standingNote(n: SimNode): string | null | undefined {
       return n.config.minInstances === 1 ? 'A minimum replica is billed at the idle rate while it waits.' : null
     case 'sql':
       return n.config.ha ? 'Billed while running; the zone-redundant standby is billed as a second server.' : 'Billed while running, with or without queries.'
+    case 'files':
+      return 'The share is billed for the size you set, full or empty.'
     case 'memorystore':
       return 'The cache is billed per hour while it exists.'
     case 'vectorsearch':
@@ -309,6 +330,7 @@ const base: Omit<Platform, 'challenges'> = withSharedDesigns({
     'A teaching simulation, not Azure itself. It follows Microsoft Learn and links every step to its source, but times and costs are illustrative and some behaviour is simplified (each simplification is labelled). Microsoft, Azure and their service names are trademarks of the Microsoft group of companies; pyclan is not affiliated with or endorsed by Microsoft.',
   catalog: CATALOG,
   details: AZURE_DETAILS,
+  tiers: AZURE_TIERS,
   categoryOrder: CATEGORY_ORDER,
   reference: AZURE_REFERENCE,
   regions: REGIONS,
@@ -349,6 +371,7 @@ const base: Omit<Platform, 'challenges'> = withSharedDesigns({
     pubsub: 'EventGrid.Publish',
     tasks: 'ServiceBus.Send',
     secret: 'KeyVault.GetSecret',
+    files: 'Azure Files read (SMB)',
     firestore: 'Cosmos.QueryItems',
     agent: 'Foundry.Agents.Run',
   },
@@ -367,6 +390,10 @@ const base: Omit<Platform, 'challenges'> = withSharedDesigns({
         ['off', 'Off: one server'],
         ['on', 'Zone-redundant: standby in another zone'],
       ],
+      fileZones: [
+        ['on', 'ZRS: copies in three or more zones'],
+        ['off', 'LRS: copies in one data centre'],
+      ],
       tier: [
         ['basic', 'Off: one node'],
         ['standard', 'On: nodes in two zones'],
@@ -376,7 +403,7 @@ const base: Omit<Platform, 'challenges'> = withSharedDesigns({
         ['regional', 'Spanning zones'],
       ],
     },
-    labels: { auth: 'Built-in authentication', minInstances: 'Minimum replicas / always ready', ha: 'High availability', tier: 'High availability', clusterType: 'Node pools' },
+    labels: { auth: 'Built-in authentication', minInstances: 'Minimum replicas / always ready', ha: 'High availability', fileZones: 'Redundancy', tier: 'High availability', clusterType: 'Node pools' },
     hidden: { storage: ['locationType'], pubsub: ['retry'] },
     logsNote: 'Simulated entries, shaped like Azure Monitor logs and the activity log. Times are from the start of the request.',
     traceNote: 'A waterfall like Application Insights: each bar is one call, placed by when it started and sized by how long it took. Background work is striped.',

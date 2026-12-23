@@ -838,10 +838,6 @@ button.pm-node:hover {
     max-height: calc(100vh - 100px);
     overflow-y: auto;
   }
-
-  .il-main .pr-challenge-side {
-    top: 0;
-  }
 }
 
 /* ---- Financials events */

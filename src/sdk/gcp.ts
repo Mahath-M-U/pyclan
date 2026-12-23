@@ -180,25 +180,74 @@ export const GCP_SDK: PlatformSdk = {
       ],
     },
     {
-      kind: 'sql',
-      packages: [pkg('cloud-sql-python-connector'), pkg('pg8000')],
-      summary: 'Connect to Cloud SQL for PostgreSQL with IAM sign-in instead of a password, then run a safe query.',
-      note: 'The connector opens an encrypted connection; pg8000 is the PostgreSQL driver it hands it to.',
+      kind: 'files',
+      packages: [pkg('google-cloud-filestore')],
+      summary: 'Create a Filestore instance and find the address your machines mount.',
+      note: 'Google’s library creates and manages instances. Reading and writing files needs no SDK: once the share is mounted, Python’s own open() works on it.',
       steps: [
-        { title: 'Install', body: 'The connector with the pg8000 driver.', code: 'pip install "cloud-sql-python-connector[pg8000]"', shell: true },
+        { title: 'Install', body: 'The Filestore client.', code: 'pip install google-cloud-filestore', shell: true },
         {
-          title: 'Connect with IAM database authentication',
-          body: 'The service account signs in as a database user, so there is no password to store. For a service account the user name is its email without .gserviceaccount.com. Use private IP when the app runs in the same VPC.',
-          code: 'from google.cloud.sql.connector import Connector, IPTypes\n\nconnector = Connector(ip_type=IPTypes.PRIVATE, refresh_strategy="lazy")\nconn = connector.connect(\n    "my-project:us-central1:orders-db",\n    "pg8000",\n    user="app-sa@my-project.iam",\n    db="orders",\n    enable_iam_auth=True,\n)',
+          title: 'Create a regional instance',
+          body: 'The Regional tier keeps files in several zones. You pay for the capacity from the moment the instance exists. Creating it takes several minutes; result() waits for it.',
+          code: 'from google.cloud import filestore_v1\n\nclient = filestore_v1.CloudFilestoreManagerClient()\noperation = client.create_instance(\n    parent="projects/my-project/locations/us-central1",\n    instance_id="shop-files",\n    instance=filestore_v1.Instance(\n        tier=filestore_v1.Instance.Tier.REGIONAL,\n        file_shares=[filestore_v1.FileShareConfig(name="shared", capacity_gb=1024)],\n        networks=[filestore_v1.NetworkConfig(\n            network="default",\n            modes=[filestore_v1.NetworkConfig.AddressMode.MODE_IPV4],\n        )],\n    ),\n)\noperation.result()',
         },
         {
-          title: 'Query with parameters, then close',
-          body: 'Always pass values as parameters, never pasted into the SQL text: that is what stops SQL injection. pg8000 uses %s placeholders.',
-          code: 'cursor = conn.cursor()\ncursor.execute("SELECT id, total FROM orders WHERE customer_id = %s", (42,))\nfor order_id, total in cursor.fetchall():\n    print(order_id, total)\n\nconn.close()\nconnector.close()',
+          title: 'Read the address to mount',
+          body: 'The address is private, so only machines that can reach the VPC can mount it.',
+          code: 'instance = client.get_instance(name="projects/my-project/locations/us-central1/instances/shop-files")\nprint(f"{instance.networks[0].ip_addresses[0]}:/{instance.file_shares[0].name}")',
+        },
+        {
+          title: 'Use the files',
+          body: 'On a machine, pod or Cloud Run service that has the share mounted, a shared file is an ordinary path.',
+          code: 'from pathlib import Path\n\nreport = Path("/mnt/shared/reports/today.csv")\nprint(report.read_text())',
         },
       ],
-      docs: [{ label: 'Cloud SQL Python Connector', url: 'https://github.com/GoogleCloudPlatform/cloud-sql-python-connector' }],
-      checks: ['google.cloud.sql.connector.Connector(ip_type,refresh_strategy)', 'google.cloud.sql.connector.Connector.connect', 'google.cloud.sql.connector.Connector.close'],
+      docs: [
+        { label: 'Filestore client library', url: `${REF}/file/latest` },
+        { label: 'Create a Filestore instance', url: 'https://docs.cloud.google.com/filestore/docs/creating-instances' },
+      ],
+      checks: [
+        'google.cloud.filestore_v1.CloudFilestoreManagerClient.create_instance(parent,instance_id,instance)',
+        'google.cloud.filestore_v1.CloudFilestoreManagerClient.get_instance(name)',
+        'google.cloud.filestore_v1.Instance(tier,file_shares,networks)',
+        'google.cloud.filestore_v1.Instance.Tier.REGIONAL',
+        'google.cloud.filestore_v1.FileShareConfig(name,capacity_gb)',
+        'google.cloud.filestore_v1.NetworkConfig(network,modes,ip_addresses)',
+        'google.cloud.filestore_v1.NetworkConfig.AddressMode.MODE_IPV4',
+      ],
+    },
+    {
+      kind: 'sql',
+      packages: [pkg('google-cloud-sql')],
+      summary: 'Run SQL on a Cloud SQL instance with IAM sign-in and no database driver.',
+      note: 'This uses Google’s Cloud SQL Admin API. It takes no bind parameters, so use it for SQL you wrote yourself, such as reports and admin jobs, and never paste user input into it.',
+      steps: [
+        { title: 'Install', body: 'The Cloud SQL Admin API client.', code: 'pip install google-cloud-sql', shell: true },
+        {
+          title: 'Allow SQL through the API',
+          body: 'This is off by default. On a private IP instance it lets authorised users run SQL from outside the VPC, so check with your security team first.',
+          code: 'from google.cloud import sqladmin_v1\n\nclient = sqladmin_v1.SqlInstancesServiceClient()\nclient.patch(request=sqladmin_v1.SqlInstancesPatchRequest(\n    project="my-project",\n    instance="orders-db",\n    body=sqladmin_v1.DatabaseInstance(\n        settings=sqladmin_v1.Settings(\n            data_api_access=sqladmin_v1.Settings.DataApiAccess.ALLOW_DATA_API,\n        ),\n    ),\n))',
+        },
+        {
+          title: 'Run a query',
+          body: 'With auto_iam_authn the caller signs in as itself, so there is no password. It must be an IAM user in the database. Every value comes back as text.',
+          code: 'response = client.execute_sql(request=sqladmin_v1.SqlInstancesExecuteSqlRequest(\n    project="my-project",\n    instance="orders-db",\n    body=sqladmin_v1.ExecuteSqlPayload(\n        database="orders",\n        sql_statement="SELECT status, COUNT(*) FROM orders GROUP BY status",\n        auto_iam_authn=True,\n        row_limit=100,\n    ),\n))\nfor row in response.results[0].rows:\n    print([cell.value for cell in row.values])',
+        },
+      ],
+      docs: [
+        { label: 'Run SQL with the Cloud SQL Admin API', url: 'https://docs.cloud.google.com/sql/docs/postgres/admin-api/rest/v1/instances/executeSql' },
+        { label: 'Cloud SQL client library', url: `${REF}/google-cloud-sql/latest` },
+      ],
+      checks: [
+        'google.cloud.sqladmin_v1.SqlInstancesServiceClient.patch(request)',
+        'google.cloud.sqladmin_v1.SqlInstancesPatchRequest(project,instance,body)',
+        'google.cloud.sqladmin_v1.DatabaseInstance(settings)',
+        'google.cloud.sqladmin_v1.Settings(data_api_access)',
+        'google.cloud.sqladmin_v1.Settings.DataApiAccess.ALLOW_DATA_API',
+        'google.cloud.sqladmin_v1.SqlInstancesServiceClient.execute_sql(request)',
+        'google.cloud.sqladmin_v1.SqlInstancesExecuteSqlRequest(project,instance,body)',
+        'google.cloud.sqladmin_v1.ExecuteSqlPayload(database,sql_statement,auto_iam_authn,row_limit)',
+      ],
     },
     {
       kind: 'firestore',
@@ -229,24 +278,33 @@ export const GCP_SDK: PlatformSdk = {
     },
     {
       kind: 'memorystore',
-      packages: [pkg('redis')],
-      summary: 'Cache values with expiry in Memorystore for Redis, over TLS with AUTH.',
-      note: 'Google’s Memorystore guides connect with redis-py, the standard Redis client. The google-cloud-redis library only creates and resizes instances.',
+      packages: [pkg('google-cloud-redis')],
+      summary: 'Create a Memorystore for Redis instance and find the address your app connects to.',
+      note: 'Google’s library creates and manages instances. Reading and writing keys uses the Redis protocol, which it does not include, so this guide stops at the address.',
       steps: [
-        { title: 'Install', body: 'redis-py.', code: 'pip install redis', shell: true },
+        { title: 'Install', body: 'The Memorystore for Redis client.', code: 'pip install google-cloud-redis', shell: true },
         {
-          title: 'Connect with AUTH and TLS',
-          body: 'Memorystore has a private IP only: run this from Cloud Run with a VPC connection, GKE or a VM. Download the instance’s server CA certificate for TLS, and read the AUTH string from Secret Manager.',
-          code: 'import redis\n\ncache = redis.Redis(\n    host="10.0.0.3",\n    port=6378,\n    password=auth_string,\n    ssl=True,\n    ssl_ca_certs="server-ca.pem",\n    decode_responses=True,\n)',
+          title: 'Create an instance with AUTH and TLS',
+          body: 'The Standard tier keeps a replica in another zone. Creating an instance takes several minutes; result() waits for it.',
+          code: 'from google.cloud import redis_v1\n\nclient = redis_v1.CloudRedisClient()\noperation = client.create_instance(\n    parent="projects/my-project/locations/us-central1",\n    instance_id="shop-cache",\n    instance=redis_v1.Instance(\n        tier=redis_v1.Instance.Tier.STANDARD_HA,\n        memory_size_gb=1,\n        auth_enabled=True,\n        transit_encryption_mode=redis_v1.Instance.TransitEncryptionMode.SERVER_AUTHENTICATION,\n    ),\n)\noperation.result()',
         },
         {
-          title: 'Cache with an expiry',
-          body: 'Set a time to live on every key, so the cache cannot fill with stale data. The cache is a copy: the database stays the source of truth.',
-          code: 'cache.set("session:42", "cart=3", ex=3600)\nprint(cache.get("session:42"))\nprint(cache.ttl("session:42"), "seconds left")',
+          title: 'Read the address and the AUTH string',
+          body: 'The address is private, so only apps inside the VPC reach it. Treat the AUTH string as a password: put it in Secret Manager and never print it.',
+          code: 'name = "projects/my-project/locations/us-central1/instances/shop-cache"\ninstance = client.get_instance(name=name)\nprint(instance.host, instance.port, instance.state.name)\n\nauth_string = client.get_instance_auth_string(name=name).auth_string',
         },
       ],
-      docs: [{ label: 'Connect to a Redis instance', url: 'https://cloud.google.com/memorystore/docs/redis/connect-redis-instance' }],
-      checks: ['redis.Redis(host,port,password,ssl,ssl_ca_certs,decode_responses)', 'redis.Redis.set(name,value,ex)', 'redis.Redis.get(name)', 'redis.Redis.ttl(name)'],
+      docs: [
+        { label: 'Memorystore for Redis client library', url: `${REF}/redis/latest` },
+      ],
+      checks: [
+        'google.cloud.redis_v1.CloudRedisClient.create_instance(parent,instance_id,instance)',
+        'google.cloud.redis_v1.Instance(tier,memory_size_gb,auth_enabled,transit_encryption_mode)',
+        'google.cloud.redis_v1.Instance.Tier.STANDARD_HA',
+        'google.cloud.redis_v1.Instance.TransitEncryptionMode.SERVER_AUTHENTICATION',
+        'google.cloud.redis_v1.CloudRedisClient.get_instance(name)',
+        'google.cloud.redis_v1.CloudRedisClient.get_instance_auth_string(name)',
+      ],
     },
     {
       kind: 'bigquery',
@@ -380,12 +438,12 @@ export const GCP_SDK: PlatformSdk = {
         {
           title: 'Generate text',
           body: 'vertexai=True sends calls to Vertex AI in your project, under its IAM and quotas. Pick a model from the Vertex AI model list: models are retired on a schedule.',
-          code: 'from google import genai\n\nclient = genai.Client(vertexai=True, project="my-project", location="global")\nresponse = client.models.generate_content(\n    model="gemini-2.5-flash",\n    contents="Explain a three-way match in two sentences.",\n)\nprint(response.text)',
+          code: 'from google import genai\n\nclient = genai.Client(vertexai=True, project="my-project", location="global")\nresponse = client.models.generate_content(\n    model="gemini-3.5-flash-lite",\n    contents="Explain a three-way match in two sentences.",\n)\nprint(response.text)',
         },
         {
           title: 'Ask for structured JSON',
           body: 'A response schema makes the model answer in that shape, so your code can parse it. Still validate the result: a schema shapes the answer, it does not make it true.',
-          code: 'from google.genai import types\n\nresponse = client.models.generate_content(\n    model="gemini-2.5-flash",\n    contents="Invoice INV-77 from Acme, total 1,200 EUR, due 31 January.",\n    config=types.GenerateContentConfig(\n        response_mime_type="application/json",\n        response_schema={\n            "type": "OBJECT",\n            "properties": {\n                "invoice_id": {"type": "STRING"},\n                "supplier": {"type": "STRING"},\n                "total": {"type": "NUMBER"},\n            },\n        },\n    ),\n)\nprint(response.text)',
+          code: 'from google.genai import types\n\nresponse = client.models.generate_content(\n    model="gemini-3.5-flash-lite",\n    contents="Invoice INV-77 from Acme, total 1,200 EUR, due 31 January.",\n    config=types.GenerateContentConfig(\n        response_mime_type="application/json",\n        response_schema={\n            "type": "OBJECT",\n            "properties": {\n                "invoice_id": {"type": "STRING"},\n                "supplier": {"type": "STRING"},\n                "total": {"type": "NUMBER"},\n            },\n        },\n    ),\n)\nprint(response.text)',
         },
       ],
       docs: [
@@ -453,7 +511,7 @@ export const GCP_SDK: PlatformSdk = {
         {
           title: 'Try the agent locally',
           body: 'AdkApp wraps an ADK agent with sessions. stream_query yields events as the agent thinks and calls tools.',
-          code: 'from google.adk.agents import Agent\nfrom vertexai import agent_engines\n\nroot_agent = Agent(\n    name="support",\n    model="gemini-2.5-flash",\n    instruction="Answer questions about orders politely.",\n)\napp = agent_engines.AdkApp(agent=root_agent)\n\nfor event in app.stream_query(user_id="u-1", message="Where is order o-1001?"):\n    print(event)',
+          code: 'from google.adk.agents import Agent\nfrom vertexai import agent_engines\n\nroot_agent = Agent(\n    name="support",\n    model="gemini-3.5-flash-lite",\n    instruction="Answer questions about orders politely.",\n)\napp = agent_engines.AdkApp(agent=root_agent)\n\nfor event in app.stream_query(user_id="u-1", message="Where is order o-1001?"):\n    print(event)',
         },
         {
           title: 'Deploy to Agent Runtime',
@@ -477,7 +535,7 @@ export const GCP_SDK: PlatformSdk = {
         { title: 'Install', body: 'The Document AI client.', code: 'pip install google-cloud-documentai', shell: true },
         {
           title: 'Process a document',
-          body: 'Processors live in a location (us or eu), and the client must use that location’s endpoint.',
+          body: 'Processors live in a location (such as us or eu), and the client must use that location’s endpoint.',
           code: 'from google.api_core.client_options import ClientOptions\nfrom google.cloud import documentai\n\nclient = documentai.DocumentProcessorServiceClient(\n    client_options=ClientOptions(api_endpoint="us-documentai.googleapis.com")\n)\nname = client.processor_path("my-project", "us", "a1b2c3d4")\n\nwith open("invoice.pdf", "rb") as f:\n    raw = documentai.RawDocument(content=f.read(), mime_type="application/pdf")\nresult = client.process_document(request=documentai.ProcessRequest(name=name, raw_document=raw))',
         },
         {

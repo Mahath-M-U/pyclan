@@ -71,6 +71,17 @@ export const AZURE_DETAILS: Partial<Record<Kind, ComponentDetail>> = {
       'Prefer Microsoft Entra ID authorisation and user delegation SAS (a time-limited signed URL backed by an Entra identity) over account keys, which grant full access.',
     ],
   },
+  files: {
+    overview:
+      'Azure Files gives you file shares in a storage account, with no server to run. A share is mounted like a network drive: over SMB from Windows, Linux and macOS, or over NFS from Linux. Apps can also reach the same files with a REST API. Azure File Sync can keep a copy of the most used files on your own Windows servers.',
+    useCases: ['Shared settings and uploads for apps on Container Apps or AKS', 'Department drives with Microsoft Entra sign-in', 'Large files that functions read without packing them into the deployment'],
+    examAngle: [
+      'A share that Windows machines mount as a drive points to Azure Files; objects over HTTPS point to Blob Storage; a disk for one VM points to managed disks.',
+      'Keeping a fast local copy on a Windows server while the full set lives in the cloud points to Azure File Sync.',
+      'Surviving a zone failure points to ZRS; surviving the loss of a region points to GRS or GZRS.',
+      'Very high performance, or NFS and SMB on the same volume, points to Azure NetApp Files.',
+    ],
+  },
   sql: {
     overview:
       'Azure Database for PostgreSQL flexible server runs managed PostgreSQL with automated backups, patching and optional zone-redundant high availability. Azure SQL Database and Azure Database for MySQL are the sibling managed relational services.',

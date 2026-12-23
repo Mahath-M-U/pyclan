@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { ArrowLeftRight, ArrowRight, ChevronDown, Globe, KeyRound, Lock, PencilLine, ScanEye, ShieldCheck, TriangleAlert } from 'lucide-react'
+import { ArrowLeftRight, ArrowRight, ChevronDown, Globe, KeyRound, Lock, PencilLine, ScanEye, ShieldCheck, SlidersHorizontal, TriangleAlert } from 'lucide-react'
 import { ToggleGroup } from '../components/ToggleGroup'
 import { Collapse, Reveal } from '../motion/Motion'
 import type { Options, Plan } from './plan'
@@ -88,21 +88,39 @@ export function Blocked({ p, onOpen }: { p: Plan; onOpen: (from: string, to: str
   )
 }
 
-export function Option({ label, children }: { label: string; children: ReactNode }) {
+export function Option({ label, why, children }: { label: string; /** Why some of the choices are locked. */ why?: string; children: ReactNode }) {
   return (
     <div className="con-option">
       <p className="con-option-label">{label}</p>
       {children}
+      {why && <p className="con-option-why">{why}</p>}
     </div>
   )
 }
 
-/** Network, sign-in and access. Any that this pair decides itself is locked, with the reason as its title. */
+/** How the two are joined, in a few words. Opens every choice. */
+export function Settings({ main, more, open, onOpen }: { main: string; more: string; open: boolean; onOpen: () => void }) {
+  return (
+    <div className="con-end con-settings">
+      <p className="con-end-label">How they are joined</p>
+      <button type="button" className="con-end-button" aria-haspopup="dialog" aria-expanded={open} onClick={onOpen}>
+        <SlidersHorizontal size={20} aria-hidden="true" />
+        <span>
+          <strong>{main}</strong>
+          <small>{more}</small>
+        </span>
+        <span className="con-end-change">Change</span>
+      </button>
+    </div>
+  )
+}
+
+/** Network, sign-in and access. Any that this pair decides itself is locked, with the reason under it. */
 export function PlanOptions({ p, onChange, accessWhy }: { p: Plan; onChange: (patch: Partial<Options>) => void; accessWhy?: string }) {
   const access = p.locked.access ?? accessWhy
   return (
     <>
-      <Option label="Network">
+      <Option label="Network" why={p.locked.network}>
         <ToggleGroup
           label="Network"
           options={[
@@ -114,7 +132,7 @@ export function PlanOptions({ p, onChange, accessWhy }: { p: Plan; onChange: (pa
           locked={() => p.locked.network}
         />
       </Option>
-      <Option label="Sign-in">
+      <Option label="Sign-in" why={p.locked.signIn}>
         <ToggleGroup
           label="Sign-in"
           options={[
@@ -126,7 +144,7 @@ export function PlanOptions({ p, onChange, accessWhy }: { p: Plan; onChange: (pa
           locked={() => p.locked.signIn}
         />
       </Option>
-      <Option label="Access">
+      <Option label="Access" why={access}>
         <ToggleGroup
           label="Access"
           options={[

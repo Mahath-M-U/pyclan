@@ -174,7 +174,9 @@ export function principalLabel(pl: Platform, p: Caller): string {
 // ---------------------------------------------------------------- helpers
 
 export function zoneOf(p: Platform, node: SimNode): string | undefined {
-  if (!['gce', 'gke', 'sql', 'memorystore'].includes(node.kind)) return undefined
+  if (!['gce', 'gke', 'sql', 'memorystore', 'files'].includes(node.kind)) return undefined
+  // A regional file system is reached through every zone, so no single one is its home.
+  if (node.kind === 'files' && node.config.ha) return undefined
   return node.config.zone ?? (node.config.region ? p.zoneId(node.config.region, 0) : undefined)
 }
 
@@ -191,7 +193,7 @@ function fill(text: string, vars: Record<string, string>): string {
   return text.replace(/\{(\w+)\}/g, (m, k: string) => vars[k] ?? m)
 }
 
-const LEAF_KINDS: Kind[] = ['storage', 'sql', 'firestore', 'memorystore', 'secret', 'embeddings', 'vectorsearch', 'bigquery', 'docai', 'gemini']
+const LEAF_KINDS: Kind[] = ['storage', 'files', 'sql', 'firestore', 'memorystore', 'secret', 'embeddings', 'vectorsearch', 'bigquery', 'docai', 'gemini']
 
 type Mode = 'default' | 'plan' | 'report' | 'upload'
 
@@ -508,6 +510,15 @@ class Runner {
         if (n.config.region !== region || (n.config.locationType ?? 'region') !== 'region') return null
         this.step({ nodeId: id, status: 'info', t, realMs: 0, realLabel: 'no delay', key: 'outage.storage', title: 'Bucket still available', why: 'Data stored in a region is redundant across multiple zones in that region, so one zone failing does not lose access.', doc: this.p.docs.storageLocations })
         return { ok: true, ms: 0 }
+      case 'files':
+        if (n.config.ha) {
+          if (n.config.region !== region) return null
+          this.step({ nodeId: id, status: 'info', t, realMs: 0, realLabel: 'no delay', key: 'outage.files.regional', title: 'File system still available', why: 'The files are kept in several zones of the region, so losing one zone does not lose access to them.', doc: this.p.catalog.files.docs[0] })
+          return { ok: true, ms: 0 }
+        }
+        if (nodeZone !== zone) return null
+        this.step({ nodeId: id, status: 'failed', t, realMs: 0, realLabel: 'until the zone recovers', key: 'outage.files.zonal', vars: { zone }, title: 'File system unavailable: its zone is down', why: `The files are kept only in ${zone}, so nothing can read them until the zone recovers. A regional choice keeps them in several zones.`, doc: this.p.catalog.files.docs[0] })
+        return { ok: false, ms: 0 }
       default:
         return null
     }
@@ -703,6 +714,11 @@ class Runner {
         this.ingestedText = this.ingestedText || this.ingest
         this.addCost(id, cls.retrievalFee && !cls.restore ? 0.1 + cls.retrievalUnits : 0.1, cls.retrievalFee && !cls.restore ? `Read operation plus ${cls.label} retrieval fee (relative)` : 'Read operation')
         return { ok: true, ms: wait + 40 }
+      }
+      case 'files': {
+        this.step({ nodeId: id, fromId: from, status: 'ok', t: ctx.t, realMs: 3, realLabel: 'a few milliseconds', key: 'files', note: hopNote, title: 'Reads a file from the shared folder', why: 'The app opens the file by its path, as if it were on a local disk. Every machine that mounts the file system sees the same files.', doc: this.p.catalog.files.docs[0], async: a })
+        this.addCost(id, 0.1, 'Share of file storage')
+        return { ok: true, ms: 3 }
       }
       case 'docai': {
         if (!this.ingest) {
@@ -979,6 +995,7 @@ export function standingCosts(p: Platform, graph: Graph): StandingCost[] {
       out.push({ nodeId: n.id, label: name, note: 'One warm instance is billed even with no traffic.' })
     if (n.kind === 'sql') out.push({ nodeId: n.id, label: name, note: n.config.ha ? 'Billed while running; the standby roughly doubles the instance cost.' : 'Billed while running, with or without queries.' })
     if (n.kind === 'memorystore') out.push({ nodeId: n.id, label: name, note: 'Capacity is billed per hour.' })
+    if (n.kind === 'files') out.push({ nodeId: n.id, label: name, note: 'The capacity you set is billed for as long as the instance exists, full or empty.' })
     if (n.kind === 'vectorsearch') out.push({ nodeId: n.id, label: name, note: 'A deployed index is billed per node hour, even when idle.' })
     if (n.kind === 'gce' || n.kind === 'gke') out.push({ nodeId: n.id, label: name, note: 'Machines are billed while they run.' })
     if (n.kind === 'lb') out.push({ nodeId: n.id, label: name, note: 'Forwarding rules are billed while they exist.' })

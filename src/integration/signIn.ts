@@ -142,7 +142,7 @@ export interface SignIn {
 }
 
 const BEARER = ['Authorization: Bearer eyJhbGci…']
-const service = (to: Service) => ({ storage: 's3', firestore: 'dynamodb', gemini: 'bedrock', embeddings: 'bedrock', bigquery: 'athena', docai: 'textract', pubsub: 'sns', tasks: 'sqs', workflows: 'states', secret: 'secretsmanager', functions: 'lambda', vectorsearch: 'aoss', agent: 'bedrock-agentcore', sql: 'rds-db', apigw: 'execute-api' })[to.kind as string] ?? (to.id === 'aws-kinesis' ? 'kinesis' : 'events')
+const service = (to: Service) => ({ storage: 's3', files: 'elasticfilesystem', firestore: 'dynamodb', gemini: 'bedrock', embeddings: 'bedrock', bigquery: 'athena', docai: 'textract', pubsub: 'sns', tasks: 'sqs', workflows: 'states', secret: 'secretsmanager', functions: 'lambda', vectorsearch: 'aoss', agent: 'bedrock-agentcore', sql: 'rds-db', apigw: 'execute-api' })[to.kind as string] ?? (to.id === 'aws-kinesis' ? 'kinesis' : 'events')
 const sigv4 = (to: Service, temporary: boolean) => [`Authorization: AWS4-HMAC-SHA256 Credential=${temporary ? 'ASIA' : 'AKIA'}…/20261223/eu-west-1/${service(to)}/aws4_request, SignedHeaders=host;x-amz-date, Signature=5b1f…`, 'X-Amz-Date: 20261223T090000Z', ...(temporary ? ['X-Amz-Security-Token: IQoJb3JpZ2luX2Vj…'] : [])]
 
 export function signIn(p: Plan, who: string): SignIn {
@@ -260,7 +260,7 @@ export function signIn(p: Plan, who: string): SignIn {
 function entraScope(to: Service) {
   if (to.id === 'other-m365') return 'https://graph.microsoft.com/.default'
   if (to.id === 'other-dynamics') return 'https://acme.crm.dynamics.com/.default'
-  return { storage: 'https://storage.azure.com/.default', gemini: 'https://cognitiveservices.azure.com/.default', embeddings: 'https://cognitiveservices.azure.com/.default', docai: 'https://cognitiveservices.azure.com/.default', secret: 'https://vault.azure.net/.default', sql: 'https://ossrdbms-aad.database.windows.net/.default', bigquery: 'https://database.windows.net/.default', vectorsearch: 'https://search.azure.com/.default', agent: 'https://ai.azure.com/.default', tasks: 'https://servicebus.azure.net/.default', firestore: 'https://acme.documents.azure.com/.default' }[to.kind as string] ?? (to.id === 'azure-eventhubs' ? 'https://eventhubs.azure.net/.default' : 'api://TARGET_APP_ID/.default')
+  return { storage: 'https://storage.azure.com/.default', files: 'https://storage.azure.com/.default', gemini: 'https://cognitiveservices.azure.com/.default', embeddings: 'https://cognitiveservices.azure.com/.default', docai: 'https://cognitiveservices.azure.com/.default', secret: 'https://vault.azure.net/.default', sql: 'https://ossrdbms-aad.database.windows.net/.default', bigquery: 'https://database.windows.net/.default', vectorsearch: 'https://search.azure.com/.default', agent: 'https://ai.azure.com/.default', tasks: 'https://servicebus.azure.net/.default', firestore: 'https://acme.documents.azure.com/.default' }[to.kind as string] ?? (to.id === 'azure-eventhubs' ? 'https://eventhubs.azure.net/.default' : 'api://TARGET_APP_ID/.default')
 }
 
 /** Opening a connection to a database, which carries the sign-in in place of each request. */
@@ -269,6 +269,8 @@ export function connectLines(p: Plan): string[] {
   const keyless = p.options.signIn === 'keyless'
   const host = p.options.network === 'private' ? 'orders-db.example.internal' : 'orders-db.example.com'
   if (to.id === 'other-atlas') return ['mongodb+srv://acme.abc12.mongodb.net/shop?tls=true', keyless ? 'authMechanism=MONGODB-OIDC' : 'authMechanism=SCRAM-SHA-256', keyless ? 'token: eyJhbGci…' : 'user: orders-app, password: (from the store)']
+  if (to.kind === 'files') return ['fs-0123456789abcdef0.efs.eu-west-1.amazonaws.com port=2049', 'options: tls, iam, accesspoint=fsap-0123456789abcdef0', `sign-in: ${keyless ? 'short-lived credentials of the role' : 'access key from the store'}`]
+  if (to.id === 'gcp-kafka') return ['bootstrap.orders.us-central1.managedkafka.PROJECT_ID.cloud.goog:9092', 'security.protocol=SASL_SSL', keyless ? 'sasl.mechanism=OAUTHBEARER, with a short-lived token' : 'sasl.mechanism=PLAIN, with a service account key from the store']
   if (to.kind === 'memorystore') return [`rediss://${host}:6379`, keyless ? 'AUTH orders-app (a short-lived token)' : 'AUTH orders-app (from the store)']
   if (to.platform === 'sap') return [`host=${to.id === 'sap-hana' ? 'INSTANCE_ID.hana.prod-eu10.hanacloud.ondemand.com' : 'acme.eu10.hcs.cloud.sap'} port=443`, 'user=ORDERS_API password=(from the store)', 'encrypt=true sslValidateCertificate=true']
   return [`host=${host} port=${to.id === 'aws-redshift' ? 5439 : to.kind === 'bigquery' ? 1433 : 5432}`, 'dbname=shop user=orders-app', `password=(${keyless ? 'a short-lived token, not a password' : 'from the store'})`, 'sslmode=verify-full']

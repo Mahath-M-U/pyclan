@@ -1,4 +1,28 @@
-import { Activity, Combine, LockKeyhole, LogIn, Mic, Network, Package, Signpost } from 'lucide-react'
+import {
+  Activity,
+  AppWindow,
+  ArchiveRestore,
+  Blocks,
+  BookMarked,
+  BrainCircuit,
+  BrickWall,
+  Cable,
+  ChartColumn,
+  Combine,
+  DatabaseZap,
+  Disc3,
+  FolderSync,
+  Languages,
+  Layers3,
+  LockKeyhole,
+  LogIn,
+  Mic,
+  Network,
+  Package,
+  Rocket,
+  Signpost,
+  Waves,
+} from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { PlatformKey } from '../explorer/pricing'
 import type { Category, Kind } from '../explorer/types'
@@ -24,6 +48,7 @@ export const JOB: Record<JobKind, string> = {
   gke: 'Managed Kubernetes',
   gce: 'Virtual machines',
   storage: 'Object storage',
+  files: 'Shared file storage',
   sql: 'Relational database',
   firestore: 'Document and key-value database',
   memorystore: 'In-memory cache',
@@ -83,7 +108,7 @@ export const GUIDE: Record<JobKind, Guide> = {
     },
   },
   run: {
-    difference: 'Idle cost differs: Cloud Run and Container Apps can scale to zero, while Fargate keeps at least one task running and billed.',
+    difference: 'Idle cost differs: Cloud Run and Container Apps scale to zero and wake on a request, while Fargate bills each task for as long as it runs, so a web service needs at least one.',
     choose: {
       gcp: 'Traffic is spiky or often idle, and you want IAM to check who may call the service.',
       aws: 'The service runs all the time, and you choose the zones and the load balancer yourself.',
@@ -91,10 +116,10 @@ export const GUIDE: Record<JobKind, Guide> = {
     },
   },
   functions: {
-    difference: 'They do the same job with different limits: Lambda stops at 15 minutes, Google’s functions run on Cloud Run, and Azure’s plan can keep instances ready.',
+    difference: 'They do the same job with different limits: Lambda stops at 30 minutes, Google’s functions run on Cloud Run, and Azure’s plan can keep instances ready.',
     choose: {
       gcp: 'You may outgrow a function: it already runs on Cloud Run and shares its settings.',
-      aws: 'Work is short, starts from events in other AWS services, and finishes within 15 minutes.',
+      aws: 'Work is short, starts from events in other AWS services, and finishes within 30 minutes.',
       azure: 'You want triggers for HTTP, queues and events, with the option to pay for always ready instances.',
     },
   },
@@ -122,6 +147,14 @@ export const GUIDE: Record<JobKind, Guide> = {
       azure: 'You want to choose how data is replicated for each storage account, and can wait up to 15 hours for archived files.',
     },
   },
+  files: {
+    difference: 'Sizing and protocol differ: EFS grows by itself, while Azure Files and Filestore bill the size you set. Only Azure Files also speaks SMB, the protocol of Windows file shares.',
+    choose: {
+      gcp: 'GKE pods or virtual machines share a folder over NFS, and you can plan for at least 100 GiB.',
+      aws: 'Linux machines, containers or Lambda functions share files, and you do not want to plan capacity. For Windows, look at Amazon FSx.',
+      azure: 'Windows machines need a network drive, or your containers share files over SMB or NFS.',
+    },
+  },
   sql: {
     difference: 'The engines differ: RDS offers six, Cloud SQL three, and the Azure service here is PostgreSQL only.',
     choose: {
@@ -147,7 +180,7 @@ export const GUIDE: Record<JobKind, Guide> = {
     },
   },
   bigquery: {
-    difference: 'Where data lives and what you pay for differ: BigQuery and Athena can charge by data scanned, while Fabric charges for reserved capacity.',
+    difference: 'Where data lives and what you pay for differ: BigQuery and Athena can charge by data scanned, while Fabric charges for a capacity whose size you choose.',
     choose: {
       gcp: 'You want a full warehouse with no servers, paying for what each query scans or for reserved capacity.',
       aws: 'Your data is already files in S3 and you query it now and then.',
@@ -203,15 +236,15 @@ export const GUIDE: Record<JobKind, Guide> = {
     },
   },
   vectorsearch: {
-    difference: 'What is stored differs: Google’s service keeps vectors only, while Azure AI Search keeps the text too and can mix keyword and vector search.',
+    difference: 'What is stored differs: Google’s Vector Search keeps vectors only, while OpenSearch Serverless and Azure AI Search keep the text beside them. All three can combine keyword and vector search.',
     choose: {
       gcp: 'Your source text already lives elsewhere and you need the nearest vectors.',
-      aws: 'You want capacity managed for you, and can set up both access layers.',
-      azure: 'You want keyword and vector search together over the same documents.',
+      aws: 'You want capacity managed for you, down to zero when idle in a NextGen collection, and can set up both access layers.',
+      azure: 'You want text and vectors in one index, with keyword, vector or combined search over the same documents.',
     },
   },
   agent: {
-    difference: 'Billing differs: Google and AWS charge for compute while the agent runs plus model tokens, and Azure charges for model tokens and the tools used.',
+    difference: 'Billing differs: Google and AWS charge for compute while the agent runs plus model tokens. Azure does the same for hosted agents, which run your own code, but its basic prompt agents cost only model tokens and the tools used.',
     choose: {
       gcp: 'You build with Agent Development Kit, LangGraph or LangChain and want sessions and memory included.',
       aws: 'You bring agent code in any framework and want to pay only while it runs.',
@@ -221,8 +254,8 @@ export const GUIDE: Record<JobKind, Guide> = {
   docai: {
     difference: 'All three charge per page. They differ in where they run and in which document types have ready-made models.',
     choose: {
-      gcp: 'You want specialised parsers for invoices and forms, and can process in the US or EU.',
-      aws: 'You need printed and handwritten text, forms and tables.',
+      gcp: 'You want specialised parsers for invoices and forms, and can process in the US or EU. A few single regions have limited support.',
+      aws: 'You need printed and handwritten text, forms and tables, or fields from invoices, receipts and identity documents.',
       azure: 'You want prebuilt invoice and receipt models, or to train your own.',
     },
   },
@@ -230,10 +263,11 @@ export const GUIDE: Record<JobKind, Guide> = {
 
 /** What to know when reading a job's monthly figures. */
 export const COST_NOTES: Partial<Record<JobKind, string>> = {
-  run: 'Fargate keeps at least one task running, so it costs the same with no traffic. The other two can scale to zero.',
-  functions: 'Lambda and Azure Functions bill memory, while Google bills CPU and memory, so the figures depend on how much memory your function needs.',
+  run: 'These figures keep at least one Fargate task running, so it costs the same with no traffic. The other two scale to zero.',
+  functions: 'Lambda and Azure Functions bill memory, while Google bills CPU and memory, so the figures depend on how much memory your function needs. Azure also bills at least one second each time an instance runs, so short requests that arrive one by one cost more there.',
+  files: 'EFS bills only what is stored, plus each GB read. Azure Files bills the size you set. Filestore bills at least 100 GiB and 2,000 operations a second here, so it costs more for a small share.',
   tasks: 'Service Bus Standard has a monthly base charge that includes the first 13 million operations.',
-  bigquery: 'Fabric is billed by reserved capacity, not by query, so it has no figure to set beside the other two.',
+  bigquery: 'Fabric is billed for the capacity you set up, not by query, so it has no figure to set beside the other two.',
   gemini: 'Each figure uses that provider’s small, fast model. Models differ in quality, so test them on your own task before comparing price alone.',
   embeddings: 'The models differ in quality and vector size, so test them on your own documents before comparing price alone.',
 }
@@ -249,6 +283,7 @@ export const ALSO: Partial<Record<JobKind, string>> = {
   gke: 'k8s containers',
   gce: 'vm server instance',
   storage: 'bucket file blob s3 gcs',
+  files: 'efs elastic file system nfs smb share network drive nas fsx',
   sql: 'postgres postgresql mysql sql server rds',
   firestore: 'nosql mongodb',
   memorystore: 'redis valkey memcached',
@@ -281,7 +316,7 @@ export const inBrief = (p: PlatformKey, k: JobKind, summary: string): string => 
 
 interface NotYet {
   job: string
-  cat: Category | 'Monitoring'
+  cat: Category | 'Monitoring' | 'DevOps'
   also?: string
   icon: LucideIcon
   names: Record<PlatformKey, string>
@@ -298,7 +333,7 @@ export const NOT_YET: NotYet[] = [
     cat: 'Agentic AI',
     also: 'transcription audio',
     icon: Mic,
-    names: { gcp: 'Speech-to-Text', aws: 'Amazon Transcribe', azure: 'Azure AI Speech' },
+    names: { gcp: 'Speech-to-Text', aws: 'Amazon Transcribe', azure: 'Azure Speech' },
     about: {
       gcp: 'Turns recorded or live audio into text.',
       aws: 'Turns recorded or streaming speech into text.',
@@ -387,6 +422,186 @@ export const NOT_YET: NotYet[] = [
       gcp: 'Collects metrics and logs from Google Cloud and your apps, and sends alerts.',
       aws: 'Collects metrics and logs from AWS resources and your apps, and raises alarms.',
       azure: 'Collects metrics and logs from Azure resources and your apps, and sends alerts.',
+    },
+  },
+  {
+    job: 'Disks for virtual machines',
+    cat: 'Storage and databases',
+    also: 'block storage ebs volume ssd',
+    icon: Disc3,
+    names: { gcp: 'Persistent Disk and Hyperdisk', aws: 'Amazon EBS', azure: 'Azure managed disks' },
+    about: {
+      gcp: 'Block storage for virtual machines and containers. Hyperdisk lets you set speed and size separately.',
+      aws: 'Block storage volumes that you attach to EC2 instances and use like a local drive.',
+      azure: 'Block storage volumes for virtual machines, in five types from standard HDD to Ultra Disk.',
+    },
+  },
+  {
+    job: 'High-performance cloud database',
+    cat: 'Storage and databases',
+    also: 'aurora alloydb spanner sql server',
+    icon: DatabaseZap,
+    names: { gcp: 'AlloyDB for PostgreSQL', aws: 'Amazon Aurora', azure: 'Azure SQL Database' },
+    about: {
+      gcp: 'A PostgreSQL-compatible database with an engine built by Google.',
+      aws: 'A relational database that works with MySQL and PostgreSQL and is built for higher throughput.',
+      azure: 'A managed SQL Server engine that patches, backs up and monitors itself.',
+    },
+  },
+  {
+    job: 'Bulk file transfer',
+    cat: 'Storage and databases',
+    also: 'migration copy sync',
+    icon: FolderSync,
+    names: { gcp: 'Storage Transfer Service', aws: 'AWS DataSync', azure: 'Azure Storage Mover' },
+    about: {
+      gcp: 'Moves files between clouds, your own storage and Cloud Storage.',
+      aws: 'Copies files and objects to, from and between AWS storage services.',
+      azure: 'Migrates files and objects to Azure from your own storage and from other clouds.',
+    },
+  },
+  {
+    job: 'Backup',
+    cat: 'Storage and databases',
+    also: 'restore disaster recovery',
+    icon: ArchiveRestore,
+    names: { gcp: 'Backup and DR', aws: 'AWS Backup', azure: 'Azure Backup' },
+    about: {
+      gcp: 'Backs up virtual machines, disks, databases and file shares under one set of rules.',
+      aws: 'Sets backup rules for many AWS services in one place.',
+      azure: 'Backs up Azure and on-premises systems without backup servers to run.',
+    },
+  },
+  {
+    job: 'Batch jobs',
+    cat: 'Compute',
+    also: 'hpc batch computing',
+    icon: Layers3,
+    names: { gcp: 'Batch', aws: 'AWS Batch', azure: 'Azure Batch' },
+    about: {
+      gcp: 'Schedules and queues batch jobs and creates the machines they need.',
+      aws: 'Provides the right machines for queued jobs, so you run no scheduler.',
+      azure: 'Runs large parallel jobs on a pool of virtual machines that it creates for you.',
+    },
+  },
+  {
+    job: 'Web app hosting',
+    cat: 'Compute',
+    also: 'paas app engine beanstalk web app',
+    icon: AppWindow,
+    names: { gcp: 'App Engine', aws: 'AWS Elastic Beanstalk', azure: 'Azure App Service' },
+    about: {
+      gcp: 'Runs web apps in ready-made language environments and scales them with traffic.',
+      aws: 'Deploys web apps and sets up the servers, load balancing and scaling for you.',
+      azure: 'Hosts web apps and APIs in several languages, or in your own container.',
+    },
+  },
+  {
+    job: 'Event streaming',
+    cat: 'Integration',
+    also: 'kafka stream real time',
+    icon: Waves,
+    names: { gcp: 'Managed Service for Apache Kafka', aws: 'Amazon Kinesis Data Streams', azure: 'Azure Event Hubs' },
+    about: {
+      gcp: 'Runs Apache Kafka clusters for you.',
+      aws: 'Collects large streams of records that several readers process in real time.',
+      azure: 'Takes in millions of events a second and works with Apache Kafka clients.',
+    },
+  },
+  {
+    job: 'Private line to the cloud',
+    cat: 'Networking',
+    also: 'dedicated connection on-premises hybrid',
+    icon: Cable,
+    names: { gcp: 'Cloud Interconnect', aws: 'AWS Direct Connect', azure: 'Azure ExpressRoute' },
+    about: {
+      gcp: 'Connects your network to Google’s network directly or through a provider.',
+      aws: 'Connects your network to AWS over a fibre cable at a Direct Connect location.',
+      azure: 'Connects your network to Microsoft’s cloud through a provider, not over the internet.',
+    },
+  },
+  {
+    job: 'Web application firewall',
+    cat: 'Security',
+    also: 'waf ddos',
+    icon: BrickWall,
+    names: { gcp: 'Cloud Armor', aws: 'AWS WAF', azure: 'Azure Web Application Firewall' },
+    about: {
+      gcp: 'Protects apps behind a load balancer from DDoS and attacks such as SQL injection.',
+      aws: 'Inspects web requests and blocks the ones that match your rules.',
+      azure: 'Protects web apps behind Application Gateway or Front Door from common attacks.',
+    },
+  },
+  {
+    job: 'Machine learning platform',
+    cat: 'Data and analytics',
+    also: 'train models mlops vertex sagemaker',
+    icon: BrainCircuit,
+    names: { gcp: 'Machine learning on the Gemini platform', aws: 'Amazon SageMaker AI', azure: 'Azure Machine Learning' },
+    about: {
+      gcp: 'Trains and manages your own models, with AutoML or your own code.',
+      aws: 'Builds, trains and deploys your own models in a hosted environment.',
+      azure: 'Trains and deploys your own models and manages their life cycle.',
+    },
+  },
+  {
+    job: 'Translation',
+    cat: 'Agentic AI',
+    also: 'languages',
+    icon: Languages,
+    names: { gcp: 'Cloud Translation', aws: 'Amazon Translate', azure: 'Azure Translator' },
+    about: {
+      gcp: 'Translates text and documents, with Basic and Advanced versions of its API.',
+      aws: 'Translates text and documents between languages.',
+      azure: 'Translates text and documents between languages, as part of Foundry Tools.',
+    },
+  },
+  {
+    job: 'Dashboards and reports',
+    cat: 'Data and analytics',
+    also: 'bi business intelligence',
+    icon: ChartColumn,
+    names: { gcp: 'Looker', aws: 'AWS Quick', azure: 'Power BI' },
+    about: {
+      gcp: 'Explores and visualises company data in dashboards that teams share.',
+      aws: 'Analyses data and builds dashboards, with AI agents that answer questions and automate tasks.',
+      azure: 'Connects to your data and turns it into interactive reports and dashboards.',
+    },
+  },
+  {
+    job: 'Data catalogue and governance',
+    cat: 'Data and analytics',
+    also: 'lineage quality dataplex purview',
+    icon: BookMarked,
+    names: { gcp: 'Knowledge Catalog', aws: 'AWS Lake Formation', azure: 'Microsoft Purview' },
+    about: {
+      gcp: 'Finds and describes your data and checks its quality. It was called Dataplex Universal Catalog.',
+      aws: 'Controls who may read which tables and columns of a data lake on S3.',
+      azure: 'Governs, protects and manages data across the organisation.',
+    },
+  },
+  {
+    job: 'Build and release (CI/CD)',
+    cat: 'DevOps',
+    also: 'pipeline continuous delivery',
+    icon: Rocket,
+    names: { gcp: 'Cloud Build', aws: 'AWS CodePipeline', azure: 'Azure Pipelines' },
+    about: {
+      gcp: 'Runs builds and tests from your source code and produces containers or files.',
+      aws: 'Moves each software change through the steps of your release.',
+      azure: 'Builds, tests and deploys code to any destination, as part of Azure DevOps.',
+    },
+  },
+  {
+    job: 'Infrastructure as code',
+    cat: 'DevOps',
+    also: 'terraform template iac',
+    icon: Blocks,
+    names: { gcp: 'Infrastructure Manager', aws: 'AWS CloudFormation', azure: 'Bicep' },
+    about: {
+      gcp: 'Creates and updates Google Cloud resources from Terraform files.',
+      aws: 'Creates and updates AWS resources from a template.',
+      azure: 'A language that describes Azure resources, which Azure then creates in the right order.',
     },
   },
 ]
