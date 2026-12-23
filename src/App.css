@@ -11332,3 +11332,8 @@ details[open]::details-content {
 .sim-inspector .tc .stops {
   padding-inline: 10px;
 }
+
+/* The run's five views keep to one line in the inspector */
+.sim-inspector .sim-subtab {
+  padding-inline: 6px;
+}

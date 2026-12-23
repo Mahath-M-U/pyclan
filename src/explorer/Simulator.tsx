@@ -38,7 +38,7 @@ const PANEL_GROUPS: { id: string; label: string; tabs: { id: PanelTab; label: st
     id: 'run',
     label: 'Results',
     tabs: [
-      { id: 'io', label: 'Input & output' },
+      { id: 'io', label: 'Overview' },
       { id: 'events', label: 'Events' },
       { id: 'logs', label: 'Logs' },
       { id: 'trace', label: 'Trace' },
