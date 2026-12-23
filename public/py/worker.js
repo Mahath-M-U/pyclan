@@ -1,7 +1,8 @@
 // Runs practice code in a Web Worker, so a slow or endless program can't
 // freeze the page and can be stopped. src/lib/pythonRunner.ts starts it.
-// vercel.json gives /py/ its own Content-Security-Policy, because only this
-// worker needs to compile WebAssembly.
+// vercel.json gives /py/ its own Content-Security-Policy. The page's policy
+// also allows WebAssembly, because Safari and Firefox can hold a worker to the
+// policy of the page that started it, and Pyodide must compile its .wasm file.
 import { loadPyodide } from './pyodide/pyodide.mjs'
 
 const OUTPUT_LIMIT = 20_000

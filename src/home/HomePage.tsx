@@ -217,7 +217,7 @@ export function HomePage() {
             </div>
             <p className="home-lede">Learn by doing. Run Python in your browser, practise Git, and explore cloud, AI and business systems step by step.</p>
             <div className="home-hero-actions">
-              <m.a className="home-primary" href={PATH_LEVELS[0].lesson.href} whileTap={{ scale: 0.97 }}>Start learning <ArrowRight size={18} aria-hidden="true" /></m.a>
+              <m.a className="home-primary" href="/learning-path" whileTap={{ scale: 0.97 }}>Start learning <ArrowRight size={18} aria-hidden="true" /></m.a>
               <m.a className="home-secondary" href="/learn" whileTap={{ scale: 0.97 }}>Browse all topics <ArrowUpRight size={17} aria-hidden="true" /></m.a>
             </div>
             <p className="home-note">No account. No ads. No tracking.</p>
