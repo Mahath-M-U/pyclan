@@ -159,8 +159,9 @@ function nodeSubtitle(p: Platform, n: SimNode): string {
 }
 
 /**
- * Guided lessons: the design as large as the canvas takes, up to 1.4 times,
- * and in the middle of it. `foot` is the band the canvas controls stand in,
+ * Guided lessons: the design at 100%, or down to 75% when the canvas cannot
+ * hold it at that size; past that the canvas scrolls, so labels stay readable.
+ * In the middle of the canvas when it fits. `foot` is the band the canvas controls stand in,
  * which the design keeps out of. `above` is the share of the spare height left
  * over it. The shift is never negative, so nothing lands where the canvas
  * cannot scroll to. `at` keeps a zoom the reader chose.
@@ -170,9 +171,11 @@ function frameDesign(canvas: HTMLElement, nodes: SimNode[], foot: number, above:
   const right = Math.max(...nodes.map((n) => n.x + W))
   const bottom = Math.max(...nodes.map((n) => n.y + H))
   const tall = canvas.clientHeight - foot
-  const zoom = at ?? Math.max(0.4, Math.floor(Math.min(1.4, canvas.clientWidth / (right + 20), tall / (bottom + 8)) * 20) / 20)
+  const left = Math.min(...nodes.map((n) => n.x))
+  const top = Math.min(...nodes.map((n) => n.y))
+  const zoom = at ?? Math.max(0.75, Math.floor(Math.min(1, canvas.clientWidth / (right - left + 40), tall / (bottom - top + 16)) * 20) / 20)
   const place = (room: number, first: number, last: number, share: number) => Math.max(0, Math.round((room - (last - first) * zoom) * share - first * zoom))
-  return { zoom, x: place(canvas.clientWidth, Math.min(...nodes.map((n) => n.x)), right, 0.5), y: place(tall, Math.min(...nodes.map((n) => n.y)), bottom, above) }
+  return { zoom, x: place(canvas.clientWidth, left, right, 0.5), y: place(tall, top, bottom, above) }
 }
 
 /** How much of the foot of the canvas its controls take. */
