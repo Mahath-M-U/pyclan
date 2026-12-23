@@ -1,5 +1,6 @@
 import type { FlowSpec } from './flowSpec'
 import { COMPARE_PRACTICE } from './practiceCompare'
+import { EXTRA_PRACTICE } from './practiceExtra'
 import { MODEL_PRACTICE } from './practiceModels'
 import { TEAM_PRACTICE } from './practiceTeams'
 
@@ -13,4 +14,4 @@ export interface Practice {
   enterprise: string[]
 }
 
-export const PRACTICE: Record<string, Practice> = { ...COMPARE_PRACTICE, ...MODEL_PRACTICE, ...TEAM_PRACTICE }
+export const PRACTICE: Record<string, Practice> = { ...COMPARE_PRACTICE, ...MODEL_PRACTICE, ...TEAM_PRACTICE, ...EXTRA_PRACTICE }
