@@ -25,6 +25,12 @@ import { CONNECT_DESIGNS } from '../integration/connectDesigns'
 import { STYLES } from '../integration/data'
 import { FLOW_DESIGNS } from '../integration/designs'
 import { MODULES } from '../path/modules'
+import { LESSONS as AWS_CERT } from '../path/tasks/certs/aws'
+import { LESSONS as AZURE_CERT } from '../path/tasks/certs/azure'
+import { EXAMS } from '../path/tasks/certs/exams'
+import { LESSONS as GCP_CERT } from '../path/tasks/certs/gcp'
+import { LESSONS as INFOR_CERT } from '../path/tasks/certs/infor'
+import { LESSONS as SAP_CERT } from '../path/tasks/certs/sap'
 import type { Level as PathLevel } from '../path/modules'
 import { AWS } from '../platforms/aws'
 import { AZURE } from '../platforms/azure'
@@ -36,6 +42,10 @@ import { TABS, clip } from '../seo/pageSeo'
 import type { CatalogueGroup, CatalogueItem, SubjectId, TypeId } from './types'
 
 const PATH_LEVELS: Record<PathLevel, Level> = { Foundation: 'Beginner', Practitioner: 'Intermediate', Advanced: 'Advanced' }
+
+/** The certification labs, each with the exams it prepares for, so a search for "AZ-104" or "C_TS4FI" finds them. */
+const CERT_LESSONS = [...AWS_CERT, ...GCP_CERT, ...AZURE_CERT, ...SAP_CERT, ...INFOR_CERT]
+const certExams = (refs: string[]) => [...new Set(refs.map((r) => r.split(' ')[0]))].map((code) => EXAMS[code]).filter((e) => !!e)
 
 const item = (subject: SubjectId, type: TypeId, path: string, title: string, summary: string, more: Pick<CatalogueItem, 'level' | 'minutes' | 'words'> = {}): CatalogueItem => ({
   path,
@@ -93,6 +103,18 @@ export const catalogue: CatalogueGroup[] = [
     items: courses.map((c) =>
       item('python', 'course', courseHref(c.slug), c.title, c.summary, { level: c.level, minutes: c.minutes, words: words(categories.find((x) => x.id === c.category)?.label, ...c.snippet) }),
     ),
+  },
+  {
+    id: 'certification',
+    title: 'Certification prep labs',
+    href: '/learning-path',
+    items: CERT_LESSONS.map((d) => {
+      const exams = certExams(d.exams)
+      return item(d.area === 'sap' || d.area === 'infor' ? 'erp' : 'cloud', 'practice', `/learning-path/${d.module}/${d.area}-cert-${d.id}`, d.title, d.summary, {
+        level: exams.some((e) => e.level === 'Professional' || e.level === 'Expert') ? 'Advanced' : 'Intermediate',
+        words: words('certification exam', d.group, ...exams.flatMap((e) => [e.code, e.name])),
+      })
+    }),
   },
   {
     id: 'cheatsheet',
