@@ -294,7 +294,8 @@
   border: 2px solid var(--coral-text);
   border-radius: 10px;
   pointer-events: none;
-  animation: gd-pulse 1.8s ease-out infinite;
+  /* It draws the eye three times, then stays still: a ring that pulses for ever reads as noise. */
+  animation: gd-pulse 1.8s ease-out 3;
 }
 
 @keyframes gd-pulse {
