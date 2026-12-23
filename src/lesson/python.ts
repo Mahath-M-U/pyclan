@@ -1,6 +1,5 @@
 import { courses } from '../data/courses'
 import type { Course } from '../data/courses'
-import { categories } from '../data/courses'
 import { lessonFor } from '../data/lessons'
 import { PYTHON_TERMS } from './pythonTerms'
 import type { LessonDoc } from './types'
@@ -31,4 +30,3 @@ export function pythonLesson(course: Course): LessonDoc {
 }
 
 export const all = () => courses.map(pythonLesson)
-export const groupOf = (slug: string) => categories.find((c) => c.id === courses.find((x) => x.slug === slug)!.category)!.label

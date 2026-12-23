@@ -1,7 +1,9 @@
 import { useState } from 'react'
-import { ArrowRight, Check, PlugZap, RotateCcw, X } from 'lucide-react'
+import { ArrowRight, Check, Columns3, PlugZap, Puzzle, RotateCcw, Workflow, X } from 'lucide-react'
 import { TabIcon } from '../layout/TabIcon'
 import { CountChip, ItemLayout } from '../layout/ItemLayout'
+import { ItemIcon } from '../layout/ItemIcon'
+import { STYLE_ICONS } from './icons'
 import { Reveal } from '../motion/Motion'
 import { navigate } from '../lib/router'
 import { APPROACHES, STYLES, styleOf } from './data'
@@ -253,9 +255,9 @@ export function StylesTab({ open }: { open?: string }) {
       <ItemLayout
         listLabel="Styles"
         groups={[
-          { id: 'all', label: 'Side by side', items: [{ id: COMPARE, label: 'Compare all seven' }] },
-          { id: 'styles', label: 'Styles', items: STYLES.map((x) => ({ id: x.id, label: x.name })) },
-          { id: 'practice', label: 'Practice', items: [{ id: QUIZ, label: 'Match the style', meta: `${QUESTIONS.length} situations` }] },
+          { id: 'all', label: 'Side by side', lead: true, items: [{ id: COMPARE, label: 'Compare all seven', icon: <ItemIcon icon={Columns3} /> }] },
+          { id: 'styles', label: 'Styles', items: STYLES.map((x) => ({ id: x.id, label: x.name, icon: <ItemIcon icon={STYLE_ICONS[x.id] ?? Workflow} /> })) },
+          { id: 'practice', label: 'Practice', items: [{ id: QUIZ, label: 'Match the style', icon: <ItemIcon icon={Puzzle} />, meta: `${QUESTIONS.length} situations` }] },
         ]}
         selected={sel}
         onSelect={(id) => navigate(`/integration/styles/${id}`)}

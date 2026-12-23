@@ -198,6 +198,8 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
+  /* As tall as the phone crest, so the bar keeps its height on the landing page, which shows the name alone. */
+  min-height: 46px;
   color: inherit;
   text-decoration: none;
 }
@@ -221,12 +223,10 @@
   display: block;
 }
 
+/* The same type as the name in the footer. */
 .brand-word {
-  font-family: var(--font-display);
-  font-size: 26px;
-  font-weight: 500;
-  letter-spacing: -0.015em;
-  line-height: 1;
+  font-size: 18px;
+  font-weight: 600;
 }
 
 .masthead-nav {
@@ -1742,20 +1742,27 @@
 }
 
 .footer-name {
-  margin: 4px 0 6px;
+  margin: 0 0 8px;
   color: var(--on-bar);
   font-size: 18px;
   font-weight: 600;
+  line-height: 1.3;
 }
 
 .footer-brand p:not(.footer-name) {
   max-width: 40ch;
-  margin: 0 0 14px;
+  margin: 0 0 16px;
   font-size: 14px;
   line-height: 1.6;
 }
 
 .footer-prompt {
+  /* The crest's green, blue and yellow, and the app's coral for the link. The box is
+     dark in both themes, so the coral is always the dark theme's. */
+  --prompt-mark: #8cc152;
+  --prompt-keyword: #7ab3e0;
+  --prompt-module: #ffd43b;
+  --prompt-link: #ff8a78;
   display: inline-block;
   margin: 0;
   padding: 6px 10px;
@@ -1764,13 +1771,71 @@
   color: #e8e6e3;
   font-family: var(--mono);
   font-size: 13px;
+  letter-spacing: 0;
+}
+
+/* In the dark theme the box has the footer's own colour, so the code lines up with the text above. */
+:root[data-theme='dark'] .footer-prompt {
+  padding-inline: 0;
+}
+
+.footer-prompt .tok-comment {
+  color: var(--prompt-mark);
+  font-style: normal;
+}
+
+.footer-prompt .tok-keyword {
+  color: var(--prompt-keyword);
+}
+
+.footer-prompt .tok-number {
+  color: var(--prompt-module);
+}
+
+.footer-prompt .tok-builtin {
+  color: var(--prompt-link);
+}
+
+/* The second line opens the home page: coral, underlined, with an arrow. */
+.footer-prompt a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding-block: 2px;
+  color: var(--prompt-link);
+  text-decoration: none;
+}
+
+.footer-prompt-call {
+  text-decoration: underline;
+  text-decoration-color: rgb(255 138 120 / 50%);
+  text-underline-offset: 4px;
+  transition: text-decoration-color 150ms ease;
+}
+
+.footer-prompt a svg {
+  flex: none;
+  transition: transform 180ms var(--ease-out);
+}
+
+.footer-prompt a:hover {
+  color: #ffb0a3;
+}
+
+.footer-prompt a:hover .footer-prompt-call {
+  text-decoration-color: currentColor;
+}
+
+.footer-prompt a:hover svg {
+  transform: translateX(3px);
 }
 
 .footer-col h2 {
-  margin: 4px 0 14px;
+  margin: 0 0 16px;
   color: var(--on-bar);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
+  line-height: 1.5;
 }
 
 .footer-col ul {
@@ -2420,19 +2485,16 @@
 
 .sim-node.is-ok {
   border-color: var(--green);
-  border-left-color: var(--cat);
 }
 
 .sim-node.is-denied,
 .sim-node.is-failed {
   border-color: var(--coral-text);
-  border-left-color: var(--cat);
   background: var(--coral-wash);
 }
 
 .sim-node.is-warning {
   border-color: var(--cat-functions);
-  border-left-color: var(--cat);
 }
 
 .sim-node-text {
@@ -3700,6 +3762,51 @@
   color: inherit;
 }
 
+.lesson-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 16px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--line);
+}
+
+.lesson-tab {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.lesson-tab[aria-pressed='true'] {
+  color: var(--ink);
+}
+
+.lesson-tab > .tab-mark {
+  position: absolute;
+  right: 10px;
+  bottom: -1px;
+  left: 10px;
+  height: 2px;
+  background: var(--coral);
+}
+
+.lesson-panel {
+  display: grid;
+  /* Wide content, such as a diagram, scrolls inside the panel instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  max-width: 860px;
+}
+
 .lesson-idea {
   margin: 0;
   font-size: 19px;
@@ -3746,6 +3853,48 @@
 .lesson-model-detail {
   color: var(--ink-soft);
   font-size: 14px;
+}
+
+.lesson-panel > .button {
+  justify-self: start;
+}
+
+.lesson-step {
+  display: grid;
+  gap: 8px;
+}
+
+.lesson-step h2 {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  margin: 0;
+  font-size: 18px;
+}
+
+.lesson-step p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.lesson-step .button {
+  justify-self: start;
+}
+
+.lesson-step-n {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--coral-wash);
+  color: var(--coral-text);
+  font-size: 13px;
+}
+
+.lesson-hint {
+  color: var(--ink-soft);
 }
 
 .lesson-mistakes {
@@ -3804,10 +3953,7 @@
 }
 
 .lesson-quiz legend {
-  /* Floated, so it sits inside the card instead of on its edge. */
-  float: left;
-  margin-bottom: 4px;
-  padding: 0;
+  padding: 0 4px;
   font-weight: 650;
 }
 
@@ -3848,6 +3994,11 @@
 
 .lesson-why.is-wrong {
   color: var(--coral-text);
+}
+
+.lesson-score {
+  margin: 0;
+  font-weight: 600;
 }
 
 .lesson-link {
@@ -3900,6 +4051,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .lesson-panel,
   .lesson-model li {
     animation: none;
   }
@@ -4261,6 +4413,10 @@
 
   .theme-toggle {
     margin-left: auto;
+  }
+
+  .theme-toggle ~ .theme-toggle {
+    margin-left: 0;
   }
 }
 
@@ -5546,6 +5702,7 @@
 
 .gitp-right {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   min-width: 0;
 }
@@ -5867,7 +6024,7 @@
 .il-list {
   position: sticky;
   top: 92px;
-  max-height: calc(100vh - 112px);
+  max-height: calc(100vh - var(--il-top, 92px) - 20px);
   overflow-y: auto;
   padding: 12px;
   border: 1px solid var(--line);
@@ -5929,52 +6086,6 @@
   border-color: var(--coral);
   background: var(--coral-wash);
   font-weight: 500;
-}
-
-/* A ring that fills as something gets done (src/components/ProgressRing.tsx). */
-.progress-ring {
-  flex: none;
-  fill: none;
-  stroke-width: 4;
-}
-
-.progress-ring-track {
-  stroke: var(--line-strong);
-}
-
-.progress-ring-fill {
-  stroke: var(--coral);
-  transition: stroke-dasharray 400ms var(--ease-out);
-}
-
-.progress-ring text {
-  fill: var(--ink);
-  stroke: none;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.progress-ring.is-done .progress-ring-track {
-  fill: color-mix(in srgb, var(--green) 18%, transparent);
-  stroke: var(--green);
-}
-
-.progress-ring-tick {
-  stroke: var(--green);
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-/* Room at the right for how much of the item is done. Two classes, so the item's padding on wide screens does not take it back. */
-.il-item.il-item-tracked {
-  padding-right: 40px;
-}
-
-.il-item-tracked > .progress-ring {
-  position: absolute;
-  top: 50%;
-  right: 12px;
-  translate: 0 -50%;
 }
 
 .il-item-meta {
@@ -6501,76 +6612,180 @@ body.is-resizing {
   }
 }
 .kbd-dialog {
-  width: min(640px, calc(100vw - 32px));
-  max-height: calc(100vh - 64px);
+  width: min(920px, calc(100vw - 32px));
+  max-height: calc(100dvh - 48px);
   padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius);
   background: var(--surface);
   color: var(--ink);
 }
+
 .kbd-dialog::backdrop {
   background: rgb(0 0 0 / 45%);
 }
-.kbd-body {
-  padding: 20px 24px 24px;
+
+/* The page behind keeps its place while the list is open. */
+html:has(.kbd-dialog[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
 }
+
 .kbd-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 16px;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
 }
+
 .kbd-head h2 {
   margin: 0;
-  font-size: 1.25rem;
+  font-family: var(--font-sans);
+  font-size: 18px;
   font-weight: 600;
+  letter-spacing: normal;
 }
-.kbd-group h3 {
-  margin: 20px 0 4px;
-  font-size: 1rem;
-  font-weight: 600;
+
+.kbd-head h2:focus {
+  outline: none;
 }
-.kbd-group .sim-note {
-  margin: 0 0 8px;
-}
-.kbd-group dl {
+
+.kbd-head p,
+.kbd-group > p {
   margin: 0;
-  display: grid;
-  gap: 6px;
-}
-.kbd-go {
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-}
-.kbd-row {
-  display: grid;
-  grid-template-columns: minmax(120px, auto) 1fr;
-  gap: 12px;
-  align-items: baseline;
-}
-.kbd-go .kbd-row {
-  grid-template-columns: 32px 1fr;
-}
-.kbd-row dt {
   color: var(--ink-soft);
-  font-size: 0.85rem;
+  font-size: 13px;
+  line-height: 1.5;
 }
+
+.kbd-body {
+  display: grid;
+  gap: 24px 40px;
+  padding: 20px 24px 24px;
+}
+
+.kbd-col {
+  display: grid;
+  align-content: start;
+  gap: 24px;
+  min-width: 0;
+}
+
+@media (min-width: 800px) {
+  .kbd-body {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  /* The last, short group runs along the bottom, in the same two columns. */
+  .kbd-body > .kbd-group:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .kbd-body > .kbd-group:last-child dl {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 40px;
+  }
+
+  .kbd-body > .kbd-group:last-child .kbd-row:nth-child(2) {
+    border-top: 0;
+  }
+}
+
+.kbd-group h3 {
+  margin: 0 0 2px;
+  color: var(--coral-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.kbd-group dl {
+  margin: 4px 0 0;
+}
+
+/* What it does on the left, its keys in a column on the right. */
+.kbd-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 34px;
+  padding: 3px 0;
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.kbd-row + .kbd-row {
+  border-top: 1px solid var(--line);
+}
+
 .kbd-row dd {
+  display: flex;
+  flex: none;
+  gap: 4px;
   margin: 0;
 }
-.kbd-row kbd {
-  display: inline-block;
-  min-width: 24px;
-  padding: 1px 6px;
-  margin-right: 4px;
-  border: 1px solid var(--line-strong);
-  border-bottom-width: 2px;
-  border-radius: 6px;
-  font: inherit;
-  font-size: 0.85rem;
-  text-align: center;
+
+.kbd-go {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 8px;
+  margin: 6px -8px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kbd-go a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 34px;
+  padding: 3px 8px;
+  border-radius: 8px;
   color: var(--ink);
+  font-size: 14px;
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+.kbd-go a:hover {
+  background: var(--surface-hover);
+}
+
+/* A key cap: every single key is the same square. */
+.kbd-dialog kbd {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
   background: var(--page);
+  box-shadow: 0 1px 0 var(--line-strong);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.kbd-group > p kbd {
+  min-width: 22px;
+  height: 22px;
+  margin: 0 2px;
+  padding: 0 5px;
+  vertical-align: middle;
 }
 
 /* Section headings inside a detail card stay in the body face. */
@@ -7214,15 +7429,16 @@ body.is-resizing {
    Sidebar and footer refinements
    ================================================================== */
 
-/* A thin line, always visible, between the section sidebar and the page.
-   It thickens on hover, where it is also the resize handle. */
-.shell > .resize-handle::after {
+/* A thin line, always visible, between the section sidebar and the page, and
+   between a page's own list and its content. It thickens on hover, where it
+   is also the resize handle. */
+:is(.shell, .il, .gcp-challenges) > .resize-handle::after {
   width: 1px;
   background: var(--line);
 }
 
-.shell > .resize-handle:hover::after,
-.shell > .resize-handle:focus-visible::after {
+:is(.shell, .il, .gcp-challenges) > .resize-handle:hover::after,
+:is(.shell, .il, .gcp-challenges) > .resize-handle:focus-visible::after {
   width: 2px;
   background: var(--line-strong);
 }
@@ -7278,6 +7494,27 @@ body.is-resizing {
   columns: 2;
 }
 
+/* The first column holds the crest with the prompt's import line beside it; one Legal column makes the room. */
+@media (min-width: 1024px) {
+  .footer-main {
+    grid-template-columns: minmax(364px, 1.1fr) minmax(0, 2.6fr) minmax(190px, 0.8fr);
+  }
+
+  .footer-col-legal ul {
+    columns: 1;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .footer-main {
+    column-gap: 32px;
+  }
+
+  .footer-col-learn ul {
+    columns: 2;
+  }
+}
+
 @media (max-width: 1023px) {
   .footer-main {
     grid-template-columns: minmax(0, 1fr);
@@ -7311,16 +7548,26 @@ body.is-resizing {
     height: 96px;
   }
 
-  .footer-brand p:not(.footer-name) {
-    margin: 0;
-  }
-
-  .footer-prompt {
-    display: none;
-  }
-
   .footer-col li {
     margin-bottom: 6px;
+  }
+}
+
+@media (max-width: 480px) {
+  .footer-brand {
+    align-items: flex-start;
+  }
+
+  .footer-crest img {
+    width: 80px;
+    height: 80px;
+  }
+}
+
+/* The narrowest phones: the prompt starts under the crest, where its import line fits. */
+@media (max-width: 359px) {
+  .footer-prompt {
+    margin-left: -94px;
   }
 }
 
@@ -7539,13 +7786,6 @@ select:hover {
 .sim-node:hover {
   border-color: var(--line-strong);
   box-shadow: 0 2px 8px rgb(0 0 0 / 0.12);
-}
-
-.sim-node.is-ok,
-.sim-node.is-denied,
-.sim-node.is-failed,
-.sim-node.is-warning {
-  border-left-color: inherit;
 }
 
 .sim-node-icon {
@@ -8114,6 +8354,9 @@ select,
 /* Five top-bar links: on narrow screens they scroll sideways instead of pushing the page wider. */
 @media (max-width: 720px) {
   .masthead-nav {
+    /* Its own row, under the logo and buttons and above the search. */
+    order: 2;
+    flex-basis: 100%;
     max-width: 100%;
     overflow-x: auto;
     scrollbar-width: none;
@@ -9619,6 +9862,7 @@ html:has(.side-panel[open]) {
 
 .lib-tile-icon svg,
 .gcp-tab svg,
+.lesson-tab svg,
 .sidenav-icon {
   transition: scale 180ms var(--ease-out);
 }
@@ -9633,6 +9877,7 @@ html:has(.side-panel[open]) {
 
   .lib-tile:hover .lib-tile-icon svg,
   .gcp-tab:hover svg,
+  .lesson-tab:hover svg,
   .sidenav-link:hover .sidenav-icon {
     scale: 1.12;
   }
@@ -9654,6 +9899,7 @@ html:has(.side-panel[open]) {
 
 /* Answers and results that appear after a check. */
 .lesson-why,
+.lesson-score,
 .gcp-ch-result {
   animation: card-in 280ms var(--ease-out) both;
 }
@@ -10486,8 +10732,8 @@ details[open]::details-content {
 }
 
 /* ==================================================================
-   The second sidebar, on every page that has one: each item is its own
-   card, like the cards beside it, and the open one is filled in coral.
+   The second sidebar, on every page that has one: plain, compact rows, so
+   the cards beside it stand out. Only the open one has a border and a fill.
    Below 1024px the lists are menus or chips and keep their own look.
    ================================================================== */
 
@@ -10520,7 +10766,7 @@ details[open]::details-content {
   .gcp-ch-group ul,
   .gl-side ul {
     display: grid;
-    gap: 6px;
+    gap: 2px;
     margin: 0;
   }
 
@@ -10533,11 +10779,11 @@ details[open]::details-content {
   .il-item,
   .gcp-ch-item,
   .gl-side-item {
-    min-height: 40px;
-    padding: 8px 12px;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    background: var(--surface);
+    min-height: 34px;
+    padding: 6px 10px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: none;
     font-size: 14px;
     line-height: 1.35;
     transition: border-color 150ms ease, background-color 150ms ease;
@@ -10551,8 +10797,8 @@ details[open]::details-content {
   .il-item:hover,
   .gcp-ch-item:hover,
   .gl-side-item:hover {
-    border-color: var(--ink-soft);
-    background: var(--surface);
+    border-color: var(--line);
+    background: var(--surface-hover);
   }
 
   .il-item[aria-current='true'],
@@ -10570,7 +10816,7 @@ details[open]::details-content {
 
   .il-item > .fill-mark,
   .gl-side-item > .fill-mark {
-    border-radius: 9px;
+    border-radius: 7px;
     background: var(--coral-wash);
   }
 
@@ -10625,6 +10871,59 @@ details[open]::details-content {
   .gcp-ch-group ul {
     margin-bottom: 8px;
   }
+}
+
+/* An icon before the label, level with the label's first line. */
+:is(.il-item, .gcp-ch-item):has(> .il-item-icon) {
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 10px;
+}
+
+.il-item-icon ~ :is(.il-item-meta, .gcp-ch-meta) {
+  grid-column: 2;
+}
+
+.il-item-icon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 16px;
+  height: 1.35em;
+  color: var(--ink-soft);
+}
+
+.il-item-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.il-item-icon .kind-icon {
+  width: 16px;
+  height: 16px;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+}
+
+:is(.il-item, .gcp-ch-item, .gl-side-item):hover > .il-item-icon,
+.il-item[aria-current='true'] > .il-item-icon,
+:is(.gcp-ch-item, .gl-side-item)[aria-pressed='true'] > .il-item-icon {
+  color: var(--ink);
+}
+
+.gl-side-item > .il-item-icon + span {
+  margin-right: auto;
+}
+
+/* The overview row has its count at the end of the line. */
+.il-lead .il-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.il-lead .il-item-label {
+  flex: 1;
 }
 
 /* As a menu the list does not scroll, so it must not clip its label or focus ring. */
@@ -10964,7 +11263,7 @@ details[open]::details-content {
   border-color: var(--chrome-line);
 }
 
-:root[data-theme='light'] :is(.gl-card, .lib-tile, .il-item, .course-card, .cmp-card, .path-track, .ref-option, .gcp-pattern, .cheat-card, .git-story, .git-graph, .git-state, .git-remote, .il-pager-btn, .start-here, .st) {
+:root[data-theme='light'] :is(.gl-card, .lib-tile, .course-card, .cmp-card, .ref-option, .gcp-pattern, .cheat-card, .git-story, .git-graph, .git-state, .git-remote, .il-pager-btn, .start-here, .st) {
   box-shadow: var(--shadow-card);
 }
 

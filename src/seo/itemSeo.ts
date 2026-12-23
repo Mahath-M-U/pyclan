@@ -19,7 +19,7 @@ const withPlatform = (name: string, platform: string) => (/amazon|aws|azure|goog
 
 export const moduleSeo = (m: { title: string; goal: string }, track: string): PageSeo => ({
   title: title(`${track}: ${m.title}`),
-  description: clip(`${m.goal} A free step-by-step ${track} module with key terms, an example and a question to check yourself.`),
+  description: clip(`${m.goal} Free, short ${track} lessons with tasks to solve, key terms and hands-on practice.`),
 })
 
 export const topicSeo = (t: { title: string; summary: string }): PageSeo => ({

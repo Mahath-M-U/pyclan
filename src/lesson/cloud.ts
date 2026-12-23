@@ -64,4 +64,3 @@ export function cloudLessons(area: Area, p: Platform, sdk: PlatformSdk): LessonD
     }
   })
 }
-export const groupOf = (p: Platform, kind: string) => p.catalog[kind as Kind].category

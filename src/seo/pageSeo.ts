@@ -33,13 +33,17 @@ export function clip(text: string, limit = DESCRIPTION_LIMIT): string {
 }
 
 const PAGES: Record<Exclude<Route, 'lesson' | 'saved'>, PageSeo> = {
+  home: {
+    title: 'Learn Python, Git, cloud, AI and ERP for free',
+    description: SITE_DESCRIPTION,
+  },
   cheatsheet: {
     title: 'Python cheat sheet and interactive tutorial, free',
     description: `Free Python explorer: a cheat sheet of ${cheatSections.length} topics with tested examples, and interactive Python tutorials you run in your browser. No account, no ads.`,
   },
-  start: {
+  'learning-path': {
     title: 'Learn Python, Git, cloud and AI: free learning path',
-    description: 'A guided learning path for developers: Python, Git, cloud, AI and ERP in 25 step-by-step modules with examples to run and questions to check yourself.',
+    description: 'A guided learning path for developers: Python, Git, cloud, AI and ERP in 31 modules of short lessons, with code, a terminal and simulators to practise in.',
   },
   idioms: {
     title: `Idiomatic Python: ${idioms.length} Pythonic patterns`,

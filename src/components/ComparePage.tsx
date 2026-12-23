@@ -786,7 +786,7 @@ export function ComparePage() {
             groups={byCategory.map((g) => ({
               id: g.cat,
               label: g.cat,
-              items: g.kinds.map((k) => ({ id: k, label: JOB[k], meta: tab !== 'cost' ? undefined : isFree(k) ? 'No charge' : hasPrice(k) ? undefined : 'Not priced yet' })),
+              items: g.kinds.map((k) => ({ id: k, label: JOB[k], icon: <KindIcon kind={k} size={16} />, meta: tab !== 'cost' ? undefined : isFree(k) ? 'No charge' : hasPrice(k) ? undefined : 'Not priced yet' })),
             }))}
             selected={kind}
             onSelect={(k) => go({ kind: k as JobKind })}

@@ -40,4 +40,3 @@ export const all = (): LessonDoc[] =>
       docs: [],
     }
   })
-export const groupOf = (id: string) => STORIES.find((s) => s.id === id)?.topic ?? 'Everyday flow'

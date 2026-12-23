@@ -7,6 +7,9 @@ import { AGENT_PATTERNS } from './agentPatterns'
 import { TOPICS } from '../agentic/topics'
 import { AGENTS } from '../agents/data'
 import { CountChip, ItemLayout } from '../layout/ItemLayout'
+import { ItemIcon } from '../layout/ItemIcon'
+import { PATTERN_ICONS } from './icons'
+import { Workflow } from 'lucide-react'
 import { DEFAULT_FLOW } from './engine'
 import { TabIcon } from '../layout/TabIcon'
 import { ConnectTab } from './ConnectTab'
@@ -44,7 +47,7 @@ function AgentPatterns({ open }: { open?: string }) {
       <h2 className="gcp-h2">
         How AI agents connect to ERP systems <CountChip count={AGENT_PATTERNS.length} noun="patterns" />
       </h2>
-      <ItemLayout listLabel="Patterns" groups={[{ id: 'patterns', label: 'Patterns', items: AGENT_PATTERNS.map((x) => ({ id: x.id, label: x.title })) }]} selected={p.id} onSelect={(id) => navigate(`/integration/agents/${id}`)}>
+      <ItemLayout listLabel="Patterns" groups={[{ id: 'patterns', label: 'Patterns', items: AGENT_PATTERNS.map((x) => ({ id: x.id, label: x.title, icon: <ItemIcon icon={PATTERN_ICONS[x.id] ?? Workflow} /> })) }]} selected={p.id} onSelect={(id) => navigate(`/integration/agents/${id}`)}>
         <article key={p.id} className="gcp-detail comp-detail">
           <p className="sim-inspect-cat">Agent integration pattern</p>
           <h3>{p.title}</h3>

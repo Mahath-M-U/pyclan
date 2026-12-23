@@ -1,16 +1,25 @@
-import { useState } from 'react'
+import { useSyncExternalStore } from 'react'
 
-// Kept while the site is open, so a diagram opens at the speed last chosen on another.
-let last = 1
+// Kept while the site is open and shared by every diagram, so changing the speed on one changes it on all.
+let chosen: number | undefined
+const listeners = new Set<() => void>()
 
-/** How fast a diagram plays: 1 is normal, 2 is twice as fast. */
-export function useFlowSpeed(): [number, (v: number) => void] {
-  const [speed, setSpeed] = useState(last)
-  return [
-    speed,
-    (v) => {
-      last = v
-      setSpeed(v)
-    },
-  ]
+export const flowSpeed = () => chosen
+
+function setSpeed(v: number) {
+  chosen = v
+  listeners.forEach((l) => l())
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener)
+  return () => void listeners.delete(listener)
+}
+
+/** A request through a cloud design has a lot to read at every stop, so it starts at half speed. */
+export const CLOUD_SPEED = 0.5
+
+/** How fast a diagram plays: 1 is normal, 2 is twice as fast. `usual` holds until the reader chooses a speed. */
+export function useFlowSpeed(usual = 1): [number, (v: number) => void] {
+  return [useSyncExternalStore(subscribe, flowSpeed, () => undefined) ?? usual, setSpeed]
 }

@@ -46,4 +46,3 @@ export const all = (): LessonDoc[] =>
       docs: t.sources.map((s) => ({ label: s.label, url: s.url })),
     }
   })
-export const groupOf = (id: string) => TOPICS.find((t) => t.id === id)!.group

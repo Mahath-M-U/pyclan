@@ -1,8 +1,10 @@
-import { CalendarCheck } from 'lucide-react'
+import { CalendarCheck, Scale } from 'lucide-react'
 import { navigate } from '../lib/router'
 import { ISSUES_URL, LAST_UPDATED, legalPages } from '../data/legal'
 import type { LegalPageId } from '../data/legal'
 import { CountChip, ItemLayout } from '../layout/ItemLayout'
+import { ItemIcon } from '../layout/ItemIcon'
+import { LEGAL_ICONS } from './topicIcons'
 import { ReportLink } from './ReportLink'
 
 const ORDER: LegalPageId[] = ['privacy', 'cookies', 'terms', 'copyright', 'trademarks', 'accessibility']
@@ -23,7 +25,7 @@ export function LegalPage({ id }: { id: LegalPageId }) {
 
       <ItemLayout
         listLabel="Legal pages"
-        groups={[{ id: 'legal', label: 'Legal', items: ORDER.map((pid) => ({ id: pid, label: legalPages[pid].title })) }]}
+        groups={[{ id: 'legal', label: 'Legal', items: ORDER.map((pid) => ({ id: pid, label: legalPages[pid].title, icon: <ItemIcon icon={LEGAL_ICONS[pid] ?? Scale} /> })) }]}
         selected={id}
         onSelect={(pid) => navigate(`/${pid}`)}
         hrefFor={(pid) => `/${pid}`}

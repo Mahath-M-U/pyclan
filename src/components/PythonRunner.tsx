@@ -18,8 +18,19 @@ const STATUS: Record<State, string> = {
   failed: 'Python could not load. Check your connection and try again.',
 }
 
+interface PythonRunnerProps {
+  starter?: string[]
+  task: string
+  /** Lines that run after the reader's code, to use what they wrote. */
+  tail?: string[]
+  /** What is typed at the prompts, when the task decides that and not the reader. */
+  typed?: string
+  /** Called when a run is over, with everything it printed. */
+  onDone?: (output: string, result: RunResult) => void
+}
+
 /** A small editor for one practice task, with a button that runs the code on the reader's device. */
-export function PythonRunner({ starter = [], task }: { starter?: string[]; task: string }) {
+export function PythonRunner({ starter = [], task, tail, typed, onDone }: PythonRunnerProps) {
   const id = useId()
   const [code, setCode] = useState(() => (starter.length ? `${starter.join('\n')}\n\n` : ''))
   const [input, setInput] = useState('')
@@ -27,7 +38,7 @@ export function PythonRunner({ starter = [], task }: { starter?: string[]; task:
   const [state, setState] = useState<State>('idle')
   const stop = useRef<(() => void) | null>(null)
   const busy = state === 'loading' || state === 'running'
-  const asksForInput = /\binput\s*\(/.test(code)
+  const asksForInput = typed === undefined && /\binput\s*\(/.test(code)
 
   // Leaving the tab or the course stops a program that is still running.
   useEffect(() => () => stop.current?.(), [])
@@ -36,14 +47,19 @@ export function PythonRunner({ starter = [], task }: { starter?: string[]; task:
     if (busy || !code.trim()) return
     setOutput('')
     setState('loading')
+    let printed = ''
     stop.current = runPython({
-      code,
-      input: asksForInput ? input : '',
+      code: tail ? `${code}\n\n${tail.join('\n')}\n` : code,
+      input: typed ?? (asksForInput ? input : ''),
       onRunning: () => setState('running'),
-      onOutput: (text) => setOutput((shown) => shown + text),
+      onOutput: (text) => {
+        printed += text
+        setOutput(printed)
+      },
       onEnd: (result) => {
         stop.current = null
         setState(result)
+        onDone?.(printed, result)
       },
     })
   }

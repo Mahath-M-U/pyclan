@@ -5,10 +5,11 @@ import type { Plugin } from 'vite'
 /** Lists worked out at build time: what each module exports, by the file and the name of the export. */
 const LISTS: Record<string, { file: string; name: string }> = {
   'virtual:catalogue': { file: 'src/catalogue/build.ts', name: 'catalogue' },
-  'virtual:lessons': { file: 'src/lesson/build.ts', name: 'lessonIndex' },
+  'virtual:counts': { file: 'src/catalogue/build.ts', name: 'counts' },
+  'virtual:path': { file: 'src/path/tasks/build.ts', name: 'pathIndex' },
 }
 
-/** Works out the lists of every topic and every lesson at build time, so /learn and /start do not load all the content files to show them. */
+/** Works out the lists of every topic and every lesson at build time, so /learn and /learning-path do not load all the content files to show them. */
 function lists(): Plugin {
   let root = ''
   return {

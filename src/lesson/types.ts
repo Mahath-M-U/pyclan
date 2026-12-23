@@ -59,16 +59,6 @@ export interface LessonDoc {
   docs: { label: string; url: string }[]
 }
 
-/** What the learning path needs to know about a lesson without loading it. */
-export interface LessonEntry {
-  id: LessonId
-  title: string
-  summary: string
-  /** The group it has in its own part of the site. */
-  group: string
-  sections: SectionId[]
-}
-
 export function sectionsOf(d: LessonDoc): SectionId[] {
   const has: Record<SectionId, boolean> = {
     idea: true,

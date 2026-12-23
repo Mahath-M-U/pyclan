@@ -97,7 +97,7 @@ export const catalogue: CatalogueGroup[] = [
   {
     id: 'cheatsheet',
     title: 'Python cheat sheet',
-    href: '/',
+    href: '/cheatsheet',
     items: cheatSections.map((s) =>
       item('python', 'reference', `/cheatsheet/${s.id}`, s.title, s.intro, { words: words(s.group, ...s.blocks.map((b) => b.label), ...(s.table ?? []).map(([syntax]) => syntax), ...(s.terms ?? []).map(([term]) => term)) }),
     ),
@@ -111,8 +111,8 @@ export const catalogue: CatalogueGroup[] = [
   {
     id: 'start',
     title: 'Learning path',
-    href: '/start',
-    items: MODULES.map((x) => item(x.track, 'course', `/start/${x.id}`, x.title, x.goal, { level: PATH_LEVELS[x.level], minutes: x.minutes, words: x.terms.map((t) => t.term).join(' ') })),
+    href: '/learning-path',
+    items: MODULES.map((x) => item(x.track, 'course', `/learning-path/${x.id}`, x.title, x.goal, { level: PATH_LEVELS[x.level], words: x.terms.map((t) => t.term).join(' ') })),
   },
   {
     id: 'git',
@@ -194,3 +194,11 @@ export const catalogue: CatalogueGroup[] = [
     ],
   },
 ]
+
+/** How much there is, for the landing page. Counted here, so the numbers there are always true. */
+export const counts = {
+  topics: catalogue.reduce((n, g) => n + g.items.length, 0),
+  pythonCourses: courses.length,
+  modules: MODULES.length,
+  gitExercises: STORIES.length,
+}

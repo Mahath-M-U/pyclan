@@ -12,6 +12,7 @@ import { isLearnRoute } from './config/sections'
 import { SiteFooter } from './components/SiteFooter'
 import { SiteHeader } from './components/SiteHeader'
 import { SkillsPage } from './components/SkillsPage'
+import { HomePage } from './home/HomePage'
 import { useTheme } from './lib/theme'
 import { canonicalPath, pageOf, pathParts, usePath, useRoute } from './lib/router'
 import { FEATURES } from './config/features'
@@ -109,7 +110,8 @@ function App() {
   const clearQuery = () => setQuery('')
 
   let page
-  if (route === 'start')
+  if (route === 'home') page = <HomePage />
+  else if (route === 'learning-path')
     page = (
       <Suspense fallback={<p className="gcp-loading">Loading the learning path…</p>}>
         <PageEnter>
@@ -238,7 +240,7 @@ function App() {
   const learning = isLearnRoute(route)
 
   return (
-    <div className="app">
+    <div className={route === 'home' ? 'app app-home' : 'app'}>
       <a className="skip-link" href="#main">
         Skip to content
       </a>

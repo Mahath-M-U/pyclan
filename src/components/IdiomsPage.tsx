@@ -7,6 +7,9 @@ import { PageActions } from './PageActions'
 import { idiomsMarkdown } from '../lib/markdown'
 import { useSubRoute } from '../lib/useSubRoute'
 import { CountChip, ItemLayout } from '../layout/ItemLayout'
+import { ItemIcon } from '../layout/ItemIcon'
+import { IDIOM_ICONS } from './topicIcons'
+import { Lightbulb } from 'lucide-react'
 import { groupBy, pickSelected } from '../layout/items'
 
 interface IdiomsPageProps {
@@ -26,7 +29,7 @@ export function IdiomsPage({ query, onClearQuery }: IdiomsPageProps) {
   const needle = query.trim().toLowerCase()
   const visible = idioms.filter((idiom) => matches(idiom, needle))
   const [wanted, select] = useSubRoute('idioms')
-  const groups = groupBy(visible, (i) => i.group, (i) => ({ id: i.id, label: i.title }))
+  const groups = groupBy(visible, (i) => i.group, (i) => ({ id: i.id, label: i.title, icon: <ItemIcon icon={IDIOM_ICONS[i.id] ?? Lightbulb} /> }))
   const selectedId = pickSelected(groups, wanted)
   const idiom = visible.find((i) => i.id === selectedId)
 

@@ -47,10 +47,12 @@ interface FlowGraphProps {
   look: (id: string) => FlowLook
   /** Taller tiles, when they show a service. */
   tileHeight?: number
+  /** Picks out one stage, counted from 0, for pages that walk through them. */
+  stage?: number
 }
 
 /** A flow whose work keeps moving. Parts can be moved and opened; nothing is run. */
-export function FlowGraph({ flow, stages, label, look, tileHeight }: FlowGraphProps) {
+export function FlowGraph({ flow, stages, label, look, tileHeight, stage: walked }: FlowGraphProps) {
   const canvasRef = useRef<HTMLDivElement>(null)
   const [room, setRoom] = useState(0)
   const [zoom, setZoom] = useState(1)
@@ -194,7 +196,7 @@ export function FlowGraph({ flow, stages, label, look, tileHeight }: FlowGraphPr
         <div className="flow-size" style={{ width: layout.width * scale, height: layout.height * scale }}>
           <div className="flow-plane" style={{ width: layout.width, height: layout.height, transform: `scale(${scale})` }}>
             {layout.lanes.map((l) => (
-              <div key={l.stage} className={`flow-lane${current?.stage === l.stage ? ' is-on' : ''}`} style={{ left: l.x, top: l.y, width: l.w, height: l.h }}>
+              <div key={l.stage} className={`flow-lane${(current ? current.stage : walked) === l.stage ? ' is-on' : ''}`} style={{ left: l.x, top: l.y, width: l.w, height: l.h }}>
                 <span className="flow-step">{l.stage + 1}</span>
                 <span>{stages[l.stage].name}</span>
               </div>
@@ -225,7 +227,7 @@ export function FlowGraph({ flow, stages, label, look, tileHeight }: FlowGraphPr
                 <button
                   key={n.id}
                   type="button"
-                  className={`flow-tile${part.outside ? ' is-actor' : ''}`}
+                  className={`flow-tile${part.outside ? ' is-actor' : ''}${walked !== undefined && n.stage !== walked ? ' is-off' : ''}`}
                   data-cat={part.cat}
                   aria-pressed={selected === n.id}
                   aria-label={`${part.name}${part.service ? ` (${part.service})` : ''}${n.stage === undefined ? '' : `, step ${n.stage + 1}: ${stages[n.stage].name}`}`}

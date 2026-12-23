@@ -18,10 +18,12 @@ interface FlowProps {
   topic?: string
   /** Leaves out the steps and services below the diagram, for pages that show them their own way. */
   diagramOnly?: boolean
+  /** Picks out one stage, counted from 0. */
+  stage?: number
 }
 
 /** A flow as a moving diagram, with its stages in words below and the services it needs. */
-export function Flow({ spec, title, platform, topic, diagramOnly = false }: FlowProps) {
+export function Flow({ spec, title, platform, topic, diagramOnly = false, stage }: FlowProps) {
   const { flow, parts } = useMemo(() => flowOf(spec), [spec])
   const named = platform !== 'general' && [...parts].some(([id, p]) => serviceFor(platform, p, !id.includes('.')))
   const stack = platform !== 'general' ? stackOf(platform, spec, topic) : undefined
@@ -36,6 +38,7 @@ export function Flow({ spec, title, platform, topic, diagramOnly = false }: Flow
       <FlowGraph
         flow={flow}
         stages={spec.stages}
+        stage={stage}
         label={`Diagram: ${title}${platform === 'general' ? '' : ` on ${on}`}.`}
         tileHeight={named ? 142 : undefined}
         look={(id) => {

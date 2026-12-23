@@ -2,8 +2,9 @@ import { useEffect, useState, useSyncExternalStore } from 'react'
 import { FEATURES } from '../config/features'
 
 export type Route =
+  | 'home'
   | 'cheatsheet'
-  | 'start'
+  | 'learning-path'
   | 'idioms'
   | 'learn'
   | 'lesson'
@@ -29,7 +30,7 @@ export type Route =
   | 'trademarks'
   | 'accessibility'
 
-const ROUTES: Route[] = ['cheatsheet', 'start', 'idioms', 'learn', 'lesson', 'saved', 'compare', 'git', 'auth', 'skills', 'gcp', 'aws', 'azure', 'sap', 'infor', 'integration', 'blueprints', 'agentic', 'agents', 'glossary', 'privacy', 'cookies', 'terms', 'copyright', 'trademarks', 'accessibility']
+const ROUTES: Route[] = ['cheatsheet', 'learning-path', 'idioms', 'learn', 'lesson', 'saved', 'compare', 'git', 'auth', 'skills', 'gcp', 'aws', 'azure', 'sap', 'infor', 'integration', 'blueprints', 'agentic', 'agents', 'glossary', 'privacy', 'cookies', 'terms', 'copyright', 'trademarks', 'accessibility']
 const DEFAULT_ROUTE: Route = 'cheatsheet'
 const LEGAL_ROUTES: Route[] = ['privacy', 'cookies', 'terms', 'copyright', 'trademarks', 'accessibility']
 
@@ -76,13 +77,13 @@ export function onNavigate(callback: () => void): () => void {
 
 /**
  * Addresses used to look like "/#/gcp/simulator", and the Learn page was at
- * "/courses". Old links and bookmarks move to "/gcp/simulator" and "/learn".
+ * "/courses" and the learning path at "/start". Old links and bookmarks move to the new addresses.
  */
 function upgradeOldAddress() {
   const { hash, pathname, search } = window.location
   const old = hash.startsWith('#/')
   const path = old ? `/${hash.replace(/^#\/+/, '')}` : pathname
-  const current = path.replace(/^\/courses\/?$/, '/learn')
+  const current = path.replace(/^\/courses\/?$/, '/learn').replace(/^\/start(?=\/|$)/, '/learning-path').replace(/^(\/learning-path)\/(score|levels)\/?$/, '$1')
   if (old || current !== pathname) window.history.replaceState(null, '', `${current}${search}`)
 }
 
@@ -110,6 +111,7 @@ export function startRouter() {
 
 export function currentRoute(): Route {
   const [first, second] = pathParts()
+  if (!first) return 'home'
   // /learn/<slug> is a course and /learn/<area>/<item> a lesson; /learn alone lists every course and topic.
   if (first === 'learn') return second ? 'lesson' : 'learn'
   // While saving is switched off, old /saved links land on the Learn page.
@@ -121,9 +123,10 @@ export function currentRoute(): Route {
 export function canonicalPath(): string {
   const parts = pathParts()
   const route = currentRoute()
+  if (route === 'home') return '/'
   if (route === 'learn') return '/learn'
-  // The cheat sheet is the home page, and unknown addresses show it too.
-  if (route === DEFAULT_ROUTE && (parts[0] !== DEFAULT_ROUTE || parts.length === 1)) return '/'
+  // Unknown addresses still show the cheat sheet.
+  if (route === DEFAULT_ROUTE && parts[0] !== DEFAULT_ROUTE) return '/cheatsheet'
   // The Learn tab is what an explorer opens on, so both addresses show the same page.
   if (parts.length === 2 && parts[1] === 'learn') return `/${route}`
   // A lesson says in steps what a page of its own area explains in full, so that page is the one to list.
@@ -134,13 +137,13 @@ export function canonicalPath(): string {
   }
   // The parts of a topic or use case are tabs of one page, which already holds them all.
   if (route === 'agentic') parts.splice(3)
-  // The score and the levels are parts of the learning path page.
-  if (route === 'start' && (parts[1] === 'score' || parts[1] === 'levels')) return '/start'
+  // The stages of a module are steps through one page, which already holds them all.
+  if (route === 'learning-path') parts.splice(2)
   return `/${parts.map(encodeURIComponent).join('/')}`
 }
 
-/** Where a link to a section should point. The cheat sheet is the home page, so it has one address: "/". */
-export const routeHref = (route: Route) => (route === DEFAULT_ROUTE ? '/' : `/${route}`)
+/** Where a link to a section should point. */
+export const routeHref = (route: Route) => (route === 'home' ? '/' : `/${route}`)
 
 const readPath = () => window.location.pathname
 

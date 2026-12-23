@@ -1,0 +1,261 @@
+/* Under the hood: what Python does for the line on show. It keeps one height and scrolls inside. */
+.pb-hood {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-bottom: 1px solid var(--line);
+}
+
+/* Above the sizes of bench.css, which would let the whole part scroll away with its head. */
+.pb-inside > div.pb-hood {
+  overflow: hidden;
+}
+
+.pb-inside > div.pb-hood.is-closed {
+  flex: none;
+}
+
+.pb-hood-head {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 12px;
+}
+
+.pb-hood-toggle {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.pb-hood-toggle svg {
+  transition: rotate 160ms var(--ease-out);
+}
+
+.pb-hood-toggle[aria-expanded='true'] svg {
+  rotate: 90deg;
+}
+
+.pb-hood .sim-subtabs {
+  margin: 0;
+}
+
+.pb-hood-body {
+  height: 208px;
+  padding: 8px 16px 12px;
+  overflow: auto;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.pb-hood-body[hidden] {
+  display: none;
+}
+
+.pb-hood-body code {
+  font-family: var(--mono);
+  overflow-wrap: anywhere;
+}
+
+.pb-hood-note {
+  margin: 0 0 8px;
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.pb-steps {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.pb-steps li {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+  counter-increment: step;
+}
+
+.pb-steps li::before {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  color: var(--ink-soft);
+  content: counter(step);
+  font-size: 12px;
+}
+
+.pb-steps code {
+  padding: 0 2px;
+  border-radius: 4px;
+  background: var(--surface-hover);
+  font-size: 13px;
+}
+
+.pb-ops {
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.pb-ops li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  align-items: baseline;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.pb-ops code {
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.pb-ops b {
+  margin-right: 4px;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.pb-ops span {
+  font-size: 13px;
+}
+
+.pb-memory {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pb-memory li {
+  display: grid;
+  grid-template-columns: minmax(112px, 0.4fr) 16px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+}
+
+.pb-memory > li > svg {
+  color: var(--ink-soft);
+}
+
+.pb-chips {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-end;
+  min-width: 0;
+}
+
+.pb-chips code {
+  max-width: 100%;
+  padding: 2px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--pill);
+  font-size: 13px;
+  text-align: right;
+}
+
+.pb-chips code.is-far {
+  border-style: dashed;
+}
+
+.pb-chips small {
+  margin-left: 4px;
+  white-space: nowrap;
+  color: var(--ink-soft);
+  font-family: var(--font-sans);
+  font-size: 12px;
+}
+
+.pb-object {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  justify-self: start;
+  align-items: baseline;
+  min-width: 0;
+  max-width: 100%;
+  padding: 2px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--page);
+}
+
+.pb-object small {
+  display: flex;
+  gap: 8px;
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.pb-object em {
+  color: var(--green);
+  font-style: normal;
+  font-weight: 600;
+}
+
+.pb-object code {
+  font-size: 13px;
+}
+
+/* New or changed on this line: a tint all over, and the word beside the type. */
+.pb-chips code.is-new,
+.pb-object.is-new {
+  border-color: var(--green);
+  background: color-mix(in srgb, var(--green) 14%, transparent);
+}
+
+@media (min-width: 1024px) {
+  /* The bench gives this part and the table of names their share of the panel. */
+  .pb-hood-body {
+    flex: 1 1 0;
+    height: auto;
+    min-height: 0;
+  }
+
+  /* Open, it needs room for a few steps. In a short window the interpreter scrolls to the table below. */
+  .pb-inside > div.pb-hood:not(.is-closed) {
+    flex: 2 0 176px;
+    min-height: 176px;
+  }
+}
+
+@media (pointer: coarse), (max-width: 640px) {
+  .pb-hood-toggle,
+  .pb-hood .sim-subtab {
+    min-height: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pb-hood-toggle svg {
+    transition: none;
+  }
+}
+
+/* The part clips what stands outside it, so the ring is drawn inside. */
+.pb-hood-body:focus-visible {
+  outline-offset: -2px;
+}

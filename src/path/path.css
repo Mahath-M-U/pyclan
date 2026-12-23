@@ -1,89 +1,57 @@
-/* Learning path: tracks, levels and guided modules. */
+/*
+ * Learning path. Sizes go in steps of 4px. Coral marks the one thing to do
+ * next and what the reader has done; everything else is ink on the page.
+ */
+
+/* Progress, always the same line. */
+.lp-bar {
+  display: block;
+  height: 4px;
+  overflow: hidden;
+  border-radius: var(--pill);
+  background: var(--line-strong);
+}
+
+.lp-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--coral);
+  transform-origin: 0 50%;
+  transition: transform 400ms var(--ease-out);
+}
+
+@media (forced-colors: active) {
+  .lp-bar {
+    border: 1px solid;
+  }
+
+  .lp-bar > span {
+    background: Highlight;
+  }
+}
+
+/* The overview: the next lesson, and the score on its gauge at the right. */
 .path-count {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
-  margin: 0 0 14px;
+  margin: 0 0 16px;
 }
 
 .path-count .count-chip {
   margin-left: 0;
 }
 
-.path-overview {
+.path-hero {
   display: grid;
-  gap: 26px;
-}
-
-.path-overview .lib-group-title {
-  display: flex;
-  flex-wrap: wrap;
+  grid-template-columns: minmax(0, 1fr) 210px;
+  gap: 32px;
   align-items: center;
-  gap: 8px;
-}
-
-.path-levels {
-  display: grid;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.path-levels li {
-  display: grid;
-  grid-template-columns: 120px minmax(0, 1fr);
-  align-items: center;
-  gap: 12px;
-  color: var(--ink-soft);
-  font-size: 14px;
-}
-
-.path-level {
-  display: inline-flex;
-  justify-content: center;
-  padding: 2px 10px;
-  border: 1px solid var(--line);
-  border-radius: var(--pill);
-  color: var(--ink);
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.path-level-foundation { border-color: color-mix(in srgb, var(--green) 55%, var(--line)); }
-.path-level-practitioner { border-color: color-mix(in srgb, var(--cat-functions) 60%, var(--line)); }
-.path-level-advanced { border-color: color-mix(in srgb, var(--coral) 60%, var(--line)); }
-
-.path-dot {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  padding: 0;
-  border-radius: 50%;
-  border-width: 2px;
-  border-style: solid;
-}
-
-.path-hint {
-  max-width: 70ch;
-  margin: 0;
-  color: var(--ink-soft);
-  font-size: 14px;
-}
-
-/* The score beside the next thing to do. */
-.path-hero,
-.path-card {
+  padding: 24px 28px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
-}
-
-.path-hero {
-  display: grid;
-  grid-template-columns: 210px minmax(0, 1fr);
-  gap: 32px;
-  align-items: center;
-  padding: 22px 28px;
 }
 
 .path-hero-kicker {
@@ -93,7 +61,7 @@
   font-weight: 600;
 }
 
-.path-hero h3 {
+.path-hero h2 {
   margin: 0;
   color: var(--ink);
   font-size: 24px;
@@ -102,19 +70,1309 @@
 }
 
 .path-hero-facts {
-  margin: 6px 0 16px;
+  margin: 8px 0 16px;
   color: var(--ink-soft);
   font-size: 14px;
 }
 
-.path-hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+/* The gauge: notches that light up in turn. */
+.pyxp-gauge {
+  position: relative;
+  width: 100%;
+  max-width: 210px;
+  margin: 0 auto;
 }
 
-.path-plan,
-.path-add {
+.pyxp-gauge svg {
+  display: block;
+  width: 100%;
+}
+
+.pyxp-gauge path {
+  fill: var(--line-strong);
+  transition: fill 160ms ease;
+}
+
+.pyxp-gauge path.is-lit {
+  fill: var(--coral);
+}
+
+@media (forced-colors: active) {
+  .pyxp-gauge path.is-lit {
+    fill: Highlight;
+  }
+}
+
+.pyxp-gauge-value {
+  position: absolute;
+  /* The arc's centre: 100 of the drawing's 172 units down. */
+  inset: 58.1% 0 auto;
+  display: grid;
+  justify-items: center;
+  margin: 0;
+  translate: 0 -50%;
+}
+
+.pyxp-gauge-value strong {
+  color: var(--ink);
+  font-size: 50px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.pyxp-gauge-value span {
+  margin-top: 4px;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.lp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+/* A long lesson title may take two lines on a phone. */
+:is(.lp-actions, .lp-unit-now) .button {
+  max-width: 100%;
+  height: auto;
+  min-height: 40px;
+  padding-block: 8px;
+  line-height: 1.3;
+  white-space: normal;
+}
+
+.lp-player .button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/*
+ * The overview: each track is a small roadmap. Its modules are cards like the
+ * courses on the Learn page (.course-card in App.css), joined in order by the
+ * lines that PathMap draws in the gaps.
+ */
+.path-page [data-track='python'] {
+  --cat: var(--cat-basics);
+}
+
+.path-page [data-track='git'] {
+  --cat: var(--cat-files);
+}
+
+.path-page [data-track='cloud'] {
+  --cat: var(--cat-data);
+}
+
+.path-page [data-track='ai'] {
+  --cat: var(--cat-oop);
+}
+
+.path-page [data-track='erp'] {
+  --cat: var(--cat-functions);
+}
+
+.lp-tile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--cat) 16%, transparent);
+  color: var(--cat);
+}
+
+/* The colours are light ones, made for dark cards, so light pages darken them. */
+:root[data-theme='light'] .lp-tile {
+  color: color-mix(in srgb, var(--cat) 60%, var(--ink));
+}
+
+.lp-track {
+  margin-top: 48px;
+}
+
+.lp-track-head {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 12px;
+  margin-bottom: 16px;
+}
+
+.lp-track-head .lp-tile {
+  grid-row: span 2;
+}
+
+.lp-track-head h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.lp-track-head p {
+  grid-column: 2 / -1;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* The gaps are where the lines run. */
+.lp-map {
+  position: relative;
+}
+
+.lp-map > ol {
+  display: grid;
+  gap: 32px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lp-modules {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+}
+
+.lp-modules > li {
+  display: grid;
+}
+
+.lp-wires {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.lp-wires g {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 2;
+}
+
+.lp-wires g.is-done {
+  stroke: var(--green);
+}
+
+.lp-wires g.is-next {
+  stroke: var(--coral);
+}
+
+@media (forced-colors: active) {
+  .lp-wires g {
+    stroke: CanvasText;
+  }
+
+  .lp-wires g.is-next {
+    stroke: Highlight;
+  }
+}
+
+/* Over the lines, which end at its edges. */
+.lp-map li {
+  position: relative;
+}
+
+.lp-card.course-card {
+  --accent: var(--cat);
+}
+
+/* Coral marks the one to do next, hovered or not. */
+.lp-card.course-card.is-next,
+.lp-map .lp-card.is-next {
+  border-color: var(--coral);
+  box-shadow: 0 0 0 1px var(--coral);
+}
+
+.lp-card.course-card.is-next:hover,
+.lp-card.course-card.is-next:focus-within {
+  box-shadow:
+    0 0 0 1px var(--coral),
+    var(--shadow-lift);
+}
+
+/* One height for every window, code or graph. */
+.lp-card .editor-code {
+  box-sizing: border-box;
+  height: 96px;
+  min-height: 0;
+}
+
+.lp-card .editor-line code {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Three ideas as steps down to the right, each hanging from the one before. */
+.lp-graph {
+  justify-content: center;
+  gap: 8px;
+  padding: 0 16px;
+  font-size: 12px;
+}
+
+.lp-graph > span {
+  position: relative;
+  align-self: flex-start;
+  box-sizing: border-box;
+  max-width: 100%;
+  height: 20px;
+  padding: 0 8px;
+  border: 1px solid var(--chrome-line);
+  border-radius: var(--radius-sm);
+  background: var(--chrome-raised);
+  color: var(--on-chrome);
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.lp-graph > span:first-child {
+  border-color: var(--accent);
+}
+
+.lp-graph > span:nth-child(2) {
+  margin-left: 24px;
+  max-width: calc(100% - 24px);
+}
+
+.lp-graph > span:nth-child(3) {
+  margin-left: 48px;
+  max-width: calc(100% - 48px);
+}
+
+.lp-graph > span + span::before {
+  position: absolute;
+  top: -9px;
+  right: calc(100% + 1px);
+  width: 11px;
+  height: 19px;
+  border-bottom: 1px solid var(--on-chrome-soft);
+  border-left: 1px solid var(--on-chrome-soft);
+  border-bottom-left-radius: 4px;
+  content: '';
+}
+
+.lp-graph > span + span::after {
+  position: absolute;
+  top: 7px;
+  right: calc(100% + 1px);
+  border-block: 3px solid transparent;
+  border-left: 4px solid var(--on-chrome-soft);
+  content: '';
+}
+
+/* A goal is one sentence, so it gets a third line, and the facts line up at the foot of the row. */
+.lp-card .card-summary {
+  flex: none;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+.lp-card .card-facts {
+  grid-template-columns: 1.6fr 1fr 1fr;
+  margin-top: auto;
+}
+
+.lp-card .card-kicker {
+  min-height: 20px;
+}
+
+.lp-card .lp-bar {
+  margin-top: 12px;
+}
+
+.lp-over {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--green);
+  color: var(--page);
+}
+
+.lp-card.is-over .lp-done-of {
+  color: var(--green);
+}
+
+.lp-card.is-over .lp-bar > span {
+  background: var(--green);
+}
+
+@media (forced-colors: active) {
+  .path-page .is-over .lp-bar > span {
+    background: Highlight;
+  }
+
+  .lp-over {
+    border: 1px solid;
+  }
+
+  .lp-card.course-card.is-next,
+  .lp-map .lp-card.is-next {
+    outline: 2px solid Highlight;
+  }
+}
+
+.lp-about {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  max-width: 70ch;
+  margin-top: 48px;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.lp-about p {
+  margin: 0;
+}
+
+.lp-clear {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.lp-clear > span {
+  flex-basis: 100%;
+}
+
+/* One module. */
+.lp-up {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 24px;
+  color: var(--ink-soft);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.lp-up:hover {
+  color: var(--ink);
+}
+
+/* The head of a module: what it is on the left, how far you are on the right. */
+.lp-unit-head,
+.lp-more > section {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+:root[data-theme='light'] :is(.lp-unit-head, .lp-more > section, .lp-lessons .lp-card) {
+  box-shadow: var(--shadow-card);
+}
+
+.lp-unit-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px 48px;
+  align-items: center;
+  margin-bottom: 32px;
+  padding: 24px;
+}
+
+.lp-unit-what {
+  flex: 999 1 420px;
+  min-width: 0;
+}
+
+.lp-unit-kicker {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin: 0 0 16px;
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.lp-unit-head h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(32px, 4vw, 44px);
+  font-weight: 300;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+
+.lp-unit-head .page-lede {
+  font-size: 16px;
+}
+
+.lp-unit-now {
+  display: grid;
+  flex: 0 1 440px;
+  gap: 12px;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.lp-unit-now p {
+  margin: 0;
+}
+
+.lp-unit-now strong {
+  color: var(--ink);
+  font-size: 24px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.lp-unit-now .lp-bar {
+  width: 100%;
+}
+
+/* As wide as its column, so the name of a lesson fits on one line. */
+.lp-unit-now .button {
+  justify-content: space-between;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 4px;
+}
+
+.lp-unit-now.is-over .lp-bar > span {
+  background: var(--green);
+}
+
+.lp-unit-main {
+  min-width: 0;
+}
+
+.lp-run-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+  width: 100%;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.lp-tabs {
+  margin: 0 0 16px;
+}
+
+.lp-tabs .sim-tab {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+
+/* Lessons: cards of the same family, joined from number to number. */
+.lp-group + .lp-group {
+  margin-top: 32px;
+}
+
+.lp-group h2 {
+  margin: 0 0 16px;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.lp-group h2 .chip-count {
+  margin-left: 4px;
+}
+
+.lp-lessons {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+}
+
+.lp-lessons > li {
+  display: grid;
+}
+
+.lp-lessons .lp-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+  animation: card-in 420ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 35ms);
+  transition:
+    transform 220ms var(--ease-out),
+    box-shadow 220ms var(--ease-out),
+    border-color 220ms ease;
+}
+
+.lp-lessons .lp-card:hover,
+.lp-lessons .lp-card:focus-visible {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lift);
+}
+
+.lp-lessons .lp-card:not(.is-next):hover,
+.lp-lessons .lp-card:not(.is-next):focus-visible {
+  border-color: var(--ink-soft);
+}
+
+.lp-lessons .lp-card.is-next:hover,
+.lp-lessons .lp-card.is-next:focus-visible {
+  box-shadow:
+    0 0 0 1px var(--coral),
+    var(--shadow-lift);
+}
+
+/* The same ring as a course card on the Learn page. */
+.lp-lessons .lp-card:focus-visible {
+  outline: 2px solid var(--ink-soft);
+  outline-offset: 2px;
+}
+
+.lp-card-top {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+/* The node the lines lead to: its centre is 32px in from the card's corner (LessonCards in Unit.tsx). */
+.lp-n {
+  display: grid;
+  flex: none;
+  box-sizing: border-box;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--line-strong);
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.lp-card.is-next .lp-n {
+  border-color: var(--coral);
+  background: var(--coral-wash);
+}
+
+.lp-card.is-over .lp-n {
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.lp-tag {
+  padding: 0 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  color: var(--ink-soft);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+}
+
+.lp-card-steps {
+  margin-left: auto;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.lp-card.is-over .lp-card-steps {
+  color: var(--green);
+}
+
+.lp-lessons strong {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.lp-card-text {
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-lessons .lp-card:hover,
+  .lp-lessons .lp-card:focus-visible {
+    transform: none;
+  }
+}
+
+/* Key terms and pages to go deeper: under the lessons, or beside them when there is room and the list is long. */
+.lp-more {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 16px;
+  margin-top: 32px;
+}
+
+.lp-more > section {
+  padding: 20px;
+}
+
+.lp-more h2 {
+  margin: 0 0 16px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+@media (min-width: 1280px) {
+  .lp-unit-cols:not(.is-short) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 32px;
+    align-items: start;
+  }
+
+  .lp-unit-cols:not(.is-short) > .lp-more {
+    position: sticky;
+    top: 84px;
+    grid-template-columns: minmax(0, 1fr);
+    max-height: calc(100vh - 100px);
+    margin-top: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+}
+
+.lp-notes {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+
+.lp-notes dt {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.lp-notes dd {
+  margin: 4px 0 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.lp-more .lp-notes > div + div,
+.lp-more .lp-links li + li {
+  padding-top: 12px;
+  border-top: 1px dashed var(--line-strong);
+}
+
+.lp-links {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lp-links span {
+  display: block;
+  margin-top: 4px;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.lp-pager {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  justify-content: space-between;
+  margin-top: 48px;
+}
+
+:is(.lp-links, .lp-finish-more) a {
+  color: var(--ink);
+  text-decoration-color: var(--coral);
+  text-underline-offset: 4px;
+}
+
+:is(.lp-links, .lp-finish-more) a:hover {
+  color: var(--coral-text);
+}
+
+/* One lesson. The frame around its workspace is in guide/guide.css. */
+.lp-player .lp-up {
+  margin-bottom: 12px;
+}
+
+.lp-player > h1 {
+  margin: 0 0 24px;
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 300;
+  line-height: 1.2;
+}
+
+.lp-run {
+  /* Just under the site header, so the title above does not show through. */
+  scroll-margin-top: 84px;
+}
+
+.lp-task {
+  padding: 32px 0 24px;
+}
+
+.lp-task > h2 {
+  display: flex;
+  gap: 12px;
+  max-width: 60ch;
+  margin: 0 0 20px;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.lp-task > h2:focus,
+.lp-finish > h2:focus {
+  outline: none;
+}
+
+.lp-prompt {
+  flex: none;
+  color: var(--coral-text);
+  font-family: var(--mono);
+  font-weight: 500;
+}
+
+.lp-teach {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.lp-teach > p,
+.lp-teach > .lp-notes,
+.lp-teach > .codeblock,
+.lp-options,
+.lp-type,
+.lp-sort,
+.lp-note,
+.lp-hint {
+  max-width: 720px;
+}
+
+.lp-teach > p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.lp-teach > .codeblock {
+  width: 100%;
+  margin: 0;
+}
+
+.lp-wait {
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.lp-proof {
+  margin-top: 24px;
+}
+
+.lp-foot {
+  position: sticky;
+  z-index: 5;
+  bottom: 0;
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  background: var(--page);
+}
+
+/* What an answer was worth. */
+.lp-note {
+  margin: 16px 0 0;
+  color: var(--ink-soft);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.lp-note strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.lp-note.is-right strong {
+  color: var(--green);
+}
+
+.lp-note.is-wrong strong {
+  color: var(--coral-text);
+}
+
+.lp-hint {
+  margin: 12px 0 0;
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+
+/* Choose one. */
+.lp-options {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lp-option {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.45;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease;
+}
+
+.lp-option > svg {
+  flex: none;
+}
+
+.lp-option > code {
+  display: grid;
+  min-width: 0;
+  font-family: var(--mono);
+  font-size: 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.lp-options.is-code .lp-option {
+  border-color: var(--chrome-line);
+  background: var(--chrome);
+  color: var(--on-chrome);
+}
+
+.lp-option:hover:not(:disabled) {
+  border-color: var(--ink-soft);
+}
+
+.lp-option:disabled {
+  color: var(--ink-soft);
+  cursor: default;
+}
+
+.lp-option.is-right,
+.lp-options.is-code .lp-option.is-right {
+  border-color: var(--green);
+  cursor: default;
+}
+
+.lp-option.is-wrong,
+.lp-options.is-code .lp-option.is-wrong {
+  border-color: var(--coral);
+  cursor: default;
+}
+
+.lp-option.is-right > svg {
+  color: var(--green);
+}
+
+.lp-option.is-wrong > svg {
+  color: var(--coral-text);
+}
+
+/* Type what it prints, on a dark panel like the code it belongs to. */
+.lp-type label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.lp-code-input,
+.lp-output {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 12px 16px;
+  border: 1px solid var(--chrome-line);
+  border-radius: var(--radius-md);
+  background: var(--chrome);
+  color: var(--on-chrome);
+  font-family: var(--mono);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.lp-code-input {
+  border-color: var(--line-strong);
+  caret-color: var(--coral-text);
+  resize: none;
+}
+
+.lp-output {
+  max-width: 720px;
+  overflow-x: auto;
+}
+
+.lp-type .lp-actions,
+.lp-sort .lp-actions {
+  margin-top: 16px;
+}
+
+/* Put things in their places. */
+.lp-slots {
+  display: grid;
+  gap: 8px;
+  max-width: 720px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lp-slots > li {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+}
+
+.lp-slots.is-match {
+  max-width: 960px;
+}
+
+.lp-slots.is-match > li {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 16px;
+}
+
+.lp-slot-n {
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.lp-slot-what {
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.lp-slot,
+.lp-chip {
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease;
+}
+
+.lp-slot {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  border: 1px dashed var(--line-strong);
+  background: transparent;
+}
+
+.lp-slot.is-next {
+  border-color: var(--coral);
+}
+
+.lp-slot.is-full {
+  border-style: solid;
+  background: var(--surface);
+}
+
+.lp-slot.is-right {
+  border-color: var(--green);
+  cursor: default;
+}
+
+.lp-slot.is-right svg {
+  flex: none;
+  color: var(--green);
+}
+
+.lp-pool {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: 960px;
+  margin-top: 20px;
+}
+
+.lp-chip {
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+}
+
+.lp-chip:hover {
+  border-color: var(--ink-soft);
+  background: var(--surface-hover);
+}
+
+/* Which of two. */
+.lp-sort ul {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+
+.lp-sort li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 24px;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.lp-sides {
+  display: inline-flex;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+}
+
+.lp-sides label {
+  position: relative;
+  padding: 8px 12px;
+  border-radius: 7px;
+  color: var(--ink-soft);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.lp-sides label.is-on {
+  background: var(--coral-wash);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--coral);
+}
+
+.lp-sides label:has(:focus-visible) {
+  outline: 2px solid var(--coral-text);
+  outline-offset: 2px;
+}
+
+/* Write a program. */
+.lp-write-goal {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 16px 24px;
+  margin-bottom: 20px;
+}
+
+.lp-write-goal h3 {
+  margin: 0 0 8px;
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.lp-write-goal p {
+  margin: 8px 0 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.lp-write-goal .codeblock {
+  margin: 0;
+}
+
+/* Picture an idea: a few boxes, one after the other when one leads to the next. */
+.lp-boxes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lp-boxes li {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  padding: 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.lp-boxes strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.lp-boxes span {
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.lp-boxes.is-chain {
+  gap: 12px 28px;
+}
+
+.lp-boxes.is-chain li {
+  position: relative;
+}
+
+.lp-boxes.is-chain li + li::before {
+  position: absolute;
+  top: 50%;
+  left: -22px;
+  width: 15px;
+  color: var(--ink-soft);
+  font-size: 15px;
+  line-height: 1;
+  text-align: center;
+  content: '\2192' / '';
+  transform: translateY(-50%);
+}
+
+/* Walk through a diagram. */
+.lp-walk {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.lp-walk-now {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 24px;
+  align-items: start;
+  /* Room for two lines, so the diagram does not jump between steps. */
+  min-height: 76px;
+}
+
+.lp-walk-now h3 {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.lp-walk-now p {
+  max-width: 72ch;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.lp-walk-go {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.lp-walk-go button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.lp-walk-go button:hover:not(:disabled) {
+  border-color: var(--ink-soft);
+}
+
+.lp-walk .flow-tile.is-off {
+  opacity: 0.4;
+}
+
+/* The end of a lesson. */
+.lp-finish {
+  display: grid;
+  gap: 20px;
+  max-width: 720px;
+  padding: 40px 0;
+}
+
+.lp-finish h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 300;
+}
+
+.lp-finish p {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.lp-finish-score {
+  display: grid;
+  gap: 8px;
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.lp-finish-score strong {
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.lp-finish-more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  font-size: 14px;
+}
+
+/* The topics in the plan. */
+.path-plan {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -123,8 +1381,7 @@
   list-style: none;
 }
 
-.path-plan li,
-.path-add button {
+.path-plan li {
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -154,319 +1411,6 @@
 
 .path-plan li.is-on > svg {
   color: var(--coral-text);
-}
-
-.path-add {
-  margin-top: 12px;
-}
-
-.path-add button {
-  min-height: 36px;
-  border-color: var(--line-strong);
-  background: none;
-  color: var(--ink);
-  font: inherit;
-  font-size: 14px;
-  cursor: pointer;
-}
-
-.path-add button:hover {
-  border-color: var(--ink);
-}
-
-/* The gauge: notches that light up in turn. */
-.pyxp-gauge {
-  position: relative;
-  width: 100%;
-  max-width: 210px;
-  margin: 0 auto;
-}
-
-.pyxp-gauge svg {
-  display: block;
-  width: 100%;
-}
-
-.pyxp-gauge path {
-  fill: var(--line-strong);
-  transition: fill 160ms ease;
-}
-
-.pyxp-gauge path.is-lit {
-  fill: var(--coral);
-}
-
-.pyxp-gauge-value {
-  position: absolute;
-  /* The arc's centre: 100 of the drawing's 172 units down. */
-  inset: 58.1% 0 auto;
-  display: grid;
-  justify-items: center;
-  margin: 0;
-  translate: 0 -50%;
-}
-
-.pyxp-gauge-value strong {
-  color: var(--ink);
-  font-size: 50px;
-  font-weight: 600;
-  line-height: 1;
-}
-
-.pyxp-gauge-value span {
-  margin-top: 4px;
-  color: var(--ink-soft);
-  font-size: 13px;
-  font-weight: 500;
-}
-
-/* Tracks: a heading row, then the modules as steps from left to right. */
-.path-tracks {
-  display: grid;
-  gap: 14px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.path-track {
-  display: grid;
-  gap: 16px;
-  padding: 18px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-}
-
-.path-track-head {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: 14px;
-  align-items: center;
-}
-
-.path-track-body h4 {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 10px;
-  margin: 0;
-  font-size: 17px;
-  font-weight: 600;
-}
-
-.path-track-for {
-  color: var(--ink-soft);
-  font-size: 13px;
-  font-weight: 500;
-}
-
-.path-track-body > p {
-  margin: 2px 0 0;
-  color: var(--ink-soft);
-  font-size: 14px;
-}
-
-.path-track-go {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  color: var(--ink-soft);
-  font-size: 13px;
-  white-space: nowrap;
-}
-
-.path-track-mods {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 158px), 1fr));
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.path-track-mods a {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  height: 100%;
-  padding: 12px 14px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--page);
-  color: var(--ink);
-  text-decoration: none;
-  transition:
-    border-color 150ms ease,
-    translate 200ms var(--ease-out);
-}
-
-.path-track-mods a:hover {
-  border-color: var(--ink-soft);
-  translate: 0 -2px;
-}
-
-.path-mod-top,
-.path-mod-level,
-.path-mod-foot {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  color: var(--ink-soft);
-  font-size: 12px;
-}
-
-.path-mod-top {
-  justify-content: space-between;
-}
-
-.path-mod-title {
-  flex: 1;
-  font-size: 14.5px;
-  font-weight: 500;
-  line-height: 1.35;
-}
-
-/* PyXP score. */
-.path-score {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-}
-
-.path-card {
-  display: grid;
-  align-content: start;
-  gap: 14px;
-  padding: 20px;
-}
-
-.path-card h4 {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 600;
-}
-
-.track-rings {
-  display: grid;
-  grid-template-columns: minmax(130px, 240px) minmax(170px, 1fr);
-  gap: 24px;
-  align-items: center;
-}
-
-.track-rings svg {
-  display: block;
-  width: 100%;
-  fill: none;
-}
-
-/* One colour for each track, whatever else is in the plan. Checked for colour-blind readers side by side. */
-.track-hue-python { --hue: #338ced; }
-.track-hue-git { --hue: #e76624; }
-.track-hue-cloud { --hue: #00a888; }
-.track-hue-ai { --hue: #d28e05; }
-.track-hue-erp { --hue: #e24d8b; }
-
-:root[data-theme='light'] {
-  .track-hue-python { --hue: #257de0; }
-  .track-hue-git { --hue: #f47230; }
-  .track-hue-cloud { --hue: #00b894; }
-  .track-hue-ai { --hue: #f2a600; }
-  .track-hue-erp { --hue: #ee7fac; }
-}
-
-.track-ring,
-.track-rings li {
-  transition: opacity 160ms ease;
-}
-
-.track-ring.is-off,
-.track-rings li.is-off {
-  opacity: 0.35;
-}
-
-.track-ring-back {
-  stroke: var(--line);
-}
-
-.track-ring-fill {
-  stroke: var(--hue);
-  stroke-linecap: round;
-}
-
-.track-rings ul {
-  display: grid;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.track-rings li {
-  display: grid;
-  grid-template-columns: 10px minmax(0, 1fr) auto;
-  gap: 12px;
-  align-items: center;
-  padding: 9px 0;
-  font-size: 14.5px;
-}
-
-.track-rings li + li {
-  border-top: 1px solid var(--line);
-}
-
-.track-key {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--hue);
-}
-
-.track-rings small,
-.path-scoring small {
-  display: block;
-  color: var(--ink-soft);
-  font-size: 13px;
-}
-
-.track-rings strong,
-.path-scoring {
-  display: grid;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.path-scoring li {
-  display: grid;
-  grid-template-columns: 52px minmax(0, 1fr);
-  gap: 14px;
-  align-items: center;
-  padding: 9px 0;
-  font-size: 14.5px;
-}
-
-.path-scoring li + li {
-  border-top: 1px solid var(--line);
-}
-
-.path-scoring strong {
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  font-size: 20px;
-  line-height: 1.2;
-}
-
-.path-reset {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-}
-
-.path-reset p {
-  margin: 0;
-  color: var(--ink-soft);
-  font-size: 14px;
 }
 
 /* The plan question. */
@@ -527,9 +1471,6 @@
     scale: none;
   }
 
-  .path-track-mods a:hover {
-    translate: none;
-  }
 }
 
 html:has(.plan-dialog[open]) {
@@ -670,414 +1611,121 @@ html:has(.plan-dialog[open]) {
   cursor: not-allowed;
 }
 
-/* The parts of the home page, one under the other. */
-.path-part {
-  display: grid;
-  gap: 14px;
-  scroll-margin-top: 92px;
-}
-
-.path-part .lib-group-title {
-  margin: 0;
-}
-
-.path-jump {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.path-jump a {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 36px;
-  padding: 0 13px;
-  border: 1px solid var(--line);
-  border-radius: var(--pill);
-  color: var(--ink-soft);
-  font-size: 14px;
-  text-decoration: none;
-  transition: border-color 150ms ease, color 150ms ease;
-}
-
-.path-jump a:hover {
-  border-color: var(--ink);
-  color: var(--ink);
-}
-
-/* Lessons inside a module. */
-.path-chapters {
-  display: grid;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.path-chapter {
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  scroll-margin-top: 92px;
-}
-
-.path-chapter.is-open {
-  border-color: var(--line-strong);
-}
-
-.path-chapter > h5 {
-  margin: 0;
-  font-size: inherit;
-}
-
-.path-chapter > h5 button {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
-  gap: 14px;
-  align-items: center;
-  width: 100%;
-  padding: 13px 16px;
-  border: 0;
-  border-radius: var(--radius-md);
-  background: none;
-  color: var(--ink);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.path-chapter > h5 button:hover {
-  background: var(--surface-hover);
-}
-
-.path-chapter-name {
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 1.35;
-}
-
-.path-chapter-name small {
-  display: block;
-  color: var(--ink-soft);
-  font-size: 13.5px;
-  font-weight: 400;
-}
-
-.path-chapter-name small svg {
-  vertical-align: -2px;
-}
-
-.path-chapter-count {
-  color: var(--ink-soft);
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.path-chapter > h5 button > svg:last-child {
-  color: var(--ink-soft);
-  transition: rotate 200ms var(--ease-out);
-}
-
-.path-chapter > h5 button[aria-expanded='true'] > svg:last-child {
-  rotate: 180deg;
-}
-
-.path-chapter-body {
-  padding: 6px 18px 18px;
-  border-top: 1px solid var(--line);
-}
-
-/* Cards inside a chapter stand on the page colour, so they show against the chapter. */
-.path-chapter-body :is(.flow-steps > li, .flow-terms, .flow-story, .flow-covers li, .flow-fit > div, .flow-links a, .lesson-quiz, .lesson-mistakes li, .lesson-model li) {
-  background: var(--page);
-}
-
-.path-chapter-page {
-  margin: 8px 0 16px;
-  font-size: 14px;
-  text-align: right;
-}
-
-.path-chapter-page a {
-  color: var(--coral-text);
-}
-
-.path-chapter-page svg {
-  vertical-align: -2px;
-}
-
-.path-more {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
-  gap: 10px;
-  margin: 14px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.path-more a {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  height: 100%;
-  padding: 12px 14px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  color: var(--ink-soft);
-  font-size: 12.5px;
-  text-decoration: none;
-  transition: border-color 150ms ease;
-}
-
-.path-more a:hover {
-  border-color: var(--ink-soft);
-}
-
-.path-more strong {
-  flex: 1;
-  color: var(--ink);
-  font-size: 14.5px;
-  font-weight: 500;
-  line-height: 1.35;
-}
-
-.path-more-top {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-}
-
-.path-more-top .progress-ring {
-  margin-left: auto;
-}
-
-.path-flow {
-  margin-top: 26px;
-}
-
-.path-module > section {
-  margin-top: 28px;
-}
-
-@media (max-width: 720px) {
-  .path-part,
-  .path-chapter {
-    scroll-margin-top: 176px;
-  }
-
-  .path-chapter > h5 button {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: 6px 12px;
-    padding: 12px;
-  }
-
-  .path-chapter-count {
-    grid-row: 2;
-    grid-column: 2;
-  }
-
-  .path-chapter > h5 button > svg:last-child {
-    grid-row: 1;
-    grid-column: 3;
-  }
-
-  .path-chapter-body {
-    padding: 6px 12px 14px;
-  }
-}
-
-/* One module. */
-.path-module-score {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 16px;
-  align-items: center;
-  margin: 0 0 18px;
-}
-
-.path-module-score p {
-  margin: 0;
-  color: var(--ink-soft);
-  font-size: 14px;
-  font-variant-numeric: tabular-nums;
-}
-
-.path-module-score strong {
-  color: var(--ink);
-}
-
-.path-outside,
-.path-complete {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  align-items: center;
-  margin: 0 0 18px;
-  padding: 12px 14px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-md);
-  font-size: 14.5px;
-}
-
-.path-outside p {
-  flex: 1 1 260px;
-  margin: 0;
-}
-
-.path-complete {
-  flex-wrap: nowrap;
-  border-color: var(--green);
-  background: color-mix(in srgb, var(--green) 12%, transparent);
-}
-
-.path-complete svg {
-  flex: none;
-  color: var(--green);
-}
-
-.path-module h3 {
-  margin: 4px 0 10px;
-  color: var(--ink);
-  font-size: 25px;
-  font-weight: 600;
-  line-height: 1.25;
-}
-
-.path-eyebrow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 14px;
-  margin: 0;
-  color: var(--ink-soft);
-  font-size: 13px;
-}
-
-.path-eyebrow span {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.path-goal {
-  display: flex;
-  gap: 10px;
-  margin: 0 0 22px;
-  padding: 12px 14px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  color: var(--ink);
-  font-size: 15px;
-  line-height: 1.55;
-}
-
-.path-goal svg {
-  flex: none;
-  margin-top: 3px;
-}
-
-.path-steps {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.path-steps label {
-  position: relative;
-  display: grid;
-  grid-template-columns: 24px minmax(0, 1fr);
-  gap: 12px;
-  padding: 10px 14px 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  color: var(--ink);
-  font-size: 14.5px;
-  line-height: 24px;
-  cursor: pointer;
-  transition:
-    border-color 150ms ease,
-    background-color 150ms ease;
-}
-
-.path-steps label:hover {
-  border-color: var(--line-strong);
-  background: var(--surface-hover);
-}
-
-.path-steps label:has(:focus-visible) {
-  outline: 2px solid var(--coral-text);
-  outline-offset: 2px;
-}
-
-.path-step-n {
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  border: 1px solid var(--control-line, var(--ink-soft));
-  border-radius: 50%;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.path-steps :checked + .path-step-n {
-  border-color: var(--green);
-  background: color-mix(in srgb, var(--green) 18%, transparent);
-  color: var(--green);
-}
-
-@media (max-width: 900px) {
-  .path-score {
-    grid-template-columns: 1fr;
+/* The site header has two rows here. */
+@media (max-width: 860px) {
+  .lp-run {
+    scroll-margin-top: 140px;
   }
 }
 
 @media (max-width: 640px) {
+  .path-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 20px;
+  }
+
+  .path-hero > .pyxp-gauge {
+    order: -1;
+  }
+
+  .lp-unit-head {
+    padding: 20px;
+  }
+
+  /* Big enough to hit with a thumb. */
+  .path-page > .lp-up:has(+ .lp-unit-head) {
+    min-height: 40px;
+    margin-bottom: 12px;
+  }
+
+  .lp-tabs .sim-tab {
+    min-height: 40px;
+  }
+
+  .lp-more .lp-links a {
+    display: inline-block;
+    padding-block: 8px;
+  }
+
+  .lp-more .lp-links span {
+    margin-top: 0;
+  }
+
+  /* Previous and Next one above the other, both full width. */
+  .lp-pager .il-pager-btn {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+
+  .lp-pager .il-pager-next {
+    justify-content: flex-end;
+  }
+
+  .lp-task {
+    padding-top: 24px;
+  }
+
+  .lp-task > h2 {
+    display: block;
+    font-size: 18px;
+  }
+
+  .lp-prompt {
+    margin-right: 8px;
+  }
+
+  .lp-slots.is-match > li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    padding-bottom: 8px;
+  }
+
+  /* The meaning first, then the place for its name. */
+  .lp-slots.is-match .lp-slot-what {
+    order: -1;
+  }
+
+  .lp-sort li,
+  .lp-walk-now {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lp-sides {
+    justify-self: start;
+  }
+
+  .lp-boxes.is-chain {
+    gap: 28px;
+  }
+
+  .lp-boxes.is-chain li + li::before {
+    top: -22px;
+    left: 50%;
+    transform: translateX(-50%) rotate(90deg);
+  }
+
   .plan-dialog-head {
     padding: 18px 18px 12px;
   }
+
   .plan-dialog-head h2 {
     font-size: 22px;
   }
+
   .plan-dialog-body {
     padding: 4px 18px 16px;
   }
+
   .plan-dialog-foot {
     padding: 12px 18px;
   }
+
   .plan-dialog-foot p {
     flex-basis: 100%;
   }
+
   .plan-dialog-foot .button {
     flex: 1 1 auto;
-  }
-  .path-hero,
-  .track-rings {
-    grid-template-columns: 1fr;
-  }
-  .path-hero {
-    gap: 18px;
-    padding: 20px;
-  }
-  .track-rings svg {
-    max-width: 220px;
-    margin: 0 auto;
-  }
-  .path-track-head {
-    grid-template-columns: auto minmax(0, 1fr);
-  }
-  .path-track-go {
-    grid-column: 1 / -1;
-    justify-content: space-between;
-  }
-  .path-levels li {
-    grid-template-columns: 1fr;
-    gap: 4px;
   }
 }

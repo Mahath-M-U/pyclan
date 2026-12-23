@@ -2,7 +2,8 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { ArrowRight, X } from 'lucide-react'
 import { TOPICS } from './modules'
 import type { Topic } from './modules'
-import { ALL_TOPICS, duration, minutesOf, modulesFor } from './progress'
+import { lessonsFor, modulesFor } from './course'
+import { ALL_TOPICS } from './progress'
 import { TopicIcon } from './TopicIcon'
 
 const GROUPS = [...new Set(TOPICS.map((t) => t.group))]
@@ -42,7 +43,7 @@ export function PlanDialog({ open, plan, onClose, onSave }: PlanDialogProps) {
   }, [open])
 
   const toggle = (t: Topic) => setPicked((was) => (was.includes(t) ? was.filter((x) => x !== t) : [...was, t]))
-  const modules = modulesFor(picked)
+  const lessons = modulesFor(picked).flatMap((m) => lessonsFor(m.id, picked))
   const all = picked.length === ALL_TOPICS.length
 
   return (
@@ -89,7 +90,7 @@ export function PlanDialog({ open, plan, onClose, onSave }: PlanDialogProps) {
         </div>
 
         <footer className="plan-dialog-foot">
-          <p role="status">{picked.length ? `${modules.length} modules, about ${duration(minutesOf(modules))}` : 'Pick at least one topic'}</p>
+          <p role="status">{picked.length ? `${lessons.length} ${lessons.length === 1 ? 'lesson' : 'lessons'}` : 'Pick at least one topic'}</p>
           <button type="button" className="button button-outline" onClick={() => setPicked(all ? [] : ALL_TOPICS)}>
             {all ? 'Clear all' : 'Pick all'}
           </button>

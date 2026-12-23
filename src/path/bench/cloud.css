@@ -1,0 +1,486 @@
+/* Cloud: the simulator with only what a step needs. */
+.cb {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.cb-task {
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.cb-task > p {
+  max-width: 92ch;
+  margin: 0 0 8px;
+  line-height: 1.55;
+}
+
+.cb-task > .cb-error {
+  margin: 12px 0 0;
+  color: var(--coral-text);
+}
+
+.cb-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 0;
+  padding: 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+  list-style: none;
+}
+
+.cb-checks li {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.cb-checks .is-over {
+  color: var(--ink);
+}
+
+.sim.is-guided .sim-layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.sim.is-guided .sim-topbar {
+  position: static;
+  min-height: 0;
+  margin: 0 0 8px;
+  padding: 0;
+  background: none;
+}
+
+.sim.is-guided .sim-topbar .button-accent {
+  flex: 1;
+}
+
+.sim.is-guided .sim-layout > .sim-centre {
+  display: flex;
+  flex-direction: column;
+  position: static;
+  height: auto;
+  min-height: 0;
+}
+
+.sim.is-guided .sim-centre > .sim-canvas {
+  flex: none;
+  height: 320px;
+  min-height: 0;
+  border-radius: var(--radius-md);
+  resize: none;
+}
+
+/* The canvas is centred by its own sums, and a zoom that glides would drift from them. */
+.sim.is-guided .sim-zoom {
+  transition: none;
+}
+
+/* The run's progress lies along the foot of the canvas and takes no room of its own. */
+.sim.is-guided .sim-progress {
+  position: relative;
+  z-index: 3;
+  margin: -6px 12px 3px;
+  pointer-events: none;
+}
+
+.sim.is-guided .sim-progress.is-idle {
+  visibility: hidden;
+}
+
+.sim.is-guided .sim-inspector {
+  position: static;
+  height: auto;
+  max-height: none;
+  margin: 0;
+  border-radius: var(--radius-md);
+}
+
+.sim.is-guided .sim-inspector .sim-subtabs {
+  flex-wrap: nowrap;
+}
+
+.sim.is-guided .sim-inspector .sim-subtab {
+  padding: 0 6px;
+}
+
+@media (max-width: 640px) {
+  .sim.is-guided .sim-inspector :is(.sim-tab, .sim-subtab) {
+    min-height: 40px;
+  }
+}
+
+/* The canvas controls stand on the foot of the canvas and, like the progress line, take no room of their own. */
+.sim-view-tools {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  align-self: flex-end;
+  width: max-content;
+  margin: -50px 8px 8px auto;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-lift);
+}
+
+.sim-view-tools .sim-tool {
+  justify-content: center;
+  width: 32px;
+  min-height: 0;
+  height: 32px;
+  padding: 0;
+}
+
+.sim-view-tools .sim-zoom-level {
+  min-width: 44px;
+  height: 32px;
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.sim-view-tools .sim-undo {
+  margin-left: 8px;
+}
+
+/* Under a computer's width the components are a row of chips, and the whole catalogue opens under it. */
+.sim-shelf {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+/* The heading and the way to everything else stand over the chips, where a callout under a chip does not lie on them. */
+.sim-shelf-title {
+  order: -2;
+  margin: 0 auto 0 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.sim-parts,
+.sim-shelf-all ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sim-parts {
+  flex-basis: 100%;
+}
+
+.sim-parts button {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: grab;
+}
+
+.sim-parts button:hover {
+  border-color: var(--coral-text);
+}
+
+.sim-parts button > svg:last-child,
+.sim-shelf-all button > svg:last-child {
+  flex: none;
+  color: var(--ink-soft);
+}
+
+.sim-shelf-more {
+  order: -1;
+  min-height: 40px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--coral-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.sim-shelf-more:hover {
+  background: var(--surface-hover);
+}
+
+.sim-shelf-all {
+  display: grid;
+  flex-basis: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  align-content: start;
+  max-height: 320px;
+  padding: 12px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.sim-shelf-all ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: 2px;
+}
+
+.sim-shelf-all .sim-palette-item {
+  width: 100%;
+  min-height: 36px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+}
+
+.sim-shelf-all .sim-palette-item:hover {
+  background: var(--surface-hover);
+}
+
+.sim.is-fixed :is(.sim-handle, .sim-delete, .sim-calls-actions, .sim-link-button, .sim-swap, .sim-remove, .sim-iam-form, .sim-inspect-fields) {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .sim-view-tools {
+    margin-top: -58px;
+  }
+
+  .sim-view-tools .sim-tool {
+    width: 40px;
+    height: 40px;
+  }
+
+  .sim-view-tools .sim-zoom-level {
+    height: 40px;
+  }
+
+  .sim-view-tools .sim-undo {
+    margin-left: 0;
+  }
+
+  .sim-shelf-all .sim-palette-item {
+    min-height: 40px;
+  }
+}
+
+/*
+ * On a computer the components stand in a column at the left of the canvas and
+ * the help line has the button that sends beside it. The details go under the
+ * canvas until there is room for them beside it, so the canvas stays wide.
+ */
+@media (min-width: 1024px) {
+  .cb {
+    grid-template-rows: auto minmax(min-content, 1fr);
+  }
+
+  .sim.is-guided {
+    --shelf: clamp(176px, 14vw, 240px);
+    --details: clamp(300px, 50vw - 380px, 460px);
+
+    display: grid;
+    grid-template-areas:
+      'help send'
+      'canvas canvas'
+      'details details';
+    grid-template-rows: auto minmax(400px, 1fr) 320px;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    column-gap: 12px;
+  }
+
+  .sim.is-guided:not(.is-fixed) {
+    grid-template-areas:
+      'help help send'
+      'shelf canvas canvas'
+      'details details details';
+    grid-template-columns: var(--shelf) minmax(0, 1fr) 300px;
+  }
+
+  /* Its pieces are laid out straight on the grid of the simulator, so they can line up with each other. */
+  .sim.is-guided .sim-layout,
+  .sim.is-guided .sim-layout > .sim-centre {
+    display: contents;
+  }
+
+  .sim.is-guided .sim-help {
+    grid-area: help;
+    align-self: center;
+    margin: 0 0 8px;
+  }
+
+  .sim.is-guided .sim-help-below {
+    display: none;
+  }
+
+  .sim.is-guided .sim-topbar {
+    grid-area: send;
+    align-items: center;
+    align-self: end;
+  }
+
+  /* No column's content may stretch the row: each takes its height and scrolls inside. */
+  .sim.is-guided .sim-centre > .sim-canvas {
+    grid-area: canvas;
+    height: auto;
+    contain: size;
+  }
+
+  .sim.is-guided .sim-progress {
+    grid-area: canvas;
+    align-self: end;
+    margin: 0 12px 2px;
+  }
+
+  .sim.is-guided .sim-view-tools {
+    grid-area: canvas;
+    align-self: end;
+    justify-self: end;
+    margin: 0 8px 8px 0;
+  }
+
+  .sim.is-guided .sim-inspector {
+    grid-area: details;
+    min-height: 0;
+    margin-top: 12px;
+    contain: size;
+  }
+
+  .sim-shelf {
+    position: relative;
+    grid-area: shelf;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    min-height: 0;
+    padding: 12px 8px;
+    overflow-y: auto;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    contain: size;
+  }
+
+  .sim-shelf > * {
+    flex: none;
+  }
+
+  .sim-shelf-title {
+    order: 0;
+    margin: 0;
+    padding: 0 4px;
+  }
+
+  /* In the column the list stands as written, with the rest of the catalogue after its button. */
+  .sim-shelf .sim-parts {
+    flex-basis: auto;
+  }
+
+  .sim-shelf-more {
+    order: 0;
+  }
+
+  .sim-shelf .sim-parts,
+  .sim-shelf-all ul {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
+  .sim-shelf .sim-parts button {
+    width: 100%;
+    padding: 4px 8px 4px 4px;
+    border-color: transparent;
+    background: none;
+    font-size: 13px;
+    line-height: 1.3;
+  }
+
+  .sim-shelf .sim-parts button:hover {
+    border-color: var(--line-strong);
+    background: var(--surface-hover);
+  }
+
+  .sim-shelf-all {
+    max-height: none;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    background: none;
+  }
+}
+
+/* Room for the details beside a design that is only watched. */
+@media (min-width: 1180px) {
+  .sim.is-guided.is-fixed {
+    grid-template-areas:
+      'help send'
+      'canvas details';
+    grid-template-rows: auto minmax(400px, 1fr);
+    grid-template-columns: minmax(0, 1fr) var(--details);
+  }
+
+  .sim.is-guided.is-fixed .sim-inspector {
+    margin-top: 0;
+  }
+
+  /* The task and its checks side by side, to leave the height to the canvas. */
+  .cb-task {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 8px 24px;
+    align-items: center;
+  }
+
+  .cb-task > p {
+    max-width: none;
+    margin: 0;
+  }
+
+  .cb-checks {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .cb-task > .cb-error {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+}
+
+/* Three columns, once the canvas between them can still be 480px wide. */
+@media (min-width: 1340px) {
+  .sim.is-guided:not(.is-fixed) {
+    grid-template-areas:
+      'help help send'
+      'shelf canvas details';
+    grid-template-rows: auto minmax(400px, 1fr);
+    grid-template-columns: var(--shelf) minmax(0, 1fr) var(--details);
+  }
+
+  .sim.is-guided:not(.is-fixed) .sim-inspector {
+    margin-top: 0;
+  }
+}

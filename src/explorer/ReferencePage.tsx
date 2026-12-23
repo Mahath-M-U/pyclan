@@ -195,11 +195,11 @@ export function Reference() {
   const topics = sections.flatMap((section) => section.topics)
   const topic = topics.find((t) => t.id === pathParts()[2])
   const groups: LayoutGroup[] = [
-    { id: 'start', label: 'Browse', items: [{ id: 'all', label: 'All comparisons' }] },
+    { id: 'start', label: 'Browse', lead: true, items: [{ id: 'all', label: 'All comparisons' }] },
     ...sections.map((section) => ({
       id: section.cat,
       label: section.cat,
-      items: section.topics.map((t) => ({ id: t.id, label: t.title, meta: `${t.options.length} options` })),
+      items: section.topics.map((t) => ({ id: t.id, label: t.title, icon: <KindIcon kind={t.kind} size={16} />, meta: `${t.options.length} options` })),
     })),
   ]
   const hrefFor = (id: string) => `/${p.route}/reference${id === 'all' ? '' : `/${id}`}`

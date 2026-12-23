@@ -4,6 +4,10 @@ import { SALES_ROWS, PURCHASE_ROWS, SOURCING_ROWS, LEDGER_ROWS } from './rows'
 import { useEffect, useState } from 'react'
 import { PageMeta } from '../components/PageMeta'
 import { CountChip, ItemLayout } from '../layout/ItemLayout'
+import { ItemIcon } from '../layout/ItemIcon'
+import { PROCESS_ICONS, challengeIcon } from '../process/icons'
+import { Binary, Bot, Hand, Info, Landmark, Lightbulb, ListChecks, Lock, Scale } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import type { LayoutGroup } from '../layout/items'
 import type { DocLink } from '../explorer/types'
 import { LN_CHALLENGES } from './challenges'
@@ -179,10 +183,12 @@ const TOPICS: Topic[] = [
   },
 ]
 
+const TOPIC_ICONS: Record<string, LucideIcon> = { what: Info, sessions: Binary, mandatory: ListChecks, blocking: Hand, finance: Landmark, matching: Scale, closing: Lock, agents: Bot }
+
 function Learn({ onRun }: { onRun: (s: ProcessStart) => void }) {
   const groups: LayoutGroup[] = [
     ...moduleGroups(INFOR_MODULES, 'All LN packages and Infor OS'),
-    ...[...new Set(TOPICS.map((t) => t.group))].map((g) => ({ id: g, label: g, items: TOPICS.filter((t) => t.group === g).map((t) => ({ id: t.id, label: t.title, meta: t.process && `${lnProcess(t.process).cases.length} edge cases` })) })),
+    ...[...new Set(TOPICS.map((t) => t.group))].map((g) => ({ id: g, label: g, items: TOPICS.filter((t) => t.group === g).map((t) => ({ id: t.id, label: t.title, icon: <ItemIcon icon={(t.process && PROCESS_ICONS[t.process]) || (TOPIC_ICONS[t.id] ?? Lightbulb)} />, meta: t.process && `${lnProcess(t.process).cases.length} edge cases` })) })),
   ]
   const [selected, setSelected] = useState(ALL_MODULES)
   const mod = moduleFromItem(INFOR_MODULES, selected)
@@ -293,7 +299,7 @@ function Challenges() {
   const groups: LayoutGroup[] = [...new Set(LN_CHALLENGES.map((c) => c.group))].map((g) => ({
     id: g,
     label: g,
-    items: LN_CHALLENGES.filter((c) => c.group === g).map((c) => ({ id: c.id, label: c.title, meta: `${c.level}${c.kind === 'question' ? ' · Question' : ''}${solved.has(c.id) ? ' · Solved' : ''}` })),
+    items: LN_CHALLENGES.filter((c) => c.group === g).map((c) => ({ id: c.id, label: c.title, icon: <ItemIcon icon={challengeIcon(c.id)} />, meta: `${c.level}${c.kind === 'question' ? ' · Question' : ''}${solved.has(c.id) ? ' · Solved' : ''}` })),
   }))
   const markSolved = () => setSolved((s) => new Set(s).add(ch.id))
   const view = (c: LnChallenge) =>

@@ -4,6 +4,10 @@ import { O2C_ROWS, P2P_ROWS, S2P_ROWS, R2R_ROWS } from './rows'
 import { useEffect, useState } from 'react'
 import { PageMeta } from '../components/PageMeta'
 import { CountChip, ItemLayout } from '../layout/ItemLayout'
+import { ItemIcon } from '../layout/ItemIcon'
+import { PROCESS_ICONS, challengeIcon } from '../process/icons'
+import { ArrowRightLeft, CalendarCheck, CalendarPlus, FileSignature, Landmark, Link2, LockOpen, PackageSearch, Scale, ShieldCheck, Sparkles } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import type { LayoutGroup } from '../layout/items'
 import type { DocLink } from '../explorer/types'
 import { SAP_CHALLENGES } from './challenges'
@@ -89,16 +93,16 @@ function ProcessTable({ rows, caption }: { rows: string[][]; caption: string }) 
   )
 }
 
-const IDEAS: { title: string; body: string; doc: DocLink }[] = [
-  { title: 'Logistics posts to finance', body: 'Goods issue and billing create accounting documents automatically: goods issue debits cost of goods sold and credits stock; billing debits the customer and credits revenue.', doc: SAP_DOCS.sdIntegration },
-  { title: 'Credit check', body: 'An order that takes a customer over the limit in their credit segment is blocked, and a credit case goes to a credit analyst, who releases, rejects or rechecks it.', doc: SAP_DOCS.credit },
-  { title: 'Available to promise', body: 'When stock is short on the requested date, ATP proposes later dates. Whether the customer gets part now depends on the order’s delivery agreements.', doc: SAP_DOCS.atp },
-  { title: 'Three-way match and tolerances', body: 'Purchase order, goods receipt and invoice must agree. Above a tolerance the invoice still posts, but the whole invoice is blocked for payment.', doc: SAP_DOCS.variances },
-  { title: 'GR/IR clearing', body: 'Goods receipt credits GR/IR and the invoice debits it. When quantities and values match, the account clears to zero; a balance means something is still missing.', doc: SAP_DOCS.postings },
-  { title: 'Contracts and release orders', body: 'A purchase contract fixes a price for a quantity or a value over a period, but it orders nothing. Each release order takes the price from the contract and is added to its release documentation, which shows how much of the target is used.', doc: SAP_DOCS.contracts },
-  { title: 'Posting periods', body: 'Every entry belongs to a period, and periods are opened and closed for each account type. Subledgers such as customers and suppliers close first, the general ledger last. Special periods 13 to 16 hold year-end corrections.', doc: SAP_DOCS.periods },
-  { title: 'Accruals', body: 'A cost belongs to the month in which it arises, not the month of the bill. An accrual posts an estimate now and is reversed when the next month starts, so the real invoice does not count twice.', doc: SAP_DOCS.accruals },
-  { title: 'Releasing blocked invoices', body: 'Automatic release deletes blocking reasons that are no longer valid, such as after a later delivery, a credit memo or a PO price change. A manual header block always needs a separate release.', doc: SAP_DOCS.release },
+const IDEAS: { title: string; icon: LucideIcon; body: string; doc: DocLink }[] = [
+  { title: 'Logistics posts to finance', icon: Landmark, body: 'Goods issue and billing create accounting documents automatically: goods issue debits cost of goods sold and credits stock; billing debits the customer and credits revenue.', doc: SAP_DOCS.sdIntegration },
+  { title: 'Credit check', icon: ShieldCheck, body: 'An order that takes a customer over the limit in their credit segment is blocked, and a credit case goes to a credit analyst, who releases, rejects or rechecks it.', doc: SAP_DOCS.credit },
+  { title: 'Available to promise', icon: PackageSearch, body: 'When stock is short on the requested date, ATP proposes later dates. Whether the customer gets part now depends on the order’s delivery agreements.', doc: SAP_DOCS.atp },
+  { title: 'Three-way match and tolerances', icon: Scale, body: 'Purchase order, goods receipt and invoice must agree. Above a tolerance the invoice still posts, but the whole invoice is blocked for payment.', doc: SAP_DOCS.variances },
+  { title: 'GR/IR clearing', icon: ArrowRightLeft, body: 'Goods receipt credits GR/IR and the invoice debits it. When quantities and values match, the account clears to zero; a balance means something is still missing.', doc: SAP_DOCS.postings },
+  { title: 'Contracts and release orders', icon: FileSignature, body: 'A purchase contract fixes a price for a quantity or a value over a period, but it orders nothing. Each release order takes the price from the contract and is added to its release documentation, which shows how much of the target is used.', doc: SAP_DOCS.contracts },
+  { title: 'Posting periods', icon: CalendarCheck, body: 'Every entry belongs to a period, and periods are opened and closed for each account type. Subledgers such as customers and suppliers close first, the general ledger last. Special periods 13 to 16 hold year-end corrections.', doc: SAP_DOCS.periods },
+  { title: 'Accruals', icon: CalendarPlus, body: 'A cost belongs to the month in which it arises, not the month of the bill. An accrual posts an estimate now and is reversed when the next month starts, so the real invoice does not count twice.', doc: SAP_DOCS.accruals },
+  { title: 'Releasing blocked invoices', icon: LockOpen, body: 'Automatic release deletes blocking reasons that are no longer valid, such as after a later delivery, a credit memo or a PO price change. A manual header block always needs a separate release.', doc: SAP_DOCS.release },
 ]
 
 const CHAIN = {
@@ -112,14 +116,14 @@ function Learn({ onRun }: { onRun: (s: ProcessStart) => void }) {
     {
       id: 'ideas',
       label: 'Key ideas',
-      items: [{ id: 'chain', label: CHAIN.title }, ...IDEAS.map((i, n) => ({ id: `idea-${n}`, label: i.title }))],
+      items: [{ id: 'chain', label: CHAIN.title, icon: <ItemIcon icon={Link2} /> }, ...IDEAS.map((i, n) => ({ id: `idea-${n}`, label: i.title, icon: <ItemIcon icon={i.icon} /> }))],
     },
     {
       id: 'processes',
       label: 'Processes',
-      items: PROCESSES.map((p) => ({ id: p.id, label: sapProcess(p.id).name, meta: `${sapProcess(p.id).cases.length} edge cases` })),
+      items: PROCESSES.map((p) => ({ id: p.id, label: sapProcess(p.id).name, icon: <ItemIcon icon={PROCESS_ICONS[p.id]} />, meta: `${sapProcess(p.id).cases.length} edge cases` })),
     },
-    { id: 'ai', label: 'AI', items: [{ id: 'ai', label: 'Where SAP Business AI fits' }] },
+    { id: 'ai', label: 'AI', items: [{ id: 'ai', label: 'Where SAP Business AI fits', icon: <ItemIcon icon={Sparkles} /> }] },
   ]
   const [selected, setSelected] = useState(ALL_MODULES)
   const mod = moduleFromItem(SAP_MODULES, selected)
@@ -290,6 +294,9 @@ function Challenges() {
                 {items.map((c) => (
                   <li key={c.id}>
                     <button type="button" className="gcp-ch-item" aria-pressed={c.id === ch.id} onClick={() => setActiveId(c.id)}>
+                      <span className="il-item-icon">
+                        <ItemIcon icon={challengeIcon(c.id)} />
+                      </span>
                       <span className="gcp-ch-title">{c.title}</span>
                       <span className="gcp-ch-meta">
                         {c.level}

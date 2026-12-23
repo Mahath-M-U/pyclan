@@ -3,6 +3,7 @@ import { navigate, onNavigate, pathParts } from '../lib/router'
 import { useEffect, useState } from 'react'
 import { PageMeta } from '../components/PageMeta'
 import { CountChip, ItemLayout } from '../layout/ItemLayout'
+import { ItemIcon } from '../layout/ItemIcon'
 import type { LayoutGroup } from '../layout/items'
 import type { DocLink } from '../explorer/types'
 import { AUTH_CHALLENGES, runCase } from './challenges'
@@ -15,7 +16,7 @@ import { useTracePlayer } from '../lib/useTracePlayer'
 import { authTrace } from './trace'
 import { Choice } from '../components/Choice'
 import { ResizeHandle } from '../layout/ResizeHandle'
-import { Cookie, Fingerprint, IdCard, Key, KeyRound, FileKey, ShieldCheck, Ticket } from 'lucide-react'
+import { CircleQuestionMark, Cookie, Fingerprint, IdCard, Key, KeyRound, FileKey, LayoutGrid, ShieldCheck, Split, Ticket, UserCheck } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
 const METHOD_ICON: Record<string, LucideIcon> = { basic: KeyRound, apikey: Key, session: Cookie, jwt: FileKey, oauth: Ticket, oidc: IdCard, mtls: ShieldCheck, passkey: Fingerprint }
@@ -47,7 +48,7 @@ function Doc({ doc }: { doc?: DocLink }) {
 
 const OUTCOME: Record<Flow['outcome'], string> = { allowed: 'Allowed', denied: 'Refused', breached: 'Breached' }
 
-function FlowView({ method, settings, flow }: { method: AuthMethod; settings: Settings; flow: Flow }) {
+export function FlowView({ method, settings, flow }: { method: AuthMethod; settings: Settings; flow: Flow }) {
   const trace = authTrace(method, settings, flow)
   const player = useTracePlayer(method.id + JSON.stringify(settings), trace.steps.length)
   return (
@@ -102,12 +103,12 @@ function Learn({ onTry }: { onTry: (id: string) => void }) {
       id: 'start',
       label: 'Start here',
       items: [
-        { id: 'all', label: 'All methods', meta: `${METHODS.length}` },
-        { id: 'basics', label: 'Authentication and authorization' },
-        { id: 'choose', label: 'Which method when' },
+        { id: 'all', label: 'All methods', icon: <ItemIcon icon={LayoutGrid} />, meta: `${METHODS.length}` },
+        { id: 'basics', label: 'Authentication and authorization', icon: <ItemIcon icon={UserCheck} /> },
+        { id: 'choose', label: 'Which method when', icon: <ItemIcon icon={Split} /> },
       ],
     },
-    { id: 'methods', label: 'Methods', items: METHODS.map((m) => ({ id: m.id, label: m.name, meta: m.kind })) },
+    { id: 'methods', label: 'Methods', items: METHODS.map((m) => ({ id: m.id, label: m.name, icon: <ItemIcon icon={METHOD_ICON[m.id] ?? KeyRound} />, meta: m.kind })) },
   ]
   const [selected, setSelected] = useState('all')
   const m = METHODS.find((x) => x.id === selected)
@@ -264,7 +265,7 @@ function Simulator({ methodId, setMethodId }: { methodId: string; setMethodId: (
   )
 }
 
-function CaseView({ ch, onSolved }: { ch: AuthCase; onSolved: () => void }) {
+export function CaseView({ ch, onSolved }: { ch: AuthCase; onSolved: () => void }) {
   const method = methodById(ch.method)
   const [s, setS] = useState<Settings>(ch.start)
   const [checked, setChecked] = useState<boolean[] | null>(null)
@@ -428,6 +429,9 @@ function Challenges() {
                 {items.map((c) => (
                   <li key={c.id}>
                     <button type="button" className="gcp-ch-item" aria-pressed={c.id === ch.id} onClick={() => setActiveId(c.id)}>
+                      <span className="il-item-icon">
+                        <ItemIcon icon={METHOD_ICON[c.id.split('-')[0]] ?? CircleQuestionMark} />
+                      </span>
                       <span className="gcp-ch-title">{c.title}</span>
                       <span className="gcp-ch-meta">
                         {c.level}

@@ -1,6 +1,6 @@
 import { ArrowRight, BookOpen } from 'lucide-react'
 
-/** From a page that explains something in full to its lesson, which takes it step by step and keeps the reader's progress. */
+/** From a page that explains something in full to its lesson, which takes it step by step. */
 export const LessonLink = ({ href }: { href: string }) => (
   <p className="lesson-link">
     <a href={href}>

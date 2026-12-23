@@ -72,8 +72,8 @@ export function DesignLibrary({ items, categories, filters, filterLabel, groupFi
   const sections = categories.map((c) => ({ category: c, items: shown.filter((d) => d.category === c) })).filter((s) => s.items.length > 0)
   const tagName = (tag: string) => filters.find((f) => f.id === tag)?.one
   const groups: LayoutGroup[] = [
-    { id: 'start', label: 'Start here', items: [{ id: ALL, label: `All ${noun}` }] },
-    ...sections.map((s) => ({ id: s.category, label: s.category, items: s.items.map((d) => ({ id: d.id, label: d.title, meta: tagName(d.tag) })) })),
+    { id: 'start', label: 'Start here', lead: true, items: [{ id: ALL, label: `All ${noun}` }] },
+    ...sections.map((s) => ({ id: s.category, label: s.category, items: s.items.map((d) => ({ id: d.id, label: d.title, meta: tagName(d.tag), icon: d.icon })) })),
   ]
   const current = items.some((d) => d.id === selected) ? selected : ALL
 

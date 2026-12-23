@@ -2,7 +2,7 @@
  * The guided learning path behind the "Learning path" button: five tracks, each with
  * modules that get harder step by step. Every module says what you will be
  * able to do, explains its terms, has an example to run and a question to
- * check yourself, and sends you to hands-on pages. Its lessons are in lessons.ts.
+ * check yourself, and sends you to hands-on pages. Its lessons are in tasks/.
  *
  * Python examples are run by scripts/check-path.py, which compares what they
  * print with `output`. Git output was copied from real Git 2.x runs.
@@ -612,6 +612,64 @@ export const MODULES: PathModule[] = [
       { label: 'Azure Python SDK', href: '/azure/sdk', what: 'azure-identity and each service library.', topic: 'azure' },
     ],
   },
+  {
+    id: 'cloud-signin',
+    track: 'cloud',
+    level: 'Practitioner',
+    title: 'Sign people and services in',
+    minutes: 60,
+    goal: 'Choose a sign-in method, and see what each protection stops by taking it away.',
+    steps: [
+      'Say who signs in: a person, an app or another service.',
+      'Pick the method that fits, and never build your own.',
+      'Check every token: who issued it, who it is for and when it ends.',
+      'Try the attack each protection is there for.',
+    ],
+    terms: [
+      { term: 'Authentication', meaning: 'Finding out who is calling.' },
+      { term: 'Authorisation', meaning: 'Deciding what the caller may do.' },
+      { term: 'Token', meaning: 'Signed proof of a sign-in or a permission, valid for a short time.' },
+    ],
+    check: {
+      question: 'A token has a valid signature, but it was issued for another API. What should your API do?',
+      options: ['Accept it, because the signature is right', 'Refuse it, because it is not the audience', 'Accept it and write a log line'],
+      answer: 1,
+      why: 'The signature says who issued the token. The audience says who it is for, and both have to be right.',
+    },
+    practice: [
+      { label: 'Auth explorer', href: '/auth', what: 'Every method, message by message.' },
+      { label: 'Sign-in challenges', href: '/auth/challenges', what: 'Repair a sign-in that leaks.' },
+    ],
+  },
+  {
+    id: 'cloud-systems',
+    track: 'cloud',
+    level: 'Advanced',
+    title: 'Build whole systems',
+    minutes: 120,
+    goal: 'Read and repair designs with many services, and find the fault when two clouds do not connect.',
+    steps: [
+      'Follow one request from the user to the last service.',
+      'Name the job of every part before you ask which product does it.',
+      'Take one part away and say what breaks.',
+      'When it fails, read what the systems say and find the layer.',
+    ],
+    terms: [
+      { term: 'Blueprint', meaning: 'A design for a common job, with its stages, decisions and controls.' },
+      { term: 'Idempotent', meaning: 'Safe to run twice: the second run changes nothing.' },
+      { term: 'Federation', meaning: 'One platform accepts the identities of another, so no key has to be shared.' },
+    ],
+    check: {
+      question: 'A call to another cloud times out after 30 seconds. What does that tell you first?',
+      options: ['A permission is missing', 'Nobody answered, so look at the network path', 'The key has expired'],
+      answer: 1,
+      why: 'A refusal comes back quickly. A timeout means that the call never reached anyone who could refuse it.',
+    },
+    practice: [
+      { label: 'Blueprints', href: '/blueprints', what: 'Enterprise designs with diagrams for every cloud.' },
+      { label: 'Integration challenges', href: '/integration', what: 'Connect two services, layer by layer.' },
+    ],
+  },
 
   // ---------------------------------------------------------------- AI
   {
@@ -908,6 +966,93 @@ export const MODULES: PathModule[] = [
     ],
   },
   {
+    id: 'erp-close',
+    track: 'erp',
+    level: 'Practitioner',
+    title: 'Close the books',
+    minutes: 60,
+    goal: 'Follow journal entries to a closed period, and say what stops a period from closing.',
+    steps: [
+      'See where entries come from: most of them start in sales, purchasing and stock.',
+      'Check that every entry balances and that nothing is left open.',
+      'Do the period-end work: accruals, valuations and allocations.',
+      'Close the period, then read the statements.',
+    ],
+    terms: [
+      { term: 'Journal entry', meaning: 'One posting with equal debits and credits.' },
+      { term: 'Accrual', meaning: 'A cost or income booked in the period it belongs to, before the invoice comes.' },
+      { term: 'Period close', meaning: 'Locking a month so that nothing more can be posted to it.' },
+    ],
+    check: {
+      question: 'An entry went to the wrong account last week, and the period is still open. What do you do?',
+      options: ['Delete the entry', 'Reverse it and post it again', 'Change the account in the entry'],
+      answer: 1,
+      why: 'Posted entries are never deleted or edited. The reversal keeps the trail an auditor needs.',
+    },
+    practice: [
+      { label: 'SAP simulator', href: '/sap/simulator', what: 'Run a month-end with its edge cases.', topic: 'sap' },
+      { label: 'Infor LN simulator', href: '/infor/simulator', what: 'Close a period in LN.', topic: 'infor' },
+    ],
+  },
+  {
+    id: 'erp-supply',
+    track: 'erp',
+    level: 'Practitioner',
+    title: 'Plan, make, store and move',
+    minutes: 60,
+    goal: 'Know which module plans, makes, stores and delivers, and what it hands to the next one.',
+    steps: [
+      'Start from demand: orders and forecasts.',
+      'Follow planning to purchase orders and production orders.',
+      'Follow the goods through production and the warehouse.',
+      'See what each movement sends to finance.',
+    ],
+    terms: [
+      { term: 'MRP', meaning: 'Material requirements planning: works out what to buy or make, how much and by when.' },
+      { term: 'Bill of materials', meaning: 'The list of parts that one product needs.' },
+      { term: 'Goods movement', meaning: 'Any receipt, issue or transfer of stock, posted as a document.' },
+    ],
+    check: {
+      question: 'Planning proposes to buy a part that is already on the shelf. What do you look at first?',
+      options: ['The supplier’s price', 'Whether the stock is recorded in the system', 'The customer’s credit limit'],
+      answer: 1,
+      why: 'Planning only knows what is recorded. Wrong stock figures give wrong proposals.',
+    },
+    practice: [
+      { label: 'SAP modules', href: '/sap', what: 'Planning, production, warehouse and transport.', topic: 'sap' },
+      { label: 'Infor LN modules', href: '/infor', what: 'Manufacturing, projects and warehousing.', topic: 'infor' },
+    ],
+  },
+  {
+    id: 'erp-platform',
+    track: 'erp',
+    level: 'Advanced',
+    title: 'Extend and report on an ERP',
+    minutes: 60,
+    goal: 'Choose where an extension, a report or an AI feature belongs, and keep the core clean.',
+    steps: [
+      'Look for a standard function before you write code.',
+      'Build extensions beside the ERP, on its platform.',
+      'Read data through released interfaces, not from tables.',
+      'Give analytics its own copy of the data.',
+    ],
+    terms: [
+      { term: 'Clean core', meaning: 'Keeping the ERP standard, so upgrades do not break your changes.' },
+      { term: 'Side-by-side extension', meaning: 'An app that runs next to the ERP and talks to it through interfaces.' },
+      { term: 'Released API', meaning: 'An interface the vendor promises to keep stable.' },
+    ],
+    check: {
+      question: 'A department wants an extra approval screen. Where do you build it?',
+      options: ['In the ERP’s own code', 'Beside the ERP, through released APIs', 'In a spreadsheet macro'],
+      answer: 1,
+      why: 'An app beside the ERP survives upgrades, because it only uses interfaces that stay stable.',
+    },
+    practice: [
+      { label: 'SAP explorer', href: '/sap', what: 'BTP, Integration Suite, analytics and AI.', topic: 'sap' },
+      { label: 'Infor LN explorer', href: '/infor', what: 'Infor OS, ION and the API gateway.', topic: 'infor' },
+    ],
+  },
+  {
     id: 'erp-compare',
     track: 'erp',
     level: 'Practitioner',
@@ -966,6 +1111,32 @@ export const MODULES: PathModule[] = [
       { label: 'Blueprints', href: '/blueprints', what: 'Enterprise designs to study and simulate.' },
       { label: 'SAP Python SDK', href: '/sap/sdk', what: 'HANA and the generative AI hub from Python.', topic: 'sap' },
     ],
+  },
+  {
+    id: 'erp-systems',
+    track: 'erp',
+    level: 'Advanced',
+    title: 'Whole systems around an ERP',
+    minutes: 120,
+    goal: 'Read enterprise designs that join an ERP to a cloud, and say which part does what.',
+    steps: [
+      'Find where the data starts and which system owns it.',
+      'Follow it stage by stage to the person or system that needs it.',
+      'Name the service for each job on your cloud.',
+      'Find the control that stops a wrong posting.',
+    ],
+    terms: [
+      { term: 'Audit trail', meaning: 'A record of who changed what and when.' },
+      { term: 'Confidence threshold', meaning: 'The score below which a person checks what a model read.' },
+      { term: 'Landing zone', meaning: 'Where data arrives first, kept exactly as it came.' },
+    ],
+    check: {
+      question: 'A document model reads invoices for the ERP. Who decides that an invoice is paid?',
+      options: ['The model, when it is confident', 'The ERP, with its own matching and blocks', 'The supplier'],
+      answer: 1,
+      why: 'The model only reads. Matching, tolerances and payment blocks stay in the ERP.',
+    },
+    practice: [{ label: 'Blueprints', href: '/blueprints', what: 'Every design with its diagram, decisions and controls.' }],
   },
 ]
 

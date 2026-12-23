@@ -14,7 +14,8 @@ function readable(message) {
   return start < 0 ? message : `Traceback (most recent call last):\n${message.slice(start)}`
 }
 
-self.onmessage = async ({ data: { code, input } }) => {
+// `wantsValue` also sends back what the last expression gives, when it is text. The learning path traces programs that way.
+self.onmessage = async ({ data: { code, input, wantsValue } }) => {
   let pyodide
   try {
     pyodide = await python
@@ -64,7 +65,8 @@ self.onmessage = async ({ data: { code, input } }) => {
   const globals = pyodide.toPy({ __name__: '__main__' })
   let ok = true
   try {
-    await pyodide.runPythonAsync(code, { globals, filename: FILE })
+    const value = await pyodide.runPythonAsync(code, { globals, filename: FILE })
+    if (wantsValue && typeof value === 'string') self.postMessage({ type: 'value', text: value })
     pyodide.runPython('import sys; sys.stdout.flush(); sys.stderr.flush()')
   } catch (error) {
     ok = false

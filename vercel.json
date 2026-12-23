@@ -3,20 +3,30 @@
   "trailingSlash": false,
   "redirects": [
     {
-      "source": "/cheatsheet",
-      "destination": "/",
+      "source": "/courses",
+      "destination": "/learn",
       "permanent": true
     },
     {
-      "source": "/courses",
-      "destination": "/learn",
+      "source": "/start",
+      "destination": "/learning-path",
+      "permanent": true
+    },
+    {
+      "source": "/start/:view(score|levels)",
+      "destination": "/learning-path",
+      "permanent": true
+    },
+    {
+      "source": "/start/:module",
+      "destination": "/learning-path/:module",
       "permanent": true
     }
   ],
   "rewrites": [
     {
-      "source": "/start/:view(score|levels)",
-      "destination": "/start/index.html"
+      "source": "/learning-path/:module/:stage",
+      "destination": "/learning-path/:module/index.html"
     },
     {
       "source": "/learn/:area(git|gcp|aws|azure|agentic|sap|infor)/:item",
@@ -88,7 +98,7 @@
       "headers": [
         {
           "key": "Link",
-          "value": "<https://www.pyclan.org/>; rel=\"canonical\""
+          "value": "<https://www.pyclan.org/cheatsheet>; rel=\"canonical\""
         }
       ]
     },

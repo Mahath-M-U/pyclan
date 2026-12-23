@@ -11,10 +11,12 @@ interface RunOptions {
   input: string
   onRunning: () => void
   onOutput: (text: string) => void
+  /** Gets what the last expression gives, when it is text. */
+  onValue?: (text: string) => void
   onEnd: (result: RunResult) => void
 }
 
-type WorkerMessage = { type: 'running' } | { type: 'output'; text: string } | { type: 'done'; ok: boolean } | { type: 'failed'; text: string }
+type WorkerMessage = { type: 'running' } | { type: 'output'; text: string } | { type: 'value'; text: string } | { type: 'done'; ok: boolean } | { type: 'failed'; text: string }
 
 const TIME_LIMIT = 30_000
 
@@ -41,10 +43,15 @@ function startWorker(): Worker {
   const url = workerPolicy ? (workerPolicy.createScriptURL(WORKER_URL) as string) : WORKER_URL
   return new Worker(url, { type: 'module' })
 }
+
+/** Whether Python has been downloaded and has run once, so another run starts at once. */
+export const pythonReady = () => ready
+let ready = false
+
 let endCurrent: ((result: RunResult) => void) | null = null
 
 /** Starts a run and returns a function that stops it. Only one runs at a time, so a new run stops the last. */
-export function runPython({ code, input, onRunning, onOutput, onEnd }: RunOptions): () => void {
+export function runPython({ code, input, onRunning, onOutput, onValue, onEnd }: RunOptions): () => void {
   endCurrent?.('stopped')
   worker ??= startWorker()
   const active = worker
@@ -56,6 +63,7 @@ export function runPython({ code, input, onRunning, onOutput, onEnd }: RunOption
     ended = true
     window.clearTimeout(timer)
     endCurrent = null
+    if (result !== 'failed') ready = true
     // Python can't be interrupted from outside, so anything but a normal end drops the worker.
     if (result !== 'ok' && result !== 'error') {
       active.terminate()
@@ -71,10 +79,11 @@ export function runPython({ code, input, onRunning, onOutput, onEnd }: RunOption
       timer = window.setTimeout(() => end('timeout'), TIME_LIMIT)
       onRunning()
     } else if (data.type === 'output') onOutput(data.text)
+    else if (data.type === 'value') onValue?.(data.text)
     else if (data.type === 'failed') end('failed')
     else end(data.ok ? 'ok' : 'error')
   }
   active.onerror = () => end('failed')
-  active.postMessage({ code, input })
+  active.postMessage({ code, input, wantsValue: !!onValue })
   return () => end('stopped')
 }

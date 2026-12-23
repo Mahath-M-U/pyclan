@@ -9,7 +9,7 @@ import { useItemSeo } from '../seo/useItemSeo'
 import type { Kind } from './types'
 import { ComponentTierTable, SimilarComponents } from './LearnParts'
 import { LessonLink } from '../components/LessonLink'
-import { CountChip, ItemLayout } from '../layout/ItemLayout'
+import { ItemLayout } from '../layout/ItemLayout'
 import type { LayoutGroup } from '../layout/items'
 import type { ComponentKind } from './tiers'
 
@@ -35,14 +35,14 @@ export function Learn() {
   const groups: LayoutGroup[] = CATEGORY_ORDER.map((cat) => ({
     id: cat,
     label: cat,
-    items: kinds.filter((k) => CATALOG[k].category === cat).map((k) => ({ id: k, label: CATALOG[k].name })),
+    items: kinds.filter((k) => CATALOG[k].category === cat).map((k) => ({ id: k, label: CATALOG[k].name, icon: <KindIcon kind={k} size={16} /> })),
   })).filter((g) => g.items.length > 0)
   const [sel, setShown] = useState<string>(() => componentFromPath(CATALOG))
   useEffect(() => onNavigate(() => setShown(componentFromPath(CATALOG))), [CATALOG])
   const hrefFor = (id: string) => `/${p.route}/learn${id === ALL ? '' : `/${id}`}`
   const setSel = (id: string) => navigate(hrefFor(id))
   useItemSeo(sel === ALL ? undefined : componentSeo(CATALOG[sel as Kind], p.name))
-  const listGroups: LayoutGroup[] = [{ id: 'start', label: 'Start here', items: [{ id: ALL, label: 'All components' }] }, ...groups]
+  const listGroups: LayoutGroup[] = [{ id: 'start', label: 'Start here', lead: true, items: [{ id: ALL, label: 'All components', meta: `${kinds.length}` }] }, ...groups]
   const selected = (sel === ALL ? kinds[0] : sel) as ComponentKind
   const info = CATALOG[selected]
   const detail = DETAILS[selected]
@@ -53,7 +53,7 @@ export function Learn() {
     <div className="gcp-learn">
       <section aria-labelledby="gcp-library-title" className="gcp-library">
         <h2 id="gcp-library-title" className="gcp-h2">
-          Component library <CountChip count={kinds.length} noun="components" />
+          Component library
         </h2>
         <ItemLayout listLabel="Components" groups={listGroups} selected={sel} onSelect={setSel} hrefFor={hrefFor}>
           {sel === ALL ? (

@@ -5,6 +5,8 @@ import { useSubRoute } from '../lib/useSubRoute'
 import { skillSeo } from '../seo/itemSeo'
 import { useItemSeo } from '../seo/useItemSeo'
 import { CountChip, ItemLayout } from '../layout/ItemLayout'
+import { ItemIcon } from '../layout/ItemIcon'
+import { SKILL_ICONS } from './topicIcons'
 import { groupBy, pickSelected } from '../layout/items'
 import { PageMeta } from './PageMeta'
 import { CodeBlock } from './CodeBlock'
@@ -18,7 +20,7 @@ export function SkillsPage({ query }: { query: string }) {
   const [wanted, select] = useSubRoute('skills')
   const q = query.trim().toLowerCase()
   const shown = AGENT_SKILLS.filter((s) => !q || [s.title, s.summary, s.description, ...s.body].join('\n').toLowerCase().includes(q))
-  const groups = groupBy(shown, (s) => s.group, (s) => ({ id: s.id, label: s.title }))
+  const groups = groupBy(shown, (s) => s.group, (s) => ({ id: s.id, label: s.title, icon: <ItemIcon icon={SKILL_ICONS[s.id] ?? FolderOpen} /> }))
   const selectedId = pickSelected(groups, wanted)
   const s = shown.find((x) => x.id === selectedId)
   useItemSeo(s && s.id === wanted ? skillSeo(s) : undefined)

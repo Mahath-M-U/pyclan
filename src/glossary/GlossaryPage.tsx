@@ -1,6 +1,8 @@
 import { ActiveMark } from '../motion/Motion'
 import { useState } from 'react'
-import { BookA, Briefcase, Code2 } from 'lucide-react'
+import { BookA, Bot, Briefcase, Building2, Cloud, Code2, Database, GitBranch, KeyRound, Landmark, LayoutGrid, SquareCheck, SquareTerminal, Target, Truck, Users, Workflow, Wrench } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
+import { ItemIcon } from '../layout/ItemIcon'
 import { PageMeta } from '../components/PageMeta'
 import { CountChip } from '../layout/ItemLayout'
 import { AREAS, GLOSSARY, letterOf } from './data'
@@ -45,6 +47,23 @@ const TABS: { id: TabId; label: string; icon: typeof BookA; areas: string[]; ent
     entries: DELIVERY_TERMS.map((e) => ({ ...e, linkLabel: e.href ? 'See it on the site' : undefined })),
   },
 ]
+
+const AREA_ICONS: Record<string, LucideIcon> = {
+  Python: SquareTerminal,
+  'AI and agents': Bot,
+  Cloud,
+  Integration: Workflow,
+  ERP: Building2,
+  Data: Database,
+  'Security and auth': KeyRound,
+  Git: GitBranch,
+  'Finance and accounting': Landmark,
+  'Business and strategy': Target,
+  'Sales and supply chain': Truck,
+  'Projects and delivery': SquareCheck,
+  'Engineering practice': Wrench,
+  'Workplace and people': Users,
+}
 
 const sortTerms = (a: Entry, b: Entry) => a.term.localeCompare(b.term, 'en', { sensitivity: 'base' })
 const ALL_COUNT = TABS.reduce((n, t) => n + t.entries.length, 0)
@@ -108,6 +127,9 @@ export function GlossaryPage({ query }: { query: string }) {
               return (
                 <li key={a}>
                   <button type="button" className="gl-side-item" aria-pressed={area === a} onClick={() => setArea(a)}>
+                    <span className="il-item-icon">
+                      <ItemIcon icon={AREA_ICONS[a] ?? LayoutGrid} />
+                    </span>
                     <span>{a === 'all' ? 'All areas' : a}</span>
                     <span className="sim-count">{n}</span>
                     <ActiveMark on={area === a} group="glossary-areas" className="fill-mark" />

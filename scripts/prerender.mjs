@@ -65,7 +65,7 @@ function write(file, html) {
 }
 
 const urlOf = (path) => SITE + path
-const markdownPath = (path) => (path === '/' ? '/python-cheat-sheet.md' : `${path}.md`)
+const markdownPath = (path) => (path === '/cheatsheet' ? '/python-cheat-sheet.md' : `${path}.md`)
 
 const seen = { title: new Map(), description: new Map() }
 const warnings = []

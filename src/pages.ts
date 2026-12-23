@@ -20,7 +20,7 @@ export const AzurePage = lazyPage(() => import('./platforms/azure/Page').then((m
 
 /** The pages above by route. src/entry-prerender.tsx lists their files too. Each waits for its code, so it has its own entrance inside its Suspense. */
 const lazyPages = {
-  start: PathPage,
+  'learning-path': PathPage,
   learn: CoursesPage,
   saved: CoursesPage,
   gcp: GcpPage,

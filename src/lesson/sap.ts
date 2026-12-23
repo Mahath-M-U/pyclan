@@ -9,15 +9,11 @@ const step: ErpProcess['step'] = ([title, who, code, creates, posts]) => ({
 })
 const posts = (r: string[]) => r[4]
 
-export const all = () =>
-  erpLessons({
-    area: 'sap',
-    name: 'SAP',
-    modules: SAP_MODULES,
-    processes: [
-      { id: 'o2c', title: 'Order to cash', body: 'From a customer’s order to the money in the bank.', rows: O2C_ROWS, step, posts },
-      { id: 'p2p', title: 'Procure to pay', body: 'From a department’s request to paying the supplier. The payment program pays an invoice only if nothing blocks it.', rows: P2P_ROWS, step, posts },
-      { id: 's2p', title: 'Source to pay', body: 'Procure to pay with the work before and after it: finding suppliers, comparing quotations, agreeing a contract, and judging how the supplier did.', rows: S2P_ROWS, step, posts },
-      { id: 'r2r', title: 'Record to report', body: 'From a single journal entry to a closed month and the financial statements.', rows: R2R_ROWS, step, posts },
-    ],
-  })
+export const processes: ErpProcess[] = [
+  { id: 'o2c', title: 'Order to cash', body: 'From a customer’s order to the money in the bank.', rows: O2C_ROWS, step, posts },
+  { id: 'p2p', title: 'Procure to pay', body: 'From a department’s request to paying the supplier. The payment program pays an invoice only if nothing blocks it.', rows: P2P_ROWS, step, posts },
+  { id: 's2p', title: 'Source to pay', body: 'Procure to pay with the work before and after it: finding suppliers, comparing quotations, agreeing a contract, and judging how the supplier did.', rows: S2P_ROWS, step, posts },
+  { id: 'r2r', title: 'Record to report', body: 'From a single journal entry to a closed month and the financial statements.', rows: R2R_ROWS, step, posts },
+]
+
+export const all = () => erpLessons({ area: 'sap', name: 'SAP', modules: SAP_MODULES, processes })

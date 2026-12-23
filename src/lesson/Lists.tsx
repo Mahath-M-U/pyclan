@@ -27,7 +27,7 @@ interface FlowLink {
 /** Pages to go on with, one in each row. */
 export function LinkList({ links, onOpen }: { links: FlowLink[]; onOpen?: (href: string) => void }) {
   return (
-    <ul className="flow-links">
+    <ul className="link-rows">
       {links.map((l) => (
         <li key={l.href}>
           <a href={l.href} onClick={() => onOpen?.(l.href)} onAuxClick={(e) => e.button === 1 && onOpen?.(l.href)}>

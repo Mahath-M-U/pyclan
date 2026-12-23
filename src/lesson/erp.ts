@@ -24,7 +24,6 @@ export interface Erp {
   modules: PlatformModule[]
 }
 
-export const PROCESS_GROUP = 'Processes'
 
 const links = (e: Erp) => [
   { label: `${e.name} simulator`, href: `/${e.area}/simulator`, what: 'Run a process with its edge cases.' },

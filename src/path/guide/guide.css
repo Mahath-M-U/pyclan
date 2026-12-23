@@ -1,0 +1,727 @@
+/*
+ * A guided lesson: the phases on top, the bench in the middle, the steps of
+ * the phase below, and one callout that points at the part to work on. Coral
+ * is where to act next, green is what is done.
+ */
+.gd-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin: 0 0 8px;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.gd-crumbs a {
+  color: var(--ink-soft);
+  text-decoration: none;
+}
+
+.gd-crumbs a:first-child {
+  color: var(--coral-text);
+}
+
+.gd-crumbs a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.gd-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.gd-frame > * {
+  min-width: 0;
+}
+
+/* On a computer the lesson fills the window, and the bench takes what the words leave. */
+@media (min-width: 1024px) {
+  .shell:has(.lp-player) {
+    padding-bottom: 24px;
+  }
+
+  .lp-player {
+    display: flex;
+    flex-direction: column;
+    /* The site header (68px) and the space above and below the page. */
+    min-height: calc(100dvh - 116px);
+  }
+
+  .lp-player > h1 {
+    margin-bottom: 16px;
+  }
+
+  .gd-frame,
+  .gd-stage {
+    flex: 1 0 auto;
+  }
+
+  .gd-stage {
+    display: grid;
+    grid-template-rows: minmax(min-content, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Phases, and the controls of the guide. */
+.gd-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.gd-phases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gd-phases li {
+  display: inline-flex;
+  align-items: center;
+}
+
+.gd-phases li + li::before {
+  margin: 0 8px;
+  color: var(--ink-soft);
+  font-size: 14px;
+  content: '\2192' / '';
+}
+
+.gd-phases button {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 4px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.gd-phases button:disabled {
+  cursor: default;
+}
+
+.gd-phases button:hover:not(:disabled) {
+  color: var(--ink);
+}
+
+.gd-phases svg {
+  color: var(--green);
+}
+
+.gd-phases .is-over button {
+  color: var(--ink);
+}
+
+.gd-phases .is-here button {
+  border-bottom-color: var(--coral);
+  color: var(--coral-text);
+  font-weight: 600;
+}
+
+.gd-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+
+.gd-tools button {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.gd-tools button:hover {
+  background: var(--surface-hover);
+  color: var(--ink);
+}
+
+.gd-tools button[aria-pressed='true'],
+.gd-tools .is-on {
+  border-color: var(--coral);
+  background: var(--coral-wash);
+  color: var(--ink);
+}
+
+.gd-speed {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  margin-left: 8px;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.gd-speed select {
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+/* What the step is about, in words. */
+.gd-brief {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.gd-brief > p {
+  max-width: 80ch;
+  margin: 0;
+  line-height: 1.6;
+}
+
+/* Short boxes: the label runs into its line, so the bench below stays in sight. */
+.gd-brief .lp-boxes li {
+  display: block;
+  padding: 10px 12px;
+}
+
+.gd-brief .lp-boxes strong {
+  margin-right: 8px;
+}
+
+/* A short chain stays in one row for longer, so its last arrow does not hang at the start of a second one. */
+@media (min-width: 641px) {
+  .gd-brief .lp-boxes.is-chain {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  }
+}
+
+/* Words and their notes stand side by side where there is width, so the bench starts higher. */
+.gd-brief:has(> .gd-notes):not(:has(> pre, > div, > ul, > ol)) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  column-gap: 24px;
+  align-items: start;
+}
+
+.gd-notes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 12px 24px;
+  margin: 0;
+}
+
+.gd-notes dt {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.gd-notes dd {
+  margin: 2px 0 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* A short question above the bench, which stays where it was. */
+.gd-question {
+  padding: 16px 20px 20px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.gd-question > h2 {
+  max-width: 64ch;
+  margin: 0 0 16px;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.gd-question > h2:focus,
+.gd-card h2:focus {
+  outline: none;
+}
+
+.gd-question .gd-brief {
+  margin-bottom: 16px;
+}
+
+.gd-question .lp-option,
+.gd-question .lp-slot.is-full,
+.gd-question .lp-chip {
+  background: var(--page);
+}
+
+.gd-frame.has-question .gd-stage {
+  opacity: 0.72;
+}
+
+.gd-frame.has-question .gd-stage:is(:hover, :focus-within) {
+  opacity: 1;
+}
+
+.gd-stage {
+  min-width: 0;
+  transition: opacity 200ms ease;
+}
+
+/* The callout and the ring around what it points at. */
+.gd-ring {
+  position: absolute;
+  z-index: 6;
+  border: 2px solid var(--coral-text);
+  border-radius: 10px;
+  pointer-events: none;
+  animation: gd-pulse 1.8s ease-out infinite;
+}
+
+@keyframes gd-pulse {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--coral) 60%, transparent);
+  }
+
+  70%,
+  to {
+    box-shadow: 0 0 0 12px transparent;
+  }
+}
+
+.gd-card {
+  position: absolute;
+  z-index: 7;
+  width: min(348px, calc(100% - 16px));
+  padding: 12px 16px 16px;
+  border: 1px solid var(--coral);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-lift);
+  animation: gd-in 260ms var(--ease-out);
+}
+
+.gd-card.is-wide {
+  width: min(440px, calc(100% - 16px));
+}
+
+/* In empty space on the canvas, where it is not beside anything: wider, so that it is low. */
+.gd-card.is-free {
+  width: min(520px, calc(100% - 16px));
+}
+
+.gd-card.is-done {
+  border-color: var(--green);
+}
+
+@keyframes gd-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+.gd-card.is-docked {
+  position: sticky;
+  z-index: 8;
+  bottom: 8px;
+  order: 9;
+  width: 100%;
+}
+
+.gd-card.is-inline {
+  position: relative;
+  z-index: auto;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: none;
+}
+
+.gd-card.is-inline.is-done {
+  border-color: var(--green);
+}
+
+/* Above the bench with one thing to press, the button goes beside the words to save height. */
+.gd-card.is-inline:has(> .gd-actions > .button:only-child) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  column-gap: 12px;
+  align-content: center;
+  padding: 16px 16px 16px 20px;
+}
+
+.gd-card.is-inline:has(> .gd-actions > .button:only-child) > * {
+  grid-column: 1;
+}
+
+.gd-card.is-inline:has(> .gd-actions > .button:only-child) > .gd-actions {
+  grid-row: 1 / span 4;
+  grid-column: 2;
+  align-self: center;
+  margin: 0;
+}
+
+.gd-card.is-inline:has(> .gd-actions > .button:only-child) > .gd-close {
+  position: static;
+  grid-row: 1 / span 4;
+  grid-column: 3;
+  align-self: center;
+}
+
+.gd-tip {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin: -7px;
+  border: solid var(--coral);
+  border-width: 1px 0 0 1px;
+  background: var(--surface);
+}
+
+.is-done > .gd-tip {
+  border-color: var(--green);
+}
+
+.is-bottom > .gd-tip {
+  top: 0;
+  rotate: 45deg;
+}
+
+.is-left > .gd-tip {
+  left: 100%;
+  rotate: 135deg;
+}
+
+.is-top > .gd-tip {
+  top: 100%;
+  rotate: 225deg;
+}
+
+.is-right > .gd-tip {
+  left: 0;
+  rotate: 315deg;
+}
+
+.gd-step {
+  margin: 0 32px 4px 0;
+  color: var(--coral-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.gd-card h2 {
+  margin: 0 24px 0 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.gd-card p:not(.gd-step) {
+  margin: 8px 0 0;
+  color: var(--ink-soft);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.gd-card .gd-feedback {
+  color: var(--coral-text);
+}
+
+.gd-card :is(.gd-hint, .gd-done) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+}
+
+.gd-card :is(.gd-hint, .gd-done) svg {
+  margin-top: 3px;
+}
+
+.gd-card .gd-hint {
+  color: var(--ink);
+}
+
+.gd-hint svg {
+  color: var(--coral-text);
+}
+
+.gd-card .gd-done {
+  color: var(--ink);
+}
+
+.gd-done svg {
+  color: var(--green);
+}
+
+.gd-card code {
+  font-family: var(--mono);
+  font-size: 0.93em;
+  overflow-wrap: anywhere;
+}
+
+.gd-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.gd-close:hover {
+  background: var(--surface-hover);
+  color: var(--ink);
+}
+
+.gd-options {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gd-options button {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--page);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+}
+
+.gd-options.is-code button {
+  border-color: var(--chrome-line);
+  background: var(--chrome);
+  color: var(--on-chrome);
+}
+
+.gd-options.is-code code {
+  white-space: pre-wrap;
+}
+
+.gd-options button:hover:not(:disabled) {
+  border-color: var(--coral-text);
+}
+
+.gd-options .is-wrong {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+.gd-options .is-right {
+  border-color: var(--green);
+}
+
+.gd-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.gd-actions:empty {
+  display: none;
+}
+
+.gd-help,
+.gd-there {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--coral-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.gd-there {
+  color: var(--ink-soft);
+}
+
+:is(.gd-help, .gd-there):hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* The line under Continue fills up until the guide goes on by itself. */
+.gd-next {
+  position: relative;
+  overflow: hidden;
+}
+
+.gd-timer {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: #ffffff;
+  transform-origin: 0 50%;
+  animation: gd-fill linear both;
+}
+
+@keyframes gd-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* The steps of this phase, and the way on. */
+.gd-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.gd-checklist {
+  display: flex;
+  flex: 1 1 420px;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gd-checklist li {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.gd-checklist .is-here {
+  color: var(--coral-text);
+  font-weight: 600;
+}
+
+.gd-checklist .is-over:not(.is-here) {
+  color: var(--ink);
+}
+
+.gd-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+}
+
+.gd-mark svg {
+  fill: none;
+}
+
+li:not(.is-over) > .gd-mark svg {
+  display: none;
+}
+
+.is-over > .gd-mark {
+  border-color: var(--green);
+  background: var(--green);
+  color: var(--page);
+}
+
+.gd-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.gd-nav > span {
+  margin-right: 8px;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 640px) {
+  .gd-phases button {
+    font-size: 14px;
+  }
+
+  .gd-phases li + li::before {
+    margin: 0 4px;
+  }
+
+  .gd-question {
+    padding: 16px;
+  }
+
+  .gd-card.is-docked {
+    padding: 12px 14px;
+  }
+
+  .gd-checklist {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .gd-foot {
+    padding: 12px 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gd-ring,
+  .gd-card {
+    animation: none;
+  }
+
+  .gd-timer {
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .gd-ring {
+    border-color: Highlight;
+  }
+}

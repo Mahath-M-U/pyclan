@@ -38,7 +38,7 @@ import type { Node, Trail } from './seo/structuredData'
 
 /** The file behind each page that loads on demand, so its HTML can link the styles and code it needs. */
 const FILES: Record<LazyRoute, string> = {
-  start: 'src/path/PathPage.tsx',
+  'learning-path': 'src/path/PathPage.tsx',
   learn: 'src/catalogue/CoursesPage.tsx',
   saved: 'src/catalogue/CoursesPage.tsx',
   gcp: 'src/platforms/gcp/Page.tsx',
@@ -75,16 +75,17 @@ const PYTHON = 'Python'
 const AI = 'Agentic AI'
 
 const SECTIONS: Partial<Record<Route, Pick<PrerenderPage, 'main' | 'others' | 'markdown'> & { group?: string }>> = {
+  home: { group: 'About' },
   cheatsheet: { group: PYTHON, main: { '@type': 'CollectionPage' }, markdown: cheatSheetMarkdown() },
   learn: { group: PYTHON, main: { '@type': 'CollectionPage', mainEntity: { '@id': `${SITE}/learn#list` } }, others: [courseList(), topicList(catalogue)] },
   idioms: { group: PYTHON, main: { '@type': 'CollectionPage' }, markdown: idiomsMarkdown() },
-  start: { group: PYTHON },
+  'learning-path': { group: PYTHON },
   git: {}, auth: {}, gcp: {}, aws: {}, azure: {}, compare: {}, integration: {}, blueprints: {}, agentic: { group: AI }, agents: { group: AI }, skills: { group: AI }, sap: {}, infor: {},
   glossary: { main: { '@type': ['WebPage', 'DefinedTermSet'], hasDefinedTerm: definedTerms(GLOSSARY.map((g) => [g.term, g.meaning])) } },
   privacy: { group: 'About' }, cookies: { group: 'About' }, terms: { group: 'About' }, copyright: { group: 'About' }, trademarks: { group: 'About' }, accessibility: { group: 'About' },
 }
 
-const SHEET: Trail[number] = ['Python cheat sheet', '/']
+const SHEET: Trail[number] = ['Python cheat sheet', '/cheatsheet']
 
 const platformPages = [GCP, AWS, AZURE].flatMap((p): PrerenderPage[] => {
   const home: Trail[number] = [`${p.name} explorer`, `/${p.route}`]
@@ -142,13 +143,13 @@ export const pages: PrerenderPage[] = [
   }),
   ...sdkPages,
   ...MODULES.map((m): PrerenderPage => {
-    const path = `/start/${m.id}`
+    const path = `/learning-path/${m.id}`
     return {
       path,
       group: 'Learning path',
       seo: moduleSeo(m, TRACKS.find((t) => t.id === m.track)!.label),
-      main: article(m.title, m.goal, { '@type': 'LearningResource', learningResourceType: 'Tutorial', educationalLevel: m.level, timeRequired: `PT${m.minutes}M`, teaches: m.goal, mentions: definedTerms(m.terms.map((t) => [t.term, t.meaning])) }),
-      trail: [['Learning path', '/start'], [m.title, path]],
+      main: article(m.title, m.goal, { '@type': 'LearningResource', learningResourceType: 'Tutorial', educationalLevel: m.level, teaches: m.goal, mentions: definedTerms(m.terms.map((t) => [t.term, t.meaning])) }),
+      trail: [['Learning path', '/learning-path'], [m.title, path]],
     }
   }),
   ...PATH.flatMap((p) => p.topics).map((id): PrerenderPage => {

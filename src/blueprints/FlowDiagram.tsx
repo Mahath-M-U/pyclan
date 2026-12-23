@@ -32,10 +32,12 @@ interface FlowDiagramProps {
   cloud: CloudId
   platformName: string
   catalog: Record<Kind, ComponentInfo>
+  /** Picks out one stage, counted from 0. */
+  stage?: number
 }
 
 /** A blueprint as a moving diagram, with the part names and icons of the chosen cloud. */
-export function FlowDiagram({ b, cloud, platformName, catalog }: FlowDiagramProps) {
+export function FlowDiagram({ b, cloud, platformName, catalog, stage }: FlowDiagramProps) {
   const diagram = useMemo(() => diagramOf(b), [b])
   const nodes = diagram.cells.flatMap((c) => c.nodes)
 
@@ -43,6 +45,7 @@ export function FlowDiagram({ b, cloud, platformName, catalog }: FlowDiagramProp
     <FlowGraph
       flow={diagram}
       stages={b.stages}
+      stage={stage}
       label={`Diagram of ${b.title} on ${platformName}.`}
       look={(id) => {
         const n = nodes.find((x) => x.id === id)!
