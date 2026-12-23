@@ -6,6 +6,28 @@ PyClan is a static site with no server code, accounts, database or cookies of it
 
 Open a private security advisory on the GitHub repository, or an issue without details if advisories are not available. Please do not include working exploit code in a public issue.
 
+## Review, 24 December 2026
+
+A second pass over what changed since the first review: the certification labs, the cloud lab traffic and event views, the Python Algorithm and Flowchart views, the new AI lessons and the CSP change for Python in the browser. Checked against the OWASP Top 10 (2021) and the client-side items of the ASVS. AI was used to review the code. A person should check this review before relying on it.
+
+| # | Finding | Severity | Where | Fix |
+|---|---------|----------|-------|-----|
+| 9 | Regular expression denial of service: a line with one letter, 10,000 spaces and `=` made the assignment pattern of the new Algorithm view backtrack for minutes, and the view reads the editor on every keystroke | Medium | `src/path/bench/algorithm.ts` | Fixed before release: assignments are found with one linear scan, and lines over 400 characters are shown as code. Random and repeated 400-character lines now take under 2 ms |
+| 10 | The guide's pulse around a target looped for ever | Low (usability, not security) | `src/path/guide/guide.css` | Pulses three times, then stays still |
+
+### Checked and found sound
+
+- **CSP:** the page policy now has `'wasm-unsafe-eval'` and `worker-src 'self'` so Python can start in the browser. `'wasm-unsafe-eval'` allows compiling WebAssembly only, not `eval` of script; scripts are still limited to our own files and one hashed inline script, and Trusted Types are still enforced.
+- **New views:** the event log, the Algorithm and Flowchart views and the new labs render text through React, with no HTML strings. The Traffic tab's typed numbers go through `clampNumber`.
+- **Components (A06):** `npm audit` reports 0 vulnerabilities.
+- **Links:** every link that opens a new tab has `rel="noreferrer"`.
+- **New pages:** the four new AI lessons and the certification lists link only to pages on this site; their sources are links the reader chooses to open.
+
+### How it was tested
+
+- The algorithm parser was run on all 193 programs of the path (same output before and after the fix) and on 4,000 random and repeated lines of 400 characters.
+- Every page was loaded with the production CSP: 0 violations. Crawl, link and accessibility scripts ran clean.
+
 ## Review, 23 December 2026
 
 Checked against the OWASP Top 10 (2021) and the client-side items of the OWASP ASVS. AI was used to review the code. A person should check this review before relying on it.
