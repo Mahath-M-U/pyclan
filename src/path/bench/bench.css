@@ -845,7 +845,9 @@
   font-size: 15px;
   font-weight: 600;
   line-height: 1.35;
-  overflow-wrap: anywhere;
+  /* Break a long word at a hyphenation point, not at any letter ("membershi-p"). */
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 
 .as-slot > button {
