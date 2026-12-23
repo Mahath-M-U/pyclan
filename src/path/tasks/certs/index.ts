@@ -102,7 +102,8 @@ export function toLesson(d: CertLessonDef): PathLesson {
   return {
     ...base,
     bench: 'landscape',
-    modules: stages.map(([name, what, parts]) => ({ name: parts ? `${name}: ${parts}` : name, group: d.flow.title, what })),
+    // The stage says where it stands in the case; its name says what it is, once ("Payment run", not "Payment run: payment run").
+    modules: stages.map(([name, what, parts], i) => ({ name: !parts || parts.toLowerCase().includes(name.toLowerCase()) || name.toLowerCase().includes(parts.toLowerCase()) ? (parts && parts.length > name.length ? parts[0].toUpperCase() + parts.slice(1) : name) : `${name}: ${parts}`, group: `Step ${i + 1} of ${stages.length}`, what })),
     tasks: [
       { kind: 'look', id: 'idea', phase: 'understand', name: 'Get the idea', ask: d.summary, target: 'module-0', teach: { text: [first, ...unverified], notes: [...d.terms.slice(0, 2), objectives] } },
       { kind: 'dayrun', id: 'day', phase: 'observe', name: 'Follow the case', ask: `${d.flow.start}. Send the work and see where each piece goes`, items: watchItems.length ? watchItems : items.slice(0, 3) },

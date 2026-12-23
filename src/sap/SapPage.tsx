@@ -1,3 +1,4 @@
+import { CertLabs } from '../components/CertLabs'
 import { ActiveMark, TabPanel } from '../motion/Motion'
 import { navigate, onNavigate, pathParts } from '../lib/router'
 import { O2C_ROWS, P2P_ROWS, S2P_ROWS, R2R_ROWS } from './rows'
@@ -138,7 +139,10 @@ function Learn({ onRun }: { onRun: (s: ProcessStart) => void }) {
       </h2>
       <ItemLayout listLabel="Topics" groups={groups} selected={selected} onSelect={setSelected}>
         {selected === ALL_MODULES ? (
-          <ModuleGrid mods={SAP_MODULES} colors={SAP_MODULE_COLORS} onOpen={setSelected} />
+          <>
+            <ModuleGrid mods={SAP_MODULES} colors={SAP_MODULE_COLORS} onOpen={setSelected} />
+            <CertLabs area="sap" />
+          </>
         ) : mod ? (
           <ModuleDetail area="sap" mod={mod} colors={SAP_MODULE_COLORS} />
         ) : (
