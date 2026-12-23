@@ -11337,3 +11337,67 @@ details[open]::details-content {
 .sim-inspector .sim-subtab {
   padding-inline: 6px;
 }
+
+/* Certification prep labs on a platform's Learn tab */
+.cert-labs {
+  display: grid;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.cert-labs .lib-group-title {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.cert-labs-note {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.cert-labs-exams {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.cert-labs-exam {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.cert-labs-name {
+  margin: 0 0 8px;
+  font-weight: 600;
+}
+
+.cert-labs-name span {
+  color: var(--ink-soft);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.cert-labs-exam ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+
+.cert-labs-exam a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.cert-labs-exam a:hover,
+.cert-labs-exam a:focus-visible {
+  color: var(--coral-text);
+  text-decoration: underline;
+}

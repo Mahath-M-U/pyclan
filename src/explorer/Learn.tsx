@@ -8,6 +8,7 @@ import { componentSeo } from '../seo/itemSeo'
 import { useItemSeo } from '../seo/useItemSeo'
 import type { Kind } from './types'
 import { ComponentTierTable, SimilarComponents } from './LearnParts'
+import { CertLabs } from '../components/CertLabs'
 import { LessonLink } from '../components/LessonLink'
 import { ItemLayout } from '../layout/ItemLayout'
 import type { LayoutGroup } from '../layout/items'
@@ -83,6 +84,7 @@ export function Learn() {
                   </ul>
                 </section>
               ))}
+              <CertLabs area={p.route as 'gcp' | 'aws' | 'azure'} />
             </div>
           ) : (
           <article className="gcp-detail comp-detail" aria-labelledby="gcp-detail-title">
