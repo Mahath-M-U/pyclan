@@ -24,7 +24,7 @@ const MODULE_OF: Record<string, string> = {
 }
 
 /** Who may do what. The bench sends the request, so every answer is what the simulator does. */
-function accessTasks(p: Platform, cloud: CloudId, kind: Kind): { grants: Task[]; crossed: Task[] } {
+export function accessTasks(p: Platform, cloud: CloudId, kind: Kind): { grants: Task[]; crossed: Task[] } {
   const title = (r: RoleId) => p.roles.find((x) => x.id === r)?.title ?? r
   const names = (roles: RoleId[]) => roles.map(title).join(' and ')
   const actions = actionsFor(p, kind).filter((a) => a.roles && a.rolesFor !== 'app' && a.roles.length)
@@ -57,7 +57,7 @@ function accessTasks(p: Platform, cloud: CloudId, kind: Kind): { grants: Task[];
 }
 
 /** A zone goes down. Does the design go on? */
-function outageTask(p: Platform, cloud: CloudId, kind: Kind): Task[] {
+export function outageTask(p: Platform, cloud: CloudId, kind: Kind): Task[] {
   const pt = patternWith(p, kind)
   if (!pt) return []
   const zones = outageZones(p, pt.graph)
@@ -86,7 +86,7 @@ function codeTask(sdk: PlatformSdk, kind: Kind): Task[] {
   return askTask('code', 'Which line belongs in the gap?', line, wrong, step.title, { phase: 'verify', name: 'The code for it', teach: { text: [step.body], code: step.code.split('\n').map((l) => (l.trim() === line ? l.replace(/\S.*$/, '____') : l)) }, code: true } as Partial<Task>)
 }
 
-const lab = (p: Platform, cloud: CloudId, id: string): Task => {
+export const lab = (p: Platform, cloud: CloudId, id: string): Task => {
   const ch = challengeById(p, id)!
   return { kind: 'cloud', id: `lab-${id}`, phase: 'build', name: ch.title, ask: ch.title, cloud, challenge: id, weight: 4, why: 'Every check passes, and the request gets through.' }
 }
