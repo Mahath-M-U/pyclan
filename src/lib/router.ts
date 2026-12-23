@@ -99,7 +99,10 @@ function onLinkClick(e: MouseEvent) {
   const first = url.pathname.split('/')[1]
   if (first !== '' && !(ROUTES as string[]).includes(first)) return
   e.preventDefault()
+  // A link to another page opens at its top, as a full page load would. Links between items of one page keep the place.
+  const newPage = first !== window.location.pathname.split('/')[1]
   navigate(url.href)
+  if (newPage) window.scrollTo({ top: 0, behavior: 'instant' })
 }
 
 /** Call once, before the first render, so that pages only ever see new-style addresses. */
