@@ -18,6 +18,9 @@ import { CATALOG as AZURE } from '../platforms/azure/catalog'
 import { CATALOG as GCP, CATEGORY_ORDER } from '../platforms/gcp/catalog'
 import { PageMeta } from './PageMeta'
 import { StopSlider } from './StopSlider'
+import { LIMITS, cleanQuery } from '../lib/input'
+import { ArrowRight, CheckCircle2, ExternalLink, LayoutGrid, Table2, TriangleAlert } from 'lucide-react'
+import '../explorer/reference.css'
 
 /**
  * Compare cloud services: the same job across Google Cloud, AWS and Azure,
@@ -192,7 +195,7 @@ const ASPECTS: { label: string; cell: (i: ComponentInfo) => ReactNode }[] = [
 ]
 
 /** One row per aspect and one column per service. On phones each row becomes a block with the names repeated. */
-function AspectTable({ caption, columns }: { caption: string; columns: { key: string; heading: string; sub?: string; href: string; info: ComponentInfo }[] }) {
+function AspectTable({ caption, columns }: { caption: string; columns: AspectColumn[] }) {
   return (
     <table className="cmp-table" style={{ '--cmp-cols': columns.length } as CSSProperties}>
       <caption className="visually-hidden">{caption}</caption>
@@ -228,6 +231,95 @@ function AspectTable({ caption, columns }: { caption: string; columns: { key: st
         ))}
       </tbody>
     </table>
+  )
+}
+
+type AspectColumn = { key: string; heading: string; sub?: string; href: string; info: ComponentInfo }
+
+/** The same facts as the table, one card per service, in the Reference tab's style. */
+function AspectCards({ columns }: { columns: AspectColumn[] }) {
+  return (
+    <ul className="ref-option-grid cmp-option-grid">
+      {columns.map((c) => {
+        const i = c.info
+        return (
+          <li key={c.key} className="ref-option" data-cat={i.category}>
+            <div className="ref-option-head">
+              <span className="lib-tile-icon"><KindIcon kind={i.kind} size={22} /></span>
+              <div>
+                {c.sub && <p className="cmp-eyebrow">{c.sub}</p>}
+                <h4>{c.heading}</h4>
+              </div>
+            </div>
+            <p className="ref-description">{i.summary}</p>
+            <dl className="ref-facts">
+              <div>
+                <dt>Where it runs</dt>
+                <dd>{i.scope}</dd>
+              </div>
+              <div>
+                <dt>How it is billed</dt>
+                <dd>{i.pricingModel}</dd>
+              </div>
+              {i.keyChoices.length > 0 && (
+                <div>
+                  <dt>Choices to make</dt>
+                  <dd>
+                    <List items={i.keyChoices.map((k) => <span key={k.name}><strong>{k.name}:</strong> {k.detail}</span>)} />
+                  </dd>
+                </div>
+              )}
+            </dl>
+            <div className="ref-guidance">
+              <p><CheckCircle2 size={16} aria-hidden="true" /><strong>Use it for</strong></p>
+              <List items={i.bestFor} />
+            </div>
+            <div className="ref-guidance ref-tradeoff">
+              <p><TriangleAlert size={16} aria-hidden="true" /><strong>Avoid it for, and watch out for</strong></p>
+              <List items={[...i.avoidWhen, ...i.gotchas]} />
+            </div>
+            {i.docs.length > 0 && (
+              <ul className="cmp-option-docs" aria-label={`${c.heading} documentation`}>
+                {i.docs.map((d) => (
+                  <li key={d.url}>
+                    <a href={d.url} target="_blank" rel="noopener noreferrer">{d.label}<ExternalLink size={13} aria-hidden="true" /><span className="visually-hidden"> (opens in a new tab)</span></a>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <a className="ref-learn-link" href={c.href}>Explore component <ArrowRight size={15} aria-hidden="true" /></a>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
+/** Cards or a table, chosen by the reader, as on the Reference tab. */
+function AspectView({ caption, columns }: { caption: string; columns: AspectColumn[] }) {
+  const [layout, setLayout] = useState<'cards' | 'table'>('cards')
+  return (
+    <section className="cmp-aspects" aria-label={caption}>
+      <div className="ref-toolbar">
+        <span className="ref-option-count">{`${columns.length} ${columns.length === 1 ? 'service' : 'services'}`}</span>
+        <ToggleGroup
+          label="Comparison layout"
+          options={[
+            { id: 'cards', label: 'Cards', icon: <LayoutGrid size={16} aria-hidden="true" /> },
+            { id: 'table', label: 'Table', icon: <Table2 size={16} aria-hidden="true" /> },
+          ]}
+          on={[layout]}
+          onToggle={setLayout}
+        />
+      </div>
+      {layout === 'cards' ? (
+        <AspectCards columns={columns} />
+      ) : (
+        <div className="cmp-table-wrap">
+          <AspectTable caption={caption} columns={columns} />
+        </div>
+      )}
+    </section>
   )
 }
 
@@ -419,7 +511,7 @@ function Within({ view, go }: { view: View; go: (v: Partial<View>) => void }) {
       {picked.length === 0 ? (
         <p className="cmp-empty">Pick at least one service to see it here.</p>
       ) : (
-        <AspectTable
+        <AspectView
           caption={`${current.name} services compared`}
           columns={picked.map((k) => ({ key: k, heading: current.catalog[k].name, sub: JOB[k], href: explorerPath(platform, k), info: current.catalog[k] }))}
         />
@@ -486,7 +578,7 @@ function AllServices() {
       <div className="cmp-find">
         <label className="sim-field">
           <span>Search by service or job</span>
-          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Lambda, S3, queue, Redis…" />
+          <input type="search" value={query} maxLength={LIMITS.query} onChange={(e) => setQuery(cleanQuery(e.target.value))} placeholder="Lambda, S3, queue, Redis…" />
         </label>
         <div className="cmp-toggles" role="group" aria-label="Kind of service">
           <button type="button" className="chip" aria-pressed={!cat} onClick={() => setCat(null)}>
@@ -628,7 +720,7 @@ export function ComparePage() {
             {tab === 'jobs' ? (
               <>
                 <Guidance kind={kind} platforms={platforms} />
-                <AspectTable
+                <AspectView
                   caption={`${JOB[kind]} compared across ${platforms.map((p) => p.name).join(', ')}`}
                   columns={platforms.map((p) => ({ key: p.id, heading: p.catalog[kind].name, sub: p.name, href: explorerPath(p.id, kind), info: p.catalog[kind] }))}
                 />

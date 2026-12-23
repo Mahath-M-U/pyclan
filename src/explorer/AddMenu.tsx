@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { KindIcon } from './KindIcon'
 import type { Category, Kind } from './types'
+import { LIMITS, cleanQuery } from '../lib/input'
 
 interface AddMenuProps {
   /** What the list is for, shown as its heading. */
@@ -70,7 +71,8 @@ export function AddMenu({ title, kinds, catalog, categoryOrder, left, top, onPic
         <input
           type="search"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          maxLength={LIMITS.query}
+          onChange={(e) => setQuery(cleanQuery(e.target.value))}
           onKeyDown={(e) => {
             if (e.key !== 'Enter' || !found.length) return
             e.preventDefault()

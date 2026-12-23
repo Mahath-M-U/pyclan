@@ -5,6 +5,7 @@ import { usePlatform } from './platform'
 import type { ComponentInfo, Scenario } from './platform'
 import { designCategory, scenarioGroups, scenariosFor } from './scenarios'
 import type { Kind } from './types'
+import { LIMITS, cleanQuery } from '../lib/input'
 
 interface ScenarioPickerProps {
   open: boolean
@@ -43,7 +44,7 @@ export function ScenarioPicker({ open, onClose, onPick }: ScenarioPickerProps) {
         </button>
         <label className="sim-field">
           <span>Search scenarios</span>
-          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="upload, signed URL, RAG, agent…" />
+          <input type="search" value={query} maxLength={LIMITS.query} onChange={(e) => setQuery(cleanQuery(e.target.value))} placeholder="upload, signed URL, RAG, agent…" />
         </label>
       </div>
       <div className="gcp-dialog-body">

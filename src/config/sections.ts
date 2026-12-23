@@ -1,4 +1,4 @@
-import { BrainCircuit, Building2, LayoutTemplate, Cloud, Factory, Workflow, FileText, GitBranch, KeyRound, Sparkles } from 'lucide-react'
+import { Route as RouteIcon, BrainCircuit, Building2, LayoutTemplate, Cloud, Factory, Workflow, FileText, GitBranch, KeyRound, Sparkles } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { Route } from '../lib/router'
 
@@ -34,6 +34,7 @@ export const NAV_GROUPS: NavGroup[] = [
     area: 'basics',
     label: 'Python',
     items: [
+      { route: 'start', label: 'Learning path', icon: RouteIcon },
       {
         route: 'cheatsheet',
         label: 'Python cheat sheet',
@@ -92,6 +93,7 @@ export const NAV_GROUPS: NavGroup[] = [
 ]
 
 const LEARN_ROUTES = new Set<Route>([
+  'start',
   'courses',
   'lesson',
   'saved',

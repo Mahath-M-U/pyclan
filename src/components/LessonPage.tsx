@@ -8,6 +8,7 @@ import { MetaBar } from './MetaBar'
 import { PageMeta } from './PageMeta'
 import { PythonRunner } from './PythonRunner'
 import { CodeBlock } from './CodeBlock'
+import { RunExample } from './RunExample'
 import { PageActions } from './PageActions'
 import { TabIcon } from '../layout/TabIcon'
 
@@ -119,8 +120,7 @@ export function LessonPage() {
                   <span className="lesson-step-n">{i + 1}</span> {s.title}
                 </h2>
                 <p>{s.text}</p>
-                <CodeBlock code={s.code} />
-                {s.output && <CodeBlock code={s.output} label="Output" shell />}
+                <RunExample code={s.code} output={/\binput\s*\(/.test(s.code.join('\n')) ? undefined : (s.output ?? [])} />
               </div>
             ))}
             <p className="sim-note">
@@ -144,7 +144,7 @@ export function LessonPage() {
 
         {tab === 'practice' && (
           <section className="lesson-panel" aria-label="Practice">
-            <p className="sim-note">Try each one here or in your own editor first, then compare. Code you run here stays on your device. The first run downloads Python (up to 14 MB), so it takes longer.</p>
+            <p className="sim-note">Try each one in the console below or in your own editor first, then compare with a solution.</p>
             {lesson.exercises.map((e, i) => (
               <div key={e.task} className="lesson-step">
                 <h2>

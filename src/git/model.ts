@@ -353,6 +353,8 @@ function runOne(input: Repo, line: string): CommandResult {
   const words = tokenize(line.trim())
   if (!words.length) return { repo: input, output: [], ok: true }
   r.history.push(line.trim())
+  // Up-arrow history keeps the last 200 commands, as a shell's does.
+  if (r.history.length > 200) r.history.splice(0, r.history.length - 200)
   const [cmd, sub, ...rest] = words
 
   if (cmd === 'ls') return { repo: r, output: [Object.keys(r.work).sort().join('  ')], ok: true }

@@ -3,6 +3,7 @@ import { Info } from 'lucide-react'
 import { Slider } from './demos'
 import { SourceLink } from './SourceLink'
 import { SRC } from './sources'
+import { clampNumber } from '../lib/input'
 
 /** What the calculator needs to know about the traffic. Tokens are per model call. */
 interface Usage {
@@ -58,7 +59,7 @@ function NumberField({ label, value, step, onChange }: { label: string; value: n
   return (
     <label className="sim-field">
       <span>{label}</span>
-      <input type="number" min={0} step={step} value={value} onChange={(e) => onChange(Math.max(0, Number(e.target.value) || 0))} />
+      <input type="number" min={0} step={step} value={value} onChange={(e) => onChange(clampNumber(Number(e.target.value), 0, 1e12) ?? 0)} />
     </label>
   )
 }

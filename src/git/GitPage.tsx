@@ -6,6 +6,7 @@ import { ancestors, currentBranch, headCommit, SIMPLIFICATIONS, treeOf } from '.
 import type { Repo } from './model'
 import { advance, runLine, STORIES, TOPIC_ORDER } from './stories'
 import type { Story } from './stories'
+import { LIMITS, cleanText } from '../lib/input'
 
 interface Line {
   kind: 'in' | 'out' | 'note'
@@ -253,6 +254,9 @@ function TermLine({ line }: { line: Line }) {
   return <pre className={`git-line is-${line.kind}${err ? ' is-err' : ''}`}>{line.text || ' '}</pre>
 }
 
+/** The most lines the terminal keeps, so a long session can't slow the page. */
+const MAX_LINES = 500
+
 function Terminal({ repo, lines, onRun, onClear }: { repo: Repo; lines: Line[]; onRun: (cmd: string) => void; onClear: () => void }) {
   const [value, setValue] = useState('')
   const [pos, setPos] = useState<number | null>(null)
@@ -303,7 +307,8 @@ function Terminal({ repo, lines, onRun, onClear }: { repo: Repo; lines: Line[]; 
             autoComplete="off"
             autoCapitalize="off"
             spellCheck={false}
-            onChange={(e) => setValue(e.target.value)}
+            maxLength={LIMITS.command}
+            onChange={(e) => setValue(cleanText(e.target.value, LIMITS.command, { singleLine: true }))}
             onKeyDown={(e) => {
               if (e.key === 'ArrowUp' && history.length) {
                 e.preventDefault()
@@ -344,7 +349,7 @@ function Editor({ repo, file, onSave }: { repo: Repo; file: string; onSave: (tex
       <label htmlFor={`edit-${file}`} className="sim-inspect-cat">
         {file}
       </label>
-      <textarea id={`edit-${file}`} value={text} spellCheck={false} rows={Math.min(14, text.split('\n').length + 1)} onChange={(e) => setText(e.target.value)} />
+      <textarea id={`edit-${file}`} value={text} spellCheck={false} maxLength={LIMITS.code} rows={Math.min(14, text.split('\n').length + 1)} onChange={(e) => setText(cleanText(e.target.value, LIMITS.code))} />
       <button type="button" className="button button-outline" disabled={text === current} onClick={() => onSave(text)}>
         Save {file}
       </button>
@@ -453,7 +458,8 @@ export function GitPage() {
         repo: adv.repo,
         index: adv.index,
         notes: [...state.notes, ...adv.notes],
-        lines: [...state.lines, ...extra, ...adv.notes.map((n) => ({ kind: 'note' as const, text: `GitHub: ${n}` }))],
+        // Keep the terminal to its last lines, as a real one scrolls them away.
+        lines: [...state.lines, ...extra, ...adv.notes.map((n) => ({ kind: 'note' as const, text: `GitHub: ${n}` }))].slice(-MAX_LINES),
       },
     }))
   }
