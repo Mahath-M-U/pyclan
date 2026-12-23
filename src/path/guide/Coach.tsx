@@ -183,13 +183,16 @@ export function Coach({ frame, target, above = false, step, title, text, hints, 
     if (docked || !el || !box || !rect) return
     const place = () => {
       const outer = box.getBoundingClientRect()
-      const clear = [...box.querySelectorAll('[data-guide-clear]')].map((part) => within(part, outer))
+      // A part can count more than once: data-guide-clear="3" on the brief, which says what the step is for.
+      const clear = [...box.querySelectorAll<HTMLElement>('[data-guide-clear]')].flatMap((part) => Array<Rect>(Math.max(1, Number(part.dataset.guideClear) || 1)).fill(within(part, outer)))
       // The canvas controls count many times over: a card on them takes them away, where one on the design only hides it.
       const tools = box.querySelector('.sim-view-tools')
       if (tools) clear.push(...Array<Rect>(12).fill(within(tools, outer)))
+      // The reader adds from the list and then has to see where the part goes, so the card keeps off the design.
+      const nodes = [...box.querySelectorAll('.sim-node')].map((node) => within(node, outer))
       const free = el.classList.contains('is-free')
       el.classList.remove('is-free')
-      const beside = placeCallout(rect, { w: el.offsetWidth, h: el.offsetHeight }, { x: 0, y: 0, w: box.clientWidth, h: box.clientHeight + 80 }, clear)
+      const beside = placeCallout(rect, { w: el.offsetWidth, h: el.offsetHeight }, { x: 0, y: 0, w: box.clientWidth, h: box.clientHeight + 80 }, clear, nodes)
       // A result is read, not acted on, so it need not stand beside anything.
       const next = (done ? emptySpot(box, el, beside) : undefined) ?? slid(box, el, rect, beside) ?? beside
       el.classList.toggle('is-free', free)

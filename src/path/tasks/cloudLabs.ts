@@ -69,11 +69,11 @@ function rebuild(p: Platform, kind: Kind): Challenge | undefined {
     group: name,
     level: 'Intermediate',
     title: `Put ${name} back`,
-    brief: `${pt.title}: ${pt.summary} Someone took ${name} out, and requests no longer go the right way. Add it from the parts list and connect it again.`,
+    brief: `${pt.title}: ${pt.summary} Someone took ${name} out, and requests no longer go the right way. Add it from Components and connect it again.`,
     starter: () => remove(pt.graph, kind),
     runs: [{ key: 'asha', label: 'Asha uses it', runAs: 'user:asha', userContinent: 'Americas', zoneOutage: null }],
     checks: [
-      { label: `${name} is in the design`, hint: 'Use Add to find it in the parts list.', test: (c) => c.graph.nodes.some((n) => n.kind === kind) },
+      { label: `${name} is in the design`, hint: 'Find it in Components, or search for it there.', test: (c) => c.graph.nodes.some((n) => n.kind === kind) },
       { label: `Asha’s request goes through ${name}`, hint: `Connect it. It stood next to ${near.join(' and ')}.`, test: (c) => wentThrough(c.graph, c.runs.asha, kind) },
       { label: 'Asha gets her answer', hint: 'Run the design below to see which step stops it. A new component may need access on IAM.', test: (c) => works(c.runs.asha) },
     ],

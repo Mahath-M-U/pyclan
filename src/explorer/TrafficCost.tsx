@@ -58,7 +58,7 @@ export function TrafficCost({ platform, graph, traffic, onTraffic, onConfig }: {
         stops={TRAFFIC_LEVELS.map((l) => ({ value: l.requests, short: l.short, label: l.label }))}
         onChange={(requests) => onTraffic({ requests })}
       />
-      <p className="sim-note">Peak of about {peakRps(traffic) < 1 ? peakRps(traffic).toFixed(2) : Math.round(peakRps(traffic))} requests a second. Change it to see the estimate and the review questions change.</p>
+      <p className="sim-note">Peak of about {peakRps(traffic) < 1 ? peakRps(traffic).toFixed(2) : Math.round(peakRps(traffic))} {Math.round(peakRps(traffic)) === 1 ? 'request' : 'requests'} a second. Change it to see the estimate and the review questions change.</p>
 
       <div className="tc-total" aria-live="polite">
         <span>Estimated per month</span>

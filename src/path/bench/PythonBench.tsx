@@ -210,7 +210,7 @@ function Program({ work, choice }: { work: Work; choice: BenchProps['choice'] })
         </div>
       </section>
       <div className="pb-right">
-        <Interpreter traced={traced} player={player} watch={work.kind === 'change' ? work.watch : undefined} />
+        <Interpreter traced={traced} player={player} watch={work.kind === 'change' ? work.watch : undefined} source={code} same={ran === code} />
         <section className="pb-term" aria-label="Terminal" data-guide="terminal" data-guide-clear>
           <header className="bn-head is-code">
             <h3>Terminal</h3>

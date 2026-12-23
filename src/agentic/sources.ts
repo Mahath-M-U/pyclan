@@ -150,6 +150,11 @@ export const SRC = {
     url: 'https://arxiv.org/abs/2305.14325',
     checked: '2026-12-22',
   },
+  hallucinatePaper: {
+    label: 'Kalai, Nachum, Vempala and Zhang: Why Language Models Hallucinate',
+    url: 'https://arxiv.org/abs/2509.04664',
+    checked: '2026-12-23',
+  },
   mastPaper: {
     label: 'Cemri et al.: Why Do Multi-Agent LLM Systems Fail?',
     url: 'https://arxiv.org/abs/2503.13657',

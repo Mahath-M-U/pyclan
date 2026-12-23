@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { ArrowRight, ChevronRight } from 'lucide-react'
 import { useGuide } from '../guide/guide'
 import type { Expr, How, Moment, Name, Traced } from './tracer'
+import { Algorithm, Flowchart } from './AlgorithmView'
 import './hood.css'
 
 /**
@@ -695,6 +696,8 @@ function Memory({ t, at, now }: { t: Traced; at: number; now: Frames }) {
 
 const TABS = [
   ['does', 'What Python does'],
+  ['algo', 'Algorithm'],
+  ['flow', 'Flowchart'],
   ['code', 'Instructions'],
   ['memory', 'In memory'],
 ] as const
@@ -703,21 +706,22 @@ type Tab = (typeof TABS)[number][0]
 /** What the reader chose, kept for each lesson that is open. The bench is rebuilt for every step. */
 const chosen = new Map<string, { open?: boolean; tab: Tab }>()
 
-export function UnderHood({ traced, at, now, output }: { traced?: Traced; at: number; now: Frames; output: string }) {
+export function UnderHood({ traced, at, now, output, source, line }: { traced?: Traced; at: number; now: Frames; output: string; source: string; line?: number }) {
   const { task } = useGuide()
   const path = window.location.pathname
   const [, redraw] = useState(0)
-  const kept = chosen.get(path) ?? { tab: 'does' as Tab }
+  // Observe opens on the names and values in memory; every other step on what Python does.
+  const kept = chosen.get(path) ?? { tab: (task.phase === 'observe' ? 'memory' : 'does') as Tab }
   const choose = (change: Partial<typeof kept>) => {
     chosen.set(path, { ...kept, ...change })
     redraw((n) => n + 1)
   }
-  const open = kept.open ?? (task.phase === 'observe' || task.kind === 'watch')
+  const open = kept.open ?? (task.phase === 'understand' || task.phase === 'observe' || task.kind === 'watch')
   const { tab } = kept
   const id = useId()
   const body = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    if (body.current) body.current.scrollTop = 0
+    if (body.current && tab !== 'algo' && tab !== 'flow') body.current.scrollTop = 0
   }, [at, tab])
   const ran = traced && at >= 0 && traced.moments[at]
 
@@ -740,7 +744,11 @@ export function UnderHood({ traced, at, now, output }: { traced?: Traced; at: nu
         )}
       </div>
       <div ref={body} id={id} className="pb-hood-body" hidden={!open} tabIndex={0} role="group" aria-label={TABS.find(([key]) => key === tab)![1]}>
-        {!ran ? (
+        {tab === 'algo' ? (
+          <Algorithm source={source} now={line} />
+        ) : tab === 'flow' ? (
+          <Flowchart source={source} now={line} />
+        ) : !ran ? (
           <p className="pb-empty">Run the program to see what Python does for each line.</p>
         ) : tab === 'does' ? (
           <ol className="pb-steps">
