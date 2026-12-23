@@ -32,11 +32,12 @@ export function PathPage() {
   useEffect(dropOldKey, [])
 
   // A lesson opened from a link starts at its top. Back and Forward keep the place the browser remembers.
+  // The time of the last Back or Forward: a flag could stay set after a popstate that changed nothing here, and the next link would keep the old place.
   const shown = useRef(path)
-  const back = useRef(false)
+  const backAt = useRef(-Infinity)
   useEffect(() => {
     const onBack = () => {
-      back.current = true
+      backAt.current = performance.now()
     }
     window.addEventListener('popstate', onBack, true)
     return () => window.removeEventListener('popstate', onBack, true)
@@ -44,8 +45,7 @@ export function PathPage() {
   useEffect(() => {
     if (shown.current === path) return
     shown.current = path
-    if (!back.current) window.scrollTo({ top: 0, behavior: 'instant' })
-    back.current = false
+    if (performance.now() - backAt.current > 500) window.scrollTo({ top: 0, behavior: 'instant' })
   }, [path])
 
   return (
