@@ -14,6 +14,7 @@ const LOADERS: Record<CertArea, () => Promise<{ LESSONS: CertLessonDef[] }>> = {
 
 export const certLessonsOf = async (area: CertArea) => (await LOADERS[area]()).LESSONS.map(toLesson)
 
+const AREA_EXAM: Partial<Record<CertLessonDef['area'], string>> = { sap: 'C_TS4FI', infor: 'LN-MPC' }
 const exams = (refs: string[]) => [...new Set(refs.map((r) => r.split(' ')[0]))].map((c) => EXAMS[c]).filter(Boolean)
 
 /** One certification lesson as a lab on the workflow bench. */
@@ -24,7 +25,12 @@ export function toLesson(d: CertLessonDef): PathLesson {
     if (!s) throw new Error(`${d.area}-cert/${d.id}: no stage ${stage}`)
     return s.what
   }
-  const unverified = exams(d.exams).flatMap((e) => (e.unverified ? [e.unverified] : []))
+  // A lesson with no exam refs is consultant practice from the gap list; it still carries the area's unverified note.
+  const basis = d.exams.length ? d.exams : AREA_EXAM[d.area] ? [AREA_EXAM[d.area]!] : []
+  const unverified = exams(basis).flatMap((e) => (e.unverified ? [e.unverified] : []))
+  const objectives = d.exams.length
+    ? `Exam objectives: ${d.exams.map(objectiveText).join('; ')}.`
+    : 'Not a listed exam topic. This is implementation practice that consultant roles expect alongside the exam.'
   const question = (q: CertLessonDef['qs'][number], i: number): Task => {
     // The right answer moves to a place that depends on the question, so it is not always first.
     const order = mix(q.options.map((_, j) => j), d.id + i)
@@ -47,7 +53,7 @@ export function toLesson(d: CertLessonDef): PathLesson {
     tasks: [
       {
         kind: 'look', id: 'idea', phase: 'understand', name: 'How it works', ask: d.summary,
-        teach: { text: [...d.idea, `Exam objectives: ${d.exams.map(objectiveText).join('; ')}.`, ...unverified], notes: d.terms.slice(0, 6) },
+        teach: { text: [...d.idea, objectives, ...unverified], notes: d.terms.slice(0, 6) },
       },
       ...(d.cli ? [{ kind: 'look', id: 'cli', phase: 'observe', name: 'Read the commands', ask: d.cli.ask, teach: { text: [d.cli.note], code: d.cli.lines, shell: true } } as Task] : []),
       { kind: 'flowrun', id: 'flow', phase: 'observe', name: 'Run it once', ask: 'Run it, and follow the work from stage to stage' },

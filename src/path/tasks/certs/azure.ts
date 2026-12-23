@@ -38,13 +38,13 @@ export const LESSONS: CertLessonDef[] = [
     flow: {
       title: 'A new analyst’s first sign-in',
       start: 'HR adds Priya to the HR system as a finance analyst',
-      end: 'She signs in safely and sees exactly what her team sees',
+      end: 'Priya signs in safely and sees exactly what the team sees',
       stages: [
-        ['Provision', 'Her account flows from on-premises AD into Entra ID', 'Entra Connect Sync'],
-        ['Group membership', 'A rule on department adds her to the finance group', 'dynamic group'],
-        ['Licence and access', 'The group gives her a licence and an Azure role', 'group-based licensing, RBAC'],
+        ['Provision', 'The account flows from on-premises AD into Entra ID', 'Entra Connect Sync'],
+        ['Group membership', 'A rule on department adds Priya to the finance group', 'dynamic group'],
+        ['Licence and access', 'The group gives a licence and an Azure role', 'group-based licensing, RBAC'],
         ['Sign-in check', 'Policy requires MFA from outside the office', 'Conditional Access'],
-        ['Self-service', 'She can reset her own password later', 'SSPR'],
+        ['Self-service', 'Priya can reset the password later without the helpdesk', 'SSPR'],
       ],
     },
     parts: [
