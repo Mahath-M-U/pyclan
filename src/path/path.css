@@ -1729,3 +1729,40 @@ html:has(.plan-dialog[open]) {
     flex: 1 1 auto;
   }
 }
+
+/* What a project lesson leads to, as a short checklist, so the diagram below it carries the weight. */
+.lp-goals {
+  display: grid;
+  gap: 8px;
+}
+
+.lp-goals-head {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.lp-goals ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 6px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lp-goals li {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.lp-goals svg {
+  margin-top: 3px;
+  color: var(--green);
+}
