@@ -54,7 +54,7 @@ const FSD = {
 }
 const BTP_KEY = {
   label: 'SAP Learning: Key products of SAP BTP',
-  url: 'https://learning.sap.com/courses/positioning-sap-business-technology-platform/summarizing-key-products-of-sap-business-technology-platform',
+  url: 'https://learning.sap.com/courses/positioning-sap-business-technology-platform/summarizing-key-products-of-sap-business-technology-platform_de8af31e-279e-4d66-81b8-020ad8476a5c',
 }
 
 export const SAP_MODULE_COLORS: Record<string, string> = {

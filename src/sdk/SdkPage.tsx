@@ -195,7 +195,7 @@ export function SdkPage({ host }: { host: SdkHost }) {
       <h2 id="sdk-title" className="gcp-h2">
         Python SDK <CountChip count={sdk.guides.length} noun="guides" />
       </h2>
-      <ItemLayout listLabel="Guides" groups={groups} selected={guide?.kind ?? 'all'} onSelect={select} hrefFor={hrefFor}>
+      <ItemLayout listLabel="Guides" groups={groups} selected={guide?.kind ?? 'all'} onSelect={select} hrefFor={hrefFor} skeleton="guide">
         {guide ? <Guide host={host} guide={guide} /> : <Overview host={host} onOpen={select} />}
       </ItemLayout>
     </section>

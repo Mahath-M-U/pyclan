@@ -1,0 +1,160 @@
+/* Sign-in: the settings, the messages they lead to, and who holds what after each one. */
+.ab-bench {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  align-content: start;
+  min-width: 0;
+}
+
+.ab-settings {
+  align-self: start;
+}
+
+/* Above the messages, the settings stand side by side, so no control is stretched over the whole card. */
+.ab-settings > .eb-in {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  align-items: end;
+}
+
+.ab-settings .eb-checks {
+  grid-column: 1 / -1;
+}
+
+.ab-settings .pf-facts .is-odd {
+  color: var(--coral-text);
+  font-weight: 600;
+}
+
+.ab-main {
+  container: ab / inline-size;
+  min-width: 0;
+}
+
+.ab-flow,
+.ab-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  align-content: start;
+  min-width: 0;
+}
+
+.ab-flow > *,
+.ab-pair > * {
+  min-width: 0;
+}
+
+.ab-chart > .sq {
+  max-height: 460px;
+  overflow: auto;
+  border: 0;
+}
+
+.ab-step p {
+  margin: 0;
+  line-height: 1.55;
+}
+
+.ab-step pre {
+  margin: 0;
+  overflow-x: auto;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--chrome);
+  color: var(--on-chrome);
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ab-held > .in {
+  height: 100%;
+}
+
+.ab-bench .pr-summary {
+  margin: 0;
+}
+
+/* The outcome is on its way: two lines, about as tall as the outcome itself. */
+.ab-wait .ph {
+  padding: 8px 0;
+}
+
+.ab-wait .ph-ghost > i:nth-child(n + 3) {
+  display: none;
+}
+
+/* Before a sign-in is sent: who takes part, and what pressing the button does. */
+.ab-hint {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+@container bench (min-width: 820px) {
+  .ab-bench {
+    grid-template-columns: 280px minmax(0, 1fr);
+  }
+
+  .ab-bench > .fb-bar {
+    grid-column: 1 / -1;
+  }
+
+  .ab-settings > .eb-in {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* What crossed, and what is held now, side by side. */
+@container ab (min-width: 700px) {
+  .ab-pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container ab (min-width: 1240px) {
+  .ab-flow {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 2fr);
+    grid-template-rows: auto auto 1fr;
+    align-items: start;
+  }
+
+  .ab-flow > .ab-chart {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .ab-flow > :is(.ab-hint, .ab-wait, .pr-summary) {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .ab-flow > .ab-pair {
+    grid-column: 2;
+    grid-row: 1 / -1;
+  }
+
+  .ab-chart > .sq {
+    max-height: 620px;
+  }
+
+  /* Beside the chart, the open message and who holds what are as tall as it is. */
+  .ab-flow > .ab-pair {
+    align-self: stretch;
+    align-content: stretch;
+  }
+
+  .ab-pair > .ab-step,
+  .ab-held > .in,
+  .ab-pair .ab-step :is(.ph, .ph-ghost) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ab-pair .ab-step :is(.ph, .ph-ghost) {
+    flex: 1;
+  }
+}

@@ -1,9 +1,11 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
-import { Eraser, Play, Square } from 'lucide-react'
-import { runPython } from '../lib/pythonRunner'
+import { Eraser, Play, RotateCcw, Square } from 'lucide-react'
+import { pythonReady, runPython } from '../lib/pythonRunner'
 import { LIMITS, cleanText } from '../lib/input'
+import { useDraft } from '../lib/storage/drafts'
 import type { RunResult } from '../lib/pythonRunner'
+import { PythonLoading } from './PythonLoading'
 
 type State = 'idle' | 'loading' | 'running' | RunResult
 
@@ -29,13 +31,25 @@ interface PythonRunnerProps {
   onDone?: (output: string, result: RunResult) => void
 }
 
+/** A short, stable name for an editor, made from what it asks and what it starts with. */
+function nameOf(parts: unknown): string {
+  let hash = 0x811c9dc5
+  for (const c of JSON.stringify(parts)) hash = Math.imul(hash ^ c.codePointAt(0)!, 0x01000193)
+  return `py:${(hash >>> 0).toString(36)}`
+}
+
 /** A small editor for one practice task, with a button that runs the code on the reader's device. */
 export function PythonRunner({ starter = [], task, tail, typed, onDone }: PythonRunnerProps) {
   const id = useId()
-  const [code, setCode] = useState(() => (starter.length ? `${starter.join('\n')}\n\n` : ''))
-  const [input, setInput] = useState('')
+  const draft = nameOf([task, starter, tail])
+  const begin = starter.length ? `${starter.join('\n')}\n\n` : ''
+  // What is typed is kept on this device, so it is still here next time.
+  const [code, setCode, startOver] = useDraft(draft, begin)
+  const [input, setInput] = useDraft(`${draft}:stdin`, '')
   const [output, setOutput] = useState('')
   const [state, setState] = useState<State>('idle')
+  const [share, setShare] = useState(0)
+  const [reason, setReason] = useState<string>()
   const stop = useRef<(() => void) | null>(null)
   const busy = state === 'loading' || state === 'running'
   const asksForInput = typed === undefined && /\binput\s*\(/.test(code)
@@ -47,21 +61,33 @@ export function PythonRunner({ starter = [], task, tail, typed, onDone }: Python
     if (busy || !code.trim()) return
     setOutput('')
     setState('loading')
+    setShare(0)
+    setReason(undefined)
     let printed = ''
     stop.current = runPython({
       code: tail ? `${code}\n\n${tail.join('\n')}\n` : code,
       input: typed ?? (asksForInput ? input : ''),
+      onProgress: setShare,
       onRunning: () => setState('running'),
       onOutput: (text) => {
         printed += text
         setOutput(printed)
       },
-      onEnd: (result) => {
+      onEnd: (result, why) => {
         stop.current = null
+        setReason(why)
         setState(result)
         onDone?.(printed, result)
       },
     })
+  }
+
+  // Through the browser's own editing, so Ctrl + Z still brings the reader's code back.
+  const restart = () => {
+    const box = document.getElementById(`${id}-code`) as HTMLTextAreaElement
+    box.focus()
+    box.select()
+    if (!document.execCommand(begin ? 'insertText' : 'delete', false, begin)) startOver()
   }
 
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -96,6 +122,11 @@ export function PythonRunner({ starter = [], task, tail, typed, onDone }: Python
           practice.py<span className="visually-hidden">, your code for: {task}</span>
         </label>
         <span className="console-keys" aria-hidden="true">Ctrl + Enter to run</span>
+        {code !== begin && !busy && (
+          <button type="button" className="console-clear" title="Go back to the starting code" onClick={restart}>
+            <RotateCcw size={13} aria-hidden="true" /> Start over
+          </button>
+        )}
         {busy ? (
           <button type="button" className="console-run" onClick={() => stop.current?.()}>
             <Square size={14} aria-hidden="true" /> Stop
@@ -143,11 +174,12 @@ export function PythonRunner({ starter = [], task, tail, typed, onDone }: Python
             <code className="console-cmd">
               <span className="console-prompt">$ </span>python3 practice.py
             </code>
+            {state === 'loading' && !pythonReady() && <PythonLoading share={share} />}
             {output && <pre className={`pyrun-output${state === 'error' ? ' is-error' : ''}`}>{output}</pre>}
           </>
         )}
         <span className={`pyrun-status${state === 'error' || state === 'timeout' || state === 'failed' ? ' is-error' : ''}`} role="status">
-          {state === 'ok' && !output ? 'Finished. Your code printed nothing.' : state === 'ok' ? 'Process finished' : STATUS[state]}
+          {state === 'ok' && !output ? 'Finished. Your code printed nothing.' : state === 'ok' ? 'Process finished' : state === 'loading' && !pythonReady() ? '' : (state === 'failed' && reason) || STATUS[state]}
         </span>
       </div>
     </div>

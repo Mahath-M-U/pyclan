@@ -9,7 +9,7 @@ import { PageMeta } from '../components/PageMeta'
 import { CountChip } from '../layout/ItemLayout'
 import { TabIcon } from '../layout/TabIcon'
 import { ListCard, SourceCards, plain } from './Cards'
-import { CostLab } from './CostLab'
+import { agenticTabs } from '../tabContents'
 import { DEFAULT_ANSWERS, METHODS, recommend } from './chooser'
 import type { Answers, Change, MethodId, Size } from './chooser'
 import { Flow } from './FlowView'
@@ -30,6 +30,7 @@ import { TopicView } from './TopicView'
 import './agentic.css'
 
 type Tab = 'learn' | 'scenarios' | 'chooser' | 'cost'
+const { cost: CostLab } = agenticTabs
 const TABS: { id: Tab; label: string }[] = [
   { id: 'learn', label: 'Learning path' },
   { id: 'scenarios', label: 'Use cases' },
@@ -463,7 +464,7 @@ export function AgenticPage() {
         ))}
       </nav>
       {tab !== 'cost' && <PlatformBar platform={platform} onPlatform={setPlatform} />}
-      <TabPanel id={tab} order={TABS.map((t) => t.id)}>
+      <TabPanel id={tab} skeleton={tab === 'cost' ? 'table' : 'library'}>
         {tab === 'learn' && <Learn item={item} view={view} platform={platform} />}
         {tab === 'chooser' && (
           <Chooser

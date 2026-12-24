@@ -1,4 +1,4 @@
-import { Route as RouteIcon, BrainCircuit, Building2, LayoutTemplate, Cloud, Factory, Workflow, FileText, GitBranch, KeyRound, Sparkles } from 'lucide-react'
+import { Route as RouteIcon, BrainCircuit, LayoutTemplate, Workflow, KeyRound } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { Route } from '../lib/router'
 
@@ -10,7 +10,10 @@ import type { Route } from '../lib/router'
 export interface NavItem {
   route: Route
   label: string
-  icon: LucideIcon
+  icon: LucideIcon | string
+  darkIcon?: string
+  /** Shape for the one-colour resting state, where the logo's own outline would hide its lettering. */
+  monoIcon?: string
   badge?: string
 }
 
@@ -28,6 +31,8 @@ export interface NavGroup {
   items: NavItem[]
 }
 
+const PYTHON_ICON = '/brand/platforms/python.svg'
+
 export const NAV_GROUPS: NavGroup[] = [
   {
     id: 'python',
@@ -38,12 +43,12 @@ export const NAV_GROUPS: NavGroup[] = [
       {
         route: 'cheatsheet',
         label: 'Python cheat sheet',
-        icon: FileText,
+        icon: PYTHON_ICON,
       },
       {
         route: 'idioms',
         label: 'Idiomatic Python',
-        icon: Sparkles,
+        icon: PYTHON_ICON,
       },
     ],
   },
@@ -52,7 +57,7 @@ export const NAV_GROUPS: NavGroup[] = [
     area: 'basics',
     label: 'Developer practice',
     items: [
-      { route: 'git', label: 'Git practice', icon: GitBranch },
+      { route: 'git', label: 'Git practice', icon: '/brand/platforms/git.svg' },
       { route: 'auth', label: 'Auth explorer', icon: KeyRound },
     ],
   },
@@ -61,9 +66,9 @@ export const NAV_GROUPS: NavGroup[] = [
     area: 'platforms',
     label: 'Cloud platforms',
     items: [
-      { route: 'gcp', label: 'Google Cloud', icon: Cloud },
-      { route: 'aws', label: 'AWS', icon: Cloud },
-      { route: 'azure', label: 'Azure', icon: Cloud },
+      { route: 'gcp', label: 'Google Cloud', icon: '/brand/platforms/gcp.svg' },
+      { route: 'aws', label: 'AWS', icon: '/brand/platforms/aws.svg', darkIcon: '/brand/platforms/aws-dark.svg' },
+      { route: 'azure', label: 'Azure', icon: '/brand/platforms/azure.svg' },
     ],
   },
   {
@@ -86,8 +91,8 @@ export const NAV_GROUPS: NavGroup[] = [
     area: 'platforms',
     label: 'Enterprise systems',
     items: [
-      { route: 'sap', label: 'SAP', icon: Building2 },
-      { route: 'infor', label: 'Infor LN', icon: Factory },
+      { route: 'sap', label: 'SAP', icon: '/brand/platforms/sap.svg', monoIcon: '/brand/platforms/sap-mono.svg' },
+      { route: 'infor', label: 'Infor LN', icon: '/brand/platforms/infor.png', monoIcon: '/brand/platforms/infor-mono.svg' },
     ],
   },
 ]

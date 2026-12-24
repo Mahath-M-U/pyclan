@@ -1,22 +1,32 @@
-import { useId, useMemo, useState } from 'react'
-import { Ban, Check, Circle, Clock, Play, Square } from 'lucide-react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import type { CSSProperties, KeyboardEvent } from 'react'
+import { Ban, Check, Circle, Clock, Play, Square, X } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { Choice } from '../../components/Choice'
+import { StepTrace } from '../../components/StepTrace'
 import { LN_CHALLENGES } from '../../infor/challenges'
 import { LN_KIT } from '../../infor/kit'
+import { layoutOf } from '../../process/mapLayout'
 import { ProcessMap } from '../../process/ProcessMap'
 import type { RunProcess } from '../../process/ProcessMap'
 import type { AnyRun, ProcessKit } from '../../process/ProcessRun'
-import { settingsOf, valueOf } from '../../process/types'
+import { choicesOf, settingsOf, valueOf } from '../../process/types'
 import type { FieldDef, Outcome, ProcessDef, Values } from '../../process/types'
 import { SAP_CHALLENGES } from '../../sap/challenges'
+import { useSessionState } from '../../lib/storage/session'
+import { ActiveMark } from '../../motion/Motion'
 import { SAP_KIT } from '../../sap/kit'
 import type { BenchProps } from '../guide/Lesson'
 import { useCue, useGuide, usePlayer, useReplay } from '../guide/guide'
 import type { Cue } from '../guide/guide'
+import { Placeholder } from '../guide/Placeholder'
+import { markChanges } from '../inspect/changes'
+import { erpInspect } from '../inspect/erp'
+import { Inspector } from '../inspect/Inspector'
 import { lower } from '../tasks/kit'
 import type { FlowDef, Task } from '../tasks/types'
 import { Assemble } from './Assemble'
+import { lineOf } from './chainLine'
 
 type Work = Extract<Task, { kind: 'erp' | 'erprun' | 'erpset' | 'erpguess' | 'flowbuild' | 'chainpick' }>
 type RunWork = Extract<Work, { kind: 'erp' | 'erprun' | 'erpset' | 'erpguess' }>
@@ -45,6 +55,32 @@ function choicesFor(p: ProcessDef, edge: string): string[] {
   return p.fields.filter((f) => keys.includes(f.key)).map((f) => f.key)
 }
 
+/**
+ * How far the picture may shrink or grow to fit its panel. Smaller than this its
+ * words cannot be read, so it keeps its own size and scrolls inside itself.
+ */
+const SMALLEST_FIT = 0.8
+const LARGEST_FIT = 1.35
+/** The column of lane names that stands left of the picture. */
+const LANE_NAMES = 92
+
+function useFit(p: ProcessDef) {
+  const box = useRef<HTMLDivElement>(null)
+  const [fit, setFit] = useState<number>()
+  useEffect(() => {
+    const el = box.current
+    if (!el) return
+    const full = layoutOf(p.map).width + LANE_NAMES
+    const watch = new ResizeObserver(() => {
+      const ratio = (el.clientWidth - 2) / full
+      setFit(ratio >= SMALLEST_FIT ? Math.floor(Math.min(ratio, LARGEST_FIT) * 1000) / 1000 : undefined)
+    })
+    watch.observe(el)
+    return () => watch.disconnect()
+  }, [p])
+  return { box, fit }
+}
+
 interface ViewProps<R extends AnyRun> {
   kit: ProcessKit<R>
   p: ProcessDef
@@ -59,12 +95,13 @@ function Process<R extends AnyRun>({ kit, p, work, ch, choice }: ViewProps<R>) {
   const on = task === work
   const over = done && !before
   const tabs = useId()
+  const { box, fit } = useFit(p)
   const edge = work.kind === 'erpset' || work.kind === 'erpguess' || work.kind === 'erprun' ? p.cases.find((c) => c.id === work.edge) : undefined
   const goal = edge && settingsOf(p, edge)
   const [values, setValues] = useState<Values>(() => (ch ? ch.start : goal && (work.kind !== 'erpset' || before) ? goal : p.usual))
   /** The settings of the run on show. A change makes it old. */
   const [ran, setRan] = useState<Values>()
-  const [panel, setPanel] = useState(kit.panels[0].id)
+  const [chosen, setPanel] = useSessionState(`path:erp:${p.id}:view`, 'steps')
   const run = kit.runs[p.id]
   const result = useMemo(() => run(ran ?? values), [run, ran, values])
   const live = useMemo(() => run(values), [run, values])
@@ -105,7 +142,7 @@ function Process<R extends AnyRun>({ kit, p, work, ch, choice }: ViewProps<R>) {
   }
 
   let cue: Cue | undefined
-  if (work.kind === 'erprun') cue = { target: 'run', hints: ['Press the button and follow the marked document.', 'Click a step to read it again.'] }
+  if (work.kind === 'erprun') cue = { above: true, target: 'run', hints: ['Press the button and follow the marked document.', 'Click a step to read it again.'] }
   else if (work.kind === 'erpguess') cue = choice ? undefined : { above: true, target: 'map', options: work.options.map((label) => ({ label })) }
   else if (work.kind === 'erpset') {
     const wrong = p.fields.filter((f) => f.key in edge!.set && values[f.key] !== goal![f.key])
@@ -123,9 +160,28 @@ function Process<R extends AnyRun>({ kit, p, work, ch, choice }: ViewProps<R>) {
   const shown = player.at < 0 ? null : player.at
   const finished = !!ran && !player.playing
   const [label, Mark] = OUTCOME[result.outcome]
-  const spec = kit.panels.find((x) => x.id === panel)!
+  // A view remembered from the other system's kit may not be there.
+  const spec = kit.panels.find((x) => x.id === chosen)
+  const panel = spec?.id ?? 'steps'
+  const trace = useMemo(() => kit.trace(result, choicesOf(p, ran ?? values)), [kit, result, p, ran, values])
+  // The state after the step on show, with what that step added or changed marked.
+  const state = useMemo(() => markChanges(shown === null ? undefined : erpInspect(result, trace, shown - 1), erpInspect(result, trace, shown ?? -1)), [result, trace, shown])
+  const views = [{ id: 'steps', label: 'Messages' }, ...kit.panels]
+  const onTabKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    const i = views.findIndex((v) => v.id === panel)
+    const to = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? views.length - 1 : undefined
+    if (to === undefined) return
+    e.preventDefault()
+    const next = (to + views.length) % views.length
+    setPanel(views[next].id)
+    e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus()
+  }
+  const openStep = (i: number) => {
+    player.open(i)
+    setPanel('steps')
+  }
   return (
-    <div className={fields.length ? 'eb has-settings' : 'eb'}>
+    <div className={fields.length ? 'eb is-erp has-settings' : 'eb is-erp'}>
       <div className="fb-bar">
         <h3>{edge && work.kind !== 'erpset' ? edge.title : p.name}</h3>
         <button type="button" className="console-run is-main" data-guide="run" onClick={start} disabled={player.playing || (work.kind === 'erpguess' && on && !choice && !before)}>
@@ -137,6 +193,11 @@ function Process<R extends AnyRun>({ kit, p, work, ch, choice }: ViewProps<R>) {
         <form className="bn-panel eb-settings" data-guide="settings" data-guide-clear="" onSubmit={(e) => e.preventDefault()} aria-label="Decisions">
           <div className="bn-head">
             <h3>{ch ? 'Your decisions' : 'The situation'}</h3>
+            {ch && (
+              <span>
+                {passed.filter(Boolean).length} of {passed.length} checks pass
+              </span>
+            )}
           </div>
           <div className="eb-in">
             {facts.length > 0 && (
@@ -149,29 +210,31 @@ function Process<R extends AnyRun>({ kit, p, work, ch, choice }: ViewProps<R>) {
                 ))}
               </dl>
             )}
-            {fields.map((f) => (
-              <div key={f.key} data-guide={`field-${f.key}`}>
-                <Choice
-                  label={f.label}
-                  value={String(values[f.key])}
-                  options={f.options}
-                  disabled={player.playing}
-                  onChange={(raw) => {
-                    setValues({ ...values, [f.key]: valueOf(raw, p.usual[f.key]) })
-                    setRan(undefined)
-                    say(undefined)
-                    player.open(-1)
-                  }}
-                />
-              </div>
-            ))}
+            <div className="eb-fields">
+              {fields.map((f) => (
+                <div key={f.key} data-guide={`field-${f.key}`}>
+                  <Choice
+                    label={f.label}
+                    value={String(values[f.key])}
+                    options={f.options}
+                    disabled={player.playing}
+                    onChange={(raw) => {
+                      setValues({ ...values, [f.key]: valueOf(raw, p.usual[f.key]) })
+                      setRan(undefined)
+                      say(undefined)
+                      player.open(-1)
+                    }}
+                  />
+                </div>
+              ))}
+            </div>
             {ch && (
               <ul className="cb-checks eb-checks" aria-label="Checks">
                 {ch.checks.map((c, i) => {
                   const Sign = passed[i] ? Check : Circle
                   return (
                     <li key={c.label} className={passed[i] ? 'is-over' : undefined}>
-                      <span className="gd-mark" aria-hidden="true">
+                      <span key={String(passed[i])} className={passed[i] ? 'gd-mark mo-yes' : 'gd-mark'} aria-hidden="true">
                         <Sign size={passed[i] ? 13 : 9} strokeWidth={3} />
                       </span>
                       {c.label}
@@ -185,33 +248,56 @@ function Process<R extends AnyRun>({ kit, p, work, ch, choice }: ViewProps<R>) {
         </form>
       )}
       <div className="eb-main">
-        <div data-guide="map" data-guide-clear="">
+        <div ref={box} data-guide="map" data-guide-clear="" className={fit ? 'is-fit' : undefined} style={fit ? ({ '--eb-fit': fit } as CSSProperties) : undefined}>
           <ProcessMap key={p.id} p={p} run={run as RunProcess} steps={ran ? result.steps : []} at={shown} onStep={player.open} />
         </div>
-        {!finished && <p className="eb-later">What the run leaves behind appears here: how it ended, and what was posted.</p>}
-        {finished && (
-          <>
-            <div className={`pr-summary is-${result.outcome}`} role="status">
-              <span className="pr-outcome">
+        {/* One line in one place for how the run stands, so nothing moves when it ends. */}
+        <div className={`pr-summary eb-outcome${finished ? ` is-${result.outcome}` : ' is-waiting'}`} role="status">
+          {finished ? (
+            <>
+              <span className="pr-outcome mo-yes">
                 <Mark size={14} strokeWidth={2.4} aria-hidden="true" />
                 {label}
               </span>
               <p>{result.summary}</p>
-            </div>
-            <section className="bn-panel" data-guide="books" aria-label="What the run left behind">
-              <div className="bn-head eb-tabs" role="tablist" aria-label="What the run left behind">
-                {kit.panels.map((x) => (
-                  <button key={x.id} type="button" role="tab" id={`${tabs}${x.id}`} aria-selected={x.id === panel} onClick={() => setPanel(x.id)}>
-                    {x.label}
-                  </button>
-                ))}
-              </div>
-              <div className="eb-in" role="tabpanel" aria-labelledby={`${tabs}${panel}`}>
-                {spec.show(result, player.open)}
-              </div>
-            </section>
-          </>
-        )}
+            </>
+          ) : (
+            <>
+              <span className="pr-outcome">
+                <Clock size={14} strokeWidth={2.4} aria-hidden="true" />
+                {player.playing ? 'Running' : 'Not run yet'}
+              </span>
+              <p>{player.playing ? `Step ${Math.max(1, player.at + 1)} of ${result.steps.length}.` : 'Run the process to see how it ends.'}</p>
+            </>
+          )}
+        </div>
+        <div className="eb-results">
+          <Inspector title="What the system holds" groups={state} idle={ran ? undefined : 'Run the process. Documents, postings, stock and status fill in here, one step at a time.'} />
+          <section className="bn-panel eb-story" data-guide="books" aria-label="What happens, step by step">
+            {!ran ? (
+              <>
+                <div className="bn-head">
+                  <h3>Step by step</h3>
+                </div>
+                <Placeholder state="idle" shape="table" title="Nothing has run yet" text="Each step will show what was entered, what was checked, what was saved and what was posted." />
+              </>
+            ) : (
+              <>
+                <div className="bn-head eb-tabs" role="tablist" aria-label="What happens, step by step" onKeyDown={onTabKey}>
+                  {views.map((x) => (
+                    <button key={x.id} type="button" role="tab" className="sim-tab" id={`${tabs}${x.id}`} aria-selected={x.id === panel} aria-controls={`${tabs}panel`} tabIndex={x.id === panel ? 0 : -1} onClick={() => setPanel(x.id)}>
+                      {x.label}
+                      <ActiveMark on={x.id === panel} group={`${tabs}-mark`} className="tab-mark" />
+                    </button>
+                  ))}
+                </div>
+                <div key={panel} className={spec ? 'eb-in mo-swap' : 'eb-trace'} role="tabpanel" id={`${tabs}panel`} aria-labelledby={`${tabs}${panel}`} tabIndex={0}>
+                  {spec ? spec.show(result, openStep) : <StepTrace trace={trace} at={shown} onAt={(i) => !player.playing && player.open(i ?? -1)} shown={player.playing ? player.at + 1 : undefined} />}
+                </div>
+              </>
+            )}
+          </section>
+        </div>
       </div>
     </div>
   )
@@ -258,30 +344,40 @@ function Point({ flow, work }: { flow: FlowDef; work: Extract<Work, { kind: 'cha
   const { task, before, done, solve, say } = useGuide()
   const on = task === work
   const [picked, setPicked] = useState<number | undefined>(before ? flow.stages.findIndex((s) => work.right.includes(s.name)) : undefined)
-  useCue(on && !(done && !before) ? { target: 'chain', hints: work.hints } : undefined)
+  useCue(on && !(done && !before) ? { above: true, target: 'chain', hints: work.hints } : undefined)
+  const line = lineOf(flow.stages.length)
   return (
-    <ol className="as-chain is-pick" data-guide="chain">
-      {flow.stages.map((s, i) => (
-        <li key={s.name} className={`as-slot is-full${picked === i ? (work.right.includes(s.name) ? ' is-here' : ' is-out') : ''}`}>
-          <span className="as-n" aria-hidden="true">
-            {i + 1}
-          </span>
-          <button
-            type="button"
-            className="as-open"
-            aria-pressed={picked === i}
-            onClick={() => {
-              setPicked(i)
-              if (!on || done) return
-              if (work.right.includes(s.name)) solve(`${s.name}. ${s.what}`)
-              else say(`Not this one. ${s.name}: ${lower(s.what)}`)
-            }}
-          >
-            <strong>{s.name}</strong>
-          </button>
-          {s.parts && <span className="as-about">{s.parts}</span>}
-        </li>
-      ))}
+    <ol className={`as-chain as-line is-pick${line.split}`} style={line.style} data-guide="chain">
+      {flow.stages.map((s, i) => {
+        const chosen = picked === i
+        const right = chosen && work.right.includes(s.name)
+        const wrong = chosen && !right
+        return (
+          <li key={s.name} className={`as-slot is-full${right ? ' is-here mo-yes' : ''}${wrong ? ' is-out mo-no' : ''}${line.top(i)}`}>
+            <span className="as-n" aria-hidden="true">
+              {right ? <Check size={14} strokeWidth={3} /> : wrong ? <X size={14} strokeWidth={3} /> : i + 1}
+            </span>
+            <span className="as-text">
+              <button
+                type="button"
+                className="as-open"
+                aria-pressed={chosen}
+                onClick={() => {
+                  setPicked(i)
+                  if (!on || done) return
+                  if (work.right.includes(s.name)) solve(`${s.name}. ${s.what}`)
+                  else say(`Not this one. ${s.name}: ${lower(s.what)}`)
+                }}
+              >
+                <strong>{s.name}</strong>
+                {chosen && <span className="visually-hidden">{right ? ', right' : ', not this one'}</span>}
+              </button>
+              {s.parts && <span className="as-about">{s.parts}</span>}
+            </span>
+            {chosen && <span className="as-verdict">{right ? 'Right, this is the one.' : 'Not this one.'}</span>}
+          </li>
+        )
+      })}
     </ol>
   )
 }

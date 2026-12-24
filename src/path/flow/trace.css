@@ -1,0 +1,633 @@
+/* The trace of a run: a head with its totals, a waterfall of spans, and the chosen one. It answers to its own width. */
+
+.tr {
+  container: trace / inline-size;
+}
+
+/* No weight of their own, so that any class below can give its padding. */
+:where(.tr) :is(h4, h5, p, dl, dd, ol, ul) {
+  margin: 0;
+  padding: 0;
+}
+
+:where(.tr) :is(ol, ul) {
+  list-style: none;
+}
+
+.tr h5 {
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.tr-head {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.tr-head dl {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 10px;
+}
+
+.tr-head dl > div {
+  min-width: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--page);
+}
+
+.tr-head dt {
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.tr-head dd {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 8px;
+  align-items: baseline;
+  font-variant-numeric: tabular-nums;
+}
+
+.tr-head strong {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.tr-head small {
+  flex-basis: 100%;
+  color: var(--ink-soft);
+  font-size: 11.5px;
+}
+
+.tr-delta {
+  color: var(--cat-functions);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.tr-head p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  align-items: center;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+}
+
+.tr-head .tr-result {
+  display: block;
+  padding: 8px 12px;
+  border: 1px solid color-mix(in srgb, var(--green) 45%, var(--line));
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--green) 8%, transparent);
+  color: var(--ink);
+  font-size: 13.5px;
+  overflow-wrap: anywhere;
+}
+
+.tr-head .tr-result b {
+  margin-right: 6px;
+  font-weight: 600;
+}
+
+.tr-head .tr-result.is-off {
+  border-color: color-mix(in srgb, var(--coral-text) 55%, var(--line));
+  background: var(--coral-wash);
+}
+
+/* ---- status tags ---- */
+
+.tr-tag {
+  --tag: var(--ink-soft);
+  display: inline-block;
+  padding: 0 8px;
+  border: 1px solid color-mix(in srgb, var(--tag) 50%, transparent);
+  border-radius: var(--pill);
+  background: color-mix(in srgb, var(--tag) 10%, transparent);
+  color: var(--tag);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.tr-tag.is-ok {
+  --tag: var(--green);
+}
+
+.tr-tag.is-degraded,
+.tr-tag.is-changed {
+  --tag: var(--cat-functions);
+}
+
+.tr-tag.is-error {
+  --tag: var(--coral-text);
+}
+
+.tr-tag.is-removed {
+  --tag: var(--coral-text);
+  border-style: dashed;
+  background: transparent;
+}
+
+.tr-tag.is-skipped {
+  border-style: dashed;
+}
+
+/* ---- the waterfall ---- */
+
+/* One set of columns for the axis and every row, so bars and ticks line up. */
+.tr-axis,
+.tr-row {
+  display: grid;
+  grid-template-columns: minmax(170px, 0.85fr) minmax(120px, 1fr) 64px 84px 82px;
+  column-gap: 10px;
+  align-items: center;
+  padding: 0 12px;
+}
+
+.tr-group + .tr-group {
+  border-top: 1px solid var(--line-strong);
+}
+
+.tr-group.is-before {
+  background: var(--page);
+}
+
+.tr-axis {
+  min-height: 28px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-soft);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tr-axis > span:first-child {
+  font-weight: 600;
+}
+
+.tr-ticks {
+  display: flex;
+  justify-content: space-between;
+  white-space: nowrap;
+}
+
+.tr-group li + li {
+  border-top: 1px solid var(--line);
+}
+
+.tr-row {
+  width: 100%;
+  min-height: 36px;
+  padding-block: 6px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  transition: background-color var(--dur-press) ease;
+}
+
+.tr-row:hover {
+  background: var(--surface-hover);
+}
+
+.tr-row:focus-visible {
+  outline-offset: -3px;
+}
+
+.tr-row[aria-current] {
+  background: var(--coral-wash);
+}
+
+.tr-name {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  padding-left: calc(var(--depth, 0) * 16px);
+}
+
+.tr-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--kind) 15%, transparent);
+  color: var(--kind);
+}
+
+.tr-op {
+  min-width: 0;
+  font-family: var(--mono);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.tr-op b {
+  font-weight: 600;
+}
+
+.tr-beside {
+  flex: none;
+  color: var(--ink-soft);
+  font-size: 10.5px;
+}
+
+.tr-track {
+  position: relative;
+  height: 14px;
+  background: linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 50% 100%;
+  border-right: 1px solid var(--line);
+}
+
+.tr-track i {
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  min-width: 3px;
+  border-radius: 3px;
+}
+
+.tr-bar {
+  background: var(--kind);
+  transform-origin: 0 50%;
+  animation: tr-grow var(--dur-enter) var(--ease-out);
+}
+
+@keyframes tr-grow {
+  from {
+    scale: 0 1;
+  }
+}
+
+/* What it was in the whole run. */
+.tr-ghost {
+  border: 1px dashed var(--ink-soft);
+  opacity: 0.6;
+}
+
+.tr-row.is-degraded .tr-bar {
+  background: repeating-linear-gradient(135deg, var(--kind) 0 5px, color-mix(in srgb, var(--kind) 45%, transparent) 5px 8px);
+}
+
+.tr-row.is-error .tr-bar {
+  background: var(--coral-text);
+}
+
+.tr-row.is-removed .tr-bar,
+.tr-row.is-skipped .tr-bar {
+  width: 14px !important;
+  border: 1.5px dashed var(--ink-soft);
+  background: transparent;
+  animation: none;
+}
+
+.tr-row.is-removed .tr-op,
+.tr-row.is-skipped .tr-op {
+  color: var(--ink-soft);
+}
+
+.tr-row.is-removed .tr-op {
+  text-decoration: line-through;
+}
+
+.tr-row.is-later .tr-name {
+  opacity: 0.5;
+}
+
+.tr-row.is-later.is-removed .tr-op {
+  text-decoration: none;
+}
+
+.tr-ms,
+.tr-tok {
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.tr-ms {
+  color: var(--ink);
+}
+
+.tr-state {
+  text-align: right;
+}
+
+.tr-why {
+  grid-column: 1 / -1;
+  padding-left: calc(var(--depth, 0) * 16px + 30px);
+  color: var(--ink-soft);
+  font-size: 12.5px;
+}
+
+/* ---- the chosen span ---- */
+
+.tr-detail {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border-top: 1px solid var(--line-strong);
+  background: var(--page);
+}
+
+.tr-title {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.tr-title h4 {
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.tr-kind {
+  color: var(--ink-soft);
+  font-size: 12.5px;
+}
+
+.tr-note {
+  padding: 8px 12px;
+  border: 1px solid color-mix(in srgb, var(--cat-functions) 45%, var(--line));
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--cat-functions) 9%, transparent);
+  font-size: 13.5px;
+}
+
+.tr-note.is-error,
+.tr-note.is-removed {
+  border-color: color-mix(in srgb, var(--coral-text) 45%, var(--line));
+  background: var(--coral-wash);
+}
+
+.tr-note.is-skipped {
+  border-color: var(--line-strong);
+  background: transparent;
+}
+
+.tr-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tr-facts > div {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+  padding: 2px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--pill);
+  background: var(--surface);
+  font-size: 12.5px;
+}
+
+.tr-facts dt {
+  color: var(--ink-soft);
+}
+
+.tr-facts dd {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.tr-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 12px;
+  align-items: start;
+}
+
+.tr-io,
+.tr-window,
+.tr-writes,
+.tr-attrs {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.tr-io ol {
+  display: grid;
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--line);
+}
+
+.tr-io li {
+  padding: 6px 10px;
+  background: var(--surface);
+}
+
+.tr-detail code {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.tr-io p,
+.tr-was {
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.tr-io.is-was li {
+  background: var(--page);
+  color: var(--ink-soft);
+}
+
+.tr-stack {
+  display: flex;
+  gap: 2px;
+  height: 12px;
+  overflow: hidden;
+  border-radius: 4px;
+}
+
+.tr-stack i {
+  flex-basis: 0;
+  min-width: 3px;
+  background: var(--part);
+}
+
+.tr-window ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 12.5px;
+}
+
+.tr-window li {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+}
+
+.tr-window li::before {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  background: var(--part);
+  content: '';
+}
+
+.tr-window li span:last-child {
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.tr-writes li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: baseline;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.tr-writes li + li {
+  margin-top: 4px;
+}
+
+.tr-store {
+  color: var(--cat-functions);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.tr-attrs dl {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.tr-attrs dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 270px) minmax(0, 1fr);
+  gap: 10px;
+  padding: 5px 10px;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.tr-attrs dl > div + div {
+  border-top: 1px solid var(--line);
+}
+
+.tr-attrs dt {
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.tr-attrs dd {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.tr-spec {
+  padding: 8px 16px 12px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.tr-spec a {
+  color: var(--coral-text);
+  text-underline-offset: 3px;
+}
+
+/* Narrow: the name, its time and status on one line, the bar under them across the row. */
+@container trace (max-width: 640px) {
+  .tr-axis {
+    grid-template-columns: minmax(0, 1fr) minmax(130px, 0.8fr);
+  }
+
+  .tr-row {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      'name ms state'
+      'track track tok'
+      'why why why';
+    row-gap: 4px;
+  }
+
+  .tr-name {
+    grid-area: name;
+  }
+
+  .tr-track {
+    grid-area: track;
+    height: 8px;
+  }
+
+  .tr-ms {
+    grid-area: ms;
+  }
+
+  .tr-tok {
+    grid-area: tok;
+  }
+
+  .tr-state {
+    grid-area: state;
+  }
+
+  .tr-why {
+    grid-area: why;
+  }
+}
+
+@container trace (max-width: 420px) {
+  .tr-head dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tr-axis > span:first-child:empty {
+    display: none;
+  }
+
+  .tr-axis {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tr-attrs dl > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tr-bar {
+    animation: none;
+  }
+}

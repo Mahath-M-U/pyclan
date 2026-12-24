@@ -28,9 +28,9 @@ function ThemedImage({ name, suffix, width, height }: ThemedImageProps) {
   )
 }
 
-/** The full crest in the masthead, as large as the bar allows. */
+/** The small crest beside the masthead wordmark. */
 export function BrandMark() {
-  return <BrandCrest size={60} />
+  return <img className="brand-crest" src="/brand/pyclan-header-crest.png" width={40} height={40} alt="" decoding="async" />
 }
 
 /** The full crest: snakes, shield and name ribbon. */

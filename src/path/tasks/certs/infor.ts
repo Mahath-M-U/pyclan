@@ -1,6 +1,6 @@
 import type { CertLessonDef } from './types'
 
-const GUIDE = 'https://www.infor.com/resources/ln-manufacturing-planning-consultant-certification'
+const GUIDE = 'https://www.infor.com/customer-success/certification'
 
 /** Infor LN: Manufacturing and Planning Consultant (LN-MPC104-100, LN 10.5). */
 export const LESSONS: CertLessonDef[] = [
@@ -894,7 +894,7 @@ export const LESSONS: CertLessonDef[] = [
     docs: GUIDE,
     idea: [
       'Case (written for PyClan): Godavari Pumps makes water pumps to stock and special pumps to order. Motors are bought; casings are cast by a subcontractor; impellers are machined in-house and their surface treatment is done outside. Screws are used at the line. The plant closes for a week in October.',
-      'Infor states this exam as 72 questions in 90 minutes for LN 10.5, across implementation, administration, using and set-up. Practise each scenario in a training company: create the data, run planning, release and report an order, then explain why each setting mattered.',
+      'The case covers implementation, administration, daily use and set-up. Practise each scenario in a training company: create the data, run planning, release and report an order, then explain why each setting mattered.',
     ],
     terms: [
       ['Make to stock', 'Produce ahead of orders, against forecast.'],

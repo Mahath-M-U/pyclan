@@ -1,0 +1,263 @@
+.data-dialog {
+  width: min(620px, calc(100vw - 24px));
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  opacity: 0;
+  translate: 0 8px;
+  transition:
+    opacity var(--dur-change, 180ms) ease,
+    translate var(--dur-enter, 240ms) var(--ease-out),
+    overlay var(--dur-enter, 240ms) allow-discrete,
+    display var(--dur-enter, 240ms) allow-discrete;
+}
+
+.data-dialog[open] {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.data-dialog::backdrop {
+  background: rgb(0 0 0 / 50%);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+@starting-style {
+  .data-dialog[open] {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+/* The page behind keeps its place while the dialog is open. */
+html:has(.data-dialog[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+/* The head and the buttons stay; only the list scrolls. */
+.data-in {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 34px);
+}
+
+.data-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.data-head h2 {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: normal;
+}
+
+.data-head h2:focus {
+  outline: none;
+}
+
+.data-head p {
+  margin: 4px 0 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.data-head a {
+  color: var(--coral-text);
+}
+
+.data-body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px 20px;
+}
+
+.data-warn {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--coral-wash);
+  font-size: 13px;
+}
+
+.data-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.data-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: background-color var(--dur-press) ease, border-color var(--dur-press) ease;
+}
+
+.data-item:hover {
+  background: var(--surface-hover);
+}
+
+.data-item:has(input:checked) {
+  border-color: var(--line-strong);
+  background: var(--coral-wash);
+}
+
+.data-item.is-empty {
+  cursor: default;
+}
+
+.data-item.is-empty:hover {
+  background: transparent;
+}
+
+.data-item.is-empty .data-name {
+  color: var(--ink-soft);
+}
+
+.data-item.is-part {
+  margin-left: 30px;
+  padding-block: 7px;
+}
+
+.data-item input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  margin: 2px 0 0;
+  accent-color: var(--coral);
+}
+
+.data-what {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.data-name {
+  font-weight: 500;
+  font-size: 15px;
+}
+
+.data-about {
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.data-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: 4px;
+}
+
+.data-amount {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.is-empty .data-amount {
+  color: var(--ink-soft);
+}
+
+.data-where {
+  padding: 1px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--pill);
+  font-size: 12px;
+}
+
+.data-foot {
+  padding: 12px 20px;
+  border-top: 1px solid var(--line);
+}
+
+.data-actions,
+.data-ask {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.data-actions > :first-child {
+  margin-right: auto;
+}
+
+.data-ask p {
+  flex: 1 1 220px;
+  margin: 0;
+  font-size: 14px;
+}
+
+.data-ask strong {
+  display: block;
+  font-weight: 600;
+}
+
+.data-actions .button:disabled,
+.data-ask .button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.data-result {
+  margin: 8px 0 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.data-result:empty {
+  margin: 0;
+}
+
+@media (max-width: 480px) {
+  .data-head,
+  .data-body,
+  .data-foot {
+    padding-inline: 14px;
+  }
+
+  .data-item.is-part {
+    margin-left: 18px;
+  }
+
+  /* Both buttons stay on one line. */
+  .data-actions .button {
+    padding: 0 14px;
+  }
+
+  .data-ask p {
+    flex-basis: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .data-dialog {
+    translate: none;
+    transition: none;
+  }
+}

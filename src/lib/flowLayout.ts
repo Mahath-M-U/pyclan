@@ -44,7 +44,8 @@ export const TILE_H = 100
 const LANE_PAD = 22
 const LANE_W = TILE_W + LANE_PAD * 2
 const LANE_HEAD = 44
-const TILE_GAP = 30
+const TILE_GAP = 46
+const ROW_TRACK_GAP = 12
 
 export interface Box {
   x: number
@@ -64,7 +65,7 @@ export interface Layout {
 
 /** How many groups fit side by side at a readable size, with the rows as even as they can be. */
 export function columnsFor(cells: number, width: number): { cols: number; gap: number } {
-  const gap = width < 480 ? 28 : 36
+  const gap = width < 480 ? 40 : 54
   const fit = Math.floor((width / (width < 480 ? 0.65 : 0.8) - gap) / (LANE_W + gap))
   const most = Math.min(cells, Math.max(1, fit))
   return { cols: Math.ceil(cells / Math.ceil(cells / most)), gap }
@@ -121,7 +122,7 @@ export function layOut(d: FlowCells, cols: number, gap: number, tileH = TILE_H):
     y += h
     under[row] = y
     const lines = tracks.get(`row${row}`)?.length ?? 0
-    y += row < rows - 1 ? 28 + lines * 10 : lines ? 12 + lines * 10 : 0
+    y += row < rows - 1 ? 36 + lines * ROW_TRACK_GAP : lines ? 16 + lines * ROW_TRACK_GAP : 0
   }
 
   const gapX = (col: number, who: string) => {
@@ -148,7 +149,7 @@ export function layOut(d: FlowCells, cols: number, gap: number, tileH = TILE_H):
       if (kind === 'across') routes.set(l.id, ay === by ? [[a.x + a.w, ay], [b.x, by]] : [[a.x + a.w, ay], [out, ay], [out, by], [b.x, by]])
       else {
         const into = gapX(to.col, `to ${l.to}`)
-        const low = under[from.row] + 12 + tracks.get(`row${from.row}`)!.indexOf(l.from) * 10
+        const low = under[from.row] + 16 + tracks.get(`row${from.row}`)!.indexOf(l.from) * ROW_TRACK_GAP
         routes.set(l.id, [[a.x + a.w, ay], [out, ay], [out, low], [into, low], [into, by], [b.x, by]])
       }
     }

@@ -418,7 +418,7 @@ section.ag-card {
   gap: 6px 14px;
   color: var(--ink);
   text-decoration: none;
-  transition: border-color 150ms ease;
+  transition: border-color var(--dur-press) ease;
 }
 
 .ag-source-name {
@@ -684,7 +684,6 @@ section.ag-card {
   min-width: 2px;
   border-radius: 0 4px 4px 0;
   background: var(--coral);
-  transition: width 180ms ease-out;
 }
 
 .ag-bar-value {
@@ -796,12 +795,6 @@ section.ag-card {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .ag-bar > span {
-    transition: none;
-  }
-}
-
 /* Whose services the page names. */
 .ag-platform {
   display: flex;
@@ -819,6 +812,7 @@ section.ag-card {
 .ag-platform .ag-hint {
   margin: 0;
 }
+
 
 .agentic .flow-service {
   display: -webkit-box;

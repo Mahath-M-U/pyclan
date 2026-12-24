@@ -1,8 +1,9 @@
 import { CertLabs } from '../components/CertLabs'
-import { ActiveMark, TabPanel } from '../motion/Motion'
+import { ActiveMark, SidebarMark, TabPanel } from '../motion/Motion'
+import * as m from 'motion/react-m'
 import { navigate, onNavigate, pathParts } from '../lib/router'
 import { O2C_ROWS, P2P_ROWS, S2P_ROWS, R2R_ROWS } from './rows'
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { PageMeta } from '../components/PageMeta'
 import { CountChip, ItemLayout } from '../layout/ItemLayout'
 import { ItemIcon } from '../layout/ItemIcon'
@@ -20,7 +21,7 @@ import { ProcessChallenge } from '../process/ProcessChallenge'
 import { ProcessGuide, ProcessPicture, ProcessSimulator } from '../process/ProcessSimulator'
 import type { ProcessStart } from '../process/ProcessSimulator'
 import { TabIcon } from '../layout/TabIcon'
-import { SdkPage } from '../sdk/SdkPage'
+import { cloudTabs } from '../tabContents'
 import { SAP_SDK } from '../sdk/sap'
 import { LessonLink } from '../components/LessonLink'
 import { LoadedDesign, ProcessDesigns } from '../components/ProcessDesigns'
@@ -33,6 +34,7 @@ import { ALL_MODULES, moduleFromItem, moduleGroups } from '../components/moduleD
 import { SAP_MODULES, SAP_MODULE_COLORS } from './modules'
 
 type Tab = 'learn' | 'designs' | 'sdk' | 'simulator' | 'challenges'
+const { sdk: SdkPage } = cloudTabs
 const TABS: { id: Tab; label: string }[] = [
   { id: 'learn', label: 'Learn' },
   { id: 'designs', label: 'Starter designs' },
@@ -270,6 +272,7 @@ function QuestionView({ ch, solved, onSolved }: { ch: QuestionChallenge; solved:
 }
 
 function Challenges() {
+  const markId = useId()
   const [listW, setListW] = useState(() => Math.round(Math.min(320, Math.max(250, window.innerWidth * 0.12))))
   const [activeId, setActiveId] = useState(SAP_CHALLENGES[0].id)
   const [solved, setSolved] = useState<Set<string>>(new Set())
@@ -280,7 +283,7 @@ function Challenges() {
     c.kind === 'case' ? <ProcessChallenge key={c.id} kit={SAP_KIT} challenge={c} solved={solved.has(c.id)} onSolved={markSolved} /> : <QuestionView key={c.id} ch={c} solved={solved.has(c.id)} onSolved={markSolved} />
   return (
     <div className="gcp-challenges" style={{ ['--chl-w' as string]: `${listW}px` }}>
-      <nav className="gcp-ch-list" aria-label="Challenges">
+      <m.nav layoutScroll layoutRoot className="gcp-ch-list" aria-label="Challenges">
         <p className="gcp-ch-progress">
           {solved.size} of {SAP_CHALLENGES.length} solved
         </p>
@@ -307,6 +310,7 @@ function Challenges() {
                         {c.kind === 'question' && ' · Question'}
                         {solved.has(c.id) && <span className="gcp-ch-done"> · Solved</span>}
                       </span>
+                      <SidebarMark on={c.id === ch.id} group={markId} />
                     </button>
                   </li>
                 ))}
@@ -314,7 +318,7 @@ function Challenges() {
             </details>
           )
         })}
-      </nav>
+      </m.nav>
       <ResizeHandle value={listW} onChange={setListW} min={230} max={480} initial={260} label="challenge list" />
       <div className="gcp-ch-main">{view(ch)}</div>
     </div>
@@ -357,7 +361,7 @@ export function SapPage() {
         ))}
       </nav>
 
-      <TabPanel id={tab} order={TABS.map((t) => t.id)}>
+      <TabPanel id={tab} skeleton={tab === 'simulator' ? 'canvas' : 'library'}>
         {tab === 'learn' && <Learn onRun={simulate} />}
         {tab === 'designs' && (
           <ProcessDesigns

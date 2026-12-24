@@ -4,10 +4,14 @@ import { ArrowLeft, ArrowRight, Check, Circle, Compass, Pause, Play, RotateCcw, 
 import { CodeBlock } from '../../components/CodeBlock'
 import { CodeText } from '../../components/CodeText'
 import { FlowSpeed } from '../../components/FlowSpeed'
+import { InfoTip } from '../../components/InfoTip'
 import { CLOUD_SPEED, COMPOSITE_SPEED, useFlowSpeed } from '../../lib/flowSpeed'
+import { useSessionState } from '../../lib/storage/session'
 import { trackOf } from '../course'
 import type { PathModule } from '../modules'
 import { journeyOf, openLesson, solve as save, useProgress } from '../progress'
+import { DepthView } from '../depth/DepthView'
+import { useDepth } from '../depth/load'
 import { useTasks } from '../tasks/load'
 import { PHASES } from '../tasks/types'
 import type { BenchId, CloudId, ErpId, PathEntry, PathLesson, Task, TaskKind, Teach } from '../tasks/types'
@@ -18,11 +22,22 @@ import { Sort } from '../play/Sort'
 import type { TaskProps } from '../play/TaskProps'
 import { Coach } from './Coach'
 import { Finish } from './Finish'
+import { Placeholder } from './Placeholder'
 import { GuideContext, pageTop, useReducedMotion } from './guide'
 import type { Cue, Guide } from './guide'
 import './guide.css'
 import '../bench/cloud.css'
-import '../bench/bench.css'
+import '../bench/css/panels.css'
+import '../bench/css/python.css'
+import '../bench/css/git.css'
+import '../bench/css/assemble.css'
+import '../bench/css/flow.css'
+import '../bench/css/labs.css'
+import '../bench/css/erp.css'
+import '../bench/css/landscape.css'
+import '../bench/css/auth.css'
+import '../bench/css/connect.css'
+import '../bench/css/styles.css'
 
 export interface BenchProps {
   lesson: PathLesson
@@ -52,14 +67,37 @@ const PHASE_NAME = { understand: 'Understand', observe: 'Observe', build: 'Build
 const NAMES: Partial<Record<TaskKind, string>> = { look: 'Get the idea', place: 'Match them', sort: 'Sort them', pick: 'Check yourself', type: 'Predict the output', write: 'Write it yourself' }
 const nameOf = (t: Task) => t.name ?? NAMES[t.kind] ?? t.ask
 
+/** Words, then terms, then code or a picture: always one under the other, so no hole opens beside a short block. */
+/** What the reader will be able to do. It stands behind an icon at the title, so the lesson itself gets the room. */
+const isGoals = (p: Teach['picture']) => p?.type === 'boxes' && !!p.goals
+
+function Goals({ lesson }: { lesson: PathLesson }) {
+  const goals = lesson.tasks.flatMap((t) => (t.teach?.picture?.type === 'boxes' && t.teach.picture.goals ? t.teach.picture.boxes : []))
+  if (!goals.length) return null
+  return (
+    <InfoTip label="What you will be able to do">
+      <strong>By the end you can</strong>
+      <ul>
+        {goals.map((g) => (
+          <li key={g.label}>{g.detail}</li>
+        ))}
+      </ul>
+    </InfoTip>
+  )
+}
+
 function TeachView({ teach }: { teach: Teach }) {
   return (
     <div className="gd-brief" data-guide-clear="3">
-      {teach.text?.map((t) => (
-        <p key={t}>
-          <CodeText text={t} />
-        </p>
-      ))}
+      {teach.text && (
+        <div className="gd-text">
+          {teach.text.map((t) => (
+            <p key={t}>
+              <CodeText text={t} />
+            </p>
+          ))}
+        </div>
+      )}
       {teach.notes && (
         <dl className="gd-notes">
           {teach.notes.map(([name, what]) => (
@@ -73,7 +111,7 @@ function TeachView({ teach }: { teach: Teach }) {
         </dl>
       )}
       {teach.code && <CodeBlock code={teach.code} shell={teach.shell} />}
-      {teach.picture && <PictureView of={teach.picture} />}
+      {teach.picture && !isGoals(teach.picture) && <PictureView of={teach.picture} />}
     </div>
   )
 }
@@ -118,15 +156,23 @@ interface RunProps {
   entry: PathEntry
   module: PathModule
   cloud: CloudId
+  erp: ErpId
 }
 
-function Run({ lesson, entry, module, cloud }: RunProps) {
+function Run({ lesson, entry, module, cloud, erp }: RunProps) {
   const progress = useProgress()
   const done = useMemo(() => progress.solved[lesson.id] ?? [], [progress, lesson.id])
   /** Positions in the lesson, in the order they are shown. A missed task is added again at the end. */
   const [queue, setQueue] = useState(() => lesson.tasks.map((_, i) => i))
-  const [at, setAt] = useState(() => firstOpen(lesson.tasks, done))
-  const [before, setBefore] = useState(() => done.includes(lesson.tasks[firstOpen(lesson.tasks, done)].id))
+  // A reload goes back to the step that was open, if the reader had got that far. Never past the first step left to do.
+  const [keptStep, keepStep] = useSessionState(`step:${lesson.id}`, '')
+  const [start] = useState(() => {
+    const open = firstOpen(lesson.tasks, done)
+    const kept = lesson.tasks.findIndex((t) => t.id === keptStep)
+    return kept >= 0 && (done.includes(lesson.tasks[open].id) || kept <= open) ? kept : open
+  })
+  const [at, setAt] = useState(start)
+  const [before, setBefore] = useState(() => done.includes(lesson.tasks[start].id))
   const [visit, setVisit] = useState(0)
   const [scoreBefore] = useState(() => journeyOf(progress).share)
   const [why, setWhy] = useState<string>()
@@ -144,6 +190,7 @@ function Run({ lesson, entry, module, cloud }: RunProps) {
   const [tries, setTries] = useState<number[]>([])
   const usual = lesson.bench === 'cloud' ? CLOUD_SPEED : ['flow', 'connect', 'landscape', 'erp'].includes(lesson.bench) ? COMPOSITE_SPEED : 1
   const [speed, setSpeed] = useFlowSpeed(usual)
+  const { depth, loading } = useDepth(lesson, cloud, erp)
   const reduced = useReducedMotion()
   const frame = useRef<HTMLDivElement>(null)
   const title = useRef<HTMLHeadingElement>(null)
@@ -161,6 +208,8 @@ function Run({ lesson, entry, module, cloud }: RunProps) {
     const next = lesson.tasks[from[to]]
     moved.current = focus
     setAt(to)
+    // Written only when the reader moves, so clearing the view state is not undone at once.
+    keepStep(next?.id ?? '')
     setVisit((v) => v + 1)
     setBefore(!!next && done.includes(next.id))
     setWhy(undefined)
@@ -170,7 +219,7 @@ function Run({ lesson, entry, module, cloud }: RunProps) {
     setStands(false)
     setTries([])
     setHeld(false)
-  }, [queue, lesson.tasks, done])
+  }, [queue, lesson.tasks, done, keepStep])
 
   // Focus moves to what the step asks, but only when the reader moved on by hand: it must not leave a terminal they are typing in.
   useEffect(() => {
@@ -251,6 +300,22 @@ function Run({ lesson, entry, module, cloud }: RunProps) {
   const options = cue?.options?.map((o, i) => ({ ...o, state: tries.includes(i) ? (fresh && tries.at(-1) === i ? ('right' as const) : ('wrong' as const)) : undefined }))
   const step = `${PHASE_NAME[task.phase ?? 'verify']} · ${inPhase.indexOf(task) + 1} of ${inPhase.length}`
 
+  // The depth of the subject is read once, with the first step of Understand.
+  const reading = task.phase === 'understand' && lesson.tasks.find((t) => t.phase === 'understand') === task
+  const deep = reading && (!!depth || loading)
+  /** There is only something to read, so the depth takes the place of the bench, with the bench's diagram as one of its tabs. */
+  const inPlace = deep && task.kind === 'look'
+  const under = deep && !inPlace
+  /** On a wide screen, what is read stands on the left and what it is about on the right. */
+  // Two columns only when the bench fills the left one. A short brief beside a tall explanation leaves a hole under it.
+  const split = task.phase === 'understand' && under
+
+  const bench = (
+    <Suspense fallback={<Placeholder state="loading" shape="canvas" title="Setting up the workspace" />}>
+      <Bench key={reset} lesson={lesson} cloud={cloud} choice={tries.length ? { i: tries.at(-1)!, n: tries.length } : undefined} />
+    </Suspense>
+  )
+
   let question: ReactNode
   if (Question) {
     question = (
@@ -272,7 +337,7 @@ function Run({ lesson, entry, module, cloud }: RunProps) {
 
   return (
     <GuideContext value={guide}>
-      <div ref={frame} className={`gd-frame${Question ? ' has-question' : ''}`} onKeyDown={onKeyDown}>
+      <div ref={frame} className={`gd-frame${Question ? ' has-question' : ''}${deep ? ' is-reading' : ''}${task.kind === 'look' ? ' is-look' : ''}`} onKeyDown={onKeyDown}>
         <div className="gd-top" data-guide-clear>
           <Phases
             lesson={lesson}
@@ -322,7 +387,7 @@ function Run({ lesson, entry, module, cloud }: RunProps) {
             key={visit}
             frame={frame}
             target={cue?.target ?? task.target}
-            above={cue?.above ?? (stands || (task.kind === 'look' && !cue?.target && !task.target))}
+            above={cue?.above ?? (inPlace || stands || (task.kind === 'look' && !cue?.target && !task.target))}
             step={step}
             title={!fresh && !missed ? (cue?.title ?? task.ask) : fresh ? 'That is it' : 'Not quite'}
             text={fresh || missed ? undefined : (cue?.text ?? (task.kind === 'look' ? task.why : undefined))}
@@ -351,13 +416,30 @@ function Run({ lesson, entry, module, cloud }: RunProps) {
             titleRef={title}
           />
         )}
-        {question}
-        {!Question && task.teach && <TeachView teach={task.teach} />}
+        {/* The same boxes in every phase, so the bench is not set up again when the phase changes. */}
+        <div className={`gd-body${split ? ' is-split' : ''}`}>
+          <div className={`gd-work${inPlace ? ' is-in-place' : ''}`}>
+            <div className="gd-lead">
+              {question}
+              {!Question && task.teach && <TeachView teach={task.teach} />}
+            </div>
 
-        <div className="gd-stage">
-          <Suspense fallback={<p className="lp-wait">Setting up the workspace…</p>}>
-            <Bench key={reset} lesson={lesson} cloud={cloud} choice={tries.length ? { i: tries.at(-1)!, n: tries.length } : undefined} />
-          </Suspense>
+            <div className="gd-stage">
+              {inPlace ? (
+                <div className="gd-deep" data-guide-clear="">
+                  <DepthView depth={depth} loading={loading} picture={<div className="gd-picture">{bench}</div>} />
+                </div>
+              ) : (
+                bench
+              )}
+            </div>
+
+            {under && (
+              <div className="gd-deep" data-guide-clear="">
+                <DepthView depth={depth} loading={loading} />
+              </div>
+            )}
+          </div>
         </div>
 
         <footer className="gd-foot" data-guide-clear>
@@ -398,19 +480,31 @@ function Run({ lesson, entry, module, cloud }: RunProps) {
 }
 
 /** One lesson: a bench that stays open, and a guide that leads through it. */
-export function Lesson({ entry, module, cloud, erp }: { entry: PathEntry; module: PathModule; cloud: CloudId; erp: ErpId }) {
+export function Lesson({ entry, module, cloud, erp, score }: { entry: PathEntry; module: PathModule; cloud: CloudId; erp: ErpId; score: number }) {
   const { lesson, failed, retry } = useTasks(entry.id, cloud, erp)
   useEffect(() => openLesson(entry.id), [entry.id])
+  // Steps are only ever added, so fewer means the progress was cleared: the lesson starts again.
+  const solved = useProgress().solved[entry.id]?.length ?? 0
+  const [seen, setSeen] = useState({ solved, round: 0 })
+  if (solved !== seen.solved) setSeen({ solved, round: solved < seen.solved ? seen.round + 1 : seen.round })
   return (
     <article className="lp-player" aria-labelledby="lp-title">
-      <nav className="gd-crumbs" aria-label="Where this lesson is">
-        <a href="/learning-path">{trackOf(module).label}</a>
-        <span aria-hidden="true">/</span>
-        <a href={`/learning-path/${module.id}`}>{module.title}</a>
-      </nav>
-      <h1 id="lp-title">{entry.title}</h1>
+      <div className="gd-lesson-bar">
+        <nav className="gd-crumbs" aria-label="Where this lesson is">
+          <a href="/learning-path">{trackOf(module).label}</a>
+          <span aria-hidden="true">/</span>
+          <a href={`/learning-path/${module.id}`}>{module.title}</a>
+        </nav>
+        <p className="gd-score" role="status">
+          <span>PyXP</span> <strong>{score}</strong>
+        </p>
+      </div>
+      <div className="gd-title">
+        <h1 id="lp-title">{entry.title}</h1>
+        {lesson && <Goals lesson={lesson} />}
+      </div>
       {lesson ? (
-        <Run lesson={lesson} entry={entry} module={module} cloud={cloud} />
+        <Run key={seen.round} lesson={lesson} entry={entry} module={module} cloud={cloud} erp={erp} />
       ) : failed ? (
         <div role="alert">
           <p>The lesson did not load. Check your connection and try again.</p>
@@ -419,7 +513,7 @@ export function Lesson({ entry, module, cloud, erp }: { entry: PathEntry; module
           </button>
         </div>
       ) : (
-        <p className="lp-wait">Loading the lesson…</p>
+        <Placeholder state="loading" shape="canvas" title="Loading the lesson" />
       )}
     </article>
   )

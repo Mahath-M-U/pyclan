@@ -4,10 +4,50 @@
 // also allows WebAssembly, because Safari and Firefox can hold a worker to the
 // policy of the page that started it, and Pyodide must compile its .wasm file.
 import { loadPyodide } from './pyodide/pyodide.mjs'
+import SIZES from './pyodide/sizes.mjs'
 
 const OUTPUT_LIMIT = 20_000
 const FILE = 'practice.py'
-const python = loadPyodide()
+
+// Counts the bytes of the big files as they arrive, so the page can show how far the download is.
+const total = Object.values(SIZES).reduce((a, b) => a + b, 0)
+let loaded = 0
+let told = -1
+const failed = (error) => self.postMessage({ type: 'failed', text: String(error?.message ?? error) })
+const download = self.fetch.bind(self)
+self.fetch = async (what, options) => {
+  const name = new URL(what.url ?? what, self.location.href).pathname.split('/').pop()
+  // Pyodide waits forever when one of its files does not arrive, so a failure is told from here.
+  const response = await download(what, options).catch((error) => {
+    failed(error)
+    throw error
+  })
+  if (!response.ok) failed(`${name} answered ${response.status}`)
+  if (!(name in SIZES) || !response.ok || !response.body) return response
+  const counted = response.body.pipeThrough(
+    new TransformStream({
+      transform(chunk, controller) {
+        loaded += chunk.byteLength
+        const share = Math.min(1, loaded / total)
+        if (share - told >= 0.01 || share === 1) {
+          told = share
+          self.postMessage({ type: 'progress', share })
+        }
+        controller.enqueue(chunk)
+      },
+    }),
+  )
+  // The type stays, because WebAssembly is compiled while it streams in only when it says application/wasm.
+  return new Response(counted, { status: response.status, headers: { 'Content-Type': response.headers.get('Content-Type') ?? '' } })
+}
+
+/** The smallest WebAssembly module there is. Compiling it throws where the browser or a security policy forbids WebAssembly, and Pyodide would wait forever there. */
+function start() {
+  new WebAssembly.Module(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0]))
+  return loadPyodide()
+}
+const python = (async () => start())()
+python.then(() => self.postMessage({ type: 'ready' }), failed)
 
 /** Drops Pyodide's own frames, so a traceback starts at the reader's code. */
 function readable(message) {
@@ -17,13 +57,8 @@ function readable(message) {
 
 // `wantsValue` also sends back what the last expression gives, when it is text. The learning path traces programs that way.
 self.onmessage = async ({ data: { code, input, wantsValue } }) => {
-  let pyodide
-  try {
-    pyodide = await python
-  } catch (error) {
-    self.postMessage({ type: 'failed', text: String(error) })
-    return
-  }
+  // The page sends a program only after 'ready'.
+  const pyodide = await python
   self.postMessage({ type: 'running' })
 
   let waiting = ''

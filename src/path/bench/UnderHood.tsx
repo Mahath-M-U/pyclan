@@ -1,9 +1,7 @@
-import { useEffect, useId, useRef, useState } from 'react'
-import { ArrowRight, ChevronRight } from 'lucide-react'
-import { useGuide } from '../guide/guide'
+import { useState } from 'react'
+import { ArrowRight } from 'lucide-react'
+import { frameName } from './tracer'
 import type { Expr, How, Moment, Name, Traced } from './tracer'
-import { Algorithm, Flowchart } from './AlgorithmView'
-import './hood.css'
 
 /**
  * What Python does for one line, for a beginner. Everything is read from the
@@ -617,7 +615,7 @@ const plain = (op: string, arg: string) => {
   return PLAIN[op] ?? ''
 }
 
-function Bytecode({ t, at }: { t: Traced; at: number }) {
+export function Bytecode({ t, at }: { t: Traced; at: number }) {
   const m = t.moments[at]
   const found = t.code[`${m.frames.at(-1)?.name ?? ''}:${m.line}`]
   if (!found) return <p className="pb-empty">No instructions for this line.</p>
@@ -639,133 +637,260 @@ function Bytecode({ t, at }: { t: Traced; at: number }) {
   )
 }
 
-/** The names of the frame this line runs in, each with an arrow to its object. */
-function Memory({ t, at, now }: { t: Traced; at: number; now: Frames }) {
+/** The steps of the line on show, as numbered sentences. */
+export function Steps({ t, at, now, output }: { t: Traced; at: number; now: Frames; output: string }) {
+  return (
+    <ol className="pb-steps">
+      {trim(explain(t, at, now, output)).map((step, i) => (
+        <li key={i}>
+          <span>
+            <Sentence text={step} />
+          </span>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+/** Types whose objects can never change once made. */
+const IMMUTABLE = ['int', 'float', 'str', 'bool', 'NoneType', 'tuple', 'frozenset', 'bytes', 'range', 'complex']
+
+interface Held {
+  name: string
+  value?: string
+  /** The number of the object it points to, when that can change and so has its own card. */
+  to?: number
+}
+
+interface Thing {
+  id: number
+  type: string
+  value: string
+  can?: 'can change' | 'cannot change'
+  change?: 'new' | 'changed'
+  /** What it was before this line changed it. */
+  was?: string
+  holds: Held[]
+  by: string[]
+}
+
+interface Pointer {
+  name: string
+  to: number
+  tag?: 'new' | 'moved'
+  read: boolean
+}
+
+const inside = (n: Name) => n.parts?.map((p) => `${p.name}=${p.value}@${p.same ?? ''}`).join(', ')
+
+/**
+ * The memory at one moment: the open frames with their names, the objects the
+ * names point to, and what the line read and wrote. A name that points to
+ * another object and an object that changed in place are told apart.
+ */
+function memory(t: Traced, at: number, now: Frames) {
   const m = t.moments[at]
   const depth = m.frames.length
   // A function that is being left still shows its own names.
   const state = m.returns !== undefined || now.length < depth ? m.frames : now
-  const frame = state[depth - 1]
-  if (!frame?.names.length) return <p className="pb-empty">No names here yet.</p>
-  const was = m.frames[depth - 1]
-  const old = (n: Name) => (was?.name === frame.name ? was.names.find((x) => x.name === n.name) : undefined)
-  const objects = new Map<string, Name[]>()
-  for (const n of frame.names) {
-    const key = n.same ? `#${n.same}` : n.name
-    objects.set(key, [...(objects.get(key) ?? []), n])
+
+  // What each object that can change looked like before this line.
+  const was = new Map<number, { value: string; inside?: string }>()
+  for (const f of m.frames)
+    for (const n of f.names) {
+      if (n.same !== undefined) was.set(n.same, { value: n.value, inside: inside(n) })
+      for (const p of n.parts ?? []) if (p.same !== undefined && !was.has(p.same)) was.set(p.same, { value: p.value })
+    }
+
+  const things = new Map<string, Thing>()
+  const keyOf = (n: Name, at_: string) => (n.same !== undefined ? `#${n.same}` : at_)
+  const thing = (key: string, n: Name, fresh: boolean): Thing => {
+    let found = things.get(key)
+    if (found) return found
+    const before = n.same !== undefined ? was.get(n.same) : undefined
+    const changed = !!before && (before.value !== n.value || (before.inside !== undefined && before.inside !== inside(n)))
+    found = {
+      id: things.size + 1,
+      type: n.type,
+      value: n.value,
+      can: n.fixed || (n.same === undefined && IMMUTABLE.includes(n.type)) ? 'cannot change' : n.same !== undefined ? 'can change' : undefined,
+      change: (n.same !== undefined ? !before : fresh) ? 'new' : changed ? 'changed' : undefined,
+      was: changed && before.value !== n.value ? before.value : undefined,
+      holds: [],
+      by: [],
+    }
+    things.set(key, found)
+    return found
   }
-  return (
-    <>
-      <p className="pb-hood-note">{frame.name ? `Names in the frame of ${frame.name}()` : 'Names of the program'}, after this line</p>
-      <ul className="pb-memory">
-        {[...objects].map(([key, names]) => {
-          const [first] = names
-          // The same object under a name of another frame, such as a list given to a function.
-          const elsewhere = first.same ? state.flatMap((f) => (f === frame ? [] : f.names.filter((n) => n.same === first.same).map((n) => ({ name: n.name, frame: f.name })))) : []
-          const status = !old(first) ? 'new' : old(first)!.value !== first.value ? 'changed' : ''
-          return (
-            <li key={key}>
-              <span className="pb-chips">
-                {names.map((n) => (
-                  <code key={n.name} className={!old(n) || old(n)!.value !== n.value ? 'is-new' : undefined}>
-                    {n.name}
-                  </code>
-                ))}
-                {elsewhere.map((n) => (
-                  <code key={`${n.frame}.${n.name}`} className="is-far">
-                    {n.name}
-                    <small>{n.frame ? `in ${n.frame}()` : 'outside'}</small>
-                  </code>
-                ))}
-              </span>
-              <ArrowRight size={16} aria-label="points to" />
-              <span className={`pb-object${status ? ' is-new' : ''}`}>
-                <small>
-                  {first.type}
-                  {status && <em>{status}</em>}
-                </small>
-                <code>{first.value}</code>
-              </span>
-            </li>
-          )
-        })}
-      </ul>
-    </>
-  )
+
+  const info = m.error ? undefined : t.info[m.line]
+  const writes: string[] = []
+  const stack = state.map((f, i) => {
+    const old = m.frames[i]?.name === f.name ? m.frames[i] : undefined
+    const names = f.names.map((n): Pointer => {
+      const before = old?.names.find((x) => x.name === n.name)
+      const tag = !before ? 'new' : before.same !== n.same || (n.same === undefined && before.value !== n.value) ? 'moved' : undefined
+      const to = thing(keyOf(n, `${i}.${n.name}`), n, !!tag)
+      to.by.push(state.length > 1 ? `${n.name} in ${frameName(f)}` : n.name)
+      // The names of a frame that has just opened are its arguments, not something this line stored by name.
+      if (old && tag === 'new') writes.push(`New name ${n.name}, pointing to object ${to.id}.`)
+      else if (tag === 'moved') writes.push(`${n.name} now points to object ${to.id}, ${n.value}.`)
+      return { name: n.name, to: to.id, tag, read: i === depth - 1 && !!info?.reads.includes(n.name) }
+    })
+    for (const gone of old?.names ?? []) if (!f.names.some((x) => x.name === gone.name)) writes.push(`The name ${gone.name} is removed.`)
+    if (!old && i >= depth) writes.push(`Opens a new frame for ${frameName(f)}.`)
+    return { frame: f, names }
+  })
+
+  // What objects hold: an item or attribute that can change has a card of its own.
+  for (const f of state)
+    for (const n of f.names) {
+      if (!n.parts) continue
+      const owner = things.get(keyOf(n, ''))
+      // Text, numbers and classes have no number of their own, so their card is found by the name.
+      const card = owner ?? things.get(`${state.indexOf(f)}.${n.name}`)
+      if (!card || card.holds.length) continue
+      card.holds = n.parts.map((p) => {
+        if (p.same === undefined) return { name: p.name, value: p.value }
+        const to = thing(`#${p.same}`, p, false)
+        to.by.push(`object ${card.id} ${p.name.startsWith('[') ? '' : '.'}${p.name}`)
+        return { name: p.name, to: to.id }
+      })
+    }
+
+  for (const x of things.values()) if (x.change === 'changed') writes.unshift(`Object ${x.id}, the ${x.type}, changed in place${x.was ? `: ${x.was} is now ${x.value}` : ''}.`)
+  if (m.returns !== undefined) writes.push(`Gives back ${m.returns}. The frame closes next.`)
+  if (m.error) writes.push(`Stops with ${m.error}.`)
+  if (printedMore(t, at)) writes.push('Prints to the terminal.')
+
+  const reads = (info?.reads ?? []).flatMap((name) => {
+    for (const f of m.frames.toReversed()) {
+      const n = f.names.find((x) => x.name === name)
+      if (n) return [{ name, value: n.value }]
+    }
+    return []
+  })
+  return { m, stack, things: [...things.values()], reads, writes }
 }
 
-const TABS = [
-  ['does', 'What Python does'],
-  ['algo', 'Algorithm'],
-  ['flow', 'Flowchart'],
-  ['code', 'Instructions'],
-  ['memory', 'In memory'],
-] as const
-type Tab = (typeof TABS)[number][0]
+const printedMore = (t: Traced, at: number) => (t.moments[at + 1]?.out ?? t.output.length) > t.moments[at].out
 
-/** What the reader chose, kept for each lesson that is open. The bench is rebuilt for every step. */
-const chosen = new Map<string, { open?: boolean; tab: Tab }>()
-
-export function UnderHood({ traced, at, now, output, source, line }: { traced?: Traced; at: number; now: Frames; output: string; source: string; line?: number }) {
-  const { task } = useGuide()
-  const path = window.location.pathname
-  const [, redraw] = useState(0)
-  // Observe opens on the names and values in memory; every other step on what Python does.
-  const kept = chosen.get(path) ?? { tab: (task.phase === 'observe' ? 'memory' : 'does') as Tab }
-  const choose = (change: Partial<typeof kept>) => {
-    chosen.set(path, { ...kept, ...change })
-    redraw((n) => n + 1)
-  }
-  const open = kept.open ?? (task.phase === 'understand' || task.phase === 'observe' || task.kind === 'watch')
-  const { tab } = kept
-  const id = useId()
-  const body = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    if (body.current && tab !== 'algo' && tab !== 'flow') body.current.scrollTop = 0
-  }, [at, tab])
-  const ran = traced && at >= 0 && traced.moments[at]
+export function Memory({ t, at, now, watch }: { t: Traced; at: number; now: Frames; watch?: string }) {
+  /** The object the reader picked, to see every name that points to it. */
+  const [pick, setPick] = useState<number>()
+  const { m, stack, things, reads, writes } = memory(t, at, now)
+  const toggle = (id: number) => setPick(pick === id ? undefined : id)
 
   return (
-    <div className={`pb-hood${open ? '' : ' is-closed'}`} data-guide="hood" data-guide-clear={traced ? true : undefined}>
-      <div className="pb-hood-head">
-        <button type="button" className="pb-hood-toggle" aria-expanded={open} aria-controls={id} onClick={() => choose({ open: !open })}>
-          <ChevronRight size={16} aria-hidden="true" />
-          Under the hood
-        </button>
-        {open && (
-          <div className="sim-subtabs" role="group" aria-label="What to show under the hood">
-            {TABS.map(([key, label]) => (
-              <button key={key} type="button" className="sim-subtab" aria-pressed={tab === key} onClick={() => choose({ tab: key })}>
-                {tab === key && <span className="seg-mark" aria-hidden="true" />}
-                {label}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-      <div ref={body} id={id} className="pb-hood-body" hidden={!open} tabIndex={0} role="group" aria-label={TABS.find(([key]) => key === tab)![1]}>
-        {tab === 'algo' ? (
-          <Algorithm source={source} now={line} />
-        ) : tab === 'flow' ? (
-          <Flowchart source={source} now={line} />
-        ) : !ran ? (
-          <p className="pb-empty">Run the program to see what Python does for each line.</p>
-        ) : tab === 'does' ? (
-          <ol className="pb-steps">
-            {trim(explain(traced, at, now, output)).map((step, i) => (
-              <li key={i}>
-                <span>
-                  <Sentence text={step} />
-                </span>
+    <div className="pb-mem">
+      <dl className="pb-io">
+        <div>
+          <dt>Line {m.line} reads</dt>
+          <dd>
+            {reads.length ? (
+              <ul>
+                {reads.map((r) => (
+                  <li key={r.name}>
+                    <code>{r.name}</code> <span>{short(r.value)}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              'No names.'
+            )}
+          </dd>
+        </div>
+        <div>
+          <dt>It writes</dt>
+          <dd>
+            {writes.length ? (
+              <ul>
+                {writes.slice(0, 5).map((w) => (
+                  <li key={w}>{w}</li>
+                ))}
+              </ul>
+            ) : (
+              'Nothing.'
+            )}
+          </dd>
+        </div>
+      </dl>
+      <div className="pb-heap">
+        <section aria-label="Call stack">
+          <h4>Call stack</h4>
+          <ol className="pb-stack">
+            {stack.map(({ frame, names }, i) => (
+              <li key={`${i}${frame.name}`} className={i === stack.length - 1 ? 'is-running' : undefined}>
+                <p>
+                  <b>{frameName(frame)}</b>
+                  <small>{i === stack.length - 1 ? (m.returns !== undefined ? 'returning' : 'running') : 'waiting'}</small>
+                </p>
+                {names.length ? (
+                  <ul>
+                    {names.map((n) => (
+                      <li key={n.name} className={n.tag ? 'is-new' : undefined}>
+                        <button type="button" className={`mo-press${pick === n.to ? ' is-picked' : ''}${watch === n.name ? ' is-watched' : ''}`} aria-pressed={pick === n.to} onClick={() => toggle(n.to)}>
+                          <code>{n.name}</code>
+                          <ArrowRight size={14} aria-label="points to" />
+                          <span>object {n.to}</span>
+                        </button>
+                        {n.read && <em>read</em>}
+                        {n.tag && <em>{n.tag}</em>}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="pb-hood-note">No names yet.</p>
+                )}
               </li>
             ))}
           </ol>
-        ) : tab === 'code' ? (
-          <Bytecode t={traced} at={at} />
-        ) : (
-          <Memory t={traced} at={at} now={now} />
-        )}
+        </section>
+        <section aria-label="Objects">
+          <h4>Objects</h4>
+          {things.length ? (
+            <ul className="pb-objects">
+              {things.map((x) => (
+                <li key={x.id} className={`${x.change ? 'is-new' : ''}${pick === x.id ? ' is-picked' : ''}`}>
+                  <p>
+                    <b>object {x.id}</b>
+                    <span>{x.type}</span>
+                    {x.can && <span className="pb-can">{x.can}</span>}
+                    {x.change && <em>{x.change}</em>}
+                  </p>
+                  <code>{x.value}</code>
+                  {x.holds.length > 0 && (
+                    <ul className="pb-holds">
+                      {x.holds.map((h) => (
+                        <li key={h.name}>
+                          <code>{h.name}</code>
+                          <ArrowRight size={14} aria-label="points to" />
+                          {h.to ? (
+                            <button type="button" className="mo-press" aria-pressed={pick === h.to} onClick={() => toggle(h.to!)}>
+                              object {h.to}
+                            </button>
+                          ) : (
+                            <code>{h.value}</code>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {x.by.length > 1 && <p className="pb-by">Shared by {words(x.by)}.</p>}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="pb-hood-note">No objects yet.</p>
+          )}
+        </section>
       </div>
+      <p className="pb-hood-note">
+        A name does not hold a value. It points to an object. Pick a name to see its object. Text and numbers are drawn once for each name: they cannot change, so sharing them makes no difference.{' '}
+        <a href="https://docs.python.org/3/reference/datamodel.html#objects-values-and-types" target="_blank" rel="noreferrer">
+          Python data model
+        </a>
+      </p>
     </div>
   )
 }

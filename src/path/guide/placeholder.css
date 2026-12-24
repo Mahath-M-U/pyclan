@@ -1,0 +1,208 @@
+/*
+ * The stand-in for a result. Loading: solid blocks with a shine that moves.
+ * Idle: dashed outlines that stand still. The two differ in a still picture.
+ */
+.ph {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  min-width: 0;
+  padding: 16px;
+}
+
+.ph-say {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+}
+
+.ph-say p {
+  max-width: 60ch;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.ph-say .ph-title {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.ph-say .button {
+  margin-top: 4px;
+}
+
+.ph-ghost {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.ph-ghost > i {
+  display: block;
+  border-radius: var(--radius-sm);
+}
+
+.ph.is-loading .ph-ghost > i {
+  background: linear-gradient(100deg, var(--line) 30%, var(--line-strong) 48%, var(--line) 66%) 0 0 / 300% 100%;
+  animation: ph-shine 1.4s linear infinite;
+}
+
+.ph.is-idle .ph-ghost > i {
+  border: 1px dashed var(--line-strong);
+}
+
+@keyframes ph-shine {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: 0 0;
+  }
+}
+
+/* Lines of text, of unequal length. */
+.ph-rows .ph-ghost > i {
+  height: 18px;
+}
+
+.ph-rows .ph-ghost > i:nth-child(2n) {
+  width: 82%;
+}
+
+.ph-rows .ph-ghost > i:nth-child(3n) {
+  width: 64%;
+}
+
+.ph-table .ph-ghost {
+  grid-template-columns: 2fr 3fr 2fr;
+  gap: 6px;
+}
+
+.ph-table .ph-ghost > i {
+  height: 30px;
+}
+
+/* The first row is the head. */
+.ph-table .ph-ghost > i:nth-child(-n + 3) {
+  height: 20px;
+}
+
+.ph-cards .ph-ghost {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+}
+
+.ph-cards .ph-ghost > i {
+  height: 108px;
+}
+
+.ph-code .ph-ghost {
+  gap: 9px;
+  padding: 16px;
+  border-radius: var(--radius-sm);
+  background: var(--chrome);
+}
+
+.ph-code .ph-ghost > i {
+  width: 72%;
+  height: 12px;
+}
+
+.ph-code .ph-ghost > i:nth-child(2n) {
+  width: 48%;
+  margin-left: 24px;
+}
+
+.ph-code .ph-ghost > i:nth-child(3n) {
+  width: 60%;
+}
+
+/* On the dark code ground, whatever the theme. */
+.ph-code.is-loading .ph-ghost > i {
+  border-radius: 4px;
+  background-image: linear-gradient(100deg, var(--chrome-raised) 30%, var(--chrome-line) 48%, var(--chrome-raised) 66%);
+}
+
+.ph-code.is-idle .ph-ghost > i {
+  border-color: var(--on-chrome-soft);
+  border-radius: 4px;
+  opacity: 0.45;
+}
+
+.ph-chart .ph-ghost {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  align-items: end;
+  height: 160px;
+}
+
+.ph-chart .ph-ghost > i {
+  height: 45%;
+}
+
+.ph-chart .ph-ghost > i:nth-child(2),
+.ph-chart .ph-ghost > i:nth-child(7) {
+  height: 70%;
+}
+
+.ph-chart .ph-ghost > i:nth-child(4) {
+  height: 100%;
+}
+
+.ph-chart .ph-ghost > i:nth-child(5) {
+  height: 82%;
+}
+
+.ph-chart .ph-ghost > i:nth-child(8) {
+  height: 28%;
+}
+
+/* Boxes and the wires between them: three nodes in a row, joined by two lines. */
+.ph-canvas {
+  flex: 1;
+  min-height: 240px;
+}
+
+.ph-canvas .ph-ghost {
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr) 40px minmax(0, 1fr);
+  gap: 0;
+  align-content: center;
+  align-items: center;
+  width: 100%;
+  max-width: 720px;
+  min-height: 180px;
+  margin: 0 auto;
+}
+
+.ph-canvas .ph-ghost > i {
+  height: 72px;
+}
+
+.ph-canvas .ph-ghost > i:nth-child(2n) {
+  height: 0;
+  border: 0;
+  border-top: 2px dashed var(--line-strong);
+  border-radius: 0;
+  animation: none;
+  background: none;
+}
+
+.ph-canvas.is-loading .ph-ghost > i:nth-child(2n) {
+  border-top-style: solid;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ph.is-loading .ph-ghost > i {
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .ph-ghost > i {
+    border: 1px solid GrayText;
+  }
+}

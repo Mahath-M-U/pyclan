@@ -323,7 +323,7 @@ function Workspace({ p, c, view, onFault, changed, toFix, traffic }: WorkspacePr
           ))}
         </nav>
       )}
-      <TabPanel id={view} order={CONNECT_VIEWS}>
+      <TabPanel id={view}>
         {(view === 'call' || view === 'messages') && (
           <CallBar call={call} onPlay={toPicture}>
             <CallFault value={c.fault} onChange={onFault} />

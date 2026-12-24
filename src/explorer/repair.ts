@@ -15,7 +15,7 @@ export interface Repair {
 
 /** The first spot at or after a point that no component covers, going down and then right. */
 export function freeSpot(nodes: SimNode[], x: number, y: number, bottom = y + 600): { x: number; y: number } {
-  const taken = (px: number, py: number) => nodes.some((n) => Math.abs(n.x - px) < 176 && Math.abs(n.y - py) < 82)
+  const taken = (px: number, py: number) => nodes.some((n) => Math.abs(n.x - px) < 216 && Math.abs(n.y - py) < 122)
   for (let px = x; ; px += 20) for (let py = y; py <= Math.max(y, bottom); py += 20) if (!taken(px, py)) return { x: px, y: py }
 }
 
@@ -39,7 +39,7 @@ export function repair(p: Platform, graph: Graph, opts: RunOptions): Repair | nu
     if (!target) {
       let i = 1
       while (g.nodes.some((n) => n.id === `${kind}-${i}`)) i += 1
-      const at = freeSpot(g.nodes, from.x + 220, from.y)
+      const at = freeSpot(g.nodes, from.x + 240, from.y)
       target = make(`${kind}-${i}`, kind, at.x, at.y)
     }
     g = { nodes: added ? [...g.nodes, target] : g.nodes, edges: [...g.edges, { id: `${from.id}->${target.id}`, from: from.id, to: target.id }] }

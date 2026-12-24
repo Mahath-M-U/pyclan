@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import type { ComponentProps } from 'react'
 import { AppWindow, Building2, Cpu, Factory, FileText, Plug, Users } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { FlowGraph } from '../components/FlowGraph'
@@ -34,18 +35,29 @@ interface FlowDiagramProps {
   catalog: Record<Kind, ComponentInfo>
   /** Picks out one stage, counted from 0. */
   stage?: number
+  /** Lets the page drive the diagram, see FlowGraph. A part may be named by its place, as in "3.b". */
+  drive?: ComponentProps<typeof FlowGraph>['drive']
 }
 
 /** A blueprint as a moving diagram, with the part names and icons of the chosen cloud. */
-export function FlowDiagram({ b, cloud, platformName, catalog, stage }: FlowDiagramProps) {
+export function FlowDiagram({ b, cloud, platformName, catalog, stage, drive }: FlowDiagramProps) {
   const diagram = useMemo(() => diagramOf(b), [b])
   const nodes = diagram.cells.flatMap((c) => c.nodes)
+  const named = useMemo(() => {
+    const byPlace = (id: string) => {
+      const [n, part] = id.split('.')
+      const k = part?.length === 1 ? 'abcdef'.indexOf(part) : -1
+      return (k < 0 ? undefined : diagram.cells.find((c) => c.stage === Number(n) - 1)?.nodes[k]?.id) ?? id
+    }
+    return drive && { ...drive, now: drive.now.map(byPlace), past: drive.past.map(byPlace), out: drive.out.map(byPlace) }
+  }, [drive, diagram])
 
   return (
     <FlowGraph
       flow={diagram}
       stages={b.stages}
       stage={stage}
+      drive={named}
       label={`Diagram of ${b.title} on ${platformName}.`}
       look={(id) => {
         const n = nodes.find((x) => x.id === id)!

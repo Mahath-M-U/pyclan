@@ -74,6 +74,23 @@ export function clearProgress() {
   write({ asked: true, plan: read().plan, solved: {} })
 }
 
+/** Forgets what was done in some lessons, for the "Your data" dialog. The plan stays. */
+export function forgetLessons(ids: string[]) {
+  const { solved, last, ...rest } = read()
+  const gone = new Set(ids)
+  write({ ...rest, solved: Object.fromEntries(Object.entries(solved).filter(([id]) => !gone.has(id))), ...(last && !gone.has(last) && { last }) })
+}
+
+/** Goes back to showing every topic. */
+export function forgetPlan() {
+  write({ ...read(), asked: true, plan: null })
+}
+
+/** Removes the saved path. The question about the plan waits for the next visit, so it does not open over the page now. */
+export function forgetPath() {
+  store.forget({ ...EMPTY, asked: true })
+}
+
 /** An earlier version of the path kept the parts of lessons under a key of their own. Nothing reads it any more. */
 export function dropOldKey() {
   try {

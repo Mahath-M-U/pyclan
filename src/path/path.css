@@ -18,7 +18,7 @@
   border-radius: inherit;
   background: var(--coral);
   transform-origin: 0 50%;
-  transition: transform 400ms var(--ease-out);
+  transition: transform var(--dur-enter) var(--ease-out);
 }
 
 @media (forced-colors: active) {
@@ -31,12 +31,17 @@
   }
 }
 
-/* The overview: the next lesson, and the score on its gauge at the right. */
+/* The overview: the next lesson, and the PyXP score at the right. */
+.path-overview {
+  max-inline-size: var(--learning-content-width);
+  margin-inline: auto;
+}
+
 .path-count {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin: 0 0 16px;
+  margin: 0 0 20px;
 }
 
 .path-count .count-chip {
@@ -44,14 +49,123 @@
 }
 
 .path-hero {
+  position: relative;
+  isolation: isolate;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 210px;
-  gap: 32px;
+  grid-template-columns: minmax(0, 1fr) 188px;
+  gap: clamp(24px, 4vw, 40px);
   align-items: center;
-  padding: 24px 28px;
+  padding: var(--learning-panel-padding);
+  padding-inline-end: calc(var(--learning-panel-padding) + 5%);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
+}
+
+.path-hero-ambient {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
+  background: radial-gradient(ellipse at 60% 50%, color-mix(in srgb, var(--cat-data) 8%, transparent), transparent 63%);
+  pointer-events: none;
+}
+
+.path-hero-ambient span {
+  --orb-color: var(--cat-data);
+  --orb-x: 56px;
+  --orb-y: 52px;
+  --orb-delay: 0s;
+  --dur-orb: 17s;
+  position: absolute;
+  inset-block-start: -68%;
+  inset-inline-start: 34%;
+  inline-size: clamp(170px, 24%, 380px);
+  aspect-ratio: 1;
+  border: 1px solid color-mix(in srgb, var(--orb-color) 32%, transparent);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 28% 28%, color-mix(in srgb, var(--orb-color) 28%, transparent), transparent 55%),
+    radial-gradient(circle at 75% 76%, color-mix(in srgb, var(--orb-color) 18%, transparent), transparent 60%);
+  box-shadow: inset 0 0 24px color-mix(in srgb, var(--orb-color) 12%, transparent);
+}
+
+.path-hero-ambient span:nth-child(2) {
+  --orb-color: var(--cat-functions);
+  --orb-x: -56px;
+  --orb-y: -44px;
+  --orb-delay: -8s;
+  --dur-orb: 19s;
+  inset-block-start: 54%;
+  inset-inline-start: 60%;
+  inline-size: clamp(160px, 19%, 300px);
+}
+
+.path-hero-ambient span:nth-child(3) {
+  --orb-color: var(--cat-projects);
+  --orb-x: 72px;
+  --orb-y: -25px;
+  --orb-delay: -4s;
+  --dur-orb: 14s;
+  inset-block-start: 37%;
+  inset-inline-start: 52%;
+  inline-size: clamp(64px, 7%, 124px);
+}
+
+.path-hero-motion {
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-end: 8px;
+  display: none;
+  place-items: center;
+  inline-size: 30px;
+  block-size: 30px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.path-hero-motion:hover {
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .path-hero-motion {
+    display: grid;
+  }
+
+  .path-hero-ambient span {
+    animation: path-orb-drift var(--dur-orb) ease-in-out var(--orb-delay) infinite alternate;
+  }
+
+  .path-hero:has(> .path-hero-ambient[data-paused]) :is(.path-hero-ambient > span, .pyxp-halo, .pyxp-particle-field) {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes path-orb-drift {
+  from { transform: translate(0, 0) scale(0.96); }
+  55% { transform: translate(calc(var(--orb-x) * 0.45), var(--orb-y)) scale(1.12); }
+  to { transform: translate(var(--orb-x), calc(var(--orb-y) * 0.3)) scale(1); }
+}
+
+@media print, (forced-colors: active) {
+  .path-hero-ambient,
+  .path-hero-motion {
+    display: none;
+  }
+}
+
+.path-hero-score {
+  --pyxp-accent: var(--cat-projects);
+  --pyxp-caption: color-mix(in srgb, var(--ink-soft) 75%, var(--pyxp-accent));
+  display: grid;
+  justify-items: center;
+  padding: 8px 12px;
 }
 
 .path-hero-kicker {
@@ -75,55 +189,109 @@
   font-size: 14px;
 }
 
-/* The gauge: notches that light up in turn. */
-.pyxp-gauge {
+/* An animated halo frames the PyXP score. */
+.pyxp-orb {
   position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
   width: 100%;
-  max-width: 210px;
-  margin: 0 auto;
+  max-width: var(--pyxp-orb-size);
+  aspect-ratio: 1;
+  container-type: inline-size;
 }
 
-.pyxp-gauge svg {
-  display: block;
-  width: 100%;
+.pyxp-halo {
+  --dur-pyxp-breathe: 9s;
+  --dur-pyxp-drift: 37s;
+  position: absolute;
+  inset: 3px;
+  z-index: -1;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--pyxp-accent) 28%, transparent);
+  border-radius: 47% 53% 50% 50% / 51% 47% 53% 49%;
+  background:
+    radial-gradient(circle closest-side, transparent 50%, color-mix(in srgb, var(--pyxp-accent) 12%, transparent) 82%, color-mix(in srgb, var(--pyxp-accent) 24%, transparent) 100%),
+    radial-gradient(ellipse at 28% 100%, color-mix(in srgb, var(--cat-data) 23%, transparent), transparent 60%);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--pyxp-accent) 12%, transparent), inset 0 0 12px color-mix(in srgb, var(--cat-data) 12%, transparent);
+  pointer-events: none;
 }
 
-.pyxp-gauge path {
-  fill: var(--line-strong);
-  transition: fill 160ms ease;
+.pyxp-particle-field {
+  position: absolute;
+  inset: 0;
+  color: color-mix(in srgb, var(--pyxp-accent) 80%, var(--ink));
 }
 
-.pyxp-gauge path.is-lit {
-  fill: var(--coral);
+.pyxp-particle-field:last-child {
+  --dur-pyxp-drift: 53s;
+  color: color-mix(in srgb, var(--cat-data) 84%, var(--ink));
 }
 
-@media (forced-colors: active) {
-  .pyxp-gauge path.is-lit {
-    fill: Highlight;
+.pyxp-particle-field span {
+  position: absolute;
+  width: var(--particle-size);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: currentColor;
+  translate: -50% -50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pyxp-halo {
+    animation: pyxp-halo-breathe var(--dur-pyxp-breathe) ease-in-out infinite;
+  }
+
+  .pyxp-particle-field {
+    animation: pyxp-particle-drift var(--dur-pyxp-drift) linear infinite;
+  }
+
+  .pyxp-particle-field:last-child {
+    animation-direction: reverse;
+  }
+
+  .pyxp-orb-value {
+    animation: pyxp-score-in 320ms var(--ease-out) backwards;
   }
 }
 
-.pyxp-gauge-value {
-  position: absolute;
-  /* The arc's centre: 100 of the drawing's 172 units down. */
-  inset: 58.1% 0 auto;
+@keyframes pyxp-halo-breathe {
+  0%, 100% { scale: 0.97; }
+  50% { scale: 1.03; }
+}
+
+@keyframes pyxp-particle-drift {
+  to { rotate: 1turn; }
+}
+
+@keyframes pyxp-score-in {
+  from { opacity: 0.45; scale: 0.95; }
+}
+
+@media (forced-colors: active) {
+  .pyxp-halo {
+    display: none;
+  }
+}
+
+.pyxp-orb-value {
   display: grid;
   justify-items: center;
   margin: 0;
-  translate: 0 -50%;
 }
 
-.pyxp-gauge-value strong {
+.pyxp-orb-value strong {
   color: var(--ink);
-  font-size: 50px;
+  font-size: clamp(22px, 24cqi, 32px);
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
   line-height: 1;
 }
 
-.pyxp-gauge-value span {
-  margin-top: 4px;
-  color: var(--ink-soft);
-  font-size: 13px;
+.pyxp-orb-label {
+  margin-top: 3px;
+  color: var(--pyxp-caption);
+  font-size: 11px;
   font-weight: 500;
 }
 
@@ -191,6 +359,10 @@
 }
 
 .lp-track {
+  --module-max-width: 340px;
+  --module-gap: clamp(36px, 4vw, 48px);
+  max-inline-size: calc(var(--module-count) * var(--module-max-width) + (var(--module-count) - 1) * var(--module-gap));
+  margin-inline: auto;
   margin-top: 48px;
 }
 
@@ -229,18 +401,24 @@
 
 .lp-map > ol {
   display: grid;
-  gap: 32px;
+  gap: clamp(36px, 4vw, 48px);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.lp-modules {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+.lp-map > .lp-modules {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--module-gap);
 }
 
 .lp-modules > li {
   display: grid;
+  flex: 1 1 300px;
+  min-inline-size: 0;
+  max-inline-size: var(--module-max-width);
 }
 
 .lp-wires {
@@ -379,6 +557,10 @@
 .lp-card .card-facts {
   grid-template-columns: 1.6fr 1fr 1fr;
   margin-top: auto;
+}
+
+.lp-card .card-topic {
+  color: var(--ink);
 }
 
 .lp-card .card-kicker {
@@ -606,30 +788,14 @@
   background: var(--surface);
   color: var(--ink);
   text-decoration: none;
-  animation: card-in 420ms var(--ease-out) both;
-  animation-delay: calc(var(--i, 0) * 35ms);
-  transition:
-    transform 220ms var(--ease-out),
-    box-shadow 220ms var(--ease-out),
-    border-color 220ms ease;
-}
-
-.lp-lessons .lp-card:hover,
-.lp-lessons .lp-card:focus-visible {
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-lift);
+  animation: mo-enter var(--dur-enter) var(--ease-out) backwards;
+  animation-delay: calc(min(var(--i, 0), 6) * var(--mo-step, 25ms));
+  transition: border-color var(--dur-press) ease;
 }
 
 .lp-lessons .lp-card:not(.is-next):hover,
 .lp-lessons .lp-card:not(.is-next):focus-visible {
   border-color: var(--ink-soft);
-}
-
-.lp-lessons .lp-card.is-next:hover,
-.lp-lessons .lp-card.is-next:focus-visible {
-  box-shadow:
-    0 0 0 1px var(--coral),
-    var(--shadow-lift);
 }
 
 /* The same ring as a course card on the Learn page. */
@@ -811,7 +977,8 @@
   margin-bottom: 12px;
 }
 
-.lp-player > h1 {
+.lp-player > h1,
+.gd-title > h1 {
   margin: 0 0 24px;
   font-family: var(--font-display);
   font-size: 28px;
@@ -877,11 +1044,6 @@
 .lp-teach > .codeblock {
   width: 100%;
   margin: 0;
-}
-
-.lp-wait {
-  color: var(--ink-soft);
-  font-size: 14px;
 }
 
 .lp-proof {
@@ -953,8 +1115,9 @@
   text-align: left;
   cursor: pointer;
   transition:
-    border-color 150ms ease,
-    background-color 150ms ease;
+    border-color var(--dur-press) ease,
+    background-color var(--dur-press) ease,
+    scale var(--dur-press) var(--ease-out);
 }
 
 .lp-option > svg {
@@ -1096,8 +1259,8 @@
   text-align: left;
   cursor: pointer;
   transition:
-    border-color 150ms ease,
-    background-color 150ms ease;
+    border-color var(--dur-press) ease,
+    background-color var(--dur-press) ease;
 }
 
 .lp-slot {
@@ -1397,9 +1560,9 @@
   border-style: dashed;
   color: color-mix(in srgb, var(--ink-soft) 78%, var(--surface));
   transition:
-    border-color 150ms ease,
-    background-color 150ms ease,
-    color 150ms ease;
+    border-color var(--dur-press) ease,
+    background-color var(--dur-press) ease,
+    color var(--dur-press) ease;
 }
 
 .path-plan li.is-on {
@@ -1426,8 +1589,7 @@
   background: var(--surface);
   color: var(--ink);
   box-shadow: 0 30px 80px rgb(0 0 0 / 40%);
-  translate: 0 16px;
-  scale: 0.98;
+  translate: 0 8px;
 }
 
 .plan-dialog::backdrop {
@@ -1438,25 +1600,22 @@
 .plan-dialog::backdrop {
   opacity: 0;
   transition:
-    opacity 180ms ease,
-    translate 260ms var(--ease-out),
-    scale 260ms var(--ease-out),
-    overlay 260ms allow-discrete,
-    display 260ms allow-discrete;
+    opacity var(--dur-change, 180ms) ease,
+    translate var(--dur-enter, 240ms) var(--ease-out),
+    overlay var(--dur-enter, 240ms) allow-discrete,
+    display var(--dur-enter, 240ms) allow-discrete;
 }
 
 .plan-dialog[open],
 .plan-dialog[open]::backdrop {
   opacity: 1;
   translate: 0 0;
-  scale: 1;
 }
 
 @starting-style {
   .plan-dialog[open] {
     opacity: 0;
-    translate: 0 16px;
-    scale: 0.98;
+    translate: 0 8px;
   }
 
   .plan-dialog[open]::backdrop {
@@ -1547,8 +1706,9 @@ html:has(.plan-dialog[open]) {
   border-radius: var(--radius-md);
   cursor: pointer;
   transition:
-    border-color 150ms ease,
-    background-color 150ms ease;
+    border-color var(--dur-press) ease,
+    background-color var(--dur-press) ease,
+    scale var(--dur-press) var(--ease-out);
 }
 
 .plan-option:hover {
@@ -1570,6 +1730,20 @@ html:has(.plan-dialog[open]) {
 
 .plan-option.is-on > svg {
   color: var(--coral-text);
+}
+
+.topic-icon-mark {
+  flex: none;
+  object-fit: contain;
+}
+
+.topic-icon-mark-light,
+:root[data-theme='light'] .topic-icon-mark-dark {
+  display: none;
+}
+
+:root[data-theme='light'] .topic-icon-mark-light {
+  display: block;
 }
 
 .plan-option:focus-within:has(:focus-visible) {
@@ -1622,11 +1796,12 @@ html:has(.plan-dialog[open]) {
   .path-hero {
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
-    padding: 20px;
+    padding-inline-end: var(--learning-panel-padding);
   }
 
-  .path-hero > .pyxp-gauge {
-    order: -1;
+  .path-hero-ambient span:first-child {
+    inset-block-start: -64px;
+    inset-inline-start: 55%;
   }
 
   .lp-unit-head {

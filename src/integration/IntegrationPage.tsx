@@ -12,18 +12,15 @@ import { PATTERN_ICONS } from './icons'
 import { Workflow } from 'lucide-react'
 import { DEFAULT_FLOW } from './engine'
 import { TabIcon } from '../layout/TabIcon'
-import { ConnectTab } from './ConnectTab'
-import { DesignsTab } from './DesignsTab'
-import { ExplorePairs } from './ExplorePairs'
 import { openSimulator } from './session'
 import { SERVICES } from './services'
-import { Stories } from './Stories'
-import { StylesTab } from './StylesTab'
+import { integrationTabs } from '../tabContents'
 
 // The Blueprints page shows the same cards.
 export { ApproachCard } from './shared'
 
 type Tab = 'connect' | 'explore' | 'designs' | 'styles' | 'agents' | 'challenges'
+const { connect: ConnectTab, designs: DesignsTab, explore: ExplorePairs, challenges: Stories, styles: StylesTab } = integrationTabs
 const TABS: { id: Tab; label: string }[] = [
   { id: 'connect', label: 'Connect and simulate' },
   { id: 'explore', label: 'Platform map' },
@@ -148,7 +145,7 @@ export function IntegrationPage() {
           </a>
         ))}
       </nav>
-      <TabPanel id={tab} order={TABS.map((t) => t.id)}>
+      <TabPanel id={tab} skeleton={tab === 'connect' ? 'canvas' : 'library'}>
         {tab === 'connect' && <ConnectTab />}
         {tab === 'explore' && <ExplorePairs />}
         {tab === 'styles' && <StylesTab open={item} />}

@@ -309,11 +309,12 @@ function AspectView({ caption, columns }: { caption: string; columns: AspectColu
         <ToggleGroup
           label="Comparison layout"
           options={[
-            { id: 'cards', label: 'Cards', icon: <LayoutGrid size={16} aria-hidden="true" /> },
-            { id: 'table', label: 'Table', icon: <Table2 size={16} aria-hidden="true" /> },
+            { id: 'cards', label: 'Cards', icon: <LayoutGrid className="layout-cards" size={16} aria-hidden="true" /> },
+            { id: 'table', label: 'Table', icon: <Table2 className="layout-table" size={16} aria-hidden="true" /> },
           ]}
           on={[layout]}
           onToggle={setLayout}
+          animateSelection="rubber"
         />
       </div>
       {layout === 'cards' ? (
@@ -779,7 +780,7 @@ export function ComparePage() {
         ))}
       </nav>
 
-      <TabPanel id={tab} order={TABS.map((t) => t.id)}>
+      <TabPanel id={tab}>
         {(tab === 'jobs' || tab === 'cost') && (
           <ItemLayout
             listLabel="Jobs"

@@ -1,7 +1,7 @@
 import { navigate } from '../lib/router'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { ArrowRight, Banknote, BookOpen, Calculator, ChartColumn, Coins, Combine, Factory, FlaskConical, Headset, HeartPulse, Landmark, Network, PackagePlus, Receipt, Server, ShieldCheck, ShoppingCart, Users, Warehouse, Workflow, Wrench } from 'lucide-react'
+import { ArrowRight, Banknote, BookOpen, Building2, Calculator, ChartColumn, Cloud, Coins, Combine, Factory, FlaskConical, Headset, HeartPulse, Landmark, Network, PackagePlus, Receipt, Server, ShieldCheck, ShoppingCart, Users, Warehouse, Workflow, Wrench } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { PlatformIcon } from '../components/PlatformIcon'
 import { DesignLibrary } from '../components/DesignLibrary'
@@ -40,7 +40,11 @@ const ERP_LABEL: Record<Blueprint['erp'], string> = { sap: 'SAP', infor: 'Infor 
 /** The systems a blueprint runs on. Those without an ERP either link clouds or stay in one. */
 type System = 'sap' | 'infor' | 'both' | 'clouds' | 'cloud'
 const SYSTEM_LABEL: Record<System, string> = { sap: 'SAP', infor: 'Infor LN', both: 'SAP and Infor LN', clouds: 'Several clouds', cloud: 'One cloud, no ERP' }
-const SYSTEM_FILTERS = (Object.keys(SYSTEM_LABEL) as System[]).map((id) => ({ id, one: SYSTEM_LABEL[id], many: SYSTEM_LABEL[id] }))
+const SYSTEM_ICON: Record<System, LucideIcon> = { sap: Building2, infor: Factory, both: Combine, clouds: Network, cloud: Cloud }
+const SYSTEM_FILTERS = (Object.keys(SYSTEM_LABEL) as System[]).map((id) => {
+  const Icon = SYSTEM_ICON[id]
+  return { id, one: SYSTEM_LABEL[id], many: SYSTEM_LABEL[id], icon: <Icon size={15} strokeWidth={1.8} /> }
+})
 
 function systemOf(b: Blueprint): System {
   if (b.erp !== 'none') return b.erp

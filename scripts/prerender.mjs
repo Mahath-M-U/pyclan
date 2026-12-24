@@ -30,7 +30,7 @@ const template = readFileSync(join(dist, 'index.html'), 'utf8')
 const manifest = JSON.parse(readFileSync(join(dist, '.vite/manifest.json'), 'utf8'))
 
 /** Link tags for a page that loads on demand. Without its styles, the page would move when they arrive. */
-function assetLinks(file) {
+function assetLinks(files) {
   const styles = new Set()
   const scripts = new Set()
   const visit = (key) => {
@@ -41,7 +41,7 @@ function assetLinks(file) {
     chunk.css?.forEach((css) => styles.add(css))
     chunk.imports?.forEach(visit)
   }
-  visit(file)
+  files.forEach(visit)
   return [
     ...[...styles].map((href) => `<link rel="stylesheet" crossorigin href="/${href}">`),
     ...[...scripts].map((href) => `<link rel="modulepreload" crossorigin href="/${href}">`),
@@ -73,9 +73,10 @@ const warnings = []
 for (const page of pages) {
   const { path, seo, markdown } = page
   const url = urlOf(path)
-  const { html: content, jsonLd, file } = render(page)
+  const { html: content, jsonLd, files } = render(page)
   if (!/<h1[\s>]/.test(content)) throw new Error(`prerender: ${path} has no <h1>`)
   if (content.includes('gcp-loading')) throw new Error(`prerender: ${path} rendered its loading line instead of the page`)
+  if (content.includes('aria-label="Loading tab content"')) throw new Error(`prerender: ${path} rendered a tab skeleton instead of its content`)
 
   for (const key of ['title', 'description']) {
     if (seen[key].has(seo[key])) throw new Error(`prerender: ${path} and ${seen[key].get(seo[key])} have the same ${key}`)
@@ -96,7 +97,7 @@ for (const page of pages) {
   html = swap(
     html,
     /<\/head>/,
-    `  <link rel="canonical" href="${escape(url)}" />\n    <meta property="og:url" content="${escape(url)}" />\n    <script type="application/ld+json">${data}</script>\n${alternate}${file ? assetLinks(file).map((tag) => `    ${tag}\n`).join('') : ''}  </head>`,
+    `  <link rel="canonical" href="${escape(url)}" />\n    <meta property="og:url" content="${escape(url)}" />\n    <script type="application/ld+json">${data}</script>\n${alternate}${assetLinks(files).map((tag) => `    ${tag}\n`).join('')}  </head>`,
   )
   // The Content-Security-Policy blocks style attributes in HTML. The app sets them when it starts.
   const body = content.replace(/ style="[^"]*"/g, '')

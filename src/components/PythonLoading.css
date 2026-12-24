@@ -1,0 +1,49 @@
+.pyload {
+  display: grid;
+  gap: 8px;
+  max-width: 360px;
+  color: var(--ink-soft);
+}
+
+.pyload p {
+  margin: 0;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.pyload-bar {
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--pill);
+  background: var(--line);
+}
+
+.pyload-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--coral);
+  transition: width 200ms linear;
+}
+
+.pyload-bar.is-open span {
+  width: 35%;
+  animation: pyload-move 1.4s ease-in-out infinite;
+}
+
+@keyframes pyload-move {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(290%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pyload-bar.is-open span {
+    width: 100%;
+    animation: none;
+    opacity: 0.5;
+  }
+}

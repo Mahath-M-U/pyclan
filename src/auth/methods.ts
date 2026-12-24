@@ -134,7 +134,7 @@ const apikey: AuthMethod = {
   defaults: { where: 'header', key: 'valid', rate: 'under', data: 'public' },
   run: (s) => {
     const warnings: string[] = []
-    const send = s.key === 'missing' ? 'no key' : s.where === 'header' ? 'X-API-Key: sk_live_…' : 'GET /prices?api_key=sk_live_…'
+    const send = s.key === 'missing' ? 'no key' : s.where === 'header' ? 'X-API-Key: demo_key_…' : 'GET /prices?api_key=demo_key_…'
     const messages: Message[] = [{ from: 'client', to: 'api', label: 'GET /prices', detail: send, status: s.where === 'query' && s.key !== 'missing' ? 'warn' : 'ok', why: s.where === 'query' ? 'A key in the URL is recorded in server logs, proxies and browser history.' : undefined, doc: D.rest }]
     if (s.where === 'query' && s.key !== 'missing') warnings.push('The key is in the URL, where logs and browser history keep it.')
     if (s.data === 'private') warnings.push('An API key identifies an app, not a person; OWASP warns not to rely on keys alone for sensitive resources.')

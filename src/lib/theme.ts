@@ -70,5 +70,15 @@ export function useTheme() {
     })
   }
 
-  return { theme, toggle }
+  /** Forgets the choice, so the page follows the device again at once. */
+  const reset = () => {
+    try {
+      window.localStorage.removeItem(STORAGE_KEY)
+    } catch {
+      // Without storage there was nothing to remove.
+    }
+    setTheme(systemTheme())
+  }
+
+  return { theme, toggle, reset }
 }

@@ -1,4 +1,5 @@
 import { AGENTIC_GROUP, CORE_GROUP, minimalRoles, taskGraph } from './scenarios'
+import { spaceStarterGraph } from './graphSpacing'
 import type { Challenge, ChallengeCheck, ChallengeRun, CheckContext, Platform } from './platform'
 import type { Graph, Kind, PrincipalId, RoleId } from './types'
 
@@ -82,5 +83,6 @@ export function taskChallenges(p: Platform): Challenge[] {
 /** A platform's own challenges plus the generated task challenges, each placed in a group. */
 export function withTaskChallenges(p: Omit<Platform, 'challenges'>, own: Challenge[]): Challenge[] {
   const tasks = taskChallenges({ ...p, challenges: [] } as Platform)
-  return [...own, ...tasks].map((c) => ({ ...c, group: c.group ?? (c.track === 'Agentic AI' ? AGENTIC_GROUP : CORE_GROUP) }))
+  const designs = own.map((c) => ({ ...c, starter: () => spaceStarterGraph(c.starter()) }))
+  return [...designs, ...tasks].map((c) => ({ ...c, group: c.group ?? (c.track === 'Agentic AI' ? AGENTIC_GROUP : CORE_GROUP) }))
 }

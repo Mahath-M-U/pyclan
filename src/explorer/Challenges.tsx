@@ -1,6 +1,7 @@
 import { ResizeHandle } from '../layout/ResizeHandle'
-import { useState } from 'react'
-import { ChallengeBrief } from './ChallengeBrief'
+import { useId, useMemo, useState } from 'react'
+import * as m from 'motion/react-m'
+import { SidebarMark } from '../motion/Motion'
 import { evaluate } from './evaluate'
 import type { CheckResult } from './evaluate'
 import { usePlatform } from './platform'
@@ -12,6 +13,7 @@ import { ItemIcon } from '../layout/ItemIcon'
 import { Bot, Network } from 'lucide-react'
 
 export function Challenges() {
+  const markId = useId()
   const [listW, setListW] = useState(() => Math.round(Math.min(320, Math.max(250, window.innerWidth * 0.12))))
   const p = usePlatform()
   const CHALLENGES = p.challenges
@@ -21,7 +23,8 @@ export function Challenges() {
   const [solved, setSolved] = useState<Set<string>>(new Set())
 
   const ch = CHALLENGES.find((c) => c.id === activeId) ?? CHALLENGES[0]
-  const graph = graphs[ch.id] ?? ch.starter()
+  const starter = useMemo(() => ch.starter(), [ch])
+  const graph = graphs[ch.id] ?? starter
   const result = results[ch.id]
 
   const setGraph = (g: Graph) => {
@@ -39,19 +42,6 @@ export function Challenges() {
     if (!res.error && res.passed.every(Boolean)) setSolved((s) => new Set(s).add(ch.id))
   }
 
-  const reset = () => {
-    setGraphs((all) => {
-      const next = { ...all }
-      delete next[ch.id]
-      return next
-    })
-    setResults((all) => {
-      const next = { ...all }
-      delete next[ch.id]
-      return next
-    })
-  }
-
   const groups = [...new Set(CHALLENGES.map((c) => c.group ?? ''))].sort((a, b) => groupRank(p, a) - groupRank(p, b))
 
   // A group about one component takes its icon; the others join several.
@@ -62,7 +52,7 @@ export function Challenges() {
 
   return (
     <div className="gcp-challenges" style={{ ['--chl-w' as string]: `${listW}px` }}>
-      <nav className="gcp-ch-list" aria-label="Challenges">
+      <m.nav layoutScroll layoutRoot className="gcp-ch-list" aria-label="Challenges">
         <p className="gcp-ch-progress">
           {solved.size} of {CHALLENGES.length} solved
         </p>
@@ -92,6 +82,7 @@ export function Challenges() {
                         {c.level}
                         {solved.has(c.id) && <span className="gcp-ch-done"> · Solved</span>}
                       </span>
+                      <SidebarMark on={c.id === ch.id} group={markId} />
                     </button>
                   </li>
                 ))}
@@ -99,13 +90,17 @@ export function Challenges() {
             </details>
           )
         })}
-      </nav>
+      </m.nav>
       <ResizeHandle value={listW} onChange={setListW} min={230} max={480} initial={260} label="challenge list" />
 
       <div className="gcp-ch-main">
-        <ChallengeBrief ch={ch} result={result} onCheck={check} onReset={reset} />
-
-        <Simulator key={ch.id} graph={graph} onChange={setGraph} title={`Canvas for ${ch.title}`} />
+        <Simulator
+          key={ch.id}
+          graph={graph}
+          onChange={setGraph}
+          title={`Canvas for ${ch.title}`}
+          challenge={{ ch, result, onCheck: check, onReset: () => setGraph(ch.starter()) }}
+        />
       </div>
     </div>
   )

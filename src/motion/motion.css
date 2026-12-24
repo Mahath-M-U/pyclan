@@ -1,0 +1,65 @@
+/* The shared micro-animations of the whole app. The timing tokens are in index.css. */
+:root { --mo-step: 25ms; }
+/* Nothing plays while a page first loads: main.tsx sets data-live at the first key or
+   pointer press. An animation that has ended does not start again when its time grows. */
+:root:not([data-live]) { --dur-change: 0s; --dur-enter: 0s; --mo-step: 0s; }
+@keyframes mo-enter { from { opacity: 0; translate: 0 8px; } }
+@keyframes mo-swap  { from { opacity: 0; } }
+@keyframes mo-rise  { from { opacity: 0; translate: 0 5px; } }
+@keyframes mo-yes   { from { opacity: 0.4; scale: 0.94; } }
+@keyframes mo-no    { 25% { translate: -4px 0; } 60% { translate: 3px 0; } }
+@keyframes mo-sidebar-stretch {
+  from { scale: 1 0.82; }
+  38% { scale: 1 1.24; }
+  72% { scale: 1 0.96; }
+  to { scale: 1; }
+}
+
+.mo-enter { animation: mo-enter var(--dur-enter) var(--ease-out); }
+.mo-swap  { animation: mo-swap var(--dur-change) ease; }
+.mo-rise  { display: inline-block; animation: mo-rise var(--dur-change) var(--ease-out); }
+.mo-yes   { animation: mo-yes var(--dur-change) var(--ease-out); }
+.mo-no    { animation: mo-no var(--dur-enter) ease-out; }
+/* Set --i on each item. Never more than 150ms of waiting. */
+.mo-list > * { animation: mo-enter var(--dur-enter) var(--ease-out) backwards; animation-delay: calc(min(var(--i, 0), 6) * var(--mo-step)); }
+
+.mo-press { transition: background-color var(--dur-press) ease, border-color var(--dur-press) ease, color var(--dur-press) ease, scale var(--dur-press) var(--ease-out); }
+.mo-press:active:not(:disabled, [aria-disabled='true']) { scale: 0.98; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mo-enter, .mo-swap, .mo-rise, .mo-yes, .mo-no, .mo-list > * { animation: none; }
+  .mo-press:active { scale: none; }
+}
+
+/* The app's own controls, so that each does not need the class. :where() weighs nothing,
+   so a component's own transition still wins. Wide rows, tabs and tiles that are dragged
+   change colour only. */
+:where(
+  .button, .chip, .text-button, .masthead-cta, .theme-toggle, .save-button, .copy-button, .console-run, .console-clear,
+  .sim-add, .sim-delete, .sim-link-button, .sim-remove, .gcp-dialog-close, .side-panel-close, .infotip-button, .int-swap,
+  .cat-clear, .il-pager-btn, .lib-tile, .lesson-option, .lp-option, .plan-option, .lp-walk-go button, .int-option,
+  .picker-item, .picker-close, .lm-node, button.lm-end, .lm-wait, .mx-cell, .lc-choice, .quiz-option, .flow-fix, .is-live,
+  .scene-add, .con-end-button, .con-step-icon, .pm-fit, button.pm-node, .pd-card, .cmp-chosen button, .toggle-group button,
+  .gl-letters button, .home-primary, .home-secondary, .home-demo-filter button, .home-demo-flow button, .home-demo-controls button,
+  .home-path-levels button,
+  /* Colour only from here. */
+  .sim-tab, .gcp-tab, .lesson-tab, .sim-subtab, .gcp-ch-item, .gl-side-item, .il-item, .gcp-comp, .gcp-pick-item,
+  .sim-layer, .sim-add-menu button, .sap-option, .cmp-options button, .lp-chip, .lp-slot, .lp-sides label, .st-row,
+  .sq-row, .pp-item, .pc-item, .pm-case, .ag-check, .ag-seg label, .seg label, .style-checks label, summary
+) {
+  transition: background-color var(--dur-press) ease, border-color var(--dur-press) ease, color var(--dur-press) ease, scale var(--dur-press) var(--ease-out);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where(
+    .button, .chip, .text-button, .masthead-cta, .theme-toggle, .save-button, .copy-button, .console-run, .console-clear,
+    .sim-add, .sim-delete, .sim-link-button, .sim-remove, .gcp-dialog-close, .side-panel-close, .infotip-button, .int-swap,
+    .cat-clear, .il-pager-btn, .lib-tile, .lesson-option, .lp-option, .plan-option, .lp-walk-go button, .int-option,
+    .picker-item, .picker-close, .lm-node, button.lm-end, .lm-wait, .mx-cell, .lc-choice, .quiz-option, .flow-fix, .is-live,
+    .scene-add, .con-end-button, .con-step-icon, .pm-fit, button.pm-node, .pd-card, .cmp-chosen button, .toggle-group button,
+    .gl-letters button, .home-primary, .home-secondary, .home-demo-filter button, .home-demo-flow button, .home-demo-controls button,
+    .home-path-levels button
+  ):active:not(:disabled, [aria-disabled='true']) {
+    scale: 0.98;
+  }
+}

@@ -1,0 +1,233 @@
+/* Connections: what the systems say, the layers of the call, and what each layer holds. */
+.cn {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  align-content: start;
+  min-width: 0;
+  container: cn / inline-size;
+}
+
+.cn > *,
+.cn-body > *,
+.cn-side > * {
+  min-width: 0;
+}
+
+.cn-now {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.cn-evidence {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+.cn-evidence > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.cn-evidence dt {
+  margin-bottom: 6px;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.cn-evidence dd {
+  flex: 1;
+  margin: 0;
+}
+
+.cn-evidence pre,
+.cn-said pre {
+  margin: 0;
+  overflow-x: auto;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--chrome);
+  color: var(--on-chrome);
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.cn-evidence pre {
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.cn-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.cn-map,
+.cn-map > .lm,
+.cn-map .lm-stage {
+  display: flex;
+  flex-direction: column;
+}
+
+.cn-map > .lm,
+.cn-map .lm-stage {
+  flex: 1;
+}
+
+.cn-map .lm {
+  margin: 0;
+}
+
+/* 40px from each layer to the next, so the wire between two of them is seen. */
+.cn-map .lm-list {
+  gap: 40px;
+}
+
+.cn-map .lm-side .lm-list > li::before {
+  height: 41px;
+}
+
+.cn-map .lm-from .lm-end {
+  margin-bottom: 40px;
+}
+
+.cn-map .lm-to .lm-end {
+  margin-top: 40px;
+}
+
+.cn-map .lm-to .lm-end::before {
+  height: 41px;
+}
+
+.cn-map .lm-stage {
+  gap: 40px;
+}
+
+.cn-about {
+  margin: 12px 0 0;
+  color: var(--ink-soft);
+  line-height: 1.55;
+}
+
+/* What came back, and what the chosen layer holds, side by side while there is room. */
+.cn-side {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 14px;
+}
+
+.cn-said {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+}
+
+.cn-said p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.cn-said pre {
+  max-height: 240px;
+  overflow: auto;
+}
+
+.cn-code {
+  display: inline-block;
+  padding: 0 10px;
+  border: 1px solid currentColor;
+  border-radius: var(--pill);
+  color: var(--green);
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 22px;
+}
+
+.bn-head > .cn-code {
+  color: var(--green);
+}
+
+.bn-head > .cn-code.is-bad {
+  color: var(--coral-text);
+}
+
+/* The layer map as columns: the wires run across, with no part of them outside its box. */
+@container lm (min-width: 640px) {
+  .cn-map .lm-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(170px, 0.72fr) minmax(0, 1fr);
+    grid-template-rows: minmax(min-content, 1fr);
+    gap: 0;
+  }
+
+  /* The room beside the two boxes belongs to them, so the wires run inside their own lists. */
+  .cn-map .lm-between {
+    padding-inline: 0;
+  }
+
+  .cn-map .lm-watch,
+  .cn-map .lm-link {
+    padding-inline: 24px;
+  }
+
+  .cn-map .lm-link::before {
+    right: auto;
+    left: 0;
+    width: 24px;
+  }
+
+  .cn-map .lm-link::after {
+    right: 0;
+    left: auto;
+    width: 24px;
+  }
+
+  .cn-map .lm-from .lm-end {
+    margin-bottom: 40px;
+  }
+
+  .cn-map .lm-to .lm-end {
+    margin: 0 0 40px;
+  }
+
+  .cn-map .lm-side .lm-list > li::before {
+    display: none;
+  }
+
+  .cn-map .lm-side .lm-list::before {
+    top: -41px;
+  }
+}
+
+/* Wide enough: the map on the left, what came back and what is held on the right. */
+@container cn (min-width: 1240px) {
+  .cn-body {
+    grid-template-columns: minmax(0, 1.7fr) minmax(360px, 1fr);
+    align-items: stretch;
+  }
+
+  .cn-map {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .cn-side {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: max-content;
+    align-content: start;
+  }
+
+  .cn-side > :last-child {
+    grid-row: span 1;
+  }
+}

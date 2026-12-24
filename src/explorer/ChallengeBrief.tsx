@@ -1,42 +1,44 @@
+import { Check, Circle, ClipboardCheck, RotateCcw, X } from 'lucide-react'
+import { useId } from 'react'
 import type { CheckResult } from './evaluate'
 import type { Challenge } from './platform'
 
-/** What a challenge asks for, with its checks and how the last try went. */
-export function ChallengeBrief({ ch, result, onCheck, onReset }: { ch: Challenge; result?: CheckResult; onCheck: () => void; onReset: () => void }) {
+export interface ChallengeBriefProps {
+  ch: Challenge
+  result?: CheckResult
+  onCheck: () => void
+  onReset: () => void
+}
+
+/** The instructions and checks in the simulator's Challenge tab. */
+export function ChallengeBrief({ ch, result, onCheck, onReset }: ChallengeBriefProps) {
+  const id = useId()
+  const checked = result?.error ? undefined : result
+  const passed = checked?.passed.filter(Boolean).length ?? 0
+  const total = ch.checks.length
   return (
-    <section className="gcp-ch-brief" aria-labelledby="gcp-ch-title">
-      <div className="gcp-ch-text">
+    <section className="sim-challenge" aria-labelledby={`${id}-title`}>
+      <header className="sim-challenge-heading">
         <p className="sim-inspect-cat">
           {ch.group} · {ch.level}
         </p>
-        <h2 id="gcp-ch-title">{ch.title}</h2>
+        <h2 id={`${id}-title`}>{ch.title}</h2>
         <p>{ch.brief}</p>
-        {ch.runs.length > 0 && (
-          <p className="sim-note">
-            The check runs: {ch.runs.map((r) => r.label + (r.zoneOutage ? ` (${r.zoneOutage} down)` : '')).join('; ')}.
-          </p>
-        )}
-        <p className="sim-note">
-          Read more:{' '}
-          {ch.learn.map((d, i) => (
-            <span key={d.url}>
-              {i > 0 && ', '}
-              <a href={d.url} target="_blank" rel="noreferrer">
-                {d.label}
-              </a>
-            </span>
-          ))}
-        </p>
-      </div>
+      </header>
 
-      <div className="gcp-ch-side">
-        <ol className="gcp-ch-checks">
+      <div className="sim-challenge-checklist">
+        <div className="gcp-ch-check-head">
+          <h3 id={`${id}-checks`}>Design checks</h3>
+          <span>{checked ? `${passed} of ${total} passed` : `${total} checks`}</span>
+        </div>
+        <ol className="gcp-ch-checks" aria-labelledby={`${id}-checks`}>
           {ch.checks.map((c, i) => {
-            const state = result ? (result.passed[i] ? 'pass' : 'fail') : 'todo'
+            const state = checked ? (checked.passed[i] ? 'pass' : 'fail') : 'todo'
+            const Icon = state === 'pass' ? Check : state === 'fail' ? X : Circle
             return (
               <li key={c.label} className={`is-${state}`}>
                 <span className="gcp-ch-mark" aria-hidden="true">
-                  {state === 'pass' ? '✓' : state === 'fail' ? '✕' : '○'}
+                  <Icon size={14} />
                 </span>
                 <span>
                   {c.label}
@@ -47,20 +49,43 @@ export function ChallengeBrief({ ch, result, onCheck, onReset }: { ch: Challenge
             )
           })}
         </ol>
+      </div>
+
+      {(ch.runs.length > 0 || ch.learn.length > 0) && (
+        <details className="sim-challenge-resources">
+          <summary>{ch.runs.length && ch.learn.length ? 'Run details and sources' : ch.runs.length ? 'Run details' : 'Sources'}</summary>
+          {ch.runs.length > 0 && (
+            <p className="sim-note">
+              The check runs: {ch.runs.map((r) => r.label + (r.zoneOutage ? ` (${r.zoneOutage} down)` : '')).join('; ')}.
+            </p>
+          )}
+          {ch.learn.length > 0 && (
+            <ul>
+              {ch.learn.map((d) => (
+                <li key={d.url}><a href={d.url} target="_blank" rel="noreferrer">{d.label}</a></li>
+              ))}
+            </ul>
+          )}
+        </details>
+      )}
+
+      <div className="sim-challenge-footer">
         <div className="gcp-ch-actions">
           <button type="button" className="button button-accent" onClick={onCheck}>
+            <ClipboardCheck size={15} aria-hidden="true" />
             Check my design
           </button>
           <button type="button" className="button button-outline" onClick={onReset}>
+            <RotateCcw size={15} aria-hidden="true" />
             Start over
           </button>
         </div>
         <div aria-live="polite">
           {result?.error && <p className="gcp-ch-result is-fail">{result.error}</p>}
-          {result && !result.error && result.passed.every(Boolean) && <p className="gcp-ch-result is-pass">Solved. Every check passes.</p>}
-          {result && !result.error && !result.passed.every(Boolean) && (
+          {checked && passed === total && <p className="gcp-ch-result is-pass">Solved. Every check passes.</p>}
+          {checked && passed < total && (
             <p className="gcp-ch-result is-fail">
-              {result.passed.filter(Boolean).length} of {result.passed.length} checks pass. Run the design below to see where it stops.
+              Run the design to see where it stops, or use the hints above.
             </p>
           )}
         </div>

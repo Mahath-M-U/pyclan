@@ -1,4 +1,5 @@
 import { runSimulation } from './engine'
+import { spaceStarterGraph } from './graphSpacing'
 import { DESIGN_SPECS } from './designSpecs'
 import type { DesignSpec, Part } from './designSpecs'
 import { DESIGN_CATEGORIES, nodeMaker } from './platform'
@@ -61,8 +62,8 @@ const CATEGORY_OF: Record<Exclude<Kind, 'client'>, DesignCategory> = {
 
 // ---------------------------------------------------------------- layout
 
-const COLUMN = 210
-const ROW = 120
+const COLUMN = 280
+const ROW = 164
 const LEFT = 40
 const TOP = 40
 
@@ -167,11 +168,13 @@ const SIZE_ORDER: DesignSize[] = ['component', 'group', 'system']
 
 /** Adds the shared designs to a platform's own, ordered by category and then from small to large. */
 export function withSharedDesigns(base: Base): Base {
-  const p: Platform = { ...base, challenges: [] }
+  const demos = base.demos.map((demo) => ({ ...demo, graph: () => spaceStarterGraph(demo.graph()) }))
+  const p: Platform = { ...base, demos, challenges: [] }
   const singles = (Object.keys(CATEGORY_OF) as Exclude<Kind, 'client'>[]).map((k) => single(p, k)).filter((d): d is Pattern => !!d)
-  const all = [...singles, ...base.patterns, ...DESIGN_SPECS.map((s) => build(p, s))]
+  const patterns = base.patterns.map((pattern) => ({ ...pattern, graph: spaceStarterGraph(pattern.graph) }))
+  const all = [...singles, ...patterns, ...DESIGN_SPECS.map((s) => build(p, s))]
   all.sort((a, b) => DESIGN_CATEGORIES.indexOf(a.category) - DESIGN_CATEGORIES.indexOf(b.category) || SIZE_ORDER.indexOf(a.size) - SIZE_ORDER.indexOf(b.size))
-  return { ...base, patterns: all }
+  return { ...base, demos, patterns: all }
 }
 
 // ---------------------------------------------------------------- reuse

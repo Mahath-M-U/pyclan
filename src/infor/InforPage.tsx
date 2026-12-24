@@ -356,7 +356,7 @@ export function InforPage() {
         ))}
       </nav>
 
-      <TabPanel id={tab} order={TABS.map((t) => t.id)}>
+      <TabPanel id={tab}>
         {tab === 'learn' && <Learn onRun={simulate} />}
         {tab === 'designs' && (
           <ProcessDesigns

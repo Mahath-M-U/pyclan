@@ -10,8 +10,11 @@ import '@fontsource/newsreader/latin-500.css'
 import '@fontsource/ibm-plex-mono/latin-400.css'
 import '@fontsource/ibm-plex-mono/latin-500.css'
 import './index.css'
+import './motion/motion.css'
+import 'lenis/dist/lenis.css'
 import App from './App.tsx'
 import { currentRoute, startRouter } from './lib/router'
+import { tabContentForPath } from './tabContents'
 import { MotionRoot } from './motion/Motion'
 import { LAZY_PAGES } from './pages'
 
@@ -26,6 +29,11 @@ window.addEventListener('vite:preloadError', (event) => {
 })
 
 startRouter()
+
+// Nothing animates while a page first loads. The first key or pointer press turns
+// entrances on for everything that appears from then on (see motion.css).
+const live = () => document.documentElement.setAttribute('data-live', '')
+for (const type of ['pointerdown', 'keydown', 'popstate']) window.addEventListener(type, live, { once: true, capture: true })
 
 const root = document.getElementById('root')!
 
@@ -43,5 +51,5 @@ const render = () =>
 // the page again rather than hydrating it: the Content-Security-Policy blocks
 // style attributes in HTML, and hydration would not put them back.
 const page = root.hasChildNodes() ? LAZY_PAGES[currentRoute()] : undefined
-if (page) page.preload().then(render, render)
+if (page) Promise.all([page.preload(), tabContentForPath(window.location.pathname)?.preload()]).then(render, render)
 else render()

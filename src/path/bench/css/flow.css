@@ -1,0 +1,1502 @@
+/*
+ * The bench of a workflow: the run (picture, state, trace), the chain that is
+ * built, and the chain that is taken apart. It answers to its own width, so it
+ * also fits where it is only one tab of a lesson.
+ */
+
+.fb {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  align-content: start;
+  container: fb / inline-size;
+}
+
+/* Where the bench is given a height, its last part takes all of it. */
+.fb.is-fill {
+  grid-template-rows: auto minmax(min-content, 1fr);
+  align-content: stretch;
+}
+
+/* A head over a bench. Other benches use it too. */
+.fb-bar {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.fb-bar h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+/* A list of moments under a head, as the bench for sharing data shows them. */
+.fb-trace ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fb-trace li {
+  display: grid;
+  grid-template-columns: 28px minmax(110px, 0.28fr) minmax(0, 1fr);
+  gap: 12px;
+  align-items: baseline;
+  padding: 10px 16px;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.fb-trace li + li {
+  border-top: 1px solid var(--line);
+}
+
+.fb-trace li.is-over {
+  color: var(--ink);
+}
+
+.fb-trace li.is-here {
+  background: var(--coral-wash);
+}
+
+.fb-trace li.is-bad > span:last-child {
+  color: var(--coral-text);
+}
+
+.fb-trace strong {
+  font-weight: 600;
+}
+
+.fb-n {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 760px) {
+  .fb-trace li {
+    grid-template-columns: 20px minmax(0, 1fr);
+  }
+
+  .fb-trace li > span:last-child {
+    grid-column: 2;
+  }
+}
+
+@media (min-width: 1024px) {
+
+  @container bench (min-width: 1400px) {
+
+    .fb-trace li {
+      font-size: 16px;
+    }
+  }
+}
+
+/* ---- the run: what is sent, the picture, and what is held ---- */
+
+.fb-request {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  align-items: baseline;
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.fb-request span {
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.fb-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.fb-main,
+.fb-side {
+  min-width: 0;
+}
+
+.fb-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* The column is narrow and there can be four tabs, so they wrap: none may be cut off out of sight. */
+.fb-side .in > .in-tabs {
+  flex-wrap: wrap;
+  gap: 0;
+  overflow: visible;
+}
+
+.fb-side .in-tabs > .sim-tab {
+  padding: 8px 6px;
+  font-size: 13px;
+}
+
+.fb-side .in-panel {
+  max-height: 420px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+
+.fb-picture {
+  min-width: 0;
+  --flow-height: clamp(460px, 76vh, 720px);
+}
+
+.fb-picture .flow {
+  margin: 0;
+}
+
+/* The canvas takes all the height there is, so the diagram is fitted into that and not into a strip of it. */
+.fb-picture .flow.is-driven {
+  height: var(--flow-height);
+}
+
+.fb-picture .flow.is-driven .flow-canvas {
+  flex: 1 1 auto;
+}
+
+.fb-picture .flow-note {
+  margin-bottom: 0;
+}
+
+/* On its own under the head, the diagram has all the height that is left. */
+.fb.is-fill > .fb-picture {
+  display: flex;
+  flex-direction: column;
+  --flow-height: none;
+}
+
+.fb.is-fill > .fb-picture .flow.is-driven {
+  flex: 1;
+  height: auto;
+  min-height: 460px;
+}
+
+
+/* Beside the picture the state is as tall as the picture, and scrolls inside. */
+@container fb (min-width: 900px) {
+  .fb-split {
+    grid-template-columns: minmax(0, 1.6fr) minmax(320px, 1fr);
+  }
+
+  /* A diagram needs more of the width than the rail of stages does, to stand in two rows and not in three. */
+  .fb-split:has(.fb-picture) {
+    grid-template-columns: minmax(0, 2.4fr) minmax(290px, 1fr);
+  }
+
+  .fb-side {
+    position: relative;
+    min-height: 460px;
+  }
+
+  .fb-side > .in {
+    position: absolute;
+    inset: 0;
+  }
+
+  .fb-side .in-panel {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+  }
+}
+
+/* ---- building the chain ---- */
+
+.fa {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.fa-palette {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.fa-title {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.fa-title svg {
+  color: var(--coral-text);
+}
+
+.fa-title span {
+  margin-left: auto;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.fa-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.fa-card {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 14px 8px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--page);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  cursor: grab;
+}
+
+.fa-card svg {
+  flex: none;
+  color: var(--ink-soft);
+}
+
+.fa-card:hover {
+  border-color: var(--coral-text);
+}
+
+.fa-card.is-refused {
+  border-color: var(--coral-text);
+  background: var(--coral-wash);
+}
+
+.fa-how {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+/* The chain stands upright, with a wire between each place and the next. */
+.fa-chain {
+  --wire: 48px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--wire);
+  justify-self: center;
+  width: 100%;
+  max-width: 440px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fa-chain > li {
+  position: relative;
+}
+
+.fa-chain > li + li::before {
+  position: absolute;
+  top: calc(var(--wire) * -1);
+  left: calc(50% - 1px);
+  width: 3px;
+  height: var(--wire);
+  color: var(--diagram-line);
+  background: var(--diagram-dot-image) 0 0 / 3px 10px repeat-y;
+  animation: var(--diagram-dots-down) var(--diagram-dot-cycle) linear infinite;
+  content: '';
+  transform-origin: 50% 0;
+}
+
+.fa-chain > li + li::after {
+  position: absolute;
+  top: -8px;
+  left: calc(50% - 5px);
+  border-top: 7px solid var(--line-strong);
+  border-right: 5px solid transparent;
+  border-left: 5px solid transparent;
+  content: '';
+}
+
+.fa-chain > li.is-wired::before {
+  color: var(--green);
+}
+
+.fa-chain > li.is-wired::after {
+  border-top-color: var(--green);
+}
+
+.fa-chain > li.is-here::before {
+  --diagram-dot-cycle: 800ms;
+  color: var(--diagram-active);
+}
+
+.fa-chain > li.is-here::after {
+  border-top-color: var(--diagram-active);
+}
+
+.fa-end {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  max-width: 100%;
+  min-height: 36px;
+  padding: 6px 16px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--pill);
+  color: var(--ink-soft);
+  font-size: 13px;
+  text-align: center;
+}
+
+.fa-end.is-full {
+  border-style: solid;
+  color: var(--ink);
+}
+
+.fa-end svg {
+  flex: none;
+}
+
+/* The wire stops at the middle of the chain, where the small ends stand too. */
+.fa-end:is(li) {
+  width: fit-content;
+}
+
+.fa-body {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 58px;
+  padding: 8px 14px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  transition:
+    border-color var(--dur-change) ease,
+    background-color var(--dur-change) ease;
+}
+
+button.fa-body {
+  cursor: pointer;
+}
+
+.fa-slot.is-full .fa-body {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--green) 55%, var(--line-strong));
+}
+
+.fa-slot.is-next .fa-body {
+  border: 1px solid var(--coral);
+  background: var(--coral-wash);
+}
+
+.fa-slot.is-drop .fa-body,
+.fa-slot.is-here .fa-body {
+  border-color: var(--coral);
+  box-shadow: 0 0 0 2px var(--coral);
+}
+
+.fa-slot.is-here .fa-body {
+  background: color-mix(in srgb, var(--coral) 12%, var(--surface));
+}
+
+.fa-n {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 50%;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.fa-slot.is-full .fa-n {
+  border-color: var(--green);
+  background: var(--green);
+  color: var(--page);
+}
+
+.fa-text {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.fa-text strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.fa-head {
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+/* The whole place is the target, not only the words. */
+.fa-pickplace {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.fa-pickplace::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.fa-slot.is-next .fa-pickplace {
+  color: var(--coral-text);
+  font-weight: 600;
+}
+
+.fa-contract-body {
+  display: grid;
+  gap: 12px;
+  padding: 12px 14px 14px;
+}
+
+.fa-contract-body > div:empty {
+  display: none;
+}
+
+.fa-verdict {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--green) 50%, var(--line));
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--green) 9%, transparent);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.fa-verdict svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--green);
+}
+
+.fa-verdict.is-bad {
+  border-color: color-mix(in srgb, var(--coral-text) 55%, var(--line));
+  background: var(--coral-wash);
+}
+
+.fa-verdict.is-bad svg {
+  color: var(--coral-text);
+}
+
+.fa-recall {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.fa-ports {
+  display: grid;
+  gap: 12px;
+}
+
+.fa-job {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.fa-port {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--page);
+}
+
+.fa-port h4 {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.fa-port p {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  font-size: 13.5px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.fa-port p.is-code {
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.fa-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fa-keys li {
+  padding: 1px 8px;
+  border: 1px solid color-mix(in srgb, var(--cat-data) 55%, var(--line));
+  border-radius: var(--pill);
+  background: color-mix(in srgb, var(--cat-data) 10%, transparent);
+  font-family: var(--mono);
+  font-size: 11.5px;
+}
+
+.fa-after {
+  min-width: 0;
+}
+
+/* On a narrow bench the contract comes before the chain it describes. */
+.fa > .fa-contract {
+  order: 1;
+}
+
+.fa:not(.is-done) > .fa-chain {
+  order: 2;
+}
+
+@container fb (min-width: 600px) {
+  .fa:not(.is-done) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px 16px;
+  }
+
+  .fa:not(.is-done) > .fa-chain {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Cards, chain and contract in three columns. The sides stay in view while the chain scrolls. */
+@container fb (min-width: 860px) {
+  .fa:not(.is-done) {
+    grid-template-columns: minmax(170px, 220px) minmax(240px, 1fr) minmax(260px, 340px);
+    gap: 24px;
+  }
+
+  .fa:not(.is-done) > :is(.fa-palette, .fa-contract) {
+    position: sticky;
+    top: 84px;
+    order: 0;
+  }
+
+  .fa:not(.is-done) > .fa-chain {
+    grid-column: auto;
+    order: 0;
+  }
+
+  .fa-palette .fa-cards {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .fa.is-done {
+    grid-template-columns: minmax(230px, 280px) minmax(0, 1fr);
+  }
+
+  .fa.is-done > .fa-chain {
+    position: sticky;
+    top: 84px;
+  }
+}
+
+/* A very wide bench lays the chain across, the cards over it and the contract under it. */
+@container fb (min-width: 1300px) {
+  .fa:not(.is-done) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(min-content, 1fr) minmax(min-content, 1fr);
+    gap: 24px;
+    align-items: stretch;
+  }
+
+  .fa:not(.is-done) > :is(.fa-palette, .fa-contract) {
+    position: static;
+  }
+
+  .fa.is-done {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .fa.is-done > .fa-chain {
+    position: static;
+  }
+
+  .fa .fa-palette .fa-cards {
+    flex-direction: row;
+  }
+
+  .fa-palette {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 8px 24px;
+    align-items: center;
+  }
+
+  .fa-title span {
+    margin-left: 12px;
+  }
+
+  .fa .fa-chain {
+    flex-direction: row;
+    align-items: stretch;
+    max-width: none;
+  }
+
+  .fa-chain > li.fa-slot {
+    display: flex;
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .fa-chain > li.fa-end:is(li) {
+    flex: 0 1 180px;
+    width: auto;
+    min-width: 0;
+    border-radius: var(--radius-md);
+    overflow-wrap: anywhere;
+  }
+
+  .fa-chain > li.fa-end {
+    align-self: stretch;
+  }
+
+  .fa-body {
+    flex-direction: column;
+    justify-content: center;
+    min-height: 150px;
+    text-align: center;
+  }
+
+  .fa-text {
+    justify-items: center;
+  }
+
+  /* The same moving dots as down the chain, turned on their side. */
+  .fa-chain > li + li::before {
+    top: calc(50% - 1px);
+    left: calc(var(--wire) * -1 - 1px);
+    width: var(--wire);
+    height: 3px;
+    background-size: 10px 3px;
+    background-repeat: repeat-x;
+    animation-name: var(--diagram-dots-across);
+  }
+
+  .fa-chain > li + li::after {
+    top: calc(50% - 4px);
+    left: -8px;
+    border-top: 5px solid transparent;
+    border-right: 0;
+    border-bottom: 5px solid transparent;
+    border-left: 7px solid var(--line-strong);
+  }
+
+  .fa-chain > li.is-wired::after {
+    border-left-color: var(--green);
+  }
+
+  .fa-chain > li.is-here::after {
+    border-left-color: var(--coral);
+  }
+
+  .fa:not(.is-done) > .fa-contract {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .fa-contract-body {
+    flex: 1;
+    align-content: stretch;
+    grid-template-rows: auto minmax(min-content, 1fr);
+  }
+
+  .fa-contract-body > div:empty + * {
+    grid-row: 1 / -1;
+  }
+
+  .fa-ports {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  .fa-job {
+    font-size: 19px;
+  }
+
+  /* Words stand in the middle of their room, and large enough to fill it. */
+  .fa-job {
+    align-self: center;
+  }
+
+  .fa-port {
+    align-content: center;
+    justify-items: center;
+    text-align: center;
+  }
+
+  .fa-keys {
+    justify-content: center;
+  }
+
+  .fa-port p {
+    max-width: 46ch;
+    font-size: 17px;
+  }
+
+  .fa-port p.is-code {
+    font-size: 14px;
+  }
+
+  .fa-text strong {
+    font-size: 17px;
+  }
+}
+
+/* ---- taking the chain apart ---- */
+
+.fk-chain {
+  --wire: 48px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--wire);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fk-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  overflow-wrap: anywhere;
+  transition:
+    border-color var(--dur-change) ease,
+    background-color var(--dur-change) ease;
+}
+
+.fk-card + .fk-card::before {
+  position: absolute;
+  top: calc(var(--wire) * -1 - 1px);
+  left: calc(50% - 1px);
+  width: 3px;
+  height: var(--wire);
+  color: var(--diagram-line);
+  background: var(--diagram-dot-image) 0 0 / 3px 10px repeat-y;
+  animation: var(--diagram-dots-down) var(--diagram-dot-cycle) linear infinite;
+  content: '';
+}
+
+.fk-card.is-here::before {
+  --diagram-dot-cycle: 800ms;
+  color: var(--diagram-active);
+}
+
+.fk-card + .fk-card::after {
+  position: absolute;
+  top: -8px;
+  left: calc(50% - 5px);
+  border-top: 7px solid var(--line-strong);
+  border-right: 5px solid transparent;
+  border-left: 5px solid transparent;
+  content: '';
+}
+
+.fk-card.is-ok {
+  border-color: color-mix(in srgb, var(--green) 55%, var(--line-strong));
+}
+
+.fk-card.is-degraded {
+  border-color: var(--cat-functions);
+  background: color-mix(in srgb, var(--cat-functions) 9%, var(--surface));
+}
+
+.fk-card.is-error {
+  border-color: var(--coral-text);
+  background: var(--coral-wash);
+}
+
+.fk-card.is-skipped {
+  border-style: dashed;
+}
+
+.fk-card.is-removed {
+  border: 1px dashed var(--coral-text);
+  background: var(--coral-wash);
+}
+
+.fk-card.is-removed :is(strong, p) {
+  color: var(--ink-soft);
+}
+
+.fk-card.is-here {
+  box-shadow: 0 0 0 2px var(--coral);
+}
+
+.fk-open {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.fk-open strong {
+  font-weight: 600;
+}
+
+.fk-n {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 50%;
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.fk-card p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.fk-card .fk-uses {
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.fk-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: auto;
+}
+
+.fk-cut {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 36px;
+  margin-left: auto;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--page);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.fk-cut:hover:not(:disabled, [aria-disabled='true']) {
+  border-color: var(--coral-text);
+}
+
+.fk-cut:is(:disabled, [aria-disabled='true']) {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.fk-card.is-removed .fk-cut {
+  border-color: var(--coral);
+  background: var(--coral);
+  color: #ffffff;
+}
+
+/* Wide enough for one row, with room for a wire between neighbours. */
+@container fb (min-width: 860px) {
+  .fk-chain {
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    grid-template-columns: none;
+  }
+
+  .fk-card + .fk-card::before {
+    top: 24px;
+    left: calc(var(--wire) * -1 - 1px);
+    width: var(--wire);
+    height: 3px;
+    background-size: 10px 3px;
+    background-repeat: repeat-x;
+    animation-name: var(--diagram-dots-across);
+  }
+
+  .fk-card + .fk-card::after {
+    top: 20px;
+    left: -8px;
+    border-top: 5px solid transparent;
+    border-right: 0;
+    border-bottom: 5px solid transparent;
+    border-left: 7px solid var(--line-strong);
+  }
+}
+
+.fk-compare {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.fk-side {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid color-mix(in srgb, var(--green) 50%, var(--line));
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--green) 7%, var(--surface));
+  overflow-wrap: anywhere;
+}
+
+.fk-side.is-without {
+  border-color: color-mix(in srgb, var(--coral-text) 55%, var(--line));
+  background: color-mix(in srgb, var(--coral) 9%, var(--surface));
+}
+
+.fk-side :is(h4, h5, p, dl, dd, ul) {
+  margin: 0;
+  padding: 0;
+}
+
+.fk-side h4 {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.fk-side h5 {
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.fk-result {
+  display: grid;
+  gap: 2px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.fk-result span,
+.fk-side dt {
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.fk-side dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+
+.fk-side dd {
+  font-size: 17px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.fk-side ul {
+  display: grid;
+  gap: 4px;
+  list-style: none;
+}
+
+.fk-side li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.fk-side code {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.fk-note {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+@container fb (min-width: 620px) {
+  .fk-compare {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .fk-note {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---- one piece of work through the stages: a rail with a moving marker, and the stage at hand read out ---- */
+
+.fs {
+  display: grid;
+  grid-template-rows: auto minmax(min-content, 1fr);
+  gap: 16px;
+  min-width: 0;
+  container: fs / inline-size;
+}
+
+.fs-rail {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  align-items: start;
+  overflow: hidden;
+  padding: 16px 8px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+/* The line runs through the middle of the icons. */
+.fs-track {
+  position: absolute;
+  top: 36px;
+  right: 8px;
+  left: 8px;
+  height: 3px;
+  color: var(--diagram-line);
+  background: var(--diagram-dot-image) 0 0 / 10px 3px repeat-x;
+}
+
+.fs-track i {
+  display: block;
+  height: 100%;
+  color: var(--diagram-active);
+  background: var(--diagram-dot-image) 0 0 / 10px 3px repeat-x;
+  animation: var(--diagram-dots-across) 800ms linear infinite;
+  transition: clip-path calc(var(--dur-enter) * 2) var(--ease-out);
+}
+
+.fs-slide {
+  position: absolute;
+  top: 31px;
+  right: 8px;
+  left: 8px;
+  height: 0;
+  pointer-events: none;
+  transition: translate calc(var(--dur-enter) * 2) var(--ease-out);
+}
+
+.fs-dot {
+  position: absolute;
+  top: 0;
+  left: -6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--coral);
+  box-shadow: 0 0 0 4px var(--coral-wash);
+}
+
+.fs-dot.is-idle {
+  background: var(--ink-soft);
+  box-shadow: 0 0 0 4px var(--surface);
+}
+
+.fs-node,
+.fs-end {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 0 4px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.fs-node {
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.fs-icon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink-soft);
+  transition:
+    border-color var(--dur-press) ease,
+    background-color var(--dur-press) ease,
+    color var(--dur-press) ease;
+}
+
+.fs-icon.is-big {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  color: var(--coral-text);
+}
+
+.fs-node:hover .fs-icon,
+.fs-node[aria-pressed='true'] .fs-icon {
+  border-color: var(--coral-text);
+  color: var(--coral-text);
+}
+
+.fs-node.is-over .fs-icon {
+  border-color: var(--coral);
+  color: var(--coral-text);
+}
+
+.fs-node.is-here .fs-icon,
+.fs-node.is-next .fs-icon {
+  border-color: var(--coral);
+  background: var(--coral-wash);
+  color: var(--coral-text);
+}
+
+.fs-name {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+  align-items: baseline;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.fs-n {
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.fs-parts {
+  color: var(--ink-soft);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.fs-end {
+  align-self: start;
+  padding-top: 13px;
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.fs-end-dot {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+.fs-end.is-over .fs-end-dot,
+.fs-end.is-here .fs-end-dot {
+  border-color: var(--coral);
+}
+
+.fs-end.is-over,
+.fs-end.is-here {
+  color: var(--ink);
+}
+
+.fs-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.fs-stages {
+  display: grid;
+  flex: 1 0 auto;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.fs-sample,
+.fs-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px 20px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+
+.fs-stage:not(.is-shown) {
+  display: none;
+}
+
+.fs-stage {
+  transition:
+    border-color var(--dur-change) ease,
+    background-color var(--dur-change) ease;
+}
+
+.fs-stage.is-shown {
+  border-color: var(--coral);
+}
+
+.fs-stage-head {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.fs-stage-head h4 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.fs-label {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.fs-what {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.fs-hand {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  align-items: center;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.fs-hand strong {
+  color: var(--coral-text);
+  font-weight: 600;
+}
+
+/* It reaches to the foot of the card, so a tall bench has no hole in it. */
+.fs-example {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-sm);
+}
+
+.fs-quote {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.fs-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fs-chips li {
+  padding: 2px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-hover);
+  font-family: var(--mono);
+  font-size: 13px;
+}
+
+.fs-chips li:nth-child(odd) {
+  border-color: var(--coral);
+}
+
+.fs-tip {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+/* Wide enough for every stage side by side. */
+@container fs (min-width: 900px) {
+  .fs-stage:not(.is-shown) {
+    display: flex;
+  }
+
+  .fs-stages {
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    gap: 20px;
+  }
+
+  .fs-stage.is-shown {
+    background: color-mix(in srgb, var(--coral) 8%, var(--surface));
+  }
+
+  .fs-hand {
+    display: none;
+  }
+}
+
+@container fs (min-width: 1300px) {
+  .fs-what {
+    font-size: 17px;
+  }
+
+  .fs-quote {
+    font-size: 15px;
+  }
+
+  .fs-chips li {
+    padding: 4px 10px;
+    font-size: 15px;
+  }
+}
+
+/* On a phone the rail is a list from top to bottom. */
+@container fs (max-width: 520px) {
+  .fs-rail {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .fs-track,
+  .fs-slide {
+    display: none;
+  }
+
+  .fs-node,
+  .fs-end {
+    grid-template-columns: 40px minmax(0, 1fr);
+    column-gap: 12px;
+    justify-items: start;
+    align-items: center;
+    padding: 0;
+    text-align: left;
+  }
+
+  .fs-end {
+    padding-top: 0;
+  }
+
+  .fs-end-dot {
+    justify-self: center;
+  }
+
+  .fs-icon {
+    grid-row: span 2;
+  }
+
+  .fs-name {
+    justify-content: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fs-track i,
+  .fs-slide,
+  .fa-chain > li::before {
+    transition: none;
+    animation: none !important;
+  }
+}
+
+/* On a narrow screen the guide of these benches stands in the page. Fixed at the foot, it would lie on a stage. */
+.gd-frame:has(.fb) .gd-card.is-docked {
+  position: relative;
+  bottom: auto;
+  order: 0;
+}

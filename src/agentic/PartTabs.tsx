@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { LucideIcon } from 'lucide-react'
 import { SubTabs } from '../components/SubTabs'
+import { usePanelFade } from '../motion/Motion'
 
 export interface TopicPart {
   id: string
@@ -31,12 +32,13 @@ interface PartTabsProps {
 export function PartTabs({ label, base, view, parts }: PartTabsProps) {
   const shown = parts.filter((p): p is TopicPart => !!p)
   const on = (shown.find((p) => p.id === view) ?? shown[0]).id
+  const panel = usePanelFade<HTMLElement>(on)
 
   // Another part starts at its top, wherever the last one was scrolled to.
   const top = useRef<HTMLDivElement>(null)
   const [first] = useState(on)
   const moved = useRef(false)
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (on !== first) moved.current = true
     const el = top.current
     if (!moved.current || !el) return
@@ -52,7 +54,13 @@ export function PartTabs({ label, base, view, parts }: PartTabsProps) {
         tabs={shown.map(({ id, label: name, icon: Icon }, i) => ({ id, label: name, icon: <Icon size={16} aria-hidden="true" />, href: i === 0 ? base : `${base}/${id}` }))}
       />
       {shown.map((p) => (
-        <section key={p.id} className="ag-panel" aria-label={p.title ?? p.label} hidden={p.id !== on}>
+        <section
+          key={p.id}
+          className="ag-panel"
+          ref={p.id === on ? panel : undefined}
+          aria-label={p.title ?? p.label}
+          hidden={p.id !== on}
+        >
           <h3 className="gcp-h2 ag-panel-title">{p.title ?? p.label}</h3>
           {p.body}
         </section>

@@ -3,6 +3,7 @@ import { DesignLibrary } from '../components/DesignLibrary'
 import { Practices } from '../components/designParts'
 import { SubTabs } from '../components/SubTabs'
 import { navigate } from '../lib/router'
+import { TabPanel } from '../motion/Motion'
 import { CONNECT_CATEGORIES, CONNECT_DESIGNS, CONNECT_SIZES, sizeOf } from './connectDesigns'
 import type { Connection, ConnectDesign } from './connectDesigns'
 import { FLOW_DESIGNS } from './designs'
@@ -179,7 +180,9 @@ export function DesignsTab({ selected }: { selected?: string }) {
           { id: FLOWS, label: 'Data flows', href: `/integration/designs/${FLOWS}`, icon: <Waves size={16} aria-hidden="true" />, note: String(FLOW_DESIGNS.length) },
         ]}
       />
-      {on === FLOWS ? <FlowDesigns /> : <Connections selected={selected} />}
+      <TabPanel id={on}>
+        {on === FLOWS ? <FlowDesigns /> : <Connections selected={selected} />}
+      </TabPanel>
     </div>
   )
 }

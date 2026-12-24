@@ -240,9 +240,9 @@ export const APPROACHES: Approach[] = [
     style: 'api',
     direction: 'Other systems call Infor',
     what: 'A gateway between API consumers (web and mobile apps, other systems) and API providers (Infor and third-party services). It sits as a reverse proxy and gives one common way to authenticate and authorize clients.',
-    points: ['Adds usage logs and performance statistics without changing the target system.', 'Call Infor LN APIs through the gateway, not by reaching into LN’s database.'],
+    points: ['It also handles routing, traffic control, auditing and monitoring.', 'Call Infor LN APIs through the gateway, not by reaching into LN’s database.'],
     cost: 'Part of Infor OS; this page did not check licence terms.',
-    source: { label: 'Infor: Infor ION API overview', url: 'https://docs.infor.com/ionapi/2021-x/en-us/ionapiag_cloud/ufb1489186824252.html' },
+    source: { label: 'Infor OS: Overview of API Gateway', url: 'https://docs.infor.com/inforos/2026.x/en-us/useradminlib_cloud/apigatewayag_cloud/ufb1489186824252.html' },
   },
   {
     id: 'wif',
@@ -428,7 +428,7 @@ export const APPROACHES: Approach[] = [
       'Respect the gateway’s throttling; retry with backoff.',
     ],
     cost: 'Infor OS is part of the Infor subscription; on Google Cloud you pay for the functions and storage you run.',
-    source: { label: 'Infor ION API Administration Guide', url: 'https://docs.infor.com/ionapi/latest/en-us/ionapiag_cloud/cover.html' },
+    source: { label: 'Infor OS: API Gateway guide', url: 'https://docs.infor.com/inforos/2026.x/en-us/useradminlib_cloud/apigatewayag_cloud/ukw1489188859837.html' },
     suggestion: true,
   },
   {
@@ -444,7 +444,7 @@ export const APPROACHES: Approach[] = [
       'Respect the gateway’s throttling; retry with backoff.',
     ],
     cost: 'Infor OS is part of the Infor subscription; on AWS you pay for the functions and storage you run.',
-    source: { label: 'Infor ION API Administration Guide', url: 'https://docs.infor.com/ionapi/latest/en-us/ionapiag_cloud/cover.html' },
+    source: { label: 'Infor OS: API Gateway guide', url: 'https://docs.infor.com/inforos/2026.x/en-us/useradminlib_cloud/apigatewayag_cloud/ukw1489188859837.html' },
     suggestion: true,
   },
   {
@@ -460,7 +460,7 @@ export const APPROACHES: Approach[] = [
       'Respect the gateway’s throttling; retry with backoff.',
     ],
     cost: 'Infor OS is part of the Infor subscription; on Azure you pay for the functions and storage you run.',
-    source: { label: 'Infor ION API Administration Guide', url: 'https://docs.infor.com/ionapi/latest/en-us/ionapiag_cloud/cover.html' },
+    source: { label: 'Infor OS: API Gateway guide', url: 'https://docs.infor.com/inforos/2026.x/en-us/useradminlib_cloud/apigatewayag_cloud/ukw1489188859837.html' },
     suggestion: true,
   },
   {

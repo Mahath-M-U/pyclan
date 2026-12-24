@@ -476,7 +476,7 @@ export function plan(from: Service, to: Service, wanted: Options = DEFAULTS): Pl
           setup: 'Install Cloud Connector near the SAP system, link it to your subaccount and list the allowed paths.',
           owner: 'SAP Basis team',
           upkeep: 'Run two for high availability, install updates, and renew its certificates in time.',
-          fail: { sign: '403 Forbidden from Cloud Connector', cause: 'The path is not in the list of allowed resources.', fix: 'Add the exact service path, not the whole server.' },
+          fail: { sign: '503, no Cloud Connector is connected', cause: 'The tunnel is closed: Cloud Connector is stopped, or it is linked to another subaccount.', fix: 'Start Cloud Connector, then check the subaccount and location ID it is linked to.' },
           sources: [D.cloudConnector, D.propagation],
         }
       : isPrivate && line
@@ -537,7 +537,7 @@ export function plan(from: Service, to: Service, wanted: Options = DEFAULTS): Pl
             setup: 'Map a virtual host to the SAP server and allow one service path.',
             owner: 'SAP Basis team',
             upkeep: 'Review the list with each release, and remove paths nobody calls.',
-            fail: { sign: '404, or an empty service list', cause: 'The OData service is not active in the SAP gateway.', fix: 'Activate the service in the gateway, then test its metadata address.' },
+            fail: { sign: '403 Forbidden from Cloud Connector', cause: 'The path is not in the list of allowed resources.', fix: 'Add the exact service path, not the whole server.' },
             sources: [D.cloudConnector],
           }
         : {

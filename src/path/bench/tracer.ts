@@ -12,12 +12,16 @@ export interface Name {
   type: string
   /** Names with the same number stand for one and the same object, which matters when it can change. */
   same?: number
+  /** It has a number of its own, but it cannot change: a tuple, an enum member, a frozen dataclass. */
+  fixed?: boolean
+  /** What the object holds: the attributes of an object or a class of the program, or items that can change. */
+  parts?: Name[]
 }
 
 export interface Moment {
   line: number
-  /** The open functions, the outermost first. Each has its own names. */
-  frames: { name: string; names: Name[] }[]
+  /** The open functions, the outermost first. Each has its own names. `body` marks the body of a class. */
+  frames: { name: string; names: Name[]; body?: boolean }[]
   /** How much of the output is there before this line runs. */
   out: number
   /** Set where a function gives back a value, or where an error starts. */
@@ -27,6 +31,9 @@ export interface Moment {
   msg?: string
   gen?: boolean
 }
+
+/** A frame as a reader would name it. */
+export const frameName = (f: Moment['frames'][number]) => (!f.name ? 'Program' : f.body ? `class ${f.name}` : `${f.name}()`)
 
 /** What one line of a program does, from its syntax tree. */
 export interface LineInfo {
@@ -140,13 +147,41 @@ def _trace(src, typed, limit=240):
             text = '(' + type(e).__name__ + ')'
         return text if len(text) <= 72 else text[:70] + '…'
 
+    def mutable(v): return isinstance(v, (list, dict, set)) or (type(v).__module__ == '__main__' and not isinstance(v, type))
+
+    def one(k, v):
+        n = {'name': k, 'value': show(v), 'type': type(v).__name__}
+        if mutable(v):
+            n['same'] = ids.setdefault(id(v), len(ids) + 1)
+            t = type(v)
+            if isinstance(v, (tuple, frozenset, str, bytes, int, float)) or getattr(getattr(t, '__dataclass_params__', None), 'frozen', False) or any(c.__module__ == 'enum' for c in t.__mro__): n['fixed'] = True
+        return n
+
+    # What one object holds, read without running any of the program: no property and no __getattr__.
+    def inside(v):
+        t = type(v)
+        pairs = []
+        if isinstance(v, type):
+            if v.__module__ == '__main__':
+                pairs = [(k, x) for k, x in type.__getattribute__(v, '__dict__').items() if not k.startswith('__') and not callable(x) and not isinstance(x, (property, classmethod, staticmethod))]
+        elif t.__module__ == '__main__':
+            d = object.__getattribute__(v, '__dict__')
+            if isinstance(d, dict): pairs = list(d.items())
+        elif t in (list, tuple):
+            if any(mutable(x) for x in v[:6]): pairs = [('[' + str(i) + ']', x) for i, x in enumerate(v[:6])]
+        elif t is dict:
+            first = [pair for _, pair in zip(range(6), v.items())]
+            if any(mutable(x) for _, x in first): pairs = [('[' + show(k) + ']', x) for k, x in first]
+        return [one(str(k)[:24], x) for k, x in pairs[:6]]
+
     def names(d):
         found = []
         for k, v in list(d.items()):
             if k.startswith('__') or type(v).__name__ == 'module' or k == 'annotations': continue
-            n = {'name': k, 'value': show(v), 'type': type(v).__name__}
-            if isinstance(v, (list, dict, set)) or (type(v).__module__ == '__main__' and not isinstance(v, type)):
-                n['same'] = ids.setdefault(id(v), len(ids) + 1)
+            n = one(k, v)
+            try: parts = inside(v)
+            except Exception: parts = []
+            if parts: n['parts'] = parts
             found.append(n)
         return found[:24]
 
@@ -154,7 +189,9 @@ def _trace(src, typed, limit=240):
         stack = []
         while f:
             if f.f_code.co_filename == FILE and not f.f_code.co_name.startswith('<') or f.f_code.co_filename == FILE and f.f_code.co_name == '<module>':
-                stack.append({'name': '' if f.f_code.co_name == '<module>' else f.f_code.co_name, 'names': names(f.f_locals)})
+                # A class body is a frame too, but not one of a function: its flag for fast locals is off.
+                body = {'body': True} if f.f_code.co_name != '<module>' and not f.f_code.co_flags & 1 else {}
+                stack.append({'name': '' if f.f_code.co_name == '<module>' else f.f_code.co_name, 'names': names(f.f_locals), **body})
             f = f.f_back
         return stack[::-1]
 
@@ -389,27 +426,32 @@ export type RunState = 'idle' | 'loading' | 'running' | 'failed' | 'timeout'
 interface TraceOptions {
   code: string
   input?: string
-  onState: (s: RunState) => void
+  /** `reason` says what went wrong, when the state is 'failed'. */
+  onState: (s: RunState, reason?: string) => void
+  /** How much of Python has been downloaded, from 0 to 1. */
+  onProgress?: (share: number) => void
   onDone: (t: Traced) => void
 }
 
 /** Runs and traces a program. Returns a function that stops it. */
-export function trace({ code, input = '', onState, onDone }: TraceOptions): () => void {
+export function trace({ code, input = '', onState, onProgress, onDone }: TraceOptions): () => void {
   onState('loading')
   let traced: Traced | undefined
   return runPython({
     code: `${TRACER}\n_trace(${JSON.stringify(code)}, ${JSON.stringify(input)})`,
     input: '',
+    onProgress,
     onRunning: () => onState('running'),
     onOutput: () => {},
     onValue: (text) => {
       traced = JSON.parse(text) as Traced
     },
-    onEnd: (result) => {
+    onEnd: (result, reason) => {
       if (traced) {
         onState('idle')
         onDone(traced)
-      } else if (result !== 'stopped') onState(result === 'timeout' ? 'timeout' : 'failed')
+      } else if (result === 'timeout') onState('timeout')
+      else if (result !== 'stopped') onState('failed', reason ?? 'This program could not be followed line by line. Press Reset and run it again.')
     },
   })
 }

@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Cloud, FileText, GitBranch, Layers } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Editor, GitGraph, Terminal } from '../../git/GitLab'
-import { ancestors, currentBranch, headCommit, treeOf } from '../../git/model'
+import { SIMPLIFICATIONS, ancestors, currentBranch, headCommit, treeOf } from '../../git/model'
 import type { Repo } from '../../git/model'
 import { FILE_LABEL, fileStates, fresh, moveOn, only, typed } from '../../git/state'
 import type { StoryState } from '../../git/state'
@@ -11,6 +11,8 @@ import type { Story } from '../../git/stories'
 import type { BenchProps } from '../guide/Lesson'
 import { useCue, useGuide, useReplay } from '../guide/guide'
 import type { Cue } from '../guide/guide'
+import { inspectGit } from '../inspect/git'
+import { Inspector } from '../inspect/Inspector'
 import type { Task } from '../tasks/types'
 import { actionLabel, prepare, tryLine } from './gitSandbox'
 
@@ -55,7 +57,7 @@ function Places({ repo, action }: { repo: Repo; action?: ReactNode }) {
         {changed.length ? (
           <ul>
             {changed.map((f) => (
-              <li key={f.file + f.state} className={`gb-item is-${f.state}`}>
+              <li key={f.file + f.state} className={`gb-item mo-enter is-${f.state}`}>
                 <code>{f.file}</code>
                 <span>{FILE_LABEL[f.state]}</span>
               </li>
@@ -69,7 +71,7 @@ function Places({ repo, action }: { repo: Repo; action?: ReactNode }) {
         {staged.length ? (
           <ul>
             {staged.map((f) => (
-              <li key={f.file + repo.index[f.file]} className="gb-item is-staged">
+              <li key={f.file + repo.index[f.file]} className="gb-item mo-enter is-staged">
                 <code>{f.file}</code>
                 <span>{f.state === 'new' ? 'New file' : f.state === 'deleted' ? 'Will be removed' : 'Ready to commit'}</span>
               </li>
@@ -83,7 +85,7 @@ function Places({ repo, action }: { repo: Repo; action?: ReactNode }) {
         {mine.length ? (
           <ul>
             {mine.slice(0, 4).map((c) => (
-              <li key={c.id} className="gb-item is-commit">
+              <li key={c.id} className="gb-item mo-enter is-commit">
                 <code>{c.id}</code>
                 <span>{c.message}</span>
               </li>
@@ -97,13 +99,13 @@ function Places({ repo, action }: { repo: Repo; action?: ReactNode }) {
       <PlaceBox name="GitHub" what="What the team sees" icon={Cloud} guide="github">
         <ul>
           {Object.entries(repo.remote).map(([name, id]) => (
-            <li key={name + id} className="gb-item is-remote">
+            <li key={name + id} className="gb-item mo-enter is-remote">
               <code>{name}</code>
               <span>{repo.commits[id].message}</span>
             </li>
           ))}
           {repo.prs.map((p) => (
-            <li key={`${p.number}${p.state}${p.approved}${p.changesRequested}`} className={`gb-item is-pr${p.state === 'merged' ? ' is-merged' : ''}`}>
+            <li key={`${p.number}${p.state}${p.approved}${p.changesRequested}`} className={`gb-item mo-enter is-pr${p.state === 'merged' ? ' is-merged' : ''}`}>
               <code>Pull request #{p.number}</code>
               <span>{p.state === 'merged' ? 'Merged' : p.approved ? 'Approved' : p.changesRequested ? 'Changes requested' : 'Waiting for review'}</span>
             </li>
@@ -112,6 +114,53 @@ function Places({ repo, action }: { repo: Repo; action?: ReactNode }) {
         {action}
       </PlaceBox>
     </ol>
+  )
+}
+
+/** Where the model on this page is simpler than Git, with the place in the documentation that says how Git does it. */
+const SIMPLER: { text: string; url?: string; label?: string }[] = [
+  { text: 'A blob id here is made up from the text of the file. It only shows when two versions are the same.' },
+  { text: 'The index lists each file with its text. In a real conflict it holds three versions of the file: base, yours and theirs.', url: 'https://git-scm.com/docs/git-merge#_true_merge', label: 'git merge' },
+  { text: 'A commit here holds its files directly. A real commit points to a tree, which points to blobs, and records an author, a committer and times.', url: 'https://git-scm.com/book/en/v2/Git-Internals-Git-Objects', label: 'Git objects' },
+  { text: 'Only the reflog of HEAD is kept, in shorter words. Git also keeps one for each branch, and expires old entries (90 days by default).', url: 'https://git-scm.com/docs/git-gc#Documentation/git-gc.txt-gcreflogExpire', label: 'git gc' },
+  { text: 'The stash is a list here. In Git, refs/stash points to the newest stash commit.', url: 'https://git-scm.com/docs/git-stash', label: 'git stash' },
+]
+
+/** The repository from the inside, beside the terminal and the graph. It marks what the last step changed. */
+function Inside({ repo }: { repo: Repo }) {
+  // The repository before the last step, to compare with. A step that only reads changes nothing, and says so.
+  const [seen, setSeen] = useState<{ repo: Repo; was?: Repo }>({ repo })
+  if (seen.repo !== repo) setSeen({ repo, was: seen.repo })
+  const groups = useMemo(() => inspectGit(seen.was, seen.repo), [seen])
+  const moved = groups.filter((g) => g.rows.some((r) => r.change)).map((g) => g.title)
+  return (
+    <div className="gb-state" data-guide="state" data-guide-clear>
+      <p className="gb-said" aria-live="polite">
+        {!seen.was ? 'Run a command. What it changes is marked below.' : moved.length ? `The last step changed: ${moved.join(', ')}.` : 'The last step changed none of this. It only looked, or Git said no.'}
+      </p>
+      <Inspector title="Inside the repository" groups={groups} />
+      <details className="gb-model">
+        <summary>Where this model is simpler than Git</summary>
+        <ul>
+          {SIMPLER.map((s) => (
+            <li key={s.text}>
+              {s.text}
+              {s.url && (
+                <>
+                  {' '}
+                  <a href={s.url} target="_blank" rel="noreferrer">
+                    {s.label}
+                  </a>
+                </>
+              )}
+            </li>
+          ))}
+          {SIMPLIFICATIONS.map((s) => (
+            <li key={s}>{s}</li>
+          ))}
+        </ul>
+      </details>
+    </div>
   )
 }
 
@@ -150,14 +199,17 @@ function View({ state, onLine, onClear, action, editor }: ViewProps) {
       )}
       <div className="gb-work">
         {/* While only the welcome is in it, the guide may stand in the empty screen. */}
-        <div data-guide-clear={state.lines.length > 4 ? true : undefined}>
-          <Terminal repo={repo} lines={state.lines} onClear={onClear} onRun={onLine} />
+        <div className="gb-shell">
+          <div className="gb-screen" data-guide-clear={state.lines.length > 4 ? true : undefined}>
+            <Terminal repo={repo} lines={state.lines} onClear={onClear} onRun={onLine} />
+          </div>
+          <div ref={graph} className="gb-graph" data-guide="graph" data-guide-clear>
+            <GitGraph repo={repo} />
+          </div>
         </div>
         <div className="gb-side">
           {editor}
-          <div ref={graph} data-guide="graph" data-guide-clear>
-            <GitGraph repo={repo} />
-          </div>
+          <Inside repo={repo} />
         </div>
       </div>
     </div>
@@ -182,6 +234,7 @@ function stepCue(story: Story, state: StoryState, upTo: number): Cue | undefined
   const conflict = s.edit && state.repo.merging
   const target = byHand || conflict ? (state.repo.work[s.edit!] !== undefined && s.edit && state.repo.merging && !state.repo.work[s.edit].includes('<<<<<<<') ? 'terminal' : 'editor') : s.action && !blocked && !(typedFirst && blocked === undefined) ? 'action' : 'terminal'
   return {
+    above: true,
     target,
     title: s.title,
     text: `${s.detail}${blocked && s.action ? ` ${blocked}` : ''}`,
@@ -194,7 +247,8 @@ function Ticket({ story, work, state, onState }: { story: Story; work: Extract<W
   const on = task === work
   const upTo = work.upTo ?? story.steps.length
   const step = story.steps[state.index]
-  useCue(on ? stepCue(story, state, upTo) : undefined)
+  // Reading the ticket has a cue too, so that the card stands above the places it talks about.
+  useCue(on ? stepCue(story, state, upTo) : task.kind === 'look' ? { above: true, target: task.target } : undefined)
 
   const next = (now: StoryState, failed?: string) => {
     onState(now)
@@ -239,7 +293,7 @@ function Try({ work, state, onState }: { work: Extract<Work, { kind: 'gittry' }>
   const last = work.run.lines[state.index - 1]?.[1]
   const button = line?.startsWith('!') ? line : undefined
   const onGitHub = button?.startsWith('!pr') || button?.startsWith('!merge')
-  useCue(!on || !line ? undefined : { target: button ? 'action' : 'terminal', title: state.index ? undefined : task.ask, text: `${last ? `${last} ` : ''}${button ? 'Now use the button.' : `Now type \`${line}\``}`, hints: button ? [] : ['Type it exactly, then press Enter. The words in quotes are up to you.'] })
+  useCue(!on || !line ? undefined : { above: true, target: button ? 'action' : 'terminal', title: state.index ? undefined : task.ask, text: `${last ? `${last} ` : ''}${button ? 'Now use the button.' : `Now type \`${line}\``}`, hints: button ? [] : ['Type it exactly, then press Enter. The words in quotes are up to you.'] })
   const run = (text: string) => {
     const { state: now, hit } = tryLine(work.run, state, text)
     onState(now)

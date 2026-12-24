@@ -65,8 +65,14 @@
   --radius-sm: 8px;
   --pill: 999px;
   --space-section: 48px;
+  --learning-content-width: 112rem;
+  --learning-panel-padding: clamp(20px, 3vw, 28px);
+  --pyxp-orb-size: 144px;
   --shadow-soft: 0 4px 16px rgb(0 0 0 / 30%);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-press: 120ms;   /* press, hover, colour */
+  --dur-change: 180ms;  /* tab, number, feedback, swap */
+  --dur-enter: 240ms;   /* panel, card, dialog */
   --shadow-lift: 0 18px 36px -20px rgb(0 0 0 / 80%), 0 2px 8px rgb(0 0 0 / 35%);
 }
 
@@ -122,6 +128,44 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  --diagram-line: color-mix(in srgb, var(--ink-soft) 56%, var(--page));
+  --diagram-active: var(--coral-text);
+  --diagram-dot-cycle: 2800ms;
+  --diagram-dot-image: radial-gradient(circle closest-side, currentColor 76%, transparent);
+  --diagram-dots: topology-dots;
+  --diagram-dots-across: topology-dots-across;
+  --diagram-dots-down: topology-dots-down;
+}
+
+/* One full repeat so the dotted line never jumps when the animation loops. */
+.diagram-connector {
+  stroke-linecap: round;
+  stroke-dasharray: 1 9;
+  animation: var(--diagram-dots) calc(var(--diagram-dot-cycle) / var(--flow-speed, 1)) linear infinite;
+}
+
+.diagram-connector.is-flowing {
+  --diagram-dot-cycle: 800ms;
+}
+
+@keyframes topology-dots {
+  to { stroke-dashoffset: -10; }
+}
+
+@keyframes topology-dots-across {
+  to { background-position-x: 10px; }
+}
+
+@keyframes topology-dots-down {
+  to { background-position-y: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce), print {
+  :root {
+    --diagram-dots: none;
+    --diagram-dots-across: none;
+    --diagram-dots-down: none;
+  }
 }
 
 * {
@@ -131,10 +175,22 @@
 html {
   min-width: 320px;
   scroll-behavior: smooth;
+  scrollbar-gutter: stable;
+}
+
+body,
+#root,
+.sidenav,
+.il-list {
+  scroll-behavior: smooth;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
+  html,
+  body,
+  #root,
+  .sidenav,
+  .il-list {
     scroll-behavior: auto;
   }
 }

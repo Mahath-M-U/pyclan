@@ -7,6 +7,7 @@ import { CodeText } from '../components/CodeText'
 import { PythonRunner } from '../components/PythonRunner'
 import { QuizQuestion } from '../components/QuizQuestion'
 import { RunExample } from '../components/RunExample'
+import { TabSkeleton } from '../components/TabSkeleton'
 import { Reveal } from '../motion/Motion'
 import { Heading } from './Heading'
 import { LinkList, TermList } from './Lists'
@@ -44,7 +45,7 @@ function Idea({ doc }: PartProps) {
         </ol>
       )}
       {flow && (
-        <Suspense fallback={<p className="flow-wait">Loading the diagram…</p>}>
+        <Suspense fallback={<TabSkeleton layout="diagram" label="Loading diagram" />}>
           <div className="flow-diagram">
             <TopicDiagram id={flow} title={doc.title} />
           </div>
@@ -128,7 +129,7 @@ function Examples({ doc, level }: PartProps) {
   return (
     <>
       {topic && hasDemo(topic) && (
-        <Suspense fallback={<p className="flow-wait">Loading the demo…</p>}>
+        <Suspense fallback={<TabSkeleton layout="diagram" label="Loading demo" />}>
           <Demo id={topic} />
         </Suspense>
       )}

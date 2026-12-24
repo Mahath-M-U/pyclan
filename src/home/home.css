@@ -125,7 +125,6 @@
   border-radius: var(--pill);
   background: var(--coral);
   color: #fff;
-  transition: background 150ms ease;
 }
 
 .home-primary:hover {
@@ -569,6 +568,7 @@
 }
 
 .home-subject li a {
+  transition: color var(--dur-press) ease;
   display: flex;
   gap: 8px;
   align-items: center;
@@ -789,7 +789,7 @@
 }
 
 .home-path-lesson a svg {
-  transition: transform 180ms var(--ease-out);
+  transition: transform var(--dur-change) var(--ease-out);
 }
 
 .home-path-lesson a:hover svg {

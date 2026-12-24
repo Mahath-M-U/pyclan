@@ -1,6 +1,7 @@
 import { ArrowRight, Binary, BookOpen, Boxes, Brain, CircleCheck, ClipboardCheck, Database, DoorOpen, FileText, Filter, Hash, Inbox, ListOrdered, Network, PenLine, Route, ScrollText, Search, Server, ShieldCheck, Split, UserCheck, Wrench } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { createElement } from 'react'
+import type { CSSProperties } from 'react'
 import type { FlowDef } from '../tasks/types'
 
 /** A picture for a stage, from the words of its name, then of its job. The first match wins. */
@@ -35,25 +36,26 @@ const pieces = (x: string) => (x.includes(' | ') ? x.split(' | ') : undefined)
 
 /**
  * One piece of work through the stages: a rail with every stage and a marker
- * that moves along it, and the stage at hand read out in full beside it, with
+ * that moves along it, and the stage at hand read out in full under it, with
  * what it takes in, what it hands on and, where there is one, the example as
  * it stands there.
  */
 export function FlowStory({ flow, at, onOpen }: { flow: FlowDef; at: number; onOpen: (i: number) => void }) {
   const n = flow.stages.length
   const shown = Math.max(0, Math.min(at, n - 1))
-  const s = flow.stages[shown]
   const ran = at >= 0
   // The marker sits on the start before a run, then on the stage at work. Columns: start, stages, end.
   const place = ((ran ? at + 1 : 0) + 0.5) / (n + 2)
-  const chips = s.example ? pieces(s.example) : undefined
   return (
     <div className="fs" data-guide-clear="">
-      <div className="fs-rail" style={{ gridTemplateColumns: `repeat(${n + 2}, minmax(0, 1fr))` }}>
+      <div className="fs-rail" style={{ '--columns': n + 2 } as CSSProperties}>
+        {/* Clip the completed line so the spacing between its dots stays constant. */}
         <span className="fs-track" aria-hidden="true">
-          <i style={{ width: `${place * 100}%` }} />
+          <i style={{ clipPath: `inset(0 ${(1 - place) * 100}% 0 0)` }} />
         </span>
-        <span className={`fs-dot${ran ? '' : ' is-idle'}`} style={{ left: `${place * 100}%` }} aria-hidden="true" />
+        <span className="fs-slide" style={{ translate: `${place * 100}% 0` }} aria-hidden="true">
+          <i className={`fs-dot${ran ? '' : ' is-idle'}`} />
+        </span>
         <div className={`fs-end${ran ? ' is-over' : ' is-here'}`}>
           <span className="fs-end-dot" aria-hidden="true" />
           <span>{flow.start}</span>
@@ -85,40 +87,51 @@ export function FlowStory({ flow, at, onOpen }: { flow: FlowDef; at: number; onO
             <p className="fs-quote">{flow.sample}</p>
           </section>
         )}
-        <section className="fs-stage" aria-live="polite" aria-label={`Stage ${shown + 1} of ${n}: ${s.name}`}>
-          <div className="fs-stage-head">
-            <span className="fs-icon is-big" aria-hidden="true">
-              {createElement(iconOf(s), { size: 22, strokeWidth: 1.75 })}
-            </span>
-            <div>
-              <p className="fs-label">{ran ? `Stage ${shown + 1} of ${n}` : `It starts here: stage 1 of ${n}`}</p>
-              <h4>{s.name}</h4>
-            </div>
-          </div>
-          <p className="fs-what">{s.what}</p>
-          <p className="fs-hand">
-            <span>{shown === 0 ? flow.start : flow.stages[shown - 1].name}</span>
-            <ArrowRight size={14} aria-hidden="true" />
-            <strong>{s.name}</strong>
-            <ArrowRight size={14} aria-hidden="true" />
-            <span>{shown === n - 1 ? flow.end : flow.stages[shown + 1].name}</span>
-          </p>
-          {s.example && (
-            <div className="fs-example">
-              <p className="fs-label">In the example</p>
-              {chips ? (
-                <ol className="fs-chips" aria-label="The pieces, in order">
-                  {chips.map((c, i) => (
-                    <li key={i}>{c}</li>
-                  ))}
-                </ol>
-              ) : (
-                <p className="fs-quote">{s.example}</p>
-              )}
-            </div>
-          )}
-          {!ran && <p className="fs-tip">Press Run to send it through, or click any stage to read it.</p>}
-        </section>
+        {/* A narrow bench shows the stage at hand. A wide one has room for all of them, each under its place on the rail. */}
+        <div className="fs-stages">
+          {flow.stages.map((x, i) => {
+            const chips = x.example ? pieces(x.example) : undefined
+            return (
+              <section key={x.name} className={`fs-stage${i === shown ? ' is-shown' : ''}`} aria-label={`Stage ${i + 1} of ${n}: ${x.name}`} aria-current={i === shown ? 'step' : undefined}>
+                <div className="fs-stage-head">
+                  <span className="fs-icon is-big" aria-hidden="true">
+                    {createElement(iconOf(x), { size: 22, strokeWidth: 1.75 })}
+                  </span>
+                  <div>
+                    <p className="fs-label">{!ran && i === 0 ? `It starts here: stage 1 of ${n}` : `Stage ${i + 1} of ${n}`}</p>
+                    <h4>{x.name}</h4>
+                  </div>
+                </div>
+                <p className="fs-what">{x.what}</p>
+                <p className="fs-hand">
+                  <span>{i === 0 ? flow.start : flow.stages[i - 1].name}</span>
+                  <ArrowRight size={14} aria-hidden="true" />
+                  <strong>{x.name}</strong>
+                  <ArrowRight size={14} aria-hidden="true" />
+                  <span>{i === n - 1 ? flow.end : flow.stages[i + 1].name}</span>
+                </p>
+                {x.example && (
+                  <div className="fs-example">
+                    <p className="fs-label">In the example</p>
+                    {chips ? (
+                      <ol className="fs-chips" aria-label="The pieces, in order">
+                        {chips.map((c, k) => (
+                          <li key={k}>{c}</li>
+                        ))}
+                      </ol>
+                    ) : (
+                      <p className="fs-quote">{x.example}</p>
+                    )}
+                  </div>
+                )}
+              </section>
+            )
+          })}
+        </div>
+        {!ran && <p className="fs-tip">Press Run to send it through, or click any stage to read it.</p>}
+        <p className="visually-hidden" aria-live="polite">
+          {ran ? `Stage ${shown + 1} of ${n}: ${flow.stages[shown].name}` : ''}
+        </p>
       </div>
     </div>
   )
