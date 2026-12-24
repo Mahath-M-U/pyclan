@@ -281,7 +281,8 @@ export function callTrace(p: Plan, c: CallSettings): Trace {
     if (auth.wires.length) {
       if (badSignIn) {
         const sign = layer(culprit === 'identity' ? 'trust' : culprit).fail.sign
-        const code = auth.at === 'AWS STS' || auth.at === 'IAM Roles Anywhere' ? '403 Forbidden' : auth.at?.startsWith('Google') || auth.at === 'Microsoft Entra ID' || auth.at?.includes('token') ? '400 Bad Request' : '401 Unauthorized'
+        // A refused secret whose own message names 401 answers with 401.
+        const code = culprit === 'secret' && sign.includes('401') ? '401 Unauthorized' : auth.at === 'AWS STS' || auth.at === 'IAM Roles Anywhere' ? '403 Forbidden' : auth.at?.startsWith('Google') || auth.at === 'Microsoft Entra ID' || auth.at?.includes('token') ? '400 Bad Request' : '401 Unauthorized'
         stop(culprit, code, `${auth.at} says no`, `${auth.at} does not accept the proof, so the call never reaches ${to.name}. Its message is about the sign-in, not about permissions.`, [auth.wires[0], { ...auth.wires[1], lines: [sign], code, tone: 'bad' }], 'The sign-in is refused')
         return
       }
