@@ -247,7 +247,7 @@ export const legalPages: Record<LegalPageId, LegalPage> = {
           'Lucide icons, under the ISC License, used for the cloud explorers’ component icons.',
           'Git logo by Jason Long, under the Creative Commons Attribution 3.0 Unported License (git-scm.com/community/logos).',
           'Infor logo by Infor, sourced from Wikimedia Commons (INFORlogo.png) under the Creative Commons Attribution-ShareAlike 4.0 International License.',
-          'Changes: in the sidebar both logos are shown in green until pointed at or selected. The one-colour Infor mark is redrawn and is shared under the same license.',
+          'Changes: in the sidebar both logos are shown in one colour until pointed at or selected. The one-colour Infor mark is redrawn and is shared under the same license.',
         ],
       },
       {
