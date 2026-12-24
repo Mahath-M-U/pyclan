@@ -5512,6 +5512,52 @@
   flex: none;
 }
 
+/* Rubber band: one highlight that stretches to the new choice, then snaps in. */
+.toggle-group.has-band {
+  position: relative;
+  isolation: isolate;
+}
+
+.toggle-group.has-band button[aria-pressed='true'] {
+  background: transparent;
+  box-shadow: none;
+}
+
+.toggle-band {
+  position: absolute;
+  z-index: -1;
+  border-radius: 9px;
+  background: var(--surface-hover);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  pointer-events: none;
+}
+
+.toggle-band[data-to='right'] {
+  transition:
+    right 220ms var(--ease-out),
+    left 420ms cubic-bezier(0.34, 1.7, 0.64, 1) 110ms;
+}
+
+.toggle-band[data-to='left'] {
+  transition:
+    left 220ms var(--ease-out),
+    right 420ms cubic-bezier(0.34, 1.7, 0.64, 1) 110ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toggle-band[data-to] {
+    transition: none;
+  }
+}
+
+.toggle-group button svg.layout-cards {
+  color: var(--cat-basics);
+}
+
+.toggle-group button svg.layout-table {
+  color: var(--cat-data);
+}
+
 .toggle-group button .platform-brand-icon,
 .toggle-group button .platform-general-icon {
   width: 16px;
