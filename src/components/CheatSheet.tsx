@@ -56,6 +56,7 @@ export function CheatSheet({ query, onClearQuery }: CheatSheetProps) {
         <div>
           <p className="eyebrow">Reference</p>
           <h1 id="cheatsheet-title">
+            <img className="page-title-logo" src="/brand/platforms/python.svg" width={28} height={28} alt="" />
             {/* A topic's own address gets its own heading, such as "Python strings cheat sheet". */}
             {section && section.id === wanted ? (
               cheatHeading(section.id)

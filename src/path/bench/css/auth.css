@@ -11,6 +11,16 @@
   align-self: start;
 }
 
+/* Above the messages, the settings stand side by side, so no control is stretched over the whole card. */
+.ab-settings > .eb-in {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  align-items: end;
+}
+
+.ab-settings .eb-checks {
+  grid-column: 1 / -1;
+}
+
 .ab-settings .pf-facts .is-odd {
   color: var(--coral-text);
   font-weight: 600;
@@ -91,6 +101,10 @@
 
   .ab-bench > .fb-bar {
     grid-column: 1 / -1;
+  }
+
+  .ab-settings > .eb-in {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

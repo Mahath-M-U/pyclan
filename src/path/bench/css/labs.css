@@ -4,12 +4,19 @@
   grid-template-columns: minmax(260px, 0.72fr) minmax(0, 1fr);
 }
 
+.lb-side {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+  padding: 20px;
+  border-right: 1px solid var(--line);
+}
+
 .lb-controls {
   display: grid;
   gap: 20px;
   align-content: start;
-  padding: 20px;
-  border-right: 1px solid var(--line);
 }
 
 .lb-field {
@@ -137,21 +144,21 @@ fieldset > .lb-label {
 }
 
 .lb-result {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 20px;
-  align-content: start;
   min-width: 0;
   padding: 20px;
 }
 
-.lb-result h4 {
+.lb h4 {
   margin: 0 0 8px;
   color: var(--ink-soft);
   font-size: 13px;
   font-weight: 600;
 }
 
-.lb-result ul {
+.lb ul {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -388,20 +395,45 @@ fieldset > .lb-label {
   }
 }
 
+/* The result takes the height of its panel: the blocks under the figures share what is left. */
 .lb-out {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   gap: 20px;
+  min-width: 0;
+}
+
+.lb-cols {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 20px 32px;
+  align-items: stretch;
+  min-width: 0;
+}
+
+.lb-cols > * {
+  flex: 1 1 min(100%, 440px);
+  min-width: 0;
+}
+
+.lb-cols section,
+.lb-cols .lb-g {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+/* Rows grow into the room there is, up to a height that still reads as a list. */
+.lb-cols :is(.lb-bars, .lb-lanes, .lb-log, .lb-g-bars, .lb-g-lanes, .lb-g-log) {
+  flex: 1;
+  grid-auto-rows: minmax(min-content, 64px);
   align-content: start;
-  min-width: 0;
 }
 
-.lb-block {
-  min-width: 0;
-}
-
-.lb-block:empty {
-  display: none;
+.lb-log li {
+  align-content: center;
 }
 
 .lb-stale {
@@ -427,9 +459,33 @@ fieldset > .lb-label {
 .lb-goal {
   display: grid;
   gap: 12px;
+  align-content: start;
   padding: 14px 16px;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-sm);
+}
+
+.lb-goal.is-idle {
+  border-style: dashed;
+}
+
+.lb-goal.is-idle li,
+.lb-goal.is-waiting li {
+  color: var(--ink-soft);
+}
+
+.lb-goal li > .lb-pending {
+  width: 40px;
+  height: 10px;
+  margin-top: 5px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 4px;
+}
+
+.lb-goal.is-waiting li > .lb-pending {
+  border: 0;
+  background: linear-gradient(100deg, var(--line) 30%, var(--line-strong) 48%, var(--line) 66%) 0 0 / 300% 100%;
+  animation: ph-shine 1.4s linear infinite;
 }
 
 .lb-goal.is-met {
@@ -437,7 +493,7 @@ fieldset > .lb-label {
   background: color-mix(in srgb, var(--green) 10%, transparent);
 }
 
-.lb-result .lb-goal h4 {
+.lb .lb-goal h4 {
   display: flex;
   gap: 8px;
   align-items: center;
@@ -611,23 +667,16 @@ fieldset > .lb-label {
   padding: 0;
 }
 
-.ph.lb-ghost.is-loading,
+.ph.lb-ghost,
 .lb-ghost-blocks {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   gap: 20px;
-  align-content: start;
 }
 
 .lb-g {
-  display: grid;
   gap: 8px;
-  align-content: start;
-  min-width: 0;
-}
-
-.lb-g-goal > i {
-  height: 76px;
 }
 
 .lb-g-label > i {
@@ -648,7 +697,7 @@ fieldset > .lb-label {
 }
 
 .lb-g-bars > i {
-  height: 21px;
+  min-height: 21px;
 }
 
 .ph-ghost.lb-g-chips {
@@ -675,7 +724,7 @@ fieldset > .lb-label {
 }
 
 .lb-g-log > i {
-  height: 39px;
+  min-height: 39px;
 }
 
 .lb-g-lanes {
@@ -683,7 +732,7 @@ fieldset > .lb-label {
 }
 
 .lb-g-lanes > i {
-  height: 28px;
+  min-height: 28px;
 }
 
 .ph.lb-ghost.is-paused .ph-ghost > i {
@@ -706,7 +755,7 @@ fieldset > .lb-label {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .lb-controls {
+  .lb-side {
     padding: 16px;
     border-right: 0;
     border-bottom: 1px solid var(--line);
@@ -730,7 +779,8 @@ fieldset > .lb-label {
   }
 
   .lb-out.is-new .lb-bar::before,
-  .lb-out.is-new .lb-lane > span {
+  .lb-out.is-new .lb-lane > span,
+  .lb-goal.is-waiting li > .lb-pending {
     animation: none;
   }
 }
@@ -809,11 +859,7 @@ fieldset > .lb-label {
   }
 
   .lb-g-log > i {
-    height: 47px;
-  }
-
-  .lb-result {
-    grid-template-columns: minmax(0, 1fr);
+    min-height: 47px;
   }
 }
 
@@ -826,22 +872,6 @@ fieldset > .lb-label {
       grid-template-columns: 360px minmax(0, 1fr);
     }
 
-    /* Two blocks side by side where there is room. The goal and the figures keep the whole width. */
-    .lb-out,
-    .ph.lb-ghost.is-loading,
-    .lb-ghost-blocks {
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
-      column-gap: 32px;
-      align-items: start;
-    }
-
-    .lb-wide,
-    .lb-block:has(> .lb-stats),
-    .lb-ghost > .ph-say,
-    .lb-g-goal,
-    .lb-g-stats {
-      grid-column: 1 / -1;
-    }
   }
 
   /* A wide screen: larger type, not just larger boxes. */

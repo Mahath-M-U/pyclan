@@ -89,13 +89,15 @@ function BlockView({ b, was }: { b: Block; was?: Block }) {
           <ul className="lb-bars">
             {b.items.map(([name, share, text, tone], i) => {
               const from = old?.get(name)
+              // A word added to the same figure, such as "used", shows on its own.
+              const moved = from !== undefined && from.split(',')[0] !== text.split(',')[0]
               return (
                 <li key={name + i} className={tone && `is-${tone}`} style={order(i)}>
                   <span>{name}</span>
                   <span className="lb-bar" style={part(share)} aria-hidden="true" />
                   <span className="lb-value">
                     {text}
-                    {from !== undefined && from !== text && <small>was {from}</small>}
+                    {moved && <small>was {from}</small>}
                     {old && from === undefined && <small>new</small>}
                   </span>
                 </li>
@@ -187,59 +189,64 @@ function BlockView({ b, was }: { b: Block; was?: Block }) {
 
 const rows = (b: Block) => (b.type === 'stats' || b.type === 'bars' || b.type === 'chips' ? b.items.length : b.type === 'log' ? Math.min(8, b.lines.length) : b.rows.length)
 
+/** Figures stand across the top of a result. The other blocks share the room under them. */
+const figures = (blocks: Block[]) => blocks.filter((b) => b.type === 'stats')
+const others = (blocks: Block[]) => blocks.filter((b) => b.type !== 'stats' && rows(b))
+const ghosts = (n: number) => Array.from({ length: Math.min(16, n) }, (_, i) => <i key={i} />)
+
 /** The outline of a result: one ghost for each thing the blocks will show, so the page does not jump when they arrive. */
 function Ghost({ blocks }: { blocks: Block[] }) {
   return (
     <>
-      <div className="ph-ghost lb-g-goal">
-        <i />
-      </div>
-      {blocks.map((b, at) => {
-        const count = Math.min(16, rows(b))
-        if (!count) return null
-        const items = Array.from({ length: count }, (_, i) => <i key={i} />)
-        return b.type === 'stats' ? (
-          <div key={at} className="ph-ghost lb-g-stats">
-            {items}
-          </div>
-        ) : (
+      {figures(blocks).map((b, at) => (
+        <div key={at} className="ph-ghost lb-g-stats">
+          {ghosts(rows(b))}
+        </div>
+      ))}
+      <div className="lb-cols">
+        {others(blocks).map((b, at) => (
           <div key={at} className="lb-g">
             <div className="ph-ghost lb-g-label">
               <i />
             </div>
-            <div className={`ph-ghost lb-g-${b.type}`}>{items}</div>
+            <div className={`ph-ghost lb-g-${b.type}`}>{ghosts(rows(b))}</div>
           </div>
-        )
-      })}
+        ))}
+      </div>
     </>
   )
 }
 
-/** How far the goal is: each thing it asks for, where it stands, and what still misses. */
-function Meter({ goal, checks, out, settings }: { goal: LabGoal; checks: Check[]; out: Outcome; settings: Settings }) {
-  const met = goal.test(out.facts, settings)
-  const missing = checks.filter((c) => !c.ok(out.facts, settings)).length
+/**
+ * How far the goal is: each thing it asks for, where it stands, and what still
+ * misses. Before a run it lists what will be checked, in the same places.
+ */
+function Meter({ goal, checks, shot, waiting }: { goal: LabGoal; checks: Check[]; shot?: Shot; waiting?: 'Running' | 'Paused' }) {
+  const run = waiting ? undefined : shot
+  const met = !!run && goal.test(run.out.facts, run.settings)
+  const missing = run ? checks.filter((c) => !c.ok(run.out.facts, run.settings)).length : 0
+  const title = waiting ?? (!run ? 'What a run is checked for' : met ? 'Goal reached' : checks.length === 1 ? 'Not there yet' : `Not there yet: ${missing} of ${checks.length} still ${missing === 1 ? 'misses' : 'miss'}`)
   return (
-    <section className={`lb-goal lb-wide${met ? ' is-met' : ''}`} aria-label="Goal">
+    <section className={`lb-goal${met ? ' is-met' : ''}${waiting ? ' is-waiting' : run ? '' : ' is-idle'}`} aria-label="Goal">
       <h4>
         {met ? <CircleCheck size={18} className="mo-yes" aria-hidden="true" /> : <Target size={18} aria-hidden="true" />}
-        {met ? 'Goal reached' : checks.length === 1 ? 'Not there yet' : `Not there yet: ${missing} of ${checks.length} still ${missing === 1 ? 'misses' : 'miss'}`}
+        {title}
       </h4>
       <ul>
         {checks.map((c) => {
-          const ok = c.ok(out.facts, settings)
-          const at = c.at?.(out.facts, settings)
+          const ok = !!run && c.ok(run.out.facts, run.settings)
+          const at = run && c.at?.(run.out.facts, run.settings)
           return (
-            <li key={c.label} className={ok ? 'is-ok' : 'is-miss'}>
+            <li key={c.label} className={!run ? undefined : ok ? 'is-ok' : 'is-miss'}>
               {ok ? <CircleCheck size={15} aria-hidden="true" /> : <CircleDashed size={15} aria-hidden="true" />}
               <span>
                 {c.label}
-                <span className="visually-hidden">{ok ? ', met' : ', not met'}</span>
+                {run && <span className="visually-hidden">{ok ? ', met' : ', not met'}</span>}
               </span>
-              <b>{c.now(out.facts, settings)}</b>
-              {at && (
-                <span className="lb-gauge" aria-hidden="true" style={{ '--at': Math.max(0, Math.min(1, at[0])), '--limit': `${Math.max(0, Math.min(1, at[1])) * 100}%` } as CSSProperties}>
-                  <i />
+              {run ? <b>{c.now(run.out.facts, run.settings)}</b> : <i className="lb-pending" aria-hidden="true" />}
+              {c.at && (
+                <span className="lb-gauge" aria-hidden="true" style={at ? ({ '--at': Math.max(0, Math.min(1, at[0])), '--limit': `${Math.max(0, Math.min(1, at[1])) * 100}%` } as CSSProperties) : undefined}>
+                  {at && <i />}
                 </span>
               )}
             </li>
@@ -277,27 +284,51 @@ export function LabView({ id, goal, on }: { id: LabId; goal: number; on: boolean
   const [flight, setFlight] = useState<{ settings: Settings; again?: boolean }>()
   /** A slider is held, so the guide does not move its ring away under the finger. */
   const [held, setHeld] = useState(false)
-  const result = useRef<HTMLDivElement>(null)
+  const verdict = useRef<HTMLDivElement>(null)
   const { last, prev } = shots
 
   const stale = !!last && !flight && !same(settings, last.settings)
   const fresh = !!last && !stale
-  const touched = !same(settings, last?.settings ?? opening)
-  const aim = (held ? false : touched) || !g.target ? 'run' : `control-${g.target}`
-  useCue(on && !(done && !before) ? { target: aim, hints: g.hints, above: true } : undefined)
+  const control = g.target ? `control-${g.target}` : 'run'
+  /** Where the guide points: at the control to try, and at Run once something has been changed. */
+  const [aim, setAim] = useState(control)
+  useCue(on && !(done && !before) ? { target: held ? control : aim, hints: g.hints, above: true } : undefined)
 
   const start = (again?: boolean) => {
     setFlight({ settings: again && last ? last.settings : settings, again })
   }
+  const change = (key: string, v: Value) => {
+    const next = { ...settings, [key]: v }
+    setSettings(next)
+    setAim(same(next, last?.settings ?? opening) ? control : 'run')
+  }
   const run = () => {
     start()
-    // On a narrow screen the result is under the controls, so it is brought up to be seen.
-    const top = result.current?.getBoundingClientRect().top ?? 0
-    if (top > window.innerHeight * 0.7) window.scrollBy({ top: top - pageTop(), behavior: reduced ? 'instant' : 'smooth' })
+    // The goal check stands under Run. When it is out of sight it is brought up, and no further than needed.
+    // On a phone Run goes to the top, so that the result shows under it.
+    const goalBox = verdict.current?.getBoundingClientRect()
+    const button = verdict.current?.parentElement?.querySelector('[data-guide="run"]')?.getBoundingClientRect()
+    if (!goalBox || !button) return
+    const phone = window.innerWidth <= 760
+    const below = goalBox.bottom - window.innerHeight + (phone ? 220 : 16)
+    const by = Math.min(phone ? Infinity : below, button.top - pageTop())
+    if (below > 0 && by > 0) window.scrollBy({ top: by, behavior: reduced ? 'instant' : 'smooth' })
   }
   useReplay(() => {
     if (last) start(true)
   })
+
+  /** Whether a part of this lab, and the guide above it, are on screen. */
+  const inView = (name: string) => {
+    const part = verdict.current?.closest('.lb')?.querySelector(`[data-guide="${name}"]`)
+    const guide = verdict.current?.closest('.gd-frame')?.querySelector('.gd-card')
+    if (!part) return false
+    const phone = window.innerWidth <= 760
+    return [part, ...(guide && !phone ? [guide] : [])].every((el) => {
+      const r = el.getBoundingClientRect()
+      return r.top >= pageTop() && r.bottom <= window.innerHeight - (phone ? (guide?.clientHeight ?? 0) + 40 : 24)
+    })
+  }
 
   const land = useRef(() => {})
   useEffect(() => {
@@ -306,6 +337,8 @@ export function LabView({ id, goal, on }: { id: LabId; goal: number; on: boolean
       const out = lab.run(flight.settings)
       setShots((was) => ({ last: { settings: flight.settings, out }, prev: flight.again ? was.prev : was.last, runs: was.runs + 1 }))
       setFlight(undefined)
+      // The guide goes back to the control only where that cannot move the page away from the result.
+      if (!flight.again && inView(control)) setAim(control)
       if (on && !flight.again && !done && !before && g.test(out.facts, flight.settings)) solve(g.why)
     }
   })
@@ -350,27 +383,32 @@ export function LabView({ id, goal, on }: { id: LabId; goal: number; on: boolean
         <span>A small model, not a real product</span>
       </div>
       <div className="lb-body">
-        <form
-          className="lb-controls"
-          aria-label="Settings"
-          onSubmit={(e) => {
-            e.preventDefault()
-            run()
-          }}
-          onPointerDown={onPointerDown}
-        >
-          {lab.controls.map((c) => (
-            <Field key={c.key} c={c} value={settings[c.key]} onChange={(v) => setSettings((s) => ({ ...s, [c.key]: v }))} />
-          ))}
-          <div className="lb-go">
-            <button type="submit" className={`button ${fresh ? 'button-outline' : 'button-accent'}`} data-guide="run" aria-keyshortcuts="Control+Enter Meta+Enter">
-              <Play aria-hidden="true" />
-              {last ? 'Run again' : 'Run'}
-            </button>
-            <span aria-hidden="true">Ctrl or Cmd + Enter</span>
+        <div className="lb-side">
+          <form
+            className="lb-controls"
+            aria-label="Settings"
+            onSubmit={(e) => {
+              e.preventDefault()
+              run()
+            }}
+            onPointerDown={onPointerDown}
+          >
+            {lab.controls.map((c) => (
+              <Field key={c.key} c={c} value={settings[c.key]} onChange={(v) => change(c.key, v)} />
+            ))}
+            <div className="lb-go">
+              <button type="submit" className={`button ${fresh ? 'button-outline' : 'button-accent'}`} data-guide="run" aria-keyshortcuts="Control+Enter Meta+Enter">
+                <Play aria-hidden="true" />
+                {last ? 'Run again' : 'Run'}
+              </button>
+              <span aria-hidden="true">Ctrl or Cmd + Enter</span>
+            </div>
+          </form>
+          <div ref={verdict} data-guide-clear="">
+            <Meter key={shots.runs} goal={g} checks={checks} shot={last} waiting={flight ? (paused ? 'Paused' : 'Running') : undefined} />
           </div>
-        </form>
-        <div ref={result} className={`lb-result${stale ? ' is-stale' : ''}`} data-guide="result" data-guide-clear="" aria-busy={!!flight || undefined} role="region" aria-label="Result">
+        </div>
+        <div className={`lb-result${stale ? ' is-stale' : ''}`} data-guide="result" data-guide-clear="" aria-busy={!!flight || undefined} role="region" aria-label="Result">
           {flight ? (
             <div className={`ph lb-ghost is-loading${paused ? ' is-paused' : ''}`}>
               {paused && (
@@ -384,7 +422,7 @@ export function LabView({ id, goal, on }: { id: LabId; goal: number; on: boolean
             <div className="ph lb-ghost is-idle">
               <div className="ph-say">
                 <p className="ph-title">Nothing has run yet</p>
-                <p>Set the controls, then press Run. The result shows here, with how far the goal still is.</p>
+                <p>Set the controls, then press Run. What happens shows here, and the goal check shows how far you still are.</p>
               </div>
               <div className="lb-ghost-blocks" aria-hidden="true">
                 <Ghost blocks={lab.run(opening).blocks} />
@@ -401,8 +439,7 @@ export function LabView({ id, goal, on }: { id: LabId; goal: number; on: boolean
                   </span>
                 </p>
               )}
-              <Meter goal={g} checks={checks} out={last.out} settings={last.settings} />
-              <div className="lb-read lb-wide" style={order(1)}>
+              <div className="lb-read lb-wide">
                 {prev && (
                   <p>
                     <strong>Since the run before</strong>
@@ -421,11 +458,18 @@ export function LabView({ id, goal, on }: { id: LabId; goal: number; on: boolean
                   {reading.cause(last.settings, last.out.facts)}
                 </p>
               </div>
-              {last.out.blocks.map((b, i) => (
-                <div key={b.type + i} className="lb-block" style={order(i + 2)}>
+              {figures(last.out.blocks).map((b, i) => (
+                <div key={i} className="lb-wide" style={order(1)}>
                   <BlockView b={b} was={match(b, prev?.out.blocks)} />
                 </div>
               ))}
+              <div className="lb-cols">
+                {others(last.out.blocks).map((b, i) => (
+                  <div key={b.type + i} className="lb-block" style={order(i + 2)}>
+                    <BlockView b={b} was={match(b, prev?.out.blocks)} />
+                  </div>
+                ))}
+              </div>
             </div>
           )}
           <p className="visually-hidden" role="status">

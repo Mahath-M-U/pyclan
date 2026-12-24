@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useState } from 'react'
 import Lenis from 'lenis'
 import { AnimatePresence } from 'motion/react'
 import * as m from 'motion/react-m'
@@ -45,6 +45,14 @@ import { pageSeo } from './seo/pageSeo'
 
 const SAVED_KEY = 'pyclan:saved'
 
+/** Fetched the first time it is asked for. A release in between reloads the page (main.tsx), so failing shows nothing. */
+const DataDialog = lazy(() =>
+  import('./components/DataDialog').then(
+    (m) => ({ default: m.DataDialog }),
+    () => ({ default: () => <></> }),
+  ),
+)
+
 function searchPlaceholder(route: Route): string | null {
   if (route === 'cheatsheet') return 'Search the cheat sheet'
   if (route === 'idioms') return 'Search idioms'
@@ -74,7 +82,10 @@ function readSaved(): Set<string> {
 function App() {
   const route = useRoute()
   const path = usePath()
-  const { theme, toggle } = useTheme()
+  const { theme, toggle, reset: resetTheme } = useTheme()
+  const [dataOpen, setDataOpen] = useState(false)
+  // Stays once loaded, so it can fade out when it closes.
+  const [dataAsked, setDataAsked] = useState(false)
   const [query, setQuery] = useState('')
   const [navWidth, setNavWidth] = useState(240)
   const [saved, setSaved] = useState<Set<string>>(readSaved)
@@ -92,7 +103,8 @@ function App() {
   useEffect(() => {
     if (!FEATURES.savedCourses) return
     try {
-      window.localStorage.setItem(SAVED_KEY, JSON.stringify([...saved]))
+      if (saved.size) window.localStorage.setItem(SAVED_KEY, JSON.stringify([...saved]))
+      else window.localStorage.removeItem(SAVED_KEY)
     } catch {
       // Storage can be unavailable; saving is a nice-to-have, not critical.
     }
@@ -267,7 +279,16 @@ function App() {
         searchPlaceholder={searchPlaceholder(route)}
         theme={theme}
         onToggleTheme={toggle}
+        onOpenData={() => {
+          setDataAsked(true)
+          setDataOpen(true)
+        }}
       />
+      {dataAsked && (
+        <Suspense fallback={null}>
+          <DataDialog open={dataOpen} onClose={() => setDataOpen(false)} onResetTheme={resetTheme} savedCount={saved.size} onClearSaved={() => setSaved(new Set())} />
+        </Suspense>
+      )}
 
       <div className={learning ? 'shell' : 'shell shell-full'} style={{ '--sidenav-w': `${navWidth}px` } as CSSProperties}>
         {learning && (

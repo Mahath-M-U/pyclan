@@ -40,6 +40,7 @@ export function IdiomsPage({ query, onClearQuery }: IdiomsPageProps) {
         <div>
           <p className="eyebrow">Reference</p>
           <h1 id="idioms-title">
+            <img className="page-title-logo" src="/brand/platforms/python.svg" width={28} height={28} alt="" />
             Idiomatic Python <CountChip count={idioms.length} noun="patterns" />
           </h1>
         </div>

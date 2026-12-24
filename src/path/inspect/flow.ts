@@ -22,7 +22,11 @@ const count = (n: number) => n.toLocaleString('en-US')
 const ran = (s: Span) => s.status !== 'removed' && s.status !== 'skipped'
 
 /** The model's window in the picture: room to spare over the largest call of the run. */
-const windowOf = (run: FlowRun) => Math.max(8000, Math.ceil((Math.max(0, ...run.spans.map((s) => s.tokens?.in ?? 0)) * 1.3) / 4000) * 4000)
+const windowOf = (run: FlowRun) => {
+  // Only calls with a window count: indexing a whole manual is not one request.
+  const largest = Math.max(0, ...run.spans.map((s) => s.context?.reduce((n, c) => n + c.tokens, 0) ?? 0))
+  return Math.max(8000, Math.ceil((largest * 1.3) / 4000) * 4000)
+}
 
 function contextGroup(run: FlowRun, seen: Span[]): InspectGroup {
   const call = seen.findLast((s) => s.context?.length)
@@ -37,11 +41,13 @@ function contextGroup(run: FlowRun, seen: Span[]): InspectGroup {
     bar: call ? { total: size, unit: 'tokens', parts: used.map(([part, label]) => ({ label, value: sum(part) })) } : undefined,
     rows: call
       ? [
-          ...used.flatMap(([part, label]): InspectRow[] =>
-            of(part).length
-              ? [{ key: label, value: of(part).map((c) => c.text ?? `${count(c.tokens)} tokens`).join('\n'), code: of(part).some((c) => c.text), note: `${count(sum(part))} tokens` }]
-              : [],
-          ),
+          ...used.flatMap(([part, label]): InspectRow[] => {
+            if (!of(part).length) return []
+            const text = of(part).some((c) => c.text)
+            const value = text ? of(part).map((c) => c.text ?? `${count(c.tokens)} tokens`).join('\n') : `${count(sum(part))} tokens`
+            // A part with no text has its size as its value, so there is no second line to say it again.
+            return [{ key: label, value, code: text, note: text ? `${count(sum(part))} tokens` : undefined }]
+          }),
           { key: 'Window size', value: `${count(size)} tokens`, note: 'Illustrative.' },
         ]
       : [],

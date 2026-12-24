@@ -13,8 +13,9 @@ import type { AnyRun, ProcessKit } from '../../process/ProcessRun'
 import { choicesOf, settingsOf, valueOf } from '../../process/types'
 import type { FieldDef, Outcome, ProcessDef, Values } from '../../process/types'
 import { SAP_CHALLENGES } from '../../sap/challenges'
-import { SAP_KIT } from '../../sap/kit'
+import { useSessionState } from '../../lib/storage/session'
 import { ActiveMark } from '../../motion/Motion'
+import { SAP_KIT } from '../../sap/kit'
 import type { BenchProps } from '../guide/Lesson'
 import { useCue, useGuide, usePlayer, useReplay } from '../guide/guide'
 import type { Cue } from '../guide/guide'
@@ -25,6 +26,7 @@ import { Inspector } from '../inspect/Inspector'
 import { lower } from '../tasks/kit'
 import type { FlowDef, Task } from '../tasks/types'
 import { Assemble } from './Assemble'
+import { lineOf } from './chainLine'
 
 type Work = Extract<Task, { kind: 'erp' | 'erprun' | 'erpset' | 'erpguess' | 'flowbuild' | 'chainpick' }>
 type RunWork = Extract<Work, { kind: 'erp' | 'erprun' | 'erpset' | 'erpguess' }>
@@ -54,10 +56,11 @@ function choicesFor(p: ProcessDef, edge: string): string[] {
 }
 
 /**
- * How far the picture has to shrink to fit its panel. Below this its words get
- * too small, so it keeps its own readable size and scrolls inside itself.
+ * How far the picture may shrink or grow to fit its panel. Smaller than this its
+ * words cannot be read, so it keeps its own size and scrolls inside itself.
  */
 const SMALLEST_FIT = 0.8
+const LARGEST_FIT = 1.35
 /** The column of lane names that stands left of the picture. */
 const LANE_NAMES = 92
 
@@ -70,7 +73,7 @@ function useFit(p: ProcessDef) {
     const full = layoutOf(p.map).width + LANE_NAMES
     const watch = new ResizeObserver(() => {
       const ratio = (el.clientWidth - 2) / full
-      setFit(ratio >= SMALLEST_FIT && ratio < 1 ? Math.floor(ratio * 1000) / 1000 : undefined)
+      setFit(ratio >= SMALLEST_FIT ? Math.floor(Math.min(ratio, LARGEST_FIT) * 1000) / 1000 : undefined)
     })
     watch.observe(el)
     return () => watch.disconnect()
@@ -98,7 +101,7 @@ function Process<R extends AnyRun>({ kit, p, work, ch, choice }: ViewProps<R>) {
   const [values, setValues] = useState<Values>(() => (ch ? ch.start : goal && (work.kind !== 'erpset' || before) ? goal : p.usual))
   /** The settings of the run on show. A change makes it old. */
   const [ran, setRan] = useState<Values>()
-  const [panel, setPanel] = useState('steps')
+  const [chosen, setPanel] = useSessionState(`path:erp:${p.id}:view`, 'steps')
   const run = kit.runs[p.id]
   const result = useMemo(() => run(ran ?? values), [run, ran, values])
   const live = useMemo(() => run(values), [run, values])
@@ -157,7 +160,9 @@ function Process<R extends AnyRun>({ kit, p, work, ch, choice }: ViewProps<R>) {
   const shown = player.at < 0 ? null : player.at
   const finished = !!ran && !player.playing
   const [label, Mark] = OUTCOME[result.outcome]
-  const spec = kit.panels.find((x) => x.id === panel)
+  // A view remembered from the other system's kit may not be there.
+  const spec = kit.panels.find((x) => x.id === chosen)
+  const panel = spec?.id ?? 'steps'
   const trace = useMemo(() => kit.trace(result, choicesOf(p, ran ?? values)), [kit, result, p, ran, values])
   // The state after the step on show, with what that step added or changed marked.
   const state = useMemo(() => markChanges(shown === null ? undefined : erpInspect(result, trace, shown - 1), erpInspect(result, trace, shown ?? -1)), [result, trace, shown])
@@ -339,30 +344,40 @@ function Point({ flow, work }: { flow: FlowDef; work: Extract<Work, { kind: 'cha
   const { task, before, done, solve, say } = useGuide()
   const on = task === work
   const [picked, setPicked] = useState<number | undefined>(before ? flow.stages.findIndex((s) => work.right.includes(s.name)) : undefined)
-  useCue(on && !(done && !before) ? { target: 'chain', hints: work.hints } : undefined)
+  useCue(on && !(done && !before) ? { above: true, target: 'chain', hints: work.hints } : undefined)
+  const line = lineOf(flow.stages.length)
   return (
-    <ol className="as-chain is-pick" data-guide="chain">
-      {flow.stages.map((s, i) => (
-        <li key={s.name} className={`as-slot is-full${picked === i ? (work.right.includes(s.name) ? ' is-here' : ' is-out') : ''}`}>
-          <span className="as-n" aria-hidden="true">
-            {i + 1}
-          </span>
-          <button
-            type="button"
-            className="as-open"
-            aria-pressed={picked === i}
-            onClick={() => {
-              setPicked(i)
-              if (!on || done) return
-              if (work.right.includes(s.name)) solve(`${s.name}. ${s.what}`)
-              else say(`Not this one. ${s.name}: ${lower(s.what)}`)
-            }}
-          >
-            <strong>{s.name}</strong>
-          </button>
-          {s.parts && <span className="as-about">{s.parts}</span>}
-        </li>
-      ))}
+    <ol className={`as-chain as-line is-pick${line.split}`} style={line.style} data-guide="chain">
+      {flow.stages.map((s, i) => {
+        const chosen = picked === i
+        const right = chosen && work.right.includes(s.name)
+        const wrong = chosen && !right
+        return (
+          <li key={s.name} className={`as-slot is-full${right ? ' is-here mo-yes' : ''}${wrong ? ' is-out mo-no' : ''}${line.top(i)}`}>
+            <span className="as-n" aria-hidden="true">
+              {right ? <Check size={14} strokeWidth={3} /> : wrong ? <X size={14} strokeWidth={3} /> : i + 1}
+            </span>
+            <span className="as-text">
+              <button
+                type="button"
+                className="as-open"
+                aria-pressed={chosen}
+                onClick={() => {
+                  setPicked(i)
+                  if (!on || done) return
+                  if (work.right.includes(s.name)) solve(`${s.name}. ${s.what}`)
+                  else say(`Not this one. ${s.name}: ${lower(s.what)}`)
+                }}
+              >
+                <strong>{s.name}</strong>
+                {chosen && <span className="visually-hidden">{right ? ', right' : ', not this one'}</span>}
+              </button>
+              {s.parts && <span className="as-about">{s.parts}</span>}
+            </span>
+            {chosen && <span className="as-verdict">{right ? 'Right, this is the one.' : 'Not this one.'}</span>}
+          </li>
+        )
+      })}
     </ol>
   )
 }

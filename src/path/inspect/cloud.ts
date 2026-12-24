@@ -34,6 +34,16 @@ function proof(p: Platform, node: SimNode, c: StepCall): InspectRow {
   return node.kind === 'run' || node.kind === 'functions' ? row('Google-signed ID token', 'Sent as a Bearer token.') : row('OAuth 2.0 access token', 'Sent as a Bearer token.')
 }
 
+/**
+ * Permissions the catalogue does not list, checked on the role pages of
+ * cloud.google.com: Cloud Storage, Secret Manager and Document AI access control.
+ */
+const MORE: Record<RoleId, string> = {
+  'roles/storage.objectCreator': 'storage.objects.create',
+  'roles/secretmanager.secretVersionAdder': 'secretmanager.versions.add',
+  'roles/documentai.apiUser': 'documentai.processors.processOnline',
+}
+
 const REQUEST_LINE = /^(GET|POST|PUT|PATCH|DELETE|HEAD) (\S+)/
 
 /** The method and address of what was sent at a step, from the same sample messages the step details show. */
@@ -71,7 +81,7 @@ function decision(p: Platform, graph: Graph, node: SimNode, s: Step) {
   const groups = (action ? action.roles : p.requiredRoles(node, c.op === 'write' && node.kind === 'storage')) ?? []
   const needed = groups.map((g) => g[0])
   const granting = groups.map((g) => g.find((r) => held.some((b) => b.role === r))).filter((r): r is RoleId => !!r)
-  const permission = action?.permission ?? (needed.map((r) => p.permission[r]).filter(Boolean).join(', ') || undefined)
+  const permission = action?.permission ?? (needed.map((r) => p.permission[r] ?? MORE[r]).filter(Boolean).join(', ') || undefined)
   return { c, held, needed, granting, permission, denied: s.status === 'denied', checked: c.needs.length > 0, known: !!id }
 }
 
@@ -88,12 +98,15 @@ function requestRows(p: Platform, graph: Graph, run: CloudRun): InspectRow[] {
   }
   const s = result.steps[i]
   const c = s.call!
+  // The last step is the answer coming back, which no component records as a call of its own.
+  const back = at === result.steps.length - 1 && !step.call && result.responseOk
   const node = graph.nodes.find((n) => n.id === s.nodeId)
   if (!node) return rows
   const lines = [...result.steps.slice(0, i + 1).keys()].reverse().map((k) => sentLines(trace, k)).find((l) => l.length)
   return [
     ...rows,
-    { key: 'Hop', value: `${c.from ? name(c.from) : 'Users'} to ${name(s.nodeId)}` },
+    // The same row on the way back, so it is not shown once as new and once more as gone.
+    { key: 'Hop', value: `${c.from ? name(c.from) : 'Users'} to ${name(s.nodeId)}`, note: back ? 'The last call made. The answer goes back the same way.' : undefined },
     ...(lines ?? []),
     { key: 'Principal', value: c.caller, code: true },
     { key: 'Identity', value: WHO[c.who] },
@@ -136,7 +149,7 @@ function iamRows(p: Platform, graph: Graph, run: CloudRun): InspectRow[] {
 }
 
 /** What a component holds or has done after its latest step. */
-function holds(p: Platform, graph: Graph, result: RunResult, node: SimNode, steps: Step[]): Omit<InspectRow, 'key'> {
+function holds(p: Platform, result: RunResult, node: SimNode, steps: Step[]): Omit<InspectRow, 'key'> {
   const last = steps.at(-1)!
   const note = last.title
   const bad = (value: string): Omit<InspectRow, 'key'> => ({ value, note, tone: 'bad' })
@@ -208,7 +221,7 @@ function stateRows(p: Platform, graph: Graph, run: CloudRun): InspectRow[] {
   const rows = ids.flatMap((id): InspectRow[] => {
     const node = graph.nodes.find((n) => n.id === id)
     if (!node || node.kind === 'client') return []
-    return [{ key: name(id), ...holds(p, graph, run.result, node, seen.filter((s) => s.nodeId === id)) }]
+    return [{ key: name(id), ...holds(p, run.result, node, seen.filter((s) => s.nodeId === id)) }]
   })
   const done = run.at === run.result.steps.length - 1
   if (done && run.result.answer) rows.push({ key: 'Answer returned', value: run.result.answer, tone: 'good' })
@@ -258,5 +271,6 @@ function groupsAt(p: Platform, graph: Graph, run: CloudRun): InspectGroup[] {
 export function cloudState(p: Platform, graph: Graph, run: CloudRun): InspectGroup[] {
   if (!run.result.steps[run.at]) return []
   const before = run.at > 0 ? groupsAt(p, graph, { ...run, at: run.at - 1 }) : undefined
-  return markChanges(before, groupsAt(p, graph, run))
+  // The step counter always moves, so it says nothing to mark it.
+  return markChanges(before, groupsAt(p, graph, run)).map((g) => (g.id === 'request' ? { ...g, rows: g.rows.filter((r) => r.key !== 'Step' || r.change !== 'gone').map((r) => (r.key === 'Step' ? { ...r, change: undefined } : r)) } : g))
 }

@@ -51,6 +51,8 @@ function fit(text: string, max = 320): string {
   return end > 80 ? cut.slice(0, end + 1) : `${cut.slice(0, cut.lastIndexOf(' '))}…`
 }
 
+const sentences = (text: string) => text.split(/(?<=[.?!])\s+/)
+
 /** "Bank, debit" lines of a posting message as "Debit Bank. Credit Receivables.". */
 function postingOf(step: TraceStep): string | undefined {
   const rows = step.wires.find((w) => w.tag === 'Posting')?.lines.slice(1)
@@ -92,7 +94,12 @@ function processDepth(system: System, p: ProcessDef): Partial<Depth> {
  * cases go on to the steps that follow.
  */
 function edgeDepth(system: System, p: ProcessDef, cases: EdgeCase[]): Partial<Depth> {
-  const usual = new Set(system.steps(p, p.usual).map((s) => s.title))
+  const normal = system.steps(p, p.usual)
+  const usual = new Set(normal.map((s) => s.title))
+  // Sentences that many lessons would show: those of the usual run, and of steps that five or more cases pass.
+  const passed = new Map<string, number>()
+  for (const c of p.cases) for (const s of system.steps(p, settingsOf(p, c))) passed.set(s.text, (passed.get(s.text) ?? 0) + 1)
+  const common = new Set([...normal.map((s) => s.text), ...[...passed].flatMap(([text, n]) => (n >= 5 ? [text] : []))].flatMap(sentences))
   const runs = cases.map((c) => {
     const steps = system.steps(p, settingsOf(p, c))
     const own = steps.filter((s) => !usual.has(s.title))
@@ -113,8 +120,9 @@ function edgeDepth(system: System, p: ProcessDef, cases: EdgeCase[]): Partial<De
   const inside = picked
     .sort((a, b) => a.order - b.order)
     .map(({ c, step }) => {
-      // Two steps with one reason would say it twice, so the second one says how its case ends.
-      const text = told.has(step.text) ? c.what : step.text
+      // What this case adds to the step. A step that adds nothing, or says it twice, says how the case ends.
+      const more = sentences(step.text).filter((x) => !common.has(x)).join(' ')
+      const text = told.has(step.text) || !more ? c.what : more
       told.add(step.text)
       return beatOf(step, step.title === c.title ? step.title : `${c.title}: ${step.title}`, text)
     })
@@ -146,8 +154,12 @@ function derived(system: System, lesson: PathLesson): Partial<Depth> | undefined
   return edgeDepth(system, def, cases)
 }
 
+/** Addresses in the module lists that answer "not found". They are left out here until those lists are corrected. */
+const DEAD = ['/summarizing-key-products-of-sap-business-technology-platform', '/ionapiag_cloud/cover.html']
+
 /** The same link said twice is shown once, and the list stays short. */
-const unique = (links: Link[]) => links.filter((x, i) => links.findIndex((y) => y.url === x.url) === i).slice(0, 6)
+const unique = (links: Link[]) =>
+  links.filter((x, i) => links.findIndex((y) => y.url === x.url) === i && !DEAD.some((end) => x.url.endsWith(end))).slice(0, 6)
 
 export function depthOf(lesson: PathLesson): Depth | undefined {
   const area = lesson.id.slice(0, lesson.id.indexOf('/'))

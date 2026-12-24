@@ -8,6 +8,12 @@
 @keyframes mo-rise  { from { opacity: 0; translate: 0 5px; } }
 @keyframes mo-yes   { from { opacity: 0.4; scale: 0.94; } }
 @keyframes mo-no    { 25% { translate: -4px 0; } 60% { translate: 3px 0; } }
+@keyframes mo-sidebar-stretch {
+  from { scale: 1 0.82; }
+  38% { scale: 1 1.24; }
+  72% { scale: 1 0.96; }
+  to { scale: 1; }
+}
 
 .mo-enter { animation: mo-enter var(--dur-enter) var(--ease-out); }
 .mo-swap  { animation: mo-swap var(--dur-change) ease; }

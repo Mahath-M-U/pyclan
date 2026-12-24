@@ -20,7 +20,7 @@ export interface LegalPage {
   sections: LegalSection[]
 }
 
-export const LAST_UPDATED = '23 December 2026'
+export const LAST_UPDATED = '24 December 2026'
 export const REPO_URL = 'https://github.com/Mahath-M-U/pyclan'
 export const ISSUES_URL = `${REPO_URL}/issues`
 
@@ -64,7 +64,7 @@ export const legalPages: Record<LegalPageId, LegalPage> = {
   privacy: {
     id: 'privacy',
     title: 'Privacy policy',
-    summary: 'PyClan does not collect, store or sell any personal data.',
+    summary: 'PyClan does not collect or sell any personal data. What it remembers stays in your browser.',
     sections: [
       {
         heading: 'What PyClan is',
@@ -81,9 +81,19 @@ export const legalPages: Record<LegalPageId, LegalPage> = {
       {
         heading: 'Data kept in your own browser',
         paragraphs: [
-          'If you switch between the light and dark theme, that choice is saved in your browser’s local storage under the key "pyclan:theme", so it is still there next time. It never leaves your device, and we cannot see it.',
-          'On the learning path, the topics you plan to learn, the steps you have done and the lesson you opened last are saved the same way under the key "pyclan:path". Your PyXP score is worked out from them in your browser. They never leave your device either. What you type into an exercise is not saved.',
-          'To remove your progress, use “Clear my progress” at the end of the learning path page. To remove everything, clear this site’s data in your browser settings.',
+          'PyClan remembers a few things so they are still there next time. They stay on your device, are never sent anywhere, and we cannot see them. The Cookies and storage page lists every name they are kept under.',
+        ],
+        list: [
+          'Your choice of light or dark theme, if you used the theme switch.',
+          'On the learning path: the topics you plan to learn, the steps you have done and the lesson you opened last. Your PyXP score is worked out from them in your browser.',
+          'The code and text you type into practice editors.',
+          'Which step or view you had open, until you close the tab.',
+        ],
+      },
+      {
+        heading: 'How to delete it',
+        paragraphs: [
+          'Press the “Your data” button in the top bar. It shows what is stored and how much, and deletes what you pick, or all of it. You can also clear this site’s data in your browser settings.',
         ],
       },
       {
@@ -91,7 +101,7 @@ export const legalPages: Record<LegalPageId, LegalPage> = {
         paragraphs: [
           'The site is hosted by Vercel. Like any web host, Vercel may keep standard server access logs, such as IP address, browser type and the time of a request, to deliver the site and keep it secure. PyClan does not access or use these logs. See Vercel’s own privacy policy for details.',
           'Fonts are bundled with the site, so no request is made to a third-party font service.',
-          'The Python that runs practice code in your browser is also served from this site. It is downloaded only when you press “Run in browser”, and the code you type stays on your device.',
+          'The Python that runs practice code in your browser is also served from this site. It is downloaded only when you run code, and the code you type stays on your device.',
         ],
       },
       {
@@ -115,7 +125,7 @@ export const legalPages: Record<LegalPageId, LegalPage> = {
   cookies: {
     id: 'cookies',
     title: 'Cookies and storage',
-    summary: 'PyClan sets no cookies. It uses two local storage entries, to remember your theme and your learning path.',
+    summary: 'PyClan sets no cookies. It keeps your theme, learning path, typed code and open views in your browser’s own storage.',
     sections: [
       {
         heading: 'Cookies',
@@ -123,15 +133,35 @@ export const legalPages: Record<LegalPageId, LegalPage> = {
       },
       {
         heading: 'Local storage',
+        paragraphs: ['Kept until you delete it, and shared by your tabs.'],
         list: [
           '"pyclan:theme": "light" or "dark", only if you used the theme switch. Without it, PyClan follows your device setting.',
           '"pyclan:path": the topics in your learning plan, the steps you have done and the lesson you opened last. It is saved once you answer or close the question about what you plan to learn, or open a lesson. Your PyXP score is worked out from it.',
-          'All three are strictly functional, kept only on your device and never sent anywhere.',
         ],
       },
       {
+        heading: 'Session storage',
+        paragraphs: ['Kept for one tab, and removed by your browser when you close it.'],
+        list: ['Entries whose names start with "pyclan:", such as which step of a lesson or which view you had open.'],
+      },
+      {
+        heading: 'IndexedDB',
+        paragraphs: ['A database named "pyclan" with one store, "drafts". It is kept until you delete it.'],
+        list: [
+          'The code and text you type into practice editors. An editor is saved only when it differs from how it started.',
+          'Each draft holds at most 20,000 characters. At most 200 drafts are kept, and the oldest are removed first.',
+        ],
+      },
+      {
+        heading: 'What it is for',
+        paragraphs: ['All of it is strictly functional: it is kept only on your device and never sent anywhere. If your browser blocks storage, PyClan still works, but remembers nothing after you leave.'],
+      },
+      {
         heading: 'How to clear it',
-        paragraphs: ['Clear this site’s data in your browser’s settings. PyClan works the same without it, but your learning path starts again.'],
+        paragraphs: [
+          'Press the “Your data” button in the top bar. It lists what is stored and how much. Delete your progress (all of it or one track), your plan, your drafts, your open views or your theme, or everything at once.',
+          'You can also clear this site’s data in your browser’s settings. PyClan works the same without it, but your learning path starts again.',
+        ],
       },
     ],
   },

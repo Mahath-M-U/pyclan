@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { Database } from 'lucide-react'
 import type { Theme } from '../lib/theme'
 import type { Route } from '../lib/router'
 import { FEATURES } from '../config/features'
@@ -16,6 +17,8 @@ interface SiteHeaderProps {
   searchPlaceholder: string | null
   theme: Theme
   onToggleTheme: () => void
+  /** Opens "Your data": what is kept in this browser. */
+  onOpenData: () => void
 }
 
 export function SiteHeader({
@@ -26,6 +29,7 @@ export function SiteHeader({
   searchPlaceholder,
   theme,
   onToggleTheme,
+  onOpenData,
 }: SiteHeaderProps) {
   const searchRef = useRef<HTMLInputElement>(null)
 
@@ -115,6 +119,10 @@ export function SiteHeader({
       <a className="masthead-cta" href="/learning-path">
         Learning path
       </a>
+
+      <button type="button" className="theme-toggle" onClick={onOpenData} aria-label="Your data" aria-haspopup="dialog" title="Your data">
+        <Database size={18} aria-hidden="true" />
+      </button>
 
       <ShortcutsHelp onToggleTheme={onToggleTheme} />
 

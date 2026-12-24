@@ -114,15 +114,20 @@
 }
 
 .page-skeleton-width-92 { width: 92px; }
-.page-skeleton-width-168 { width: 168px; }
+
+.page-skeleton:is([data-route='learning-path'], [data-route='learn'], [data-route='saved']) {
+  max-inline-size: var(--learning-content-width);
+  margin-inline: auto;
+}
 
 .page-skeleton-path-hero {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 210px;
+  grid-template-columns: minmax(0, 1fr) 188px;
   align-items: center;
-  gap: 40px;
+  gap: clamp(24px, 4vw, 40px);
   min-width: 0;
-  padding: 28px 32px;
+  padding: var(--learning-panel-padding);
+  padding-inline-end: calc(var(--learning-panel-padding) + 5%);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
@@ -165,40 +170,47 @@
   border-radius: 999px;
 }
 
-.page-skeleton-path-gauge {
-  position: relative;
+.page-skeleton-path-score {
   display: grid;
   justify-items: center;
-  align-content: center;
-  min-height: 180px;
+  padding: 8px 12px;
 }
 
-.page-skeleton-gauge-ring {
-  width: 168px;
-  height: 168px;
-  border: 15px dashed var(--surface-hover);
+.page-skeleton-path-orb {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: var(--pyxp-orb-size);
+  aspect-ratio: 1;
   border-radius: 50%;
-  clip-path: inset(0 0 37% 0);
+  background: color-mix(in srgb, var(--cat-projects) 8%, transparent);
 }
 
-.page-skeleton-gauge-number {
-  position: absolute;
-  top: 62px;
-  width: 48px;
-  height: 40px;
-}
-
-.page-skeleton-gauge-label {
-  position: absolute;
-  top: 110px;
-  width: 38px;
-  height: 13px;
+.page-skeleton-orb-value {
+  width: 32px;
+  height: 20px;
 }
 
 .page-skeleton-path-track {
+  --module-gap: clamp(36px, 4vw, 48px);
   display: grid;
   gap: 14px;
-  margin-top: 12px;
+  width: 100%;
+  max-inline-size: calc(3 * 340px + 2 * var(--module-gap));
+  margin: 12px auto 0;
+}
+
+.page-skeleton-path-track .page-skeleton-card-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--module-gap);
+}
+
+.page-skeleton-path-track .page-skeleton-card {
+  flex: 1 1 300px;
+  min-inline-size: 0;
+  max-inline-size: 340px;
 }
 
 .page-skeleton-path-track-head {
@@ -410,12 +422,7 @@
   .page-skeleton-path-hero {
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
-    padding: 20px;
-  }
-
-  .page-skeleton-path-gauge {
-    order: -1;
-    min-height: 160px;
+    padding-inline-end: var(--learning-panel-padding);
   }
 }
 

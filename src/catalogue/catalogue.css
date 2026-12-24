@@ -1,5 +1,14 @@
 /* The /learn page: every topic on the site, with its filters. */
 
+.courses {
+  max-inline-size: var(--learning-content-width);
+  margin-inline: auto;
+}
+
+.courses .page-head {
+  margin-bottom: 20px;
+}
+
 [data-subject='python'] {
   --cat: var(--cat-basics);
 }
@@ -27,8 +36,8 @@
 .cat-filters {
   display: grid;
   gap: 12px;
-  margin-bottom: 32px;
-  padding: 16px 18px 12px;
+  margin-bottom: 40px;
+  padding: var(--learning-panel-padding);
   border: 1px solid var(--line);
   border-radius: 14px;
   background: var(--surface);
@@ -127,14 +136,14 @@
 }
 
 .cat-group {
-  margin-bottom: 40px;
+  margin-bottom: clamp(32px, 4vw, var(--space-section));
 }
 
 .cat-group-head {
   display: flex;
   align-items: baseline;
   gap: 8px;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 
 .cat-group-head h2 {
@@ -163,62 +172,62 @@
 /*
  * Two full rows of courses before "Show all", and no button when they all fit.
  * One step for each number of columns: cards are at least 300px wide with a
- * 20px gap (.course-grid). A single column shows three.
+ * 24px gap (.course-grid). A single column shows three.
  */
 .cat-group:has(> .course-grid) {
   container: courses / inline-size;
 }
 
-@container courses (max-width: 619.98px) {
+@container courses (width < 624px) {
   .cat-preview .course-cell:nth-child(n + 4),
   .course-grid:not(:has(.course-cell:nth-child(4))) ~ .cat-more {
     display: none;
   }
 }
 
-@container courses (min-width: 620px) and (max-width: 939.98px) {
+@container courses (624px <= width < 948px) {
   .cat-preview .course-cell:nth-child(n + 5),
   .course-grid:not(:has(.course-cell:nth-child(5))) ~ .cat-more {
     display: none;
   }
 }
 
-@container courses (min-width: 940px) and (max-width: 1259.98px) {
+@container courses (948px <= width < 1272px) {
   .cat-preview .course-cell:nth-child(n + 7),
   .course-grid:not(:has(.course-cell:nth-child(7))) ~ .cat-more {
     display: none;
   }
 }
 
-@container courses (min-width: 1260px) and (max-width: 1579.98px) {
+@container courses (1272px <= width < 1596px) {
   .cat-preview .course-cell:nth-child(n + 9),
   .course-grid:not(:has(.course-cell:nth-child(9))) ~ .cat-more {
     display: none;
   }
 }
 
-@container courses (min-width: 1580px) and (max-width: 1899.98px) {
+@container courses (1596px <= width < 1920px) {
   .cat-preview .course-cell:nth-child(n + 11),
   .course-grid:not(:has(.course-cell:nth-child(11))) ~ .cat-more {
     display: none;
   }
 }
 
-@container courses (min-width: 1900px) and (max-width: 2219.98px) {
+@container courses (1920px <= width < 2244px) {
   .cat-preview .course-cell:nth-child(n + 13),
   .course-grid:not(:has(.course-cell:nth-child(13))) ~ .cat-more {
     display: none;
   }
 }
 
-@container courses (min-width: 2220px) and (max-width: 2539.98px) {
+@container courses (2244px <= width < 2568px) {
   .cat-preview .course-cell:nth-child(n + 15),
   .course-grid:not(:has(.course-cell:nth-child(15))) ~ .cat-more {
     display: none;
   }
 }
 
-@container courses (min-width: 2540px) {
+@container courses (width >= 2568px) {
   .cat-preview .course-cell:nth-child(n + 17),
   .course-grid:not(:has(.course-cell:nth-child(17))) ~ .cat-more {
     display: none;
@@ -227,6 +236,7 @@
 
 .cat-grid {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 20px;
 }
 
 .cat-tile {
@@ -256,7 +266,7 @@
 @media (max-width: 720px) {
   .cat-filters {
     gap: 14px;
-    padding: 14px 14px 10px;
+    padding-block-end: 16px;
   }
 
   .cat-row {
@@ -271,9 +281,9 @@
   /* One line per row that slides sideways, so the topics stay near the top. */
   .cat-chips {
     flex-wrap: nowrap;
-    margin-right: -14px;
-    padding: 3px 28px 3px 3px;
-    margin-left: -3px;
+    margin-inline: -3px calc(-1 * var(--learning-panel-padding));
+    padding-block: 3px;
+    padding-inline: 3px calc(var(--learning-panel-padding) + 14px);
     overflow-x: auto;
     scrollbar-width: none;
     -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);

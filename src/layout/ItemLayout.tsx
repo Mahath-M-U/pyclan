@@ -6,7 +6,7 @@ import { ItemIcon } from './ItemIcon'
 import { ChevronLeft, ChevronRight, LayoutGrid } from 'lucide-react'
 import type { LayoutGroup } from './items'
 import * as m from 'motion/react-m'
-import { ActiveMark } from '../motion/Motion'
+import { SidebarMark } from '../motion/Motion'
 import { EASE_OUT } from '../motion/ready'
 
 type ItemSkeletonLayout = 'cards' | 'guide'
@@ -169,7 +169,7 @@ export function ItemLayout({ listLabel, groups, selected, onSelect, hrefFor, chi
                       {(i.icon || g.lead) && <span className="il-item-icon">{i.icon ?? <ItemIcon icon={LayoutGrid} />}</span>}
                       <span className="il-item-label">{i.label}</span>
                       {i.meta && <span className="il-item-meta">{i.meta}</span>}
-                      <ActiveMark on={i.id === selected} group={markId} className="fill-mark" />
+                      <SidebarMark on={i.id === selected} group={markId} />
                     </ItemControl>
                   </li>
                 ))}

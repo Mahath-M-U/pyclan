@@ -1,8 +1,24 @@
-/* Styles: two systems and the way between them. */
+/* Styles: the road between two systems, what is counted over time, the moments and what is on the way. */
 .sb {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   gap: 14px;
+  min-width: 0;
+  container: sb / inline-size;
+}
+
+.sb-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.sb-bar h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
 }
 
 .sb-road {
@@ -19,14 +35,18 @@
   display: grid;
   gap: 4px;
   align-content: center;
-  min-height: 104px;
-  padding: 16px;
+  justify-items: center;
+  min-width: 0;
+  min-height: 112px;
+  padding: 14px 10px;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-md);
   background: var(--surface);
-  transition: border-color 200ms, opacity 200ms;
+  text-align: center;
+  transition: border-color var(--dur-change) ease, background-color var(--dur-change) ease;
 }
 
+/* The wire from one place to the next, across the 40px between them. */
 .sb-road li + li::before {
   position: absolute;
   top: 50%;
@@ -39,150 +59,243 @@
 
 .sb-road li.is-here {
   border-color: var(--coral);
-  box-shadow: 0 0 0 1px var(--coral);
-}
-
-.sb-road li.is-here::after {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  width: 14px;
-  height: 14px;
-  border-radius: 4px;
-  background: var(--coral);
-  content: '';
-  animation: gb-in-styles 320ms var(--ease-out);
+  background: var(--coral-wash);
 }
 
 .sb-road li.is-down {
+  border-color: var(--coral-text);
   border-style: dashed;
 }
 
 .sb-road strong {
   font-size: 16px;
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
-.sb-road span {
+.sb-road li > span {
   color: var(--ink-soft);
-  font-size: 14px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
 }
 
-.sb-road li.is-down span {
+.sb-road li > .sb-tag {
+  padding: 0 10px;
+  border: 1px solid currentColor;
+  border-radius: var(--pill);
   color: var(--coral-text);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  line-height: 20px;
 }
 
-.fb-trace .sb-row {
-  grid-template-columns: 84px minmax(0, 1fr);
+.sb-road li > .sb-tag.is-clear {
+  color: var(--ink-soft);
 }
 
-@media (max-width: 640px) {
-  .sb-road {
-    gap: 14px;
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .sb-road li {
-    min-height: 0;
-  }
-
-  .sb-road li + li::before {
-    top: -15px;
-    left: 24px;
-    width: 2px;
-    height: 14px;
-  }
-
-  .fb-trace .sb-row > span:last-child {
-    grid-column: 2;
-  }
+.sb-road li > .sb-tag.is-done {
+  color: var(--green);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .sb-road li.is-here::after {
-    animation: none;
-  }
-}
-
-@media (min-width: 1024px) {
-
-  /* Workflows: the chain on top, the trace takes the rest, its rows the same height. */
-  .sb {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .sb > .fb-bar {
-    flex: none;
-  }
-
-  .sb > .fb-trace {
-    display: flex;
-    flex: 2 0 auto;
-    flex-direction: column;
-  }
-
-  /* Styles: the road on top, what happens when under it. */
-  .sb-road {
-    flex: 1 0 auto;
-    max-height: 240px;
-  }
-
-  .sb-road li {
-    justify-items: center;
-    text-align: center;
-  }
-
-  .sb-wait {
-    display: grid;
-    flex: 1;
-    place-items: center;
-    margin: 0;
-    padding: 16px;
-    color: var(--ink-soft);
-    text-align: center;
-  }
-}
-
-/* A narrow bench: the layers of a call keep their places beside each other. */
-@media (min-width: 1024px) {
-
-  /* A wide screen: larger type, not just larger boxes. */
-  @container bench (min-width: 1400px) {
-
-    .sb-road span {
-      font-size: 16px;
-    }
-
-    .sb-road strong {
-      font-size: 24px;
-    }
-  }
-}
-
-/* Integration styles: the choices described before one is picked, and moments still to come. */
-.sb-wait > p {
+/* What waits or fails over time, one column for each moment. */
+.sb-time ol {
+  display: flex;
+  gap: 6px;
   margin: 0;
+  padding: 10px 12px 12px;
+  list-style: none;
 }
 
-.fb-trace .sb-options {
+.sb-time li {
+  flex: 1;
+  min-width: 0;
+  border-radius: var(--radius-sm);
+}
+
+.sb-time li.is-down {
+  background: var(--coral-wash);
+}
+
+.sb-time button {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 10px;
+  gap: 4px;
   width: 100%;
-  margin: 12px 0 0;
-  padding: 0;
+  padding: 6px 2px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+}
+
+.sb-time button:disabled {
+  cursor: default;
+}
+
+.sb-time button:enabled:hover,
+.sb-time button[aria-pressed='true'] {
+  border-color: var(--coral);
+}
+
+.sb-value {
+  min-height: 18px;
+  overflow: hidden;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+
+.sb-column {
+  display: block;
+  height: 72px;
+  border-bottom: 2px solid var(--line-strong);
+}
+
+.sb-column i {
+  display: block;
+  height: 100%;
+  border-radius: 4px 4px 0 0;
+  background: var(--cat-data);
+  transform: scaleY(var(--h));
+  transform-origin: bottom;
+  transition: transform var(--dur-enter) var(--ease-out);
+}
+
+.sb-time li.is-down .sb-column i {
+  background: var(--coral);
+}
+
+.sb-time .sb-clock {
+  text-align: center;
+}
+
+.sb-clock {
+  color: var(--ink-soft);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.sb-cols {
+  display: grid;
+  flex: 1 0 auto;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.sb-cols > * {
+  min-width: 0;
+}
+
+.sb-log {
+  display: flex;
+  flex-direction: column;
+}
+
+.sb-log > ol {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  margin: 0;
+  padding: 10px;
   list-style: none;
+}
+
+.sb-log li.is-warn,
+.sb-log li.is-bad,
+.sb-log li.is-ok {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.sb-log > ol > li.is-bad {
+  background: var(--coral-wash);
+}
+
+.sb-log > ol > li.is-open {
+  border-color: var(--coral);
+}
+
+.sb-row {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr) auto;
+  gap: 4px 10px;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
   text-align: left;
 }
 
-.fb-trace .sb-options li {
+.sb-title {
+  overflow-wrap: anywhere;
+}
+
+.sb-code {
+  padding: 0 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--pill);
+  color: var(--ink-soft);
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.sb-log li.is-bad .sb-code {
+  border-color: currentColor;
+  color: var(--coral-text);
+}
+
+.sb-log li > p {
+  margin: 0;
+  padding: 0 10px 10px 104px;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* The next moment is on its way: two lines. */
+.sb-coming .ph {
+  padding: 0 16px 14px;
+}
+
+.sb-coming .ph-ghost > i:nth-child(n + 3) {
+  display: none;
+}
+
+/* Before a style is picked: the choices described. */
+.sb-wait {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 16px;
+}
+
+.sb-wait > p {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.sb-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sb-options li {
+  display: grid;
   gap: 4px;
-  flex: none;
-  min-height: 0;
-  max-height: none;
   align-content: start;
   padding: 10px 12px;
   border: 1px solid var(--line-strong);
@@ -191,7 +304,6 @@
 }
 
 .sb-options strong {
-  color: var(--ink);
   font-size: 14px;
   font-weight: 600;
 }
@@ -202,19 +314,69 @@
   line-height: 1.45;
 }
 
-.sb-later {
-  color: var(--ink-faint, var(--ink-soft));
-  opacity: 0.7;
+@container sb (min-width: 760px) {
+  .sb-cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
-.fb-trace .sb-options li > * {
-  grid-row: auto;
-  grid-column: 1;
+@container sb (min-width: 1400px) {
+  .sb-road strong {
+    font-size: 20px;
+  }
+
+  .sb-column {
+    height: 120px;
+  }
 }
 
-@keyframes gb-in-styles {
-  from {
-    opacity: 0;
-    translate: -24px 0;
+/* A phone: the three places stand under each other. */
+@media (max-width: 640px) {
+  .sb-road {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+
+  .sb-road li {
+    min-height: 0;
+  }
+
+  .sb-road li + li::before {
+    top: -41px;
+    left: 50%;
+    width: 2px;
+    height: 40px;
+  }
+
+  .sb-time ol {
+    gap: 2px;
+    padding-inline: 6px;
+  }
+
+  .sb-time .sb-clock {
+    font-size: 10px;
+  }
+
+  .sb-value {
+    font-size: 11px;
+  }
+
+  .sb-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .sb-row .sb-clock {
+    grid-column: 1 / -1;
+  }
+
+  .sb-log li > p {
+    padding-left: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sb-column i,
+  .sb-road li {
+    transition: none;
   }
 }

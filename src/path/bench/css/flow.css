@@ -12,6 +12,12 @@
   container: fb / inline-size;
 }
 
+/* Where the bench is given a height, its last part takes all of it. */
+.fb.is-fill {
+  grid-template-rows: auto minmax(min-content, 1fr);
+  align-content: stretch;
+}
+
 /* A head over a bench. Other benches use it too. */
 .fb-bar {
   display: flex;
@@ -125,6 +131,23 @@
   min-width: 0;
 }
 
+.fb-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* The column is narrow and there can be four tabs, so they wrap: none may be cut off out of sight. */
+.fb-side .in > .in-tabs {
+  flex-wrap: wrap;
+  gap: 0;
+  overflow: visible;
+}
+
+.fb-side .in-tabs > .sim-tab {
+  padding: 8px 6px;
+  font-size: 13px;
+}
+
 .fb-side .in-panel {
   max-height: 420px;
   overflow: auto;
@@ -133,21 +156,49 @@
 
 .fb-picture {
   min-width: 0;
-  --flow-height: clamp(420px, 66vh, 620px);
+  --flow-height: clamp(460px, 76vh, 720px);
 }
 
 .fb-picture .flow {
   margin: 0;
 }
 
+/* The canvas takes all the height there is, so the diagram is fitted into that and not into a strip of it. */
+.fb-picture .flow.is-driven {
+  height: var(--flow-height);
+}
+
+.fb-picture .flow.is-driven .flow-canvas {
+  flex: 1 1 auto;
+}
+
 .fb-picture .flow-note {
   margin-bottom: 0;
 }
+
+/* On its own under the head, the diagram has all the height that is left. */
+.fb.is-fill > .fb-picture {
+  display: flex;
+  flex-direction: column;
+  --flow-height: none;
+}
+
+.fb.is-fill > .fb-picture .flow.is-driven {
+  flex: 1;
+  height: auto;
+  min-height: 460px;
+}
+
 
 /* Beside the picture the state is as tall as the picture, and scrolls inside. */
 @container fb (min-width: 900px) {
   .fb-split {
     grid-template-columns: minmax(0, 1.6fr) minmax(320px, 1fr);
+  }
+
+  /* A diagram needs more of the width than the rail of stages does, to stand in two rows and not in three. */
+  .fb-split:has(.fb-picture) {
+    grid-template-columns: minmax(0, 2.4fr) minmax(290px, 1fr);
   }
 
   .fb-side {
@@ -355,8 +406,7 @@
   text-align: left;
   transition:
     border-color var(--dur-change) ease,
-    background-color var(--dur-change) ease,
-    box-shadow var(--dur-change) ease;
+    background-color var(--dur-change) ease;
 }
 
 button.fa-body {
@@ -608,6 +658,158 @@ button.fa-body {
   }
 }
 
+/* A very wide bench lays the chain across, the cards over it and the contract under it. */
+@container fb (min-width: 1300px) {
+  .fa:not(.is-done) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(min-content, 1fr) minmax(min-content, 1fr);
+    gap: 24px;
+    align-items: stretch;
+  }
+
+  .fa:not(.is-done) > :is(.fa-palette, .fa-contract) {
+    position: static;
+  }
+
+  .fa.is-done {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .fa.is-done > .fa-chain {
+    position: static;
+  }
+
+  .fa .fa-palette .fa-cards {
+    flex-direction: row;
+  }
+
+  .fa-palette {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 8px 24px;
+    align-items: center;
+  }
+
+  .fa-title span {
+    margin-left: 12px;
+  }
+
+  .fa .fa-chain {
+    flex-direction: row;
+    align-items: stretch;
+    max-width: none;
+  }
+
+  .fa-chain > li.fa-slot {
+    display: flex;
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .fa-chain > li.fa-end:is(li) {
+    flex: 0 1 180px;
+    width: auto;
+    min-width: 0;
+    border-radius: var(--radius-md);
+    overflow-wrap: anywhere;
+  }
+
+  .fa-chain > li.fa-end {
+    align-self: stretch;
+  }
+
+  .fa-body {
+    flex-direction: column;
+    justify-content: center;
+    min-height: 150px;
+    text-align: center;
+  }
+
+  .fa-text {
+    justify-items: center;
+  }
+
+  /* The same moving dots as down the chain, turned on their side. */
+  .fa-chain > li + li::before {
+    top: calc(50% - 1px);
+    left: calc(var(--wire) * -1 - 1px);
+    width: var(--wire);
+    height: 3px;
+    background-size: 10px 3px;
+    background-repeat: repeat-x;
+    animation-name: var(--diagram-dots-across);
+  }
+
+  .fa-chain > li + li::after {
+    top: calc(50% - 4px);
+    left: -8px;
+    border-top: 5px solid transparent;
+    border-right: 0;
+    border-bottom: 5px solid transparent;
+    border-left: 7px solid var(--line-strong);
+  }
+
+  .fa-chain > li.is-wired::after {
+    border-left-color: var(--green);
+  }
+
+  .fa-chain > li.is-here::after {
+    border-left-color: var(--coral);
+  }
+
+  .fa:not(.is-done) > .fa-contract {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .fa-contract-body {
+    flex: 1;
+    align-content: stretch;
+    grid-template-rows: auto minmax(min-content, 1fr);
+  }
+
+  .fa-contract-body > div:empty + * {
+    grid-row: 1 / -1;
+  }
+
+  .fa-ports {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  .fa-job {
+    font-size: 19px;
+  }
+
+  /* Words stand in the middle of their room, and large enough to fill it. */
+  .fa-job {
+    align-self: center;
+  }
+
+  .fa-port {
+    align-content: center;
+    justify-items: center;
+    text-align: center;
+  }
+
+  .fa-keys {
+    justify-content: center;
+  }
+
+  .fa-port p {
+    max-width: 46ch;
+    font-size: 17px;
+  }
+
+  .fa-port p.is-code {
+    font-size: 14px;
+  }
+
+  .fa-text strong {
+    font-size: 17px;
+  }
+}
+
 /* ---- taking the chain apart ---- */
 
 .fk-chain {
@@ -633,8 +835,7 @@ button.fa-body {
   overflow-wrap: anywhere;
   transition:
     border-color var(--dur-change) ease,
-    background-color var(--dur-change) ease,
-    box-shadow var(--dur-change) ease;
+    background-color var(--dur-change) ease;
 }
 
 .fk-card + .fk-card::before {
@@ -761,11 +962,11 @@ button.fa-body {
   cursor: pointer;
 }
 
-.fk-cut:hover:not(:disabled) {
+.fk-cut:hover:not(:disabled, [aria-disabled='true']) {
   border-color: var(--coral-text);
 }
 
-.fk-cut:disabled {
+.fk-cut:is(:disabled, [aria-disabled='true']) {
   opacity: 0.45;
   cursor: default;
 }
@@ -910,6 +1111,7 @@ button.fa-body {
 
 .fs {
   display: grid;
+  grid-template-rows: auto minmax(min-content, 1fr);
   gap: 16px;
   min-width: 0;
   container: fs / inline-size;
@@ -1084,32 +1286,43 @@ button.fa-body {
 }
 
 .fs-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.fs-stages {
   display: grid;
+  flex: 1 0 auto;
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
 }
 
-.fs-body:has(> .fs-sample) {
-  grid-template-columns: minmax(200px, 0.42fr) minmax(0, 1fr);
-}
-
 .fs-sample,
 .fs-stage {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 12px;
-  align-content: start;
   min-width: 0;
   padding: 16px 20px;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-md);
   background: var(--surface);
+  overflow-wrap: anywhere;
 }
 
-.fs-sample {
-  align-self: start;
+.fs-stage:not(.is-shown) {
+  display: none;
 }
 
 .fs-stage {
+  transition:
+    border-color var(--dur-change) ease,
+    background-color var(--dur-change) ease;
+}
+
+.fs-stage.is-shown {
   border-color: var(--coral);
 }
 
@@ -1153,8 +1366,11 @@ button.fa-body {
   font-weight: 600;
 }
 
+/* It reaches to the foot of the card, so a tall bench has no hole in it. */
 .fs-example {
-  display: grid;
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
   gap: 8px;
   padding: 12px 14px;
   border: 1px dashed var(--line-strong);
@@ -1197,9 +1413,40 @@ button.fa-body {
   font-size: 13px;
 }
 
-@container fs (max-width: 620px) {
-  .fs-body:has(> .fs-sample) {
-    grid-template-columns: minmax(0, 1fr);
+/* Wide enough for every stage side by side. */
+@container fs (min-width: 900px) {
+  .fs-stage:not(.is-shown) {
+    display: flex;
+  }
+
+  .fs-stages {
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    gap: 20px;
+  }
+
+  .fs-stage.is-shown {
+    background: color-mix(in srgb, var(--coral) 8%, var(--surface));
+  }
+
+  .fs-hand {
+    display: none;
+  }
+}
+
+@container fs (min-width: 1300px) {
+  .fs-what {
+    font-size: 17px;
+  }
+
+  .fs-quote {
+    font-size: 15px;
+  }
+
+  .fs-chips li {
+    padding: 4px 10px;
+    font-size: 15px;
   }
 }
 
@@ -1249,4 +1496,11 @@ button.fa-body {
     transition: none;
     animation: none !important;
   }
+}
+
+/* On a narrow screen the guide of these benches stands in the page. Fixed at the foot, it would lie on a stage. */
+.gd-frame:has(.fb) .gd-card.is-docked {
+  position: relative;
+  bottom: auto;
+  order: 0;
 }

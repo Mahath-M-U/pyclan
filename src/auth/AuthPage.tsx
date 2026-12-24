@@ -1,6 +1,7 @@
-import { ActiveMark, TabPanel } from '../motion/Motion'
+import { ActiveMark, SidebarMark, TabPanel } from '../motion/Motion'
+import * as m from 'motion/react-m'
 import { navigate, onNavigate, pathParts } from '../lib/router'
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { PageMeta } from '../components/PageMeta'
 import { CountChip, ItemLayout } from '../layout/ItemLayout'
 import { ItemIcon } from '../layout/ItemIcon'
@@ -415,6 +416,7 @@ function QuestionView({ ch, onSolved }: { ch: AuthQuestion; onSolved: () => void
 }
 
 function Challenges() {
+  const markId = useId()
   const [listW, setListW] = useState(() => Math.round(Math.min(320, Math.max(250, window.innerWidth * 0.12))))
   const [activeId, setActiveId] = useState(AUTH_CHALLENGES[0].id)
   const [solved, setSolved] = useState<Set<string>>(new Set())
@@ -423,7 +425,7 @@ function Challenges() {
   const markSolved = () => setSolved((x) => new Set(x).add(ch.id))
   return (
     <div className="gcp-challenges" style={{ ['--chl-w' as string]: `${listW}px` }}>
-      <nav className="gcp-ch-list" aria-label="Challenges">
+      <m.nav layoutScroll layoutRoot className="gcp-ch-list" aria-label="Challenges">
         <p className="gcp-ch-progress">
           {solved.size} of {AUTH_CHALLENGES.length} solved
         </p>
@@ -450,6 +452,7 @@ function Challenges() {
                         {c.kind === 'question' && ' · Question'}
                         {solved.has(c.id) && <span className="gcp-ch-done"> · Solved</span>}
                       </span>
+                      <SidebarMark on={c.id === ch.id} group={markId} />
                     </button>
                   </li>
                 ))}
@@ -457,7 +460,7 @@ function Challenges() {
             </details>
           )
         })}
-      </nav>
+      </m.nav>
       <ResizeHandle value={listW} onChange={setListW} min={230} max={480} initial={260} label="challenge list" />
       <div className="gcp-ch-main">{ch.kind === 'case' ? <CaseView key={ch.id} ch={ch} onSolved={markSolved} /> : <QuestionView key={ch.id} ch={ch} onSolved={markSolved} />}</div>
     </div>

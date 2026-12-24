@@ -63,12 +63,12 @@ function Run({ flow, script, work }: Chain & { work: Extract<Work, { kind: 'look
   const at = shownAt(player)
   const drive = useMemo(() => stageDrive(driveOf(run, at), run, at), [run, at])
   const groups = useMemo(() => flowGroups(flow, script, run, at), [flow, script, run, at])
-  // What the step added stands at the foot of a long list, so the list goes to it.
+  // What the step added stands at the foot of a long list, so the list goes to it. A panel with a token bar stays at the bar.
   const side = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const panel = side.current?.querySelector('.in-panel')
     const row = panel && [...panel.querySelectorAll('.is-new, .is-changed')].at(-1)
-    if (!panel || !row) return
+    if (!panel || !row || panel.querySelector('.in-bar')) return
     const [p, r] = [panel.getBoundingClientRect(), row.getBoundingClientRect()]
     if (r.bottom > p.bottom) panel.scrollTop += Math.min(r.bottom - p.bottom + 8, r.top - p.top - 8)
     else if (r.top < p.top) panel.scrollTop -= p.top - r.top + 8
@@ -84,7 +84,7 @@ function Run({ flow, script, work }: Chain & { work: Extract<Work, { kind: 'look
     <FlowStory flow={flow} at={stage ?? -1} onOpen={(i) => player.open(endOf(run, i))} />
   )
   return (
-    <div className={benchOf({ flow, script })}>
+    <div className={`${benchOf({ flow, script })}${reading ? ' is-fill' : ''}`}>
       <div className="fb-bar">
         <h3>{flow.title}</h3>
         <RunButton player={player} ran={at >= 0} />
@@ -155,7 +155,7 @@ function Build({ flow, script, work }: Chain & { work: Extract<Work, { kind: 'fl
   const over = built || !on
   const at = !over ? -1 : player.playing || player.at >= 0 ? shownAt(player) : run.spans.length - 1
   return (
-    <div className={benchOf({ flow, script })}>
+    <div className={`${benchOf({ flow, script })} is-fill`}>
       <div className="fb-bar">
         <h3>{flow.title}</h3>
         {over && <RunButton player={player} ran />}
@@ -208,7 +208,7 @@ function Parts({ flow, script, work }: Chain & { work: Extract<Work, { kind: 'fl
   const at = !over ? -1 : player.playing || player.at >= 0 ? shownAt(player) : run.spans.length - 1
   const lit = over && at >= 0 ? places.indexOf(run.spans[at].stage) : -1
   return (
-    <div className={benchOf({ flow, script })}>
+    <div className={`${benchOf({ flow, script })} is-fill`}>
       <div className="fb-bar">
         <h3>{flow.title}</h3>
         {over && <RunButton player={player} ran />}
@@ -359,7 +359,7 @@ function Break({ flow, script, work }: Chain & { work: Extract<Work, { kind: 'fl
               {s.parts && <p className="fk-uses">Uses: {s.parts}</p>}
               <div className="fk-foot">
                 {status && status !== 'ok' && <span className={`tr-tag is-${status}`}>{TAG[status]}</span>}
-                <button type="button" className="fk-cut mo-press" data-guide={out === i ? 'mend' : undefined} disabled={player.playing || (out !== undefined && out !== i)} onClick={() => toggle(i)}>
+                <button type="button" className="fk-cut mo-press" data-guide={out === i ? 'mend' : undefined} disabled={out !== undefined && out !== i} aria-disabled={player.playing || undefined} onClick={() => !player.playing && toggle(i)}>
                   {out === i ? <Plus size={14} aria-hidden="true" /> : <Scissors size={14} aria-hidden="true" />}
                   {out === i ? 'Put back' : 'Take out'}
                   <span className="visually-hidden"> {s.name}</span>

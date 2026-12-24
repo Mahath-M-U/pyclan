@@ -108,9 +108,11 @@
 }
 
 .pb-line.is-now {
+  top: 14px;
   background: color-mix(in srgb, var(--coral) 34%, transparent);
   box-shadow: inset 0 0 0 1px var(--coral-text);
-  transition: top 160ms var(--ease-out);
+  transform: translateY(calc(var(--at) * var(--row)));
+  transition: transform var(--dur-change) var(--ease-out);
 }
 
 .pb-line.is-bad {
@@ -151,17 +153,34 @@
   min-width: 0;
 }
 
-.pb-inside {
-  display: flex;
-  flex-direction: column;
-}
-
 .pb-picture {
   display: grid;
+  flex: 1;
   min-height: 112px;
-  padding: 14px 16px;
+  padding: 8px 0;
   align-items: center;
   overflow-x: auto;
+}
+
+.pb-picture > .pb-flow,
+.pb-picture > .pb-empty {
+  justify-self: center;
+}
+
+.pb-picture .ph {
+  padding: 0;
+}
+
+.pb-picture .ph-canvas {
+  min-height: 0;
+}
+
+.pb-picture .ph-canvas .ph-ghost {
+  min-height: 72px;
+}
+
+.pb-picture .ph-canvas .ph-ghost > i:nth-child(2n + 1) {
+  height: 56px;
 }
 
 .pb-empty {
@@ -195,7 +214,6 @@
   border-radius: 10px;
   background: var(--page);
   font-family: var(--mono);
-  animation: pb-pop 220ms var(--ease-out) both;
 }
 
 .pb-tile small {
@@ -215,7 +233,12 @@
 
 .pb-tile.is-out {
   border-color: var(--green);
-  animation-delay: 260ms;
+}
+
+/* What comes out arrives after what went in. */
+.pb-tile.is-out.mo-enter {
+  animation-delay: var(--dur-enter);
+  animation-fill-mode: backwards;
 }
 
 .pb-tile.is-out b {
@@ -232,6 +255,7 @@
 }
 
 .pb-op {
+  flex: 0 0 auto;
   max-width: 180px;
   padding: 8px 12px;
   border: 1.5px solid var(--line-strong);
@@ -247,6 +271,7 @@
   min-width: 24px;
   max-width: 72px;
   height: 2px;
+  overflow-x: clip;
   background: var(--line-strong);
 }
 
@@ -254,28 +279,21 @@
   position: absolute;
   top: -3px;
   left: 0;
-  width: 8px;
+  width: 100%;
   height: 8px;
-  border-radius: 50%;
-  background: var(--green);
+  background: radial-gradient(circle 4px at 4px 4px, var(--green) 96%, transparent) no-repeat;
   content: '';
-  animation: pb-run 420ms ease-in both;
+  animation: pb-run var(--dur-enter) ease-in both;
 }
 
 .pb-wire.is-late::after {
-  animation-delay: 160ms;
+  animation-delay: var(--dur-change);
 }
 
+/* The dot travels by moving its whole strip, so nothing is laid out again. */
 @keyframes pb-run {
   to {
-    left: calc(100% - 8px);
-  }
-}
-
-@keyframes pb-pop {
-  from {
-    opacity: 0;
-    scale: 0.94;
+    transform: translateX(calc(100% - 8px));
   }
 }
 
@@ -311,16 +329,6 @@
   accent-color: var(--coral);
 }
 
-.pb-table {
-  flex: 1;
-  max-height: 232px;
-  overflow: auto;
-}
-
-.pb-table > .pb-empty {
-  padding: 14px 16px;
-}
-
 .pb-names {
   width: 100%;
   border-collapse: collapse;
@@ -328,7 +336,7 @@
 }
 
 .pb-names :is(th, td) {
-  padding: 7px 16px;
+  padding: 6px 8px;
   border-bottom: 1px solid var(--line);
   font-weight: 400;
   text-align: left;
@@ -360,6 +368,12 @@
   color: var(--ink-soft);
   font-family: var(--font-sans);
   font-size: 12px;
+}
+
+.pb-names .pb-frame th {
+  background: var(--page);
+  color: var(--ink-soft);
+  font-size: 13px;
 }
 
 .pb-names .is-new :is(th, td) {
@@ -397,6 +411,24 @@
   border-color: var(--chrome-line);
   background: var(--chrome);
   color: var(--on-chrome);
+}
+
+.pb-out .ph {
+  padding: 0;
+}
+
+.pb-out .ph-say p {
+  color: var(--on-chrome-soft);
+}
+
+.pb-out .ph-code .ph-ghost {
+  padding: 4px 0;
+}
+
+/* Three lines say "output goes here"; more would be cut off by the foot of the terminal. */
+.pb-out .ph-ghost > i:nth-child(n + 4),
+.pb-term:has(.pb-goal) .pb-out .ph-ghost {
+  display: none;
 }
 
 .pb-out {
@@ -470,7 +502,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pb-tile,
   .pb-wire::after,
   .pb-line.is-now {
     animation: none;
@@ -478,14 +509,13 @@
   }
 
   .pb-wire::after {
-    left: calc(100% - 8px);
+    transform: translateX(calc(100% - 8px));
   }
 }
 
 @media (min-width: 1024px) {
 
   /* What scrolls takes the size of its panel, and never makes the page longer. */
-  .pb-table,
   .pb-out {
     contain: size;
   }
@@ -507,8 +537,8 @@
   }
 
   /*
-   * The terminal goes under the editor, and the interpreter has the whole height beside them: under the
-   * hood needs the room. The rows keep their shares whatever is in them, so a run moves nothing.
+   * The terminal goes under the editor, and the interpreter has the whole height beside them. The rows
+   * keep their shares whatever is in them, so a run moves nothing.
    */
   .pb {
     grid-template-rows: minmax(min-content, 3fr) minmax(min-content, 2fr);
@@ -530,58 +560,14 @@
 
   .pb-inside {
     grid-area: 1 / 2 / 3;
-    min-height: 440px;
-    overflow: auto;
+    min-height: 560px;
     contain: size;
-    container: inside / size;
   }
 
-  /* In a short window the two keep a usable strip each, and the interpreter itself scrolls. */
-  .pb-inside > :is(.pb-hood, .pb-table) {
-    flex: 2 1 0;
-    min-height: 88px;
-    overflow: auto;
-  }
-
-  .pb-inside > .pb-hood {
-    flex-grow: 3;
-  }
-
-  .pb-inside > .pb-hood.is-closed {
-    min-height: 0;
-  }
-
-  .pb-picture {
-    min-height: 128px;
-  }
-
-  /* A short panel gives the picture only what its tiles need. */
-  @container inside (max-height: 500px) {
-    .pb-picture {
-      min-height: 88px;
-      padding-block: 8px;
-    }
-  }
-
-  .pb-picture:has(> .pb-empty) {
-    place-items: center;
-    text-align: center;
-  }
-
-  /* Never more than two values on top of each other, or the names below would move. */
+  /* Never more than two values on top of each other. */
   .pb-reads:has(> :nth-child(3)) {
     grid-template-rows: repeat(2, auto);
     grid-auto-flow: column;
-  }
-
-  .pb-table {
-    max-height: none;
-  }
-
-  .pb-table:has(> .pb-empty) {
-    display: grid;
-    place-content: center;
-    text-align: center;
   }
 
   .pb-term {
@@ -600,7 +586,34 @@
   }
 }
 
-/* A narrow bench: the layers of a call keep their places beside each other. */
+/* A narrow bench, such as the one beside what is read: one column. */
+@media (min-width: 1024px) {
+  @container bench (max-width: 640px) {
+    .pb {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: none;
+    }
+
+    .pb-code,
+    .pb-term,
+    .pb-inside {
+      grid-area: auto;
+    }
+
+    .pb-scroll,
+    .pb-out,
+    .pb-inside {
+      contain: none;
+    }
+
+    .pb-inside .pb-view {
+      --bounded: 0;
+      flex: none;
+      min-height: 340px;
+    }
+  }
+}
+
 @media (min-width: 1024px) {
 
   /* A wide screen: larger type, not just larger boxes. */

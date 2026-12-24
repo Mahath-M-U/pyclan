@@ -1,8 +1,9 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
-import { Eraser, Play, Square } from 'lucide-react'
+import { Eraser, Play, RotateCcw, Square } from 'lucide-react'
 import { pythonReady, runPython } from '../lib/pythonRunner'
 import { LIMITS, cleanText } from '../lib/input'
+import { useDraft } from '../lib/storage/drafts'
 import type { RunResult } from '../lib/pythonRunner'
 import { PythonLoading } from './PythonLoading'
 
@@ -30,11 +31,21 @@ interface PythonRunnerProps {
   onDone?: (output: string, result: RunResult) => void
 }
 
+/** A short, stable name for an editor, made from what it asks and what it starts with. */
+function nameOf(parts: unknown): string {
+  let hash = 0x811c9dc5
+  for (const c of JSON.stringify(parts)) hash = Math.imul(hash ^ c.codePointAt(0)!, 0x01000193)
+  return `py:${(hash >>> 0).toString(36)}`
+}
+
 /** A small editor for one practice task, with a button that runs the code on the reader's device. */
 export function PythonRunner({ starter = [], task, tail, typed, onDone }: PythonRunnerProps) {
   const id = useId()
-  const [code, setCode] = useState(() => (starter.length ? `${starter.join('\n')}\n\n` : ''))
-  const [input, setInput] = useState('')
+  const draft = nameOf([task, starter, tail])
+  const begin = starter.length ? `${starter.join('\n')}\n\n` : ''
+  // What is typed is kept on this device, so it is still here next time.
+  const [code, setCode, startOver] = useDraft(draft, begin)
+  const [input, setInput] = useDraft(`${draft}:stdin`, '')
   const [output, setOutput] = useState('')
   const [state, setState] = useState<State>('idle')
   const [share, setShare] = useState(0)
@@ -71,6 +82,14 @@ export function PythonRunner({ starter = [], task, tail, typed, onDone }: Python
     })
   }
 
+  // Through the browser's own editing, so Ctrl + Z still brings the reader's code back.
+  const restart = () => {
+    const box = document.getElementById(`${id}-code`) as HTMLTextAreaElement
+    box.focus()
+    box.select()
+    if (!document.execCommand(begin ? 'insertText' : 'delete', false, begin)) startOver()
+  }
+
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key !== 'Enter' || e.nativeEvent.isComposing) return
     if (e.metaKey || e.ctrlKey) {
@@ -103,6 +122,11 @@ export function PythonRunner({ starter = [], task, tail, typed, onDone }: Python
           practice.py<span className="visually-hidden">, your code for: {task}</span>
         </label>
         <span className="console-keys" aria-hidden="true">Ctrl + Enter to run</span>
+        {code !== begin && !busy && (
+          <button type="button" className="console-clear" title="Go back to the starting code" onClick={restart}>
+            <RotateCcw size={13} aria-hidden="true" /> Start over
+          </button>
+        )}
         {busy ? (
           <button type="button" className="console-run" onClick={() => stop.current?.()}>
             <Square size={14} aria-hidden="true" /> Stop

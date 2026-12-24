@@ -32,6 +32,9 @@ export interface Moment {
   gen?: boolean
 }
 
+/** A frame as a reader would name it. */
+export const frameName = (f: Moment['frames'][number]) => (!f.name ? 'Program' : f.body ? `class ${f.name}` : `${f.name}()`)
+
 /** What one line of a program does, from its syntax tree. */
 export interface LineInfo {
   kind: 'assign' | 'print' | 'test' | 'loop' | 'return' | 'call' | 'def'

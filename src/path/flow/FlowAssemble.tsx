@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, DragEvent, ReactNode } from 'react'
 import { Check, GripVertical, MousePointerClick, Play, Plus, X } from 'lucide-react'
 import { useCue, useGuide } from '../guide/guide'
@@ -87,6 +87,14 @@ export function FlowAssemble({ items, slots, given, recall, on, complete, noun, 
   const place = chosen !== undefined && !full[chosen] ? chosen : full.indexOf(false)
   const over = place < 0
   const left = pool.filter((x) => !full[items.indexOf(x)])
+  // A card that is placed leaves the palette. Focus that was on it goes on to the next card, not to the top of the page.
+  const cards = useRef<HTMLDivElement>(null)
+  const refocus = useRef(false)
+  useEffect(() => {
+    if (!refocus.current) return
+    refocus.current = false
+    cards.current?.querySelector('button')?.focus({ preventScroll: true })
+  }, [filled])
   useCue(on && !over ? { ...ask(place), above: true, target: `slot-${place}` } : on && !(done && !before) ? { above: true } : undefined)
 
   const put = (item: string, to: number) => {
@@ -95,6 +103,7 @@ export function FlowAssemble({ items, slots, given, recall, on, complete, noun, 
       setVerdict((v) => ({ good: false, item, text: wrong(item, to), n: (v?.n ?? 0) + 1 }))
       return
     }
+    refocus.current = !!cards.current?.contains(document.activeElement)
     setChosen(undefined)
     setLast(to)
     setVerdict((v) => ({ good: true, item, text: `${item} is in place ${to + 1}. ${recall ? '' : slots[to].job}`.trim(), n: (v?.n ?? 0) + 1 }))
@@ -181,7 +190,7 @@ export function FlowAssemble({ items, slots, given, recall, on, complete, noun, 
             {placed} of {items.length} placed
           </span>
         </p>
-        <div className="fa-cards" role="group" aria-label={`Choose a ${noun} for place ${place + 1}`}>
+        <div ref={cards} className="fa-cards" role="group" aria-label={`Choose a ${noun} for place ${place + 1}`}>
           {left.map((x) => (
             <button
               key={verdict && !verdict.good && verdict.item === x ? `${x} ${verdict.n}` : x}

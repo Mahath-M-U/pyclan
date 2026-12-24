@@ -1,4 +1,4 @@
-import { ActiveMark } from '../motion/Motion'
+import { ActiveMark, SidebarMark } from '../motion/Motion'
 import { useState } from 'react'
 import { BookA, Bot, Briefcase, Building2, Cloud, Code2, Database, GitBranch, KeyRound, Landmark, LayoutGrid, SquareCheck, SquareTerminal, Target, Truck, Users, Workflow, Wrench } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
@@ -132,7 +132,7 @@ export function GlossaryPage({ query }: { query: string }) {
                     </span>
                     <span>{a === 'all' ? 'All areas' : a}</span>
                     <span className="sim-count">{n}</span>
-                    <ActiveMark on={area === a} group="glossary-areas" className="fill-mark" />
+                    <SidebarMark on={area === a} group="glossary-areas" />
                   </button>
                 </li>
               )

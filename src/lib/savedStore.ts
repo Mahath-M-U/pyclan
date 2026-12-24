@@ -31,6 +31,17 @@ export function savedStore<T>(key: string, parse: (raw: string | null) => T, pre
     announce()
   }
 
+  /** Removes the entry. The page goes on with `value` until it is read again. */
+  const forget = (value: T = parse(null)) => {
+    state = { value }
+    try {
+      window.localStorage.removeItem(key)
+    } catch {
+      // Without storage there was nothing to remove.
+    }
+    announce()
+  }
+
   /** Another tab changed the value, so this one follows. A null key means all storage was cleared. */
   const onStorage = (e: StorageEvent) => {
     if (e.key !== key && e.key !== null) return
@@ -47,5 +58,5 @@ export function savedStore<T>(key: string, parse: (raw: string | null) => T, pre
     }
   }
 
-  return { read, write, use: () => useSyncExternalStore(subscribe, read, () => prerendered) }
+  return { read, write, forget, use: () => useSyncExternalStore(subscribe, read, () => prerendered) }
 }

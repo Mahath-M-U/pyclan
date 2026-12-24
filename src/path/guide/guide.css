@@ -3,11 +3,19 @@
  * the phase below, and one callout that points at the part to work on. Coral
  * is where to act next, green is what is done.
  */
+.gd-lesson-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  margin-block-end: 8px;
+}
+
 .gd-crumbs {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 8px;
-  margin: 0 0 8px;
+  margin: 0;
   color: var(--ink-soft);
   font-size: 14px;
 }
@@ -15,6 +23,7 @@
 .gd-crumbs a {
   color: var(--ink-soft);
   text-decoration: none;
+  overflow-wrap: anywhere;
 }
 
 .gd-crumbs a:first-child {
@@ -25,6 +34,26 @@
   color: var(--ink);
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+.gd-score {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  padding: 5px 11px;
+  border: 1px solid var(--line);
+  border-radius: var(--pill);
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.gd-score strong {
+  color: var(--coral-text);
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .gd-frame {
@@ -251,8 +280,10 @@
 
 .gd-text {
   display: grid;
-  gap: 12px;
-  max-width: 64ch;
+  gap: 12px 32px;
+  /* As many readable columns as fit, so a wide screen has no empty side. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 46ch), 1fr));
+  align-items: start;
 }
 
 .gd-text p {
@@ -279,10 +310,9 @@
 
 /* Terms in equal boxes, two beside each other at most. An odd last one takes its whole row. */
 .gd-notes {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(240px, calc(50% - 6px))), 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 12px;
-  max-width: 72ch;
   margin: 0;
 }
 
@@ -293,8 +323,13 @@
   background: var(--surface);
 }
 
-.gd-notes > div:last-child:nth-child(odd) {
-  grid-column: 1 / -1;
+.gd-notes > div {
+  flex: 1 1 240px;
+}
+
+.gd-question .gd-text,
+.gd-question .gd-notes {
+  max-width: 96ch;
 }
 
 .gd-question .gd-notes > div {
@@ -372,24 +407,6 @@
 }
 
 /* What is read needs less room than a bench, so text and depth stand side by side earlier and leave no empty strip. */
-@container lesson (min-width: 960px) and (max-width: 1179.98px) {
-  .gd-work.is-in-place {
-    display: grid;
-    grid-template-areas: 'lead stage';
-    grid-template-columns: minmax(340px, 2fr) minmax(0, 3fr);
-    gap: 16px 24px;
-    align-items: start;
-  }
-
-  .gd-work.is-in-place > .gd-lead {
-    grid-area: lead;
-  }
-
-  .gd-work.is-in-place > .gd-stage {
-    grid-area: stage;
-  }
-}
-
 @container lesson (min-width: 1180px) {
   .gd-work {
     display: grid;

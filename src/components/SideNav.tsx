@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { CSSProperties } from 'react'
 import * as m from 'motion/react-m'
-import { ActiveMark } from '../motion/Motion'
+import { SidebarMark } from '../motion/Motion'
 import { navigate, routeHref } from '../lib/router'
 import { NAV_AREAS, NAV_GROUPS } from '../config/sections'
 import type { Route } from '../lib/router'
@@ -80,7 +80,7 @@ export function SideNav({ route }: SideNavProps) {
                           ) : <Icon className="sidenav-icon" data-icon={item.route} aria-hidden="true" />}
                           {item.label}
                           {item.badge && <span className="sidenav-badge">{item.badge}</span>}
-                          <ActiveMark on={active} group="sidenav" className="fill-mark" />
+                          <SidebarMark on={active} group="sidenav" />
                         </a>
                       </li>
                     )

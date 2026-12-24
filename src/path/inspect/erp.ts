@@ -1,6 +1,7 @@
 import type { ProcessResult as LnResult } from '../../infor/engine'
 import { MAPPING } from '../../infor/model'
 import type { Trace, TraceStep } from '../../lib/trace'
+import type { AnyRun } from '../../process/ProcessRun'
 import type { Outcome, StepStatus } from '../../process/types'
 import type { ProcessResult as SapResult } from '../../sap/engine'
 import type { InspectGroup, InspectRow } from './types'
@@ -158,11 +159,15 @@ function statusOf(r: SapResult | LnResult, trace: Trace, at: number): InspectRow
 }
 
 /** The groups after step `at` of the run; -1 is before the first step. */
-export function erpInspect(result: SapResult | LnResult, trace: Trace, at: number): InspectGroup[] {
+export function erpInspect(run: AnyRun, trace: Trace, at: number): InspectGroup[] {
+  // A bench runs one of the two kits, and each makes its own kind of result.
+  const result = run as SapResult | LnResult
   const last = Math.min(at, result.steps.length - 1)
   const sap = isSap(result)
+  // Some runs, such as a period close in LN, number nothing at all. Say so, and do not leave the reader waiting.
+  const numbers = documentsOf(result, trace, result.steps.length - 1).length > 0
   return [
-    { id: 'documents', title: 'Documents', empty: 'No document has been saved yet.', rows: documentsOf(result, trace, last) },
+    { id: 'documents', title: 'Documents', empty: numbers ? 'No document has been saved yet.' : 'No step in this run gets a document number. Status shows what changes.', rows: documentsOf(result, trace, last) },
     { id: 'postings', title: sap ? 'Postings' : 'Financials', empty: sap ? 'Nothing has posted to accounting. Orders and approvals post nothing.' : 'Nothing has been sent to Financials.', rows: postingsOf(result, last) },
     { id: 'stock', title: 'Stock', empty: 'No goods have moved.', rows: stockOf(result, trace, last) },
     { id: 'status', title: 'Status', empty: 'Nothing has a status yet.', rows: statusOf(result, trace, last) },

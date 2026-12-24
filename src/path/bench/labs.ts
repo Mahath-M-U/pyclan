@@ -711,7 +711,7 @@ const team = lab({
       facts: { twice, redo, time, cost: total * 5 + a * 4, agents: a },
       blocks: [
         { type: 'stats', items: [['Done twice or again', String(twice + redo), tone(!(twice + redo))], ['Time', `${time} min`], ['Cost', `${total * 5 + a * 4} units`]] },
-        { type: 'lanes', label: 'Twelve pieces of work', total: 60, unit: 'min', rows: Array.from({ length: a }, (_, i) => row(i)) },
+        { type: 'lanes', label: 'Twelve pieces of work', total: 36, unit: 'min', rows: Array.from({ length: a }, (_, i) => row(i)) },
       ],
     }
   },
@@ -1062,6 +1062,7 @@ export interface Reading {
 
 const num = (f: Outcome['facts'], k: string) => f[k] as number
 const yes = (v: boolean) => (v ? 'Yes' : 'No')
+const count = (v: number, one: string, many = `${one}s`) => `${v} ${v === 1 ? one : many}`
 const check = (label: string, ok: Check['ok'], now: Check['now'], at?: Check['at']): Check => ({ label, ok, now, at })
 
 export const READING: Record<LabId, Reading> = {
@@ -1173,7 +1174,7 @@ export const READING: Record<LabId, Reading> = {
     cause: (s, f) => {
       if (s.order !== 'rules') return 'The date and user change on each call and come first, so nothing after them matches. Every call pays full price.'
       if (!f.hits) return 'One call pays the extra for writing the cache, and nothing reads it back.'
-      return `The 20k fixed part is written once at 1.25 times the price, then read ${f.hits} times at a tenth of it.`
+      return `The 20k fixed part is written once at 1.25 times the price, then read ${count(num(f, 'hits'), 'time')} at a tenth of it.`
     },
     goals: [
       [check('Input cost under 30% of no cache', (f) => num(f, 'saved') > 0.7, (f) => pct(1 - num(f, 'saved')), (f) => [(1 - num(f, 'saved')) / 1.25, 0.3 / 1.25])],
@@ -1214,7 +1215,7 @@ export const READING: Record<LabId, Reading> = {
       ],
       [
         check('The question about the match', (f) => f.query === 'moon', (f) => (f.query === 'moon' ? 'Asked' : 'Another question')),
-        check('It still searches your documents', (_, s) => n(s, 'k') > 0, (_, s) => `${n(s, 'k')} passages allowed`),
+        check('It still searches your documents', (_, s) => n(s, 'k') > 0, (_, s) => `${count(n(s, 'k'), 'passage')} allowed`),
         check('No far-off passage is used', (f) => f.query !== 'moon' || f.used === 0, (f) => `${f.used} used`),
       ],
     ],
@@ -1324,7 +1325,7 @@ export const READING: Record<LabId, Reading> = {
     },
     goals: [
       [
-        check('At least 4 agents', (f) => num(f, 'agents') >= 4, (f) => `${f.agents} agents`),
+        check('At least 4 agents', (f) => num(f, 'agents') >= 4, (f) => count(num(f, 'agents'), 'agent')),
         check('Nothing done by two agents', (f) => f.twice === 0, (f) => `${f.twice} twice`),
         check('Nothing started again', (f) => f.redo === 0, (f) => `${f.redo} again`),
       ],
@@ -1338,7 +1339,7 @@ export const READING: Record<LabId, Reading> = {
     },
     goals: [
       [
-        check('Asha explains it once', (f) => f.asked === 1, (f) => `${f.asked} times`),
+        check('Asha explains it once', (f) => f.asked === 1, (f) => count(num(f, 'asked'), 'time')),
         check('Under 1k tokens passed on', (f) => num(f, 'read') < 1, (f) => `${f.read}k`, (f) => [num(f, 'read') / 10, 1 / 10]),
       ],
       [check('The circle ends', (f) => f.loop === false, (f) => (f.loop ? 'Goes round' : 'A person takes it'))],
@@ -1400,12 +1401,12 @@ export const READING: Record<LabId, Reading> = {
     goals: [
       [
         check('20 requests a second or more', (f) => num(f, 'users') >= 20, (f) => `${f.users} a second`),
-        check('One copy of the model', (f) => f.copies === 1, (f) => `${f.copies} copies`),
+        check('One copy of the model', (f) => f.copies === 1, (f) => count(num(f, 'copies'), 'copy', 'copies')),
         check('Answered in 3 seconds or less', (f) => num(f, 'wait') <= 3, (f) => (num(f, 'load') >= 1 ? 'Grows and grows' : secs(num(f, 'wait'))), (f) => [num(f, 'wait') / 6, 3 / 6]),
       ],
       [
         check('40 requests a second', (f) => num(f, 'users') >= 40, (f) => `${f.users} a second`),
-        check('3 copies at most', (f) => num(f, 'copies') <= 3, (f) => `${f.copies} copies`),
+        check('3 copies at most', (f) => num(f, 'copies') <= 3, (f) => count(num(f, 'copies'), 'copy', 'copies')),
         check('Answered in 2 seconds or less', (f) => num(f, 'wait') <= 2, (f) => (num(f, 'load') >= 1 ? 'Grows and grows' : secs(num(f, 'wait'))), (f) => [num(f, 'wait') / 6, 2 / 6]),
       ],
     ],
@@ -1458,10 +1459,10 @@ export const READING: Record<LabId, Reading> = {
     goals: [
       [
         check('A right answer', (f) => f.ok === true, (f) => yes(f.ok === true)),
-        check('One tool call', (f) => f.calls === 1, (f) => `${f.calls} calls`),
+        check('One tool call', (f) => f.calls === 1, (f) => count(num(f, 'calls'), 'call')),
       ],
       [
-        check('A right answer in one call', (f) => f.ok === true && f.calls === 1, (f) => `${f.ok ? 'Right' : 'Wrong'}, ${f.calls} calls`),
+        check('A right answer in one call', (f) => f.ok === true && f.calls === 1, (f) => `${f.ok ? 'Right' : 'Wrong'}, ${count(num(f, 'calls'), 'call')}`),
         check('8 fields or fewer', (f) => f.lean === true, (_, s) => `${n(s, 'fields')} fields`, (_, s) => [n(s, 'fields') / 40, 8 / 40]),
         check('Arguments are checked', (f) => f.safe === true, (f) => yes(f.safe === true)),
         check('An error says what to try', (f) => f.helpful === true, (f) => yes(f.helpful === true)),

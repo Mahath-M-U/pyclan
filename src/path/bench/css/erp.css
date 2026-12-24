@@ -1,4 +1,4 @@
-/* Enterprise: a process with its decisions beside it and its books below it. */
+/* A call with its settings beside it (signing in). The ERP lays the same parts out its own way, below. */
 .eb {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -44,40 +44,10 @@
   align-items: start;
 }
 
-.eb-tabs {
-  gap: 4px;
-  padding: 0 8px;
-}
-
-.eb-tabs button {
-  min-height: 44px;
-  padding: 0 12px;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  background: none;
-  color: var(--ink-soft);
-  font: inherit;
-  font-size: 14px;
-  cursor: pointer;
-}
-
-.eb-tabs button:hover {
-  color: var(--ink);
-}
-
-.eb-tabs [aria-selected='true'] {
-  border-color: var(--coral);
-  color: var(--ink);
-}
-
 @media (max-width: 1023px) {
   .eb.has-settings {
     grid-template-columns: minmax(0, 1fr);
   }
-}
-
-.eb .pm {
-  margin: 0;
 }
 
 /* Signing in: what is unusual stands out. */
@@ -90,15 +60,10 @@
  * bench takes the height and width it gets. The side bar makes that much less
  * than the window, so how a bench is split goes by its own width.
  */
-.eb-later {
-  display: none;
-}
-
 @media (min-width: 1024px) {
 
   /* What scrolls takes the size of its panel, and never makes the page longer. */
-  .eb-main > [data-guide='messages'],
-  .eb-main > [data-guide='books'] > .eb-in {
+  .eb-main > [data-guide='messages'] {
     contain: size;
   }
 
@@ -109,9 +74,7 @@
   }
 
   .eb-settings,
-  .eb-main,
-  .eb-main > [data-guide='map'],
-  .eb-main > [data-guide='books'] {
+  .eb-main {
     display: flex;
     flex-direction: column;
   }
@@ -121,60 +84,8 @@
     align-content: start;
   }
 
-  .eb-main > [data-guide='map'] > .pm,
   .eb-main > .ab-empty {
     flex: 1;
-  }
-
-  /* The settings end where the picture ends; what the run leaves behind gets the full width below both. */
-  .eb.has-settings:has([data-guide='map']) {
-    grid-template-rows: auto minmax(min-content, 1fr);
-  }
-
-  .eb.has-settings > .eb-main:has(> [data-guide='map']) {
-    display: contents;
-  }
-
-  .eb.has-settings .eb-main:has(> [data-guide='map']) > :is(.eb-later, .pr-summary, [data-guide='books']) {
-    grid-column: 1 / -1;
-  }
-
-  /* The lanes reach across the panel, also when the process is short. */
-  .eb .pm-in {
-    min-width: 100%;
-  }
-
-  /* The books have their place before the run, so the picture does not move when they arrive. */
-  .eb-later {
-    display: grid;
-    flex: 1;
-    place-items: center;
-    min-height: 40px;
-    margin: 0;
-    padding: 8px 16px;
-    border: 1px dashed var(--line-strong);
-    border-radius: var(--radius-md);
-    color: var(--ink-soft);
-    text-align: center;
-  }
-
-  .eb-main > [data-guide='books'] {
-    flex: 1;
-    min-height: 320px;
-  }
-
-  .eb-main > [data-guide='books'] > .eb-in {
-    flex: 1;
-    min-height: 0;
-    align-content: start;
-    overflow: auto;
-  }
-
-  /* The line about the open step has its room before the run, so nothing moves down when it starts. */
-  .eb .pm:not(:has(> .pm-now))::after {
-    display: block;
-    height: 74px;
-    content: '';
   }
 
   /* Messages are of different lengths, so the open one scrolls too, and nothing below it moves. */
@@ -239,5 +150,176 @@
     .eb.has-settings {
       grid-template-columns: 360px minmax(0, 1fr);
     }
+  }
+}
+
+/*
+ * The ERP: the decisions across the top, the picture at full width under them,
+ * then what the system holds beside what happened.
+ */
+.eb.is-erp,
+.eb.is-erp.has-settings {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: none;
+  align-content: start;
+  align-items: start;
+  gap: 16px;
+}
+
+.eb.is-erp .eb-main {
+  gap: 16px;
+}
+
+/* The facts, the choices and the checks share the width of their card. */
+.eb.is-erp .eb-settings > .eb-in {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 32px;
+  align-items: flex-start;
+}
+
+.eb.is-erp .eb-settings .pf-facts {
+  flex: 1 1 240px;
+  margin: 0;
+}
+
+.eb-fields {
+  display: grid;
+  flex: 3 1 320px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 16px 20px;
+  align-items: start;
+  min-width: 0;
+}
+
+.eb.is-erp .eb-checks {
+  flex: 1 1 260px;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+}
+
+.eb.is-erp [data-guide='map'] {
+  min-width: 0;
+}
+
+.eb.is-erp [data-guide='map'] .pm {
+  margin: 0;
+}
+
+/* The lanes reach across the panel, also when the process is short. */
+.eb.is-erp .pm-in {
+  min-width: 100%;
+}
+
+/* Close enough to its panel, the picture is scaled to it instead of scrolled. */
+.eb.is-erp .is-fit .pm-in {
+  zoom: var(--eb-fit) !important;
+}
+
+.eb.is-erp .is-fit .pm-fit {
+  display: none;
+}
+
+/* The line about the open step has its room before the run, so nothing moves down when it starts. */
+.eb.is-erp .pm:not(:has(> .pm-now))::after {
+  display: block;
+  height: 74px;
+  content: '';
+}
+
+.eb.is-erp .eb-outcome {
+  min-height: 60px;
+  margin: 0;
+  padding: 12px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.eb.is-erp .eb-outcome.is-waiting {
+  --tone: var(--ink-soft);
+}
+
+.eb.is-erp .eb-outcome.is-waiting p {
+  color: var(--ink-soft);
+  font-weight: 400;
+}
+
+.eb-results {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  min-width: 0;
+}
+
+/* Both panels keep their size while the run plays, and scroll inside themselves. */
+.eb-results > * {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 280px;
+  max-height: 520px;
+}
+
+.eb-results > * > :is(.in-panel, .eb-in, .eb-trace) {
+  flex: 1;
+  align-content: start;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.eb-results > * > :is(.bn-head, .in-tabs) {
+  flex: none;
+}
+
+.eb-results .in-rows {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+}
+
+/* Before the run the outlines fill the panel, as the rows will. */
+.eb-results .ph {
+  flex: 1;
+  min-height: 0;
+}
+
+.eb-results .ph .ph-ghost {
+  flex: 1;
+  grid-auto-rows: minmax(0, 1fr);
+  min-height: 0;
+}
+
+.eb-results .ph .ph-ghost > i {
+  height: auto;
+}
+
+.eb.is-erp .eb-tabs {
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 0 8px;
+}
+
+.eb-trace > .st {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+/* Side by side they keep one height while the run plays. Stacked, each is as tall as what it holds. */
+@container bench (min-width: 900px) {
+  .eb-results {
+    grid-template-columns: minmax(320px, 2fr) minmax(0, 3fr);
+  }
+
+  .eb-results > * {
+    height: clamp(440px, 64dvh, 680px);
+    max-height: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .eb.is-erp .eb-outcome {
+    border-color: CanvasText;
   }
 }

@@ -72,8 +72,8 @@ const basic: Writer = (m, s) => {
 
 const apikey: Writer = (m, s) => {
   if (m.from === 'client') {
-    const lines = s.key === 'missing' ? get('/prices', API) : s.where === 'header' ? get('/prices', API, 'X-API-Key: sk_live_4f9a…') : get('/prices?api_key=sk_live_4f9a…', API)
-    return { lines, text: s.key === 'missing' ? 'The app forgot its key.' : 'The app sends its key with the request, in a header made for it.', ...(s.where === 'query' && s.key !== 'missing' && { opened: { tag: 'Access log', lines: ['203.0.113.7 "GET /prices?api_key=sk_live_4f9a… HTTP/1.1" 200'] } }), facts: [['The key says', 'Which app is calling, not which person']] }
+    const lines = s.key === 'missing' ? get('/prices', API) : s.where === 'header' ? get('/prices', API, 'X-API-Key: demo_key_4f9a…') : get('/prices?api_key=demo_key_4f9a…', API)
+    return { lines, text: s.key === 'missing' ? 'The app forgot its key.' : 'The app sends its key with the request, in a header made for it.', ...(s.where === 'query' && s.key !== 'missing' && { opened: { tag: 'Access log', lines: ['203.0.113.7 "GET /prices?api_key=demo_key_4f9a… HTTP/1.1" 200'] } }), facts: [['The key says', 'Which app is calling, not which person']] }
   }
   const known = s.key === 'valid'
   const lines = [mark(s.key !== 'missing', 'a key is present'), ...(s.key === 'missing' ? [] : [mark(known, 'the key is known and not revoked')]), ...(known ? [mark(s.rate === 'under', `calls this minute: ${s.rate === 'under' ? '12' : '101'} of 100`)] : [])]

@@ -376,6 +376,21 @@
   padding-top: 20px;
 }
 
+.dv-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+
+.dv-intro > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  align-content: start;
+  min-width: 0;
+}
+
 .dv .dv-plain {
   max-width: 68ch;
   font-size: 17px;
@@ -384,7 +399,6 @@
 
 .dv-like {
   width: 100%;
-  max-width: 760px;
   table-layout: fixed;
   border-spacing: 0 6px;
 }
@@ -517,12 +531,36 @@ li.is-on .dv-num {
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   background: var(--page);
-  visibility: hidden;
+}
+
+/* Not reached yet: everything can be read ahead, drawn faintly, and it lights up when the walk arrives. No empty box. */
+li:not(.is-shown) > .dv-walk-body {
+  border-style: dashed;
+  background: none;
+  color: var(--ink-soft);
+}
+
+.dv-walk li:not(.is-shown) .dv-pieces li,
+.dv-walk li:not(.is-shown) .dv-shows > div {
+  border-style: dashed;
+  background: none;
+}
+
+.dv-walk li:not(.is-shown) .dv-bar > div > i:not([data-tone='free']),
+.dv-walk li:not(.is-shown) .dv-bar li > i {
+  opacity: 0.4;
 }
 
 li.is-shown > .dv-walk-body {
-  visibility: visible;
-  animation: mo-enter var(--dur-enter) var(--ease-out);
+  animation: dv-arrive var(--dur-change) ease;
+}
+
+/* From faint, never from nothing, so no box is blank while it waits its turn. */
+@keyframes dv-arrive {
+  from {
+    opacity: 0.4;
+    translate: 0 4px;
+  }
 }
 
 li.is-on > .dv-walk-body {
@@ -563,7 +601,7 @@ li.is-on > .dv-walk-body {
 
 li.is-shown .dv-pieces li,
 li.is-shown .dv-shows > div {
-  animation: mo-enter var(--dur-enter) var(--ease-out) backwards;
+  animation: dv-arrive var(--dur-enter) var(--ease-out) backwards;
   animation-delay: calc(var(--dur-press) * var(--i, 1));
 }
 
@@ -595,7 +633,7 @@ li.is-shown .dv-bar > div > i {
 }
 
 li.is-shown .dv-bar li {
-  animation: mo-swap var(--dur-change) ease backwards;
+  animation: dv-arrive var(--dur-change) ease backwards;
   animation-delay: calc(var(--dur-enter) * var(--i));
 }
 
@@ -999,8 +1037,62 @@ a.dv-tag:hover {
   }
 }
 
+@container dv (min-width: 1000px) {
+  .dv-intro {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+
+  .dv .dv-plain {
+    font-size: 18px;
+  }
+}
+
+/* Very wide: as many cards in a row as fit, and a short last row stretches, so nothing is left empty. */
+@container dv (min-width: 1000px) {
+  .dv-tiles,
+  .dv-trades,
+  .dv-myths {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .dv-tiles > li {
+    flex: 1 1 180px;
+  }
+
+  .dv-trades > li,
+  .dv-myths > li {
+    flex: 1 1 380px;
+  }
+}
+
+/* Room for every beat side by side: each stands under its number, and the one being told is lit. */
+@container dv (min-width: 1400px) {
+  .dv-cards {
+    grid-template-columns: repeat(var(--dv-n), minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .dv-card,
+  .dv-card.has-shows {
+    grid-template-columns: minmax(0, 1fr);
+    grid-area: auto;
+    color: var(--ink-soft);
+    visibility: visible;
+    transition: color var(--dur-change) ease, border-color var(--dur-change) ease, background-color var(--dur-change) ease;
+  }
+
+  .dv-card.is-on {
+    border-color: color-mix(in srgb, var(--coral) 60%, transparent);
+    background: linear-gradient(var(--coral-wash), var(--coral-wash)) var(--page);
+    color: var(--ink);
+    animation: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .dv-num,
+  .dv .dv-card,
   .dv-rail > i,
   .dv-marker,
   .dv summary,

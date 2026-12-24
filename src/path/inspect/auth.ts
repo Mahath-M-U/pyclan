@@ -16,7 +16,6 @@ type Rule = (m: Message, s: Settings, put: Put, drop: Drop, nth: number) => void
 
 const good: More = { tone: 'good' }
 const bad: More = { tone: 'bad' }
-const main: More = { tone: 'main' }
 const id: More = { code: true }
 
 const basic: Rule = (m, s, put) => {

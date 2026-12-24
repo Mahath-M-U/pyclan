@@ -5,6 +5,7 @@ import type { LucideIcon } from 'lucide-react'
 import lessons from 'virtual:path'
 import { CodeText } from '../../components/CodeText'
 import { useFlowSpeed } from '../../lib/flowSpeed'
+import { useSessionState } from '../../lib/storage/session'
 import { ActiveMark } from '../../motion/Motion'
 import { hrefOf } from '../course'
 import { GuideContext, useReducedMotion } from '../guide/guide'
@@ -39,6 +40,9 @@ type Step = Beat | ExampleStep
 const dwell = (b: Step) => Math.min(9000, Math.max(3200, 1800 + b.text.length * 30 + ('pieces' in b ? (b.pieces?.length ?? 0) * 150 : 0) + ('bar' in b && b.bar ? 1500 : 0)))
 
 const order = (i: number) => ({ '--i': i }) as CSSProperties
+
+/** What was open in this lesson is remembered by its address, so one lesson does not change how the next one opens. */
+const viewKey = (name: string) => `depth-${name}:${window.location.pathname}`
 
 /**
  * Plays the steps once, as soon as they are on screen. It lives above the tabs,
@@ -217,7 +221,7 @@ function Steps({ beats, player }: { beats: Beat[]; player: Player }) {
       </div>
 
       {/* All cards lie on each other, so the tallest one sets the height and nothing below jumps. */}
-      <div className="dv-cards">
+      <div className="dv-cards" style={{ '--dv-n': count } as CSSProperties}>
         {beats.map((b, i) => (
           <div key={i} className={`dv-card${i === at ? ' is-on mo-swap' : ''}${b.shows?.length ? ' has-shows' : ''}`}>
             <div>
@@ -236,9 +240,9 @@ function Steps({ beats, player }: { beats: Beat[]; player: Player }) {
 }
 
 function How({ beats, player, picture }: { beats: Beat[]; player: Player; picture?: ReactNode }) {
-  const [drawn, setDrawn] = useState(false)
+  const [drawn, setDrawn] = useSessionState(viewKey('picture'), false)
   /** The diagram is set up when it is first asked for, and then stays, so it keeps what was done on it. */
-  const [asked, setAsked] = useState(false)
+  const [asked, setAsked] = useState(drawn)
   if (!picture) return <Steps beats={beats} player={player} />
   if (!beats.length) return picture
   return (
@@ -549,43 +553,63 @@ function Idea({ basics, player }: { basics: Basics; player: Player }) {
   const first = (basics.first ?? []).flatMap((id) => lessons.filter((l) => l.id === id))
   return (
     <>
-      <p className="dv-plain">
-        <CodeText text={basics.plain} />
-      </p>
+      {/* Side by side where there is room, so neither leaves half the panel empty. */}
+      <div className="dv-intro">
+        <div>
+          <p className="dv-plain">
+            <CodeText text={basics.plain} />
+          </p>
+          {first.length > 0 && (
+            <section>
+              <h3>Read first</h3>
+              <ul className="dv-links">
+                {first.map((l) => (
+                  <li key={l.id}>
+                    <a className="mo-press" href={hrefOf(l)}>
+                      {l.title}
+                      <ArrowRight size={13} aria-hidden="true" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
 
-      <section>
-        <h3>Think of it like this</h3>
-        <p>
-          <CodeText text={basics.like.picture} />
-        </p>
-        <table className="dv-like">
-          <thead>
-            <tr>
-              <th scope="col">In daily life</th>
-              <th scope="col">Here</th>
-            </tr>
-          </thead>
-          <tbody className="mo-list">
-            {basics.like.maps.map(([there, here], i) => (
-              <tr key={there} style={order(i)}>
-                <td>
-                  <CodeText text={there} />
-                </td>
-                <td>
-                  <ArrowRight size={14} aria-hidden="true" />
-                  <span>
-                    <CodeText text={here} />
-                  </span>
-                </td>
+        <section>
+          <h3>Think of it like this</h3>
+          <p>
+            <CodeText text={basics.like.picture} />
+          </p>
+          <table className="dv-like">
+            <thead>
+              <tr>
+                <th scope="col">In daily life</th>
+                <th scope="col">Here</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-        <p className="dv-stops">
-          <strong>Where the comparison stops: </strong>
-          <CodeText text={basics.like.stops} />
-        </p>
-      </section>
+            </thead>
+            <tbody className="mo-list">
+              {basics.like.maps.map(([there, here], i) => (
+                <tr key={there} style={order(i)}>
+                  <td>
+                    <CodeText text={there} />
+                  </td>
+                  <td>
+                    <ArrowRight size={14} aria-hidden="true" />
+                    <span>
+                      <CodeText text={here} />
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="dv-stops">
+            <strong>Where the comparison stops: </strong>
+            <CodeText text={basics.like.stops} />
+          </p>
+        </section>
+      </div>
 
       <section className="dv-example">
         <h3>
@@ -620,22 +644,6 @@ function Idea({ basics, player }: { basics: Basics; player: Player }) {
           <CodeText text={basics.remember} />
         </p>
       </div>
-
-      {first.length > 0 && (
-        <section>
-          <h3>Read first</h3>
-          <ul className="dv-links">
-            {first.map((l) => (
-              <li key={l.id}>
-                <a className="mo-press" href={hrefOf(l)}>
-                  {l.title}
-                  <ArrowRight size={13} aria-hidden="true" />
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
     </>
   )
 }
@@ -652,7 +660,7 @@ function Tabs({ depth, picture }: { depth: Depth; picture?: ReactNode }) {
   }
   const tabs = (Object.keys(TAB_NAMES) as TabId[]).filter((t) => has[t])
   // The beginner's view opens first. A lesson without one starts on the first tab it has.
-  const [chosen, setChosen] = useState<TabId>('idea')
+  const [chosen, setChosen] = useSessionState<TabId>(viewKey('tab'), 'idea')
   const now = tabs.includes(chosen) ? chosen : tabs[0]
   const player = usePlay(depth.inside, now === 'inside')
   const example = usePlay(depth.basics?.example.steps ?? [], now === 'idea')

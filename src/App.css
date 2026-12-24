@@ -144,6 +144,14 @@
   letter-spacing: -0.02em;
 }
 
+.page-title-logo {
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  margin-inline-end: 0.25em;
+  vertical-align: -0.06em;
+}
+
 .page-lede {
   max-width: 64ch;
   margin: 12px 0 0;
@@ -198,7 +206,7 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  /* As tall as the phone crest, so the bar keeps its height on the landing page, which shows the name alone. */
+  /* Keep the header link a comfortable target when it shows only the wordmark. */
   min-height: 46px;
   color: inherit;
   text-decoration: none;
@@ -544,29 +552,6 @@
   background: var(--surface-hover);
 }
 
-/* Current page: coral wash with a bar on the leading edge. */
-.sidenav-link::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 9px;
-  bottom: 9px;
-  width: 3px;
-  border-radius: 3px;
-  background: var(--coral);
-  transform: scaleY(0);
-  transition: transform var(--dur-change) var(--ease-out);
-}
-
-.sidenav-link[aria-current='page'] {
-  background: var(--coral-wash);
-  font-weight: 500;
-}
-
-.sidenav-link[aria-current='page']::before {
-  transform: scaleY(1);
-}
-
 .sidenav-icon,
 .sidenav-logo {
   width: 18px;
@@ -603,10 +588,9 @@
   stroke-linejoin: round;
 }
 
-/* Every icon rests in one soft steel blue and takes its own colour on hover and
-   on the current page. */
+/* Icons use amber at rest and take their own colour on hover. */
 .sidenav-icon {
-  color: var(--nav-icon);
+  color: var(--cat-functions);
 }
 
 .sidenav-icon[data-icon='learning-path'] {
@@ -629,11 +613,15 @@
   --tone: var(--cat-oop);
 }
 
-:is(.sidenav-link:hover, .sidenav-link[aria-current='page']) .sidenav-icon {
+.sidenav-link:hover .sidenav-icon {
   color: var(--tone, var(--ink));
 }
 
-/* A logo at rest is its own shape filled with that blue. */
+.sidenav-link[aria-current='page'] .sidenav-icon {
+  color: var(--coral-text);
+}
+
+/* A logo at rest uses the same amber as the other icons. */
 .sidenav-brand {
   position: relative;
   display: flex;
@@ -646,7 +634,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: var(--nav-icon);
+  background: var(--cat-functions);
   mask: var(--mark) center / contain no-repeat;
 }
 
@@ -990,8 +978,8 @@
   grid-template-columns: minmax(240px, 340px) minmax(0, 1fr) auto;
   align-items: center;
   gap: 28px;
-  margin-bottom: 32px;
-  padding: 20px;
+  margin-bottom: clamp(32px, 4vw, var(--space-section));
+  padding: var(--learning-panel-padding);
   border: 1px solid var(--band-border);
   border-radius: 14px;
   background: var(--band-bg);
@@ -1098,7 +1086,7 @@
 .course-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
-  gap: 20px;
+  gap: 24px;
 }
 
 /* ==================================================================
@@ -3352,11 +3340,6 @@
   background: var(--surface-hover);
 }
 
-.gcp-ch-item[aria-pressed='true'] {
-  border-color: var(--coral);
-  background: var(--coral-wash);
-}
-
 .gcp-ch-title {
   font-size: 14px;
   font-weight: 600;
@@ -4265,14 +4248,6 @@
     white-space: nowrap;
   }
 
-  .sidenav-link::before {
-    display: none;
-  }
-
-  .sidenav-link[aria-current='page'] {
-    border-color: var(--coral);
-  }
-
   .start-here {
     grid-template-columns: minmax(0, 1fr) auto;
   }
@@ -4337,11 +4312,6 @@
     height: auto;
     gap: 10px 12px;
     padding: 10px 16px;
-  }
-
-  .brand .brand-crest {
-    width: 46px;
-    height: 46px;
   }
 
   .masthead-nav {
@@ -5534,14 +5504,14 @@
 
 .toggle-band[data-to='right'] {
   transition:
-    right 220ms var(--ease-out),
-    left 420ms cubic-bezier(0.34, 1.7, 0.64, 1) 110ms;
+    right var(--dur-enter) var(--ease-out),
+    left calc(var(--dur-enter) * 1.75) cubic-bezier(0.34, 1.7, 0.64, 1) var(--dur-press);
 }
 
 .toggle-band[data-to='left'] {
   transition:
-    left 220ms var(--ease-out),
-    right 420ms cubic-bezier(0.34, 1.7, 0.64, 1) 110ms;
+    left var(--dur-enter) var(--ease-out),
+    right calc(var(--dur-enter) * 1.75) cubic-bezier(0.34, 1.7, 0.64, 1) var(--dur-press);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -6262,12 +6232,6 @@
 
 .il-item:hover {
   background: var(--surface-hover);
-}
-
-.il-item[aria-current='true'] {
-  border-color: var(--coral);
-  background: var(--coral-wash);
-  font-weight: 500;
 }
 
 .il-item-meta {
@@ -7424,7 +7388,7 @@ html:has(.kbd-dialog[open]) {
   font-weight: 500;
 }
 
-:is(.chip, .gcp-ch-item)[aria-pressed='true'] svg,
+.chip[aria-pressed='true'] svg,
 .ag-seg label.is-on svg {
   color: var(--coral-text);
 }
@@ -8051,19 +8015,6 @@ select:hover {
   padding-right: 34px;
 }
 
-/* Selected items: neutral fill with a thin accent mark, not a coloured box. */
-.sidenav-link[aria-current='page'] {
-  background: var(--surface-hover);
-  color: var(--ink);
-}
-
-.il-item[aria-current='true'] {
-  border-color: transparent;
-  background: var(--surface-hover);
-  box-shadow: inset 2px 0 0 var(--coral);
-  color: var(--ink);
-}
-
 /* Items fill the screen at least; Previous and Next stay at its bottom edge. */
 .il-main {
   /* Hidden link text is placed inside the item, not below the page, where it would add empty space. */
@@ -8486,12 +8437,6 @@ select,
   background: var(--surface-hover, var(--coral-wash));
 }
 
-.gl-side-item[aria-pressed='true'] {
-  background: var(--surface-hover, var(--coral-wash));
-  box-shadow: inset 2px 0 0 var(--coral);
-  font-weight: 500;
-}
-
 .gl-side-note {
   margin-top: 16px;
   font-size: 13px;
@@ -8558,10 +8503,6 @@ select,
     padding: 6px 12px;
   }
 
-  .gl-side-item[aria-pressed='true'] {
-    box-shadow: none;
-    border-color: var(--coral);
-  }
 }
 
 /* Blueprints: on wide screens the flow reads left to right as a row of stage cards. */
@@ -8619,16 +8560,6 @@ select,
  * even border or a background instead of a coloured bar on one edge.
  * Neutral hairlines that divide rows, tables and bars stay.
  */
-.sidenav-link::before,
-.sidenav-link[aria-current='page']::before {
-  display: none;
-}
-
-.il-item[aria-current='true'],
-.gl-side-item[aria-pressed='true'] {
-  box-shadow: none;
-}
-
 .idiom-pair .codeblock,
 .idiom-before .codeblock,
 .idiom-after .codeblock {
@@ -8696,29 +8627,12 @@ select,
  * keeps a visible but neutral outline.
  */
 .chip[aria-pressed='true'],
-.gcp-ch-item[aria-pressed='true'],
 .sap-option:has(input:checked),
 .ag-seg label.is-on {
   border-color: color-mix(in srgb, var(--ink) 38%, transparent);
   background: color-mix(in srgb, var(--ink) 12%, var(--surface));
   color: var(--ink);
   font-weight: 500;
-}
-
-.sidenav-link[aria-current='page'],
-.il-item[aria-current='true'],
-.gl-side-item[aria-pressed='true'] {
-  border-color: transparent;
-  background: var(--surface-hover);
-  box-shadow: none;
-  color: var(--ink);
-}
-
-@media (max-width: 1023px) {
-  .sidenav-link[aria-current='page'],
-  .gl-side-item[aria-pressed='true'] {
-    border-color: var(--line-strong);
-  }
 }
 
 .sim-node.is-selected {
@@ -8743,6 +8657,7 @@ textarea:focus-visible,
 
 .sidenav-link:focus-visible,
 .il-item:focus-visible,
+.gcp-ch-item:focus-visible,
 .gl-side-item:focus-visible {
   outline-offset: -2px;
 }
@@ -10074,39 +9989,23 @@ html:has(.side-panel[open]) {
    ================================================================== */
 
 /* The mark behind or under a chosen item glides, so the item itself has no fill. */
-.sidenav-link,
-.il-item,
-.gl-side-item,
 .seg label,
 .sim-subtab {
   position: relative;
   isolation: isolate;
 }
 
-.sidenav-link[aria-current='page'],
-.il-item[aria-current='true'],
-.gl-side-item[aria-pressed='true'],
 .seg label.is-on,
 .sim-subtab[aria-pressed='true'] {
   background: none;
   box-shadow: none;
 }
 
-.fill-mark,
 .seg-mark {
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-}
-
-.fill-mark {
-  border-radius: 10px;
-  background: var(--surface-hover);
-}
-
-.gl-side-item > .fill-mark {
-  border-radius: var(--radius-sm);
 }
 
 .seg-mark {
@@ -10713,7 +10612,7 @@ details[open]::details-content {
   stroke: var(--diagram-line);
   stroke-width: 1.75;
   stroke-linecap: round;
-  transition: stroke 220ms ease, stroke-width 220ms ease, opacity 220ms ease;
+  transition: stroke var(--dur-change) ease, stroke-width var(--dur-change) ease, opacity var(--dur-change) ease;
 }
 
 .flow-link.is-on {
@@ -11254,10 +11153,63 @@ details[open]::details-content {
 }
 
 /* ==================================================================
-   The second sidebar, on every page that has one: plain, compact rows, so
-   the cards beside it stand out. Only the open one has a border and a fill.
-   Below 1024px the lists are menus or chips and keep their own look.
+   Sidebar selection and compact secondary sidebar rows.
    ================================================================== */
+
+:is(.sidenav, .il-list, .gcp-ch-list, .gl-side) {
+  isolation: isolate;
+}
+
+.il-item,
+.gcp-ch-item,
+.gl-side-item {
+  position: relative;
+}
+
+.sidenav-link[aria-current='page'],
+.il-item[aria-current='true'],
+.gcp-ch-item[aria-pressed='true'],
+.gl-side-item[aria-pressed='true'] {
+  border-color: transparent;
+  background: transparent;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.sidebar-mark {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.sidebar-mark-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--surface-hover);
+}
+
+.sidenav-link .sidebar-mark-fill {
+  background: var(--line);
+}
+
+:is(.il-item, .gcp-ch-item, .gl-side-item) .sidebar-mark-fill::before {
+  content: '';
+  position: absolute;
+  inset-block: 7px;
+  inset-inline-start: 0;
+  width: 3px;
+  border-radius: var(--pill);
+  background: var(--coral);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sidebar-mark-fill {
+    animation: mo-sidebar-stretch calc(var(--dur-enter) * 1.65) var(--ease-out);
+  }
+}
 
 @media (min-width: 1024px) {
   .il-list,
@@ -11316,30 +11268,9 @@ details[open]::details-content {
     gap: 2px;
   }
 
-  .il-item:hover,
-  .gcp-ch-item:hover,
-  .gl-side-item:hover {
+  :is(.il-item, .gcp-ch-item, .gl-side-item):where(:hover) {
     border-color: var(--line);
     background: var(--surface-hover);
-  }
-
-  .il-item[aria-current='true'],
-  .gcp-ch-item[aria-pressed='true'],
-  .gl-side-item[aria-pressed='true'] {
-    border-color: var(--coral);
-    background: var(--surface);
-    color: var(--ink);
-    font-weight: 600;
-  }
-
-  .gcp-ch-item[aria-pressed='true'] {
-    background: linear-gradient(var(--coral-wash), var(--coral-wash)), var(--surface);
-  }
-
-  .il-item > .fill-mark,
-  .gl-side-item > .fill-mark {
-    border-radius: 7px;
-    background: var(--coral-wash);
   }
 
   /* Headings as in the main sidebar; they stay in view while their items scroll. */
@@ -11414,10 +11345,6 @@ details[open]::details-content {
   color: var(--accent, var(--cat-basics));
 }
 
-.il-item[aria-current='true'] > .il-item-icon {
-  color: var(--coral-text);
-}
-
 .il-item-icon svg {
   width: 16px;
   height: 16px;
@@ -11431,13 +11358,14 @@ details[open]::details-content {
   color: inherit;
 }
 
-:is(.il-item, .gcp-ch-item, .gl-side-item):hover > .il-item-icon,
-:is(.gcp-ch-item, .gl-side-item)[aria-pressed='true'] > .il-item-icon {
-  color: var(--ink);
+.il-item[aria-current='true'] > .il-item-icon,
+.gcp-ch-item[aria-pressed='true'] > .il-item-icon,
+.gl-side-item[aria-pressed='true'] > .il-item-icon {
+  color: var(--coral-text);
 }
 
-.il-item[aria-current='true'] > .il-item-icon {
-  color: var(--coral-text);
+:is(.il-item, .gcp-ch-item, .gl-side-item):hover > .il-item-icon {
+  color: var(--green);
 }
 
 .gl-side-item > .il-item-icon + span {
@@ -11794,10 +11722,6 @@ details[open]::details-content {
 
 :root[data-theme='light'] :is(.gl-card, .lib-tile, .course-card, .cmp-card, .ref-option, .gcp-pattern, .cheat-card, .git-story, .git-graph, .git-state, .git-remote, .il-pager-btn, .start-here, .st) {
   box-shadow: var(--shadow-card);
-}
-
-:root[data-theme='light'] .il-item[aria-current='true'] {
-  border-color: var(--line-strong);
 }
 
 /* ---- Simulator event log */

@@ -159,6 +159,28 @@
   margin-top: 12px;
 }
 
+/* Before anything has run, the ghost rows are the size of real ones and fill the panel. */
+:is(.cb-state, .sim.is-guided .sim-inspector) .ph-rows .ph-ghost > i {
+  width: 100%;
+  height: 44px;
+}
+
+.sim.is-guided .sim-inspector .ph {
+  padding: 0;
+}
+
+/* Stacked on a narrow bench, two ghost rows say as much as five and keep the page short. */
+@container cb (max-width: 859.98px) {
+  :is(.cb-state, .sim.is-guided .sim-inspector) .ph-rows .ph-ghost > i:nth-child(n + 3) {
+    display: none;
+  }
+}
+
+/* A wide panel shows its rows two or three across, so it is used and there is less to scroll. */
+.cb-state .in-rows {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+}
+
 /* The canvas is centred by its own sums, and a zoom that glides would drift from them. */
 .sim.is-guided .sim-zoom {
   transition: none;
@@ -180,7 +202,7 @@
   position: static;
   height: auto;
   max-height: none;
-  margin: 0;
+  margin: 12px 0 0;
   border-radius: var(--radius-md);
 }
 

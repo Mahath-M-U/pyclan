@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { ArrowRight, SlidersHorizontal } from 'lucide-react'
+import type { CSSProperties } from 'react'
+import { ArrowRight, Pause, Play, SlidersHorizontal } from 'lucide-react'
 import { PageMeta } from '../components/PageMeta'
 import { CountChip } from '../layout/ItemLayout'
 import { hrefOf, lessonsFor, modulesFor, trackOf } from './course'
-import { PyxpGauge } from './Gauge'
+import { PyxpOrb } from './PyxpOrb'
 import { ModuleCard } from './ModuleCard'
 import { TOPICS, TRACKS, moduleById } from './modules'
 import type { PathModule, Topic } from './modules'
@@ -57,7 +58,30 @@ function Clear() {
   )
 }
 
-/** The one thing to do next, and the score on its gauge beside it. */
+function HeroAmbient() {
+  const [paused, setPaused] = useState(false)
+  const label = paused ? 'Resume background animation' : 'Pause background animation'
+  return (
+    <>
+      <div className="path-hero-ambient" data-paused={paused || undefined} aria-hidden="true">
+        <span />
+        <span />
+        <span />
+      </div>
+      <button
+        type="button"
+        className="path-hero-motion"
+        aria-label={label}
+        title={label}
+        onClick={() => setPaused((previous) => !previous)}
+      >
+        {paused ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}
+      </button>
+    </>
+  )
+}
+
+/** The one thing to do next, and the PyXP score beside it. */
 function Hero({ journey, onPlan }: { journey: Journey; onPlan: () => void }) {
   const { progress, topics, share, score, next } = journey
   const started = share > 0
@@ -87,7 +111,10 @@ function Hero({ journey, onPlan }: { journey: Journey; onPlan: () => void }) {
         </div>
         <PlanChips topics={topics} />
       </div>
-      <PyxpGauge value={score} />
+      <div className="path-hero-score">
+        <PyxpOrb value={score} />
+      </div>
+      <HeroAmbient />
     </section>
   )
 }
@@ -99,13 +126,12 @@ function linksOf(modules: PathModule[], { progress, topics, next }: Journey): Li
 
 /** The whole path for the reader's plan, how far they are, and the one thing to do next. */
 export function Overview({ journey, onPlan }: { journey: Journey; onPlan: () => void }) {
-  const { progress, topics, lessons } = journey
+  const { topics } = journey
   const modules = modulesFor(topics)
-  const done = lessons.filter((l) => finished(l, progress)).length
   const tracks = TRACKS.filter((t) => modules.some((m) => m.track === t.id))
 
   return (
-    <article className="path-page" aria-labelledby="path-title">
+    <article className="path-page path-overview" aria-labelledby="path-title">
       <header className="page-head">
         <div>
           <p className="eyebrow">Learning path</p>
@@ -118,9 +144,6 @@ export function Overview({ journey, onPlan }: { journey: Journey; onPlan: () => 
       <p className="path-count">
         <CountChip count={modules.length} noun={modules.length === 1 ? 'module' : 'modules'} />
         <CountChip count={tracks.length} noun={tracks.length === 1 ? 'track' : 'tracks'} />
-        <span className="count-chip">
-          {done} of {lessons.length} lessons finished
-        </span>
       </p>
 
       <Hero journey={journey} onPlan={onPlan} />
@@ -128,7 +151,13 @@ export function Overview({ journey, onPlan }: { journey: Journey; onPlan: () => 
       {tracks.map((track) => {
         const inside = modules.filter((m) => m.track === track.id)
         return (
-          <section key={track.id} className="lp-track" data-track={track.id} aria-labelledby={`track-${track.id}`}>
+          <section
+            key={track.id}
+            className="lp-track"
+            data-track={track.id}
+            style={{ '--module-count': inside.length } as CSSProperties}
+            aria-labelledby={`track-${track.id}`}
+          >
             <header className="lp-track-head">
               <TrackTile id={track.id} />
               <h2 id={`track-${track.id}`}>{track.label}</h2>

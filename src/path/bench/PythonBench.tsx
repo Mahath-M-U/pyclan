@@ -4,8 +4,10 @@ import { FileCode2, Play, Square } from 'lucide-react'
 import { CodeLine } from '../../components/CodeLine'
 import { PythonLoading } from '../../components/PythonLoading'
 import { LIMITS, cleanText } from '../../lib/input'
+import { useDraft } from '../../lib/storage/drafts'
 import { pythonReady } from '../../lib/pythonRunner'
 import type { BenchProps } from '../guide/Lesson'
+import { Placeholder } from '../guide/Placeholder'
 import { useCue, useGuide, usePlayer, useReplay } from '../guide/guide'
 import { changed } from '../tasks/python'
 import type { Task, TaskKind } from '../tasks/types'
@@ -40,10 +42,20 @@ const STATE: Record<RunState, string> = {
 const mishap = (t: Traced) => (t.error ? `Python stops with ${/^[AEIOU]/.test(t.error) ? 'an' : 'a'} ${t.error}. The last line in the terminal says why.` : 'It runs, but it does not end the way it should. Compare what each name holds.')
 
 /** The editor, the program from the inside and the terminal, for one step of the lesson. */
-function Program({ work, choice }: { work: Work; choice: BenchProps['choice'] }) {
+function Program({ lesson, work, choice, startOver }: { lesson: string; work: Work; choice: BenchProps['choice']; startOver: boolean }) {
   const { task, before, done, solve, say, miss } = useGuide()
   const on = task === work
-  const [code, setCode] = useState(() => opening(work, before))
+  const [first] = useState(() => opening(work, before))
+  // What the reader types is kept on their device. A program that is only read is always the one of the lesson.
+  const editable = work.kind !== 'type' && work.kind !== 'outcome'
+  const [draft, setCode, resetDraft] = useDraft(`path:${lesson}:${work.id}`, first)
+  const code = editable ? draft : first
+  // Reset in the lesson sets the bench up again, and brings the program back.
+  const drop = useRef(startOver ? resetDraft : undefined)
+  useEffect(() => {
+    drop.current?.()
+    drop.current = undefined
+  }, [])
   const [traced, setTraced] = useState<Traced>()
   const [state, setState] = useState<RunState>('idle')
   const [reason, setReason] = useState<string>()
@@ -169,10 +181,10 @@ function Program({ work, choice }: { work: Work; choice: BenchProps['choice'] })
     !on
       ? undefined
       : work.kind === 'write'
-        ? { target: 'code', text: 'Write it in the editor and run it. The lines it should print stand under the terminal.', hints: [work.hint, `It has to print \`${work.expect[work.expect.length - 1]}\` in the end. Print what you have so far to see how close you are.`] }
+        ? { above: true, target: 'code', text: 'Write it in the editor and run it. The lines it should print stand under the terminal.', hints: [work.hint, `It has to print \`${work.expect[work.expect.length - 1]}\` in the end. Print what you have so far to see how close you are.`] }
         : work.kind === 'change'
-          ? { target: unrun && !busy ? 'run' : 'line', text: `Then run it and watch ${work.watch}.` }
-          : { target: work.target, options, text: work.kind === 'type' ? 'Type it exactly as the terminal would show it.' : work.kind === 'gap' ? 'Try a line and see what Python makes of it. You can also type your own.' : undefined },
+          ? { above: true, target: unrun && !busy ? 'run' : 'line', text: `Then run it and watch ${work.watch}.` }
+          : { above: true, target: work.target, options, text: work.kind === 'type' ? 'Type it exactly as the terminal would show it.' : work.kind === 'gap' ? 'Try a line and see what Python makes of it. You can also type your own.' : undefined },
   )
 
   const at = player.at
@@ -180,6 +192,18 @@ function Program({ work, choice }: { work: Work; choice: BenchProps['choice'] })
   const bad = traced && ran === code && !player.playing ? traced.moments.find((m) => m.error && traced.error)?.line : undefined
   const mark = work.kind === 'gap' ? { line: work.gap, name: 'gap' } : work.kind === 'change' ? { line: work.line, name: 'line' } : undefined
   const shown = traced ? printedBy(traced, player.playing || at >= 0 ? at : count - 1) : ''
+
+  // A long program scrolls inside the editor, so the line that runs is brought into view there, without moving the page.
+  const sheet = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const box = sheet.current
+    const line = box?.querySelector('.pb-line.is-now')
+    if (!box || !line || now === undefined) return
+    // The line may still be on its way there, so its number says where it lands, not where it is.
+    const row = line.getBoundingClientRect().height
+    const top = 14 + (now - 1) * row
+    if (top < box.scrollTop || top + row > box.scrollTop + box.clientHeight) box.scrollTop = top - box.clientHeight / 2
+  }, [now])
 
   return (
     <div className="pb">
@@ -202,7 +226,7 @@ function Program({ work, choice }: { work: Work; choice: BenchProps['choice'] })
             </button>
           )}
         </header>
-        <div className="pb-scroll" data-guide="code">
+        <div ref={sheet} className="pb-scroll" data-guide="code">
           <CodeEditor label="hello.py, the program of this step" value={code} readOnly={work.kind === 'type' || work.kind === 'outcome'} onChange={edit} onRun={runMine} now={now} bad={bad} mark={mark && mark.line < code.split('\n').length ? mark : undefined} />
           {work.kind === 'write' && work.tail && (
             <div className="pb-tail">
@@ -217,7 +241,7 @@ function Program({ work, choice }: { work: Work; choice: BenchProps['choice'] })
         </div>
       </section>
       <div className="pb-right">
-        <Interpreter traced={traced} player={player} watch={work.kind === 'change' ? work.watch : undefined} source={code} same={ran === code} />
+        <Interpreter traced={traced} player={player} watch={work.kind === 'change' ? work.watch : undefined} source={code} same={ran === code} loading={busy && !traced} waiting={guessing} />
         <section className="pb-term" aria-label="Terminal" data-guide="terminal" data-guide-clear>
           <header className="bn-head is-code">
             <h3>Terminal</h3>
@@ -267,7 +291,13 @@ function Program({ work, choice }: { work: Work; choice: BenchProps['choice'] })
                 <PythonLoading share={share} />
               ) : state === 'failed' || state === 'timeout' ? (
                 <p className="pb-empty" role="alert">{reason ?? STATE[state]}</p>
-              ) : traced ? <pre className={traced.error && !player.playing ? 'is-bad' : undefined}>{shown || (player.playing ? '' : at >= 0 && at < count - 1 ? '(Nothing printed yet.)' : '(It printed nothing.)')}</pre> : <p className="pb-empty">{pythonReady() ? 'Press Run to see what it prints.' : 'Press Run. It runs on your device, and the first run downloads Python (up to 14 MB).'}</p>}
+              ) : traced ? (
+                <pre className={traced.error && !player.playing ? 'is-bad' : undefined}>{shown || (player.playing ? '' : at >= 0 && at < count - 1 ? '(Nothing printed yet.)' : '(It printed nothing.)')}</pre>
+              ) : busy ? (
+                <Placeholder state="loading" shape="code" title="Running the program" />
+              ) : (
+                <Placeholder state="idle" shape="code" text={pythonReady() ? 'Press Run to see what it prints.' : 'Press Run. It runs on your device, and the first run downloads Python (up to 14 MB).'} />
+              )}
             </div>
           )}
           {work.kind === 'write' && expect && (
@@ -282,10 +312,18 @@ function Program({ work, choice }: { work: Work; choice: BenchProps['choice'] })
   )
 }
 
+/** The step last on this bench. Only Reset sets the bench up anew on that same step, so that is how it is told. */
+let last: { lesson: string; task: string; visit: number } | undefined
+
 /** The bench of the Python track. Questions between the steps leave the last program where it is. */
 export function PythonBench({ lesson, choice }: BenchProps) {
   const { task, visit } = useGuide()
   const [on, setOn] = useState<{ work: Work; visit: number }>(() => ({ work: isWork(task) ? task : lesson.tasks.find(isWork)!, visit }))
+  // Not from the visit count alone: the bench is also set up anew when it moves on the page, and the draft must survive that.
+  const [reset] = useState(() => (isWork(task) && last?.lesson === lesson.id && last.task === task.id && visit === last.visit + 1 ? visit : undefined))
+  useEffect(() => {
+    last = { lesson: lesson.id, task: task.id, visit }
+  })
   if (isWork(task) && visit !== on.visit) setOn({ work: task, visit })
-  return <Program key={on.visit} work={on.work} choice={choice} />
+  return <Program key={on.visit} lesson={lesson.id} work={on.work} choice={choice} startOver={on.visit === reset} />
 }

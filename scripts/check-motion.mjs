@@ -20,9 +20,13 @@ const LAYOUT = /^(width|height|min-width|min-height|max-width|max-height|inline-
 const ALLOWED = [
   { file: 'App.css', selector: 'details::details-content', prop: 'height', why: 'opening and closing a disclosure' },
   { file: 'integration/integration.css', selector: 'progress-value', prop: 'inline-size', why: 'a <progress> fill has no transform' },
+  // The rubber band of a toggle group: an empty box out of the flow, so only itself is laid
+  // out again, and a transform would bend its corners and edge as it stretched.
+  { file: 'App.css', selector: '.toggle-band', prop: 'left', why: 'the rubber band stretches' },
+  { file: 'App.css', selector: '.toggle-band', prop: 'right', why: 'the rubber band stretches' },
 ]
-/** Animations that explain something or wait for something. They keep their own times. */
-const OWN_TIME = /^(sim-flow|flow-march|flow-cross|flow-arrive|scene-(fill|pile|cross|lost|arrive|drop)|lm-pile|lm-flash|pm-go|gd-fill|gd-pulse|target-flash|caret-blink|pyload-move|ph-shine|more-fade|travel)$/
+/** Animations that explain something or wait for something, and the PyXP opening. They keep their own times. */
+const OWN_TIME = /^(sim-flow|flow-march|flow-cross|flow-arrive|scene-(fill|pile|cross|lost|arrive|drop)|lm-pile|lm-flash|pm-go|gd-fill|gd-pulse|target-flash|caret-blink|pyload-move|ph-shine|more-fade|travel|il-item-shimmer|page-skeleton-shimmer|tab-skeleton-breathe|pyxp-score-in)$/
 /** One-off entrances, pops and shakes that the shared mo-* set replaced. */
 const GONE = /^(card-in|con-rise|gd-in|scene-in|pb-pop|gb-in(-\w+)?|pop|as-yes|lm-shake|scene-shake|as-no|flow-bump|node-pulse)$/
 /** Loaded with the Python runner, which is changed only with it. */

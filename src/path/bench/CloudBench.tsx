@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import type { CSSProperties } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { Check, Circle } from 'lucide-react'
 import type { RunResult } from '../../explorer/engine'
 import { evaluate } from '../../explorer/evaluate'
@@ -33,13 +33,22 @@ const stopped = (r: RunResult) => {
 const NODE = { w: 208, h: 68 }
 /** From the top of one row to the next: the gap stays over 40px also at the smallest scale. */
 const ROW = NODE.h + 56
+/** How far a small design is scaled up on a large canvas. */
+const LARGEST = 1.35
+
+const canvasPx = (tall: number) => Math.min(540, Math.max(320, Math.round(tall * LARGEST + 90)))
+const tallOf = (ys: number[]) => (ys.length ? Math.max(...ys) - Math.min(...ys) + NODE.h : 0)
+
+/** A canvas as tall as its design asks: one row of components does not stand in a large empty field. */
+const canvasHeight = (graph: Graph) => ({ '--cb-canvas': `${canvasPx(tallOf(graph.nodes.map((n) => n.y)))}px` }) as CSSProperties
 
 /**
- * A lesson's design laid out for its larger components: columns with even gaps,
- * wider when there are few of them, and rows that never crowd. Order across and
- * down stays as drawn, so a request takes the same way through it.
+ * A lesson's design laid out for its larger components, on a canvas `room`
+ * pixels wide: rows that never crowd, and columns with even gaps that reach
+ * across the canvas, without an arrow growing longer than it can be followed.
+ * Order across and down stays as drawn, so a request takes the same way through it.
  */
-function arrange(graph: Graph): Graph {
+function arrange(graph: Graph, room: number): Graph {
   if (!graph.nodes.length) return graph
   // Places drawn a few pixels apart are one column.
   const xs = [...new Set(graph.nodes.map((n) => n.x))].sort((a, b) => a - b)
@@ -50,25 +59,41 @@ function arrange(graph: Graph): Graph {
     if (i && x - from >= 60) last += Math.max(1, Math.round((x - from) / 210))
     column.set(x, last)
   })
-  const pitch = NODE.w + (last <= 1 ? 200 : last === 2 ? 132 : last === 3 ? 84 : 60)
   const top = Math.min(...graph.nodes.map((n) => n.y))
   const apart = graph.nodes.flatMap((a) => graph.nodes.filter((b) => column.get(a.x) === column.get(b.x) && b.y > a.y).map((b) => b.y - a.y))
   const scale = apart.length ? Math.min(1.6, Math.max(0.6, ROW / Math.min(...apart))) : 1
-  return { ...graph, nodes: graph.nodes.map((n) => ({ ...n, x: 40 + column.get(n.x)! * pitch, y: 40 + Math.round((n.y - top) * scale) })) }
+  const rows = graph.nodes.map((n) => Math.round((n.y - top) * scale))
+  // The scale the height allows says how much of the width there is to use.
+  const tall = tallOf(rows)
+  const zoom = Math.min(LARGEST, Math.max(0.75, (canvasPx(tall) - 66) / (tall + 16)))
+  const across = last ? ((room - 64) / zoom - NODE.w) / last - NODE.w : 0
+  // A phone shows only part of a long design, so there the gaps are as small as they may be: 42px at the smallest scale.
+  const least = room < 600 || last > 3 ? 56 : 80
+  const gap = Math.round(Math.min(last === 1 ? 420 : 260, Math.max(least, across)))
+  // Close to the corner: the canvas centres a design, and cannot pull one back that starts far in.
+  return { ...graph, nodes: graph.nodes.map((n, i) => ({ ...n, x: 20 + column.get(n.x)! * (NODE.w + gap), y: 20 + rows[i] })) }
 }
 
-/** A canvas as tall as its design asks: one row of components does not stand in a large empty field. */
-function canvasHeight(graph: Graph): CSSProperties {
-  const ys = graph.nodes.map((n) => n.y)
-  const tall = ys.length ? Math.max(...ys) - Math.min(...ys) + NODE.h : 0
-  return { '--cb-canvas': `${Math.min(540, Math.max(320, Math.round(tall * 1.15 + 90)))}px` } as CSSProperties
+/** The width there is for a design, measured once for each step, before it is laid out. */
+function Room({ children }: { children: (width: number) => ReactNode }) {
+  const [width, setWidth] = useState<number>()
+  return (
+    <div
+      ref={(el) => {
+        // A part that is not on show has no width: lay the design out for a computer.
+        if (el && width === undefined) setWidth(el.clientWidth || 960)
+      }}
+    >
+      {width === undefined ? <Placeholder state="loading" shape="canvas" title="Laying out the design" /> : children(width)}
+    </div>
+  )
 }
 
 /** What every lesson asks of the simulator: room for labels, the state of the request beside it, and its own empty states. */
 function lessonView(p: Platform, graph: Graph, fixed: boolean): Pick<SimGuide, 'node' | 'maxZoom' | 'beside' | 'empty'> {
   return {
     node: NODE,
-    maxZoom: 1.35,
+    maxZoom: LARGEST,
     beside: ({ result, trace, at }) => (
       <div className="cb-state" data-guide-clear="">
         <Inspector title="What happens at each hop" groups={result ? cloudState(p, graph, { result, trace, at }) : []} idle={result ? undefined : 'Send the request. You see who is asking, what IAM decides, what each service holds, and the time and cost of every hop.'} />
@@ -84,14 +109,14 @@ function lessonView(p: Platform, graph: Graph, fixed: boolean): Pick<SimGuide, '
 }
 
 /** One request, watched or predicted. The design stands still. */
-function Watch({ p, work, choice }: { p: Platform; work: Exclude<Work, { kind: 'cloud' }>; choice: BenchProps['choice'] }) {
+function Watch({ p, work, choice, width }: { p: Platform; work: Exclude<Work, { kind: 'cloud' }>; choice: BenchProps['choice']; width: number }) {
   const { task, before, done, paused, replay, solve, say, miss, busy } = useGuide()
   const on = task === work
   const title = (roles: RoleId[]) => roles.map((r) => p.roles.find((x) => x.id === r)?.title ?? r).join(' and ')
 
   const [scene] = useState((): { title: string; graph: Graph; who?: 'user:ben'; zone?: string } => {
     const s = sceneOf()
-    return { ...s, graph: arrange(s.graph) }
+    return { ...s, graph: arrange(s.graph, width) }
   })
   function sceneOf(): { title: string; graph: Graph; who?: 'user:ben'; zone?: string } {
     if (work.kind === 'cloudrun') {
@@ -167,10 +192,10 @@ function checkCue(p: Platform, ch: Challenge, graph: Graph, passed: boolean[], n
 }
 
 /** A design to put right. The checks are always up to date, and the last step is to see it run. */
-function Build({ p, ch, work }: { p: Platform; ch: Challenge; work: Extract<Work, { kind: 'cloud' }> }) {
+function Build({ p, ch, work, width }: { p: Platform; ch: Challenge; work: Extract<Work, { kind: 'cloud' }>; width: number }) {
   const { task, before, done, paused, replay, solve, say, busy } = useGuide()
   const on = task === work
-  const [start] = useState(() => arrange(ch.starter()))
+  const [start] = useState(() => arrange(ch.starter(), width))
   const [graph, setGraph] = useState(start)
   const parts = useMemo(() => partsFor(p, ch), [p, ch])
   const { passed, error } = useMemo(() => evaluate(p, ch, graph), [p, ch, graph])
@@ -254,7 +279,9 @@ export function CloudBench({ lesson, cloud, choice }: BenchProps) {
   if (!p) return <Placeholder state="loading" shape="canvas" title="Loading the simulator" />
   return (
     <PlatformContext.Provider value={p}>
-      {work.kind === 'cloud' ? ch && <Build key={on.visit} p={p} ch={ch} work={work} /> : <Watch key={on.visit} p={p} work={work} choice={isWork(task) ? choice : undefined} />}
+      <Room key={on.visit}>
+        {(width) => (work.kind === 'cloud' ? ch && <Build p={p} ch={ch} work={work} width={width} /> : <Watch p={p} work={work} choice={isWork(task) ? choice : undefined} width={width} />)}
+      </Room>
     </PlatformContext.Provider>
   )
 }

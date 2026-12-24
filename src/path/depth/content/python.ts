@@ -514,4 +514,501 @@ export const DEPTH: Record<string, Partial<Depth>> = {
     ],
     links: [l('Python docs: displays and comprehensions', `${PY}/reference/expressions.html#displays-for-lists-sets-and-dictionaries`), l('PEP 709: inlined comprehensions', 'https://peps.python.org/pep-0709/')],
   },
+
+  'python/your-first-functions': {
+    basics: {
+      plain: 'A function is a piece of code with a name. You give it values, called arguments, it works on them, and it hands one result back with `return`. You write the steps once and use them wherever you need them, which keeps programs short and testable.',
+      like: like(
+        'A coffee machine: you choose a size, press the button and take the cup.',
+        'A machine gives you a real cup you can see. A function that only prints gives the caller nothing to hold.',
+        ['the slots for what you put in', 'parameters'],
+        ['the choice you make this time', 'arguments'],
+        ['the cup that comes out', 'the return value'],
+      ),
+      example: {
+        title: 'Working out a bill',
+        steps: [
+          s('def only describes', 'Python reads the two lines and remembers them under the name `total`. No multiplication happens yet.', { shows: [['total', 'a function'], ['body run', 'not yet']] }),
+          s('The call passes values', '`total(120, 2)` starts the function. Inside it, `price` is 120 and `quantity` is 2.', { shows: [['price', '120'], ['quantity', '2']] }),
+          s('return sends the answer back', '`price * quantity` is worked out and handed to whoever called. The function is over, and its two names are gone.', { pieces: ['120', '*', '2', '=', '240'] }),
+          s('The caller keeps it', 'The call is replaced by 240, which gets the name `bill`. Only then is it printed.', { shows: [['bill', '240'], ['output', '240']] }),
+        ],
+      },
+      myths: [
+        m('`return` and `print` do the same job.', 'print shows text to a person. return gives a value to the code that called.'),
+        m('Writing `def` runs the code inside.', 'It only creates the function. The body runs on each call.'),
+      ],
+      remember: 'Arguments go in, `return` brings one value back, and nothing inside runs until you call it.',
+      first: ['python/variables-and-types'],
+    },
+    inside: [
+      b('def creates an object', '`def` is an ordinary statement. When it runs, it builds a function object from the compiled body and binds the name to it. You can pass that object around like any value.', ['total', '<function total>'], ['total(120, 2)', '240']),
+      b('A call gets its own frame', 'Each call creates a frame that holds the local names and the place to return to. Two calls of one function never share locals.', ['Locals of total', 'price, quantity']),
+      b('Locals are fixed in advance', 'Python decides at compile time which names are local: any name the body assigns. Reading it before the assignment raises `UnboundLocalError`, even if a global of that name exists.', ['total += 1 with a global total', 'UnboundLocalError']),
+      b('Names are searched outwards', 'A name that is not local is looked for in enclosing functions, then in the module, then in the built-ins. The order is called LEGB.'),
+      b('return ends the frame', 'The value is passed to the caller and the frame is dropped. A function that reaches its end returns `None`.', ['No return', 'None']),
+    ],
+    numbers: [
+      i('Recursion depth before RecursionError', '1000 frames', 'The default of sys.getrecursionlimit() measured on CPython 3.14. A program can change it.'),
+    ],
+    failures: [
+      f('A variable holds None although the function clearly computed the result.', 'The function prints the result, or one branch ends without `return`.', 'Return the value on every path, and let the caller decide whether to print it.'),
+      f('UnboundLocalError after adding one line to a function that worked.', 'The new line assigns to a name that was read from outside, which makes it local for the whole body.', 'Pass the value in and return the new one. Reach for `global` only with a good reason.'),
+      f('RecursionError on large input that passed every small test.', 'Each level of recursion is a frame, and the depth grew with the size of the data.', 'Use a loop with your own stack for deep or unbounded structures.'),
+    ],
+    tradeoffs: [
+      c('Many small functions', 'Each can be named and tested alone, and failures point at a small place.', 'A reader jumps around, and each call has a small price.'),
+      c('A function that returns a value instead of printing', 'It can be reused and tested.', 'The caller has to do the showing.'),
+    ],
+    notFor: ['When several functions keep passing the same values to each other, that data and those functions usually belong in a class.'],
+    security: ['Check arguments where data enters the program. A function deep inside should not have to guess whether an id from a request is safe.'],
+    cost: ['A call costs a little time for its frame. It matters only in the hottest loops, so measure before you inline anything.'],
+    traps: [
+      t('A function sees the values that globals had when it was defined.', 'It looks a global up when it runs, so it sees the value at call time.'),
+      t('`return a, b` returns two values.', 'It returns one tuple, which the caller may unpack into two names.'),
+      t('Assigning to a parameter changes the variable the caller passed.', 'Rebinding a parameter only changes the local name. Changing the object itself, such as appending to a list, is visible outside.'),
+    ],
+    senior: [
+      q('What makes a function easy to test?', 'Its result depends only on its arguments, it returns instead of printing, and clocks, random numbers, files and network clients are passed in. Then a test needs no setup and no patching.'),
+      q('What is a closure and where have you used one?', 'A function that keeps names from the function it was made in, held in cells after the outer call has ended. It is how decorators and callbacks carry settings without a class.'),
+      q('Does Python turn tail recursion into a loop?', 'No. CPython keeps a frame for every level, so a recursive walk over a long chain fails near the recursion limit. Rewrite it as a loop.'),
+    ],
+    links: [l('Python FAQ: UnboundLocalError and scope', `${PY}/faq/programming.html#why-am-i-getting-an-unboundlocalerror-when-the-variable-has-a-value`), l('Python docs: resolution of names', `${PY}/reference/executionmodel.html#resolution-of-names`)],
+  },
+
+  'python/arguments-in-depth': {
+    basics: {
+      plain: 'When you call a function, Python has to decide which of your values goes to which parameter. It matches by position, then by name, and fills what is left with defaults. A default is a value the function uses when the caller says nothing.',
+      like: like(
+        'A paper order form with some boxes already filled in: you write only what differs.',
+        'On paper each form starts fresh. A Python default is one object, reused by every call that does not replace it.',
+        ['the boxes on the form', 'parameters'],
+        ['what you write in', 'arguments'],
+        ['the pre-printed answer', 'a default value'],
+      ),
+      example: {
+        title: 'A price with tax',
+        steps: [
+          s('The default is set once', 'When `def` runs, `0.18` is worked out and stored with the function as the default of `tax`.', { shows: [['price.__defaults__', '(0.18,)']] }),
+          s('A call with one argument', '`price(100)` matches 100 to `net` by position. Nothing is given for `tax`, so the default is used.', { shows: [['net', '100'], ['tax', '0.18']] }),
+          s('The result comes back', '`100 * (1 + 0.18)`, rounded to two places, is 118.0.', { shows: [['bill', '118.0']] }),
+          s('Naming an argument', '`price(100, tax=0.05)` says which parameter gets 0.05. The reader of the call does not have to remember the order.', { shows: [['tax', '0.05']] }),
+          s('Extras can be collected', 'A parameter `*rest` takes further positional values as a tuple, and `**options` takes further named ones as a dictionary.', { pieces: ['*rest = (1, 2)', "**options = {'size': 3}"] }),
+        ],
+      },
+      myths: [
+        m('A default such as `bag=[]` gives each call a new empty list.', 'The list is made once, when the function is defined, and every call without `bag` shares it.'),
+        m('Arguments are copied into the function.', 'The function receives the very same objects. Changing a passed list changes the caller\'s list.'),
+      ],
+      remember: 'Position first, then names, then defaults, and a default is created only once.',
+      first: ['python/your-first-functions'],
+    },
+    inside: [
+      b('Defaults are stored on the function', 'Default expressions are evaluated from left to right when `def` runs. The results are kept in `__defaults__` and `__kwdefaults__`.', ['acc.__defaults__ after two calls', '([1, 2],)']),
+      b('Positional values are matched', 'Python fills parameters from the left. Extra ones go to `*args`, and without it they raise `TypeError`.', ['po(1, 2, 3)', 'takes 2 positional arguments but 3 were given']),
+      b('Keyword values are matched', 'Names are matched next. A parameter given twice, or a name the function does not have, is an error unless `**kwargs` collects it.', ['two(1, a=2)', "got multiple values for argument 'a'"]),
+      b('Markers limit how to pass', 'Parameters before `/` can only be given by position. Parameters after `*` can only be given by name. Both protect callers from later changes.', ['def po(a, /, b, *, c)', 'po(1, 2, c=3)']),
+      b('Objects are shared, not copied', 'The parameter is a new name for the object the caller passed. `l += [1]` changes that list, while `n += 1` only rebinds the local name.', ['l, n after mut(l, n)', '[1], 0']),
+    ],
+    numbers: [],
+    failures: [
+      f('A list or dict grows from call to call, or one request sees the data of another.', 'It is a mutable default, shared by every call.', 'Use `None` as the default and create the object inside the function.'),
+      f('All records carry the timestamp of the moment the service started.', 'A default such as `when=time.time()` was evaluated once at definition.', 'Default to `None` and read the clock in the body.'),
+      f('A call passes the flags in the wrong order and no error appears.', 'Two parameters of the same type were passed by position, such as two booleans.', 'Make them keyword only with `*`, so every call names them.'),
+    ],
+    tradeoffs: [
+      c('Keyword only parameters', 'Calls read clearly and you can reorder parameters later.', 'Callers type more.'),
+      c('`**kwargs` passed on to another function', 'Wrappers keep working when the inner function gains parameters.', 'Editors and type checkers cannot see the names, and a typo travels far before it fails.'),
+    ],
+    notFor: ['`**kwargs` is not a way to avoid deciding on an interface. Use it for wrappers and pass-through, not for your own public functions.'],
+    security: ['Never call `User(**request_json)` with data from outside. A caller can then set any parameter, including ones meant for your own code.'],
+    cost: ['Unpacking with `*` and `**` builds new tuples and dictionaries on each call. It is cheap, and still worth avoiding inside very tight loops.'],
+    traps: [
+      t('A default is re-evaluated every time the function is called.', 'It is evaluated once, when the function is defined.'),
+      t('`f(a=1, 2)` passes 2 as the next parameter.', 'It is a SyntaxError: positional arguments cannot follow keyword arguments.'),
+      t('`kw(**{"a": 1}, **{"a": 2})` lets the later value win.', 'In a call that raises TypeError. In a dictionary display, `{**x, **y}`, the later value does win.'),
+    ],
+    senior: [
+      q('How do you add a parameter to a function used all over a large codebase?', 'Add it as keyword only with a default that keeps the old behaviour. Existing calls still work, new calls have to name it, and you can make it required later after moving the callers.'),
+      q('Is Python call by value or call by reference?', 'Neither word fits. The function gets a new name for the same object. So it can change a mutable object, but it cannot make the caller\'s name point somewhere else.'),
+      q('When is `/` useful?', 'When the parameter name carries no meaning or must not become part of the public interface, and when `**kwargs` should be able to accept that same name without a clash.'),
+    ],
+    links: [l('Python tutorial: more on defining functions', `${PY}/tutorial/controlflow.html#more-on-defining-functions`), l('Python docs: function definitions', `${PY}/reference/compound_stmts.html#function-definitions`)],
+  },
+
+  'python/decorators': {
+    basics: {
+      plain: 'A decorator is a function that takes another function and gives back a new one, usually one that does something extra before or after the original. The `@name` line above a `def` applies it. Logging, caching, retries and access checks are often written this way.',
+      like: like(
+        'A phone case with a card pocket: the phone inside is unchanged, and together they do one thing more.',
+        'A case is taken off easily. A decorated name points to the wrapper, and the plain function is reachable only if the wrapper keeps it.',
+        ['the phone', 'your function'],
+        ['the case', 'the wrapper'],
+        ['putting the case on', 'the @ line'],
+      ),
+      example: {
+        title: 'Making hello shout',
+        steps: [
+          s('A function that wraps', '`loud` receives a function `func`, defines `wrapper` around it and returns `wrapper`.', { pieces: ['loud(func)', 'def wrapper()', 'return wrapper'] }),
+          s('@loud applies it at once', 'When Python reaches the decorated `def`, it creates `hello` and immediately passes it to `loud`. The name `hello` now means the wrapper.', { shows: [['@loud above hello', 'hello = loud(hello)']] }),
+          s('A call enters the wrapper', '`hello()` runs `wrapper`, which calls the original function kept in `func`.', { pieces: ['hello()', 'wrapper()', 'func()', "'hello'"] }),
+          s('The wrapper adds its part', 'It takes the returned text and makes it upper case before handing it on.', { shows: [['said', "'HELLO'"], ['output', 'HELLO']] }),
+        ],
+      },
+      myths: [
+        m('The decorator runs each time the function is called.', 'The decorator runs once, when the function is defined. The wrapper runs on each call.'),
+        m('Decorators change the code of the function.', 'The function is untouched. Its name is bound to something else that calls it.'),
+      ],
+      remember: '`@d` above `def f` means `f = d(f)`, done once at definition time.',
+      first: ['python/your-first-functions', 'python/arguments-in-depth'],
+    },
+    inside: [
+      b('def builds the function', 'Python creates the function object for `hello`. Its name is not bound yet, because a decorator is waiting.'),
+      b('The decorator is called', 'Python calls `loud` with that function and binds the result to the name `hello`. This happens at import time.', ['hello.__name__ without wraps', "'wrapper'"]),
+      b('The wrapper remembers func', '`wrapper` is a closure: it keeps a reference to `func` in a cell, so the original stays alive after `loud` has returned.'),
+      b('Stacks apply bottom up', 'With `@A` above `@B`, B wraps the function first and A wraps the result. A call then enters A first.', ['Applied', 'B, then A'], ['Entered', 'A, then B']),
+      b('Arguments need a factory', '`@retry(times=3)` first calls `retry(times=3)`, which returns the real decorator. That is three levels: settings, function, call.'),
+      b('wraps copies the identity', '`functools.wraps` copies the name and docstring to the wrapper and sets `__wrapped__`, which `inspect.signature` follows.', ['str(inspect.signature(add))', "'(a, b=1)'"]),
+    ],
+    numbers: [
+      d('Default size of functools.lru_cache', '128 results', l('Python docs: functools.lru_cache', `${PY}/library/functools.html#functools.lru_cache`)),
+      i('Calls for fib(30), plain against cached', '2,692,537 against 31', 'Counted on CPython 3.14.'),
+    ],
+    failures: [
+      f('A web framework rejects a second route, or a log names every function "wrapper".', 'The wrapper was returned without `functools.wraps`, so all decorated functions share its name.', 'Put `@functools.wraps(func)` on every wrapper.'),
+      f('Memory grows with the number of objects a service has handled.', '`lru_cache` on a method keeps `self` as part of the key, so those objects are never freed.', 'Use `functools.cached_property` for per object values, or cache a module level function on plain keys.'),
+      f('A timing decorator reports zero for an async function.', 'Calling an async function only creates a coroutine. The wrapper measured that and returned.', 'Write an `async def` wrapper that awaits the call.'),
+    ],
+    tradeoffs: [
+      c('A decorator for logging, retries or access', 'The rule is written once and is visible at each function.', 'It hides control flow: a reader has to open it to know whether the function runs once, three times or not at all.'),
+      c('A retry decorator', 'Rides out short failures.', 'Repeats side effects. It is only safe around calls that may happen twice.'),
+    ],
+    notFor: ['If only one function needs the extra step, write it inside that function. A decorator used once only adds a jump for the reader.'],
+    security: ['An access check as a decorator protects only functions that carry it, in the right order. Test that each protected route refuses an anonymous call.'],
+    cost: ['A wrapper adds one call. A cache saves repeated work and pays for it in memory, so set `maxsize` for anything keyed by user input.'],
+    traps: [
+      t('The order of two stacked decorators does not matter.', 'The one nearest the function is applied first. An access check below a cache can hand a cached answer to someone who was never checked.'),
+      t('`lru_cache` works with any arguments.', 'Arguments are used as dictionary keys, so they must be hashable. A list raises TypeError.'),
+      t('Any callable object works as a decorator on a method.', 'A class instance is not a descriptor, so `self` is not passed and the call fails with a missing argument. A wrapper function binds correctly.'),
+    ],
+    senior: [
+      q('How would you write a retry decorator you would trust in production?', 'Retry only named errors that are known to be temporary, a limited number of times, with growing delays and random jitter, and log each attempt. Keep `wraps`, make an async version, and use it only on calls that are safe to repeat.'),
+      q('How do you test a decorated function without the decorator?', 'With `functools.wraps` the original is reachable as `__wrapped__`. Test the behaviour of the decorator separately, with a small fake function that counts its calls.'),
+      q('What runs at import time in a decorated module, and why care?', 'Every decorator call runs on import. One that opens a connection or reads configuration makes imports slow and breaks tests. Keep decorators to wrapping and registering.'),
+    ],
+    links: [l('Python docs: functools', `${PY}/library/functools.html`), l('Python FAQ: how do I cache method calls?', `${PY}/faq/programming.html#how-do-i-cache-method-calls`)],
+  },
+
+  'python/reading-files': {
+    basics: {
+      plain: 'A file keeps data on disk after your program ends. To use one you open it, read or write, and close it. A `with` block does the closing for you, even if something fails on the way. Text files also need an encoding, the rule that turns characters into bytes.',
+      like: like(
+        'Borrowing a book from an archive: you ask for it at the desk, read it, and hand it back.',
+        'A page you write on a real book is there at once. Text you write to a file may wait in memory until the file is flushed or closed.',
+        ['asking at the desk', 'open()'],
+        ['handing it back', 'close, or leaving the with block'],
+        ['the language of the book', 'the encoding'],
+      ),
+      example: {
+        title: 'How many lines are in notes.txt?',
+        steps: [
+          s('The file on disk', 'Three lines. Each ends with an invisible newline character, written `\\n`.', { pieces: ['tea\\n', 'milk\\n', 'toast\\n'] }),
+          s('Open it', '`with open("notes.txt") as f` asks the operating system for the file, in reading mode. `f` is the handle used to read it.', { shows: [['mode', 'r (read text)']] }),
+          s('Read the lines', '`f.readlines()` returns a list with one string per line, newline included.', { shows: [['lines', "['tea\\n', 'milk\\n', 'toast\\n']"]] }),
+          s('The block ends', 'Leaving the indented block closes the file. The list stays in memory, because it is a copy of what was read.', { shows: [['f.closed', 'True']] }),
+          s('Count', '`len(lines)` counts the strings in the list.', { shows: [['count', '3']] }),
+        ],
+      },
+      myths: [
+        m('Opening with `"w"` adds to the file.', '`"w"` empties the file the moment it is opened. `"a"` appends.'),
+        m('What I wrote is on disk as soon as `write` returns.', 'It is usually still in a buffer in memory until the file is flushed or closed.'),
+      ],
+      remember: 'Open inside `with`, say the encoding, and know that `"w"` erases first.',
+      first: ['python/loops'],
+    },
+    inside: [
+      b('open asks the operating system', 'The system checks that the file exists and that you may use it, and returns a file descriptor, a small number for this open file.', ['Missing file', 'FileNotFoundError']),
+      b('Three layers are stacked', 'Python wraps the descriptor: a raw layer moves bytes, a buffer collects them, and a text layer turns bytes into characters with the encoding.', ['Layers', 'TextIOWrapper, BufferedReader, FileIO']),
+      b('Reading moves a position', 'Each read continues where the last one stopped. After `f.read()` a second call returns an empty string.', ['Second f.read()', "''"]),
+      b('Newlines are translated', 'In text mode `\\r\\n` from Windows arrives as `\\n`. Binary mode, `"rb"`, gives the bytes exactly as stored.'),
+      b('Writing fills a buffer first', 'Bytes reach the operating system when the buffer is full, on `flush` or on close. `os.fsync` asks the system to put them on the disk.', ['Size on disk before flush', '0'], ['After flush', '5']),
+      b('with calls close for you', 'The file is a context manager. Leaving the block calls its `__exit__` method, on success and on error alike.'),
+    ],
+    numbers: [
+      d('Default encoding of open()', 'UTF-8 from Python 3.15, the system locale before it', l('PEP 686: UTF-8 as the default encoding', 'https://peps.python.org/pep-0686/'), 'Say encoding="utf-8" and the question never comes up.'),
+    ],
+    failures: [
+      f('UnicodeDecodeError on the server for a file that reads fine on your laptop.', 'The two machines have different default encodings, or the file was saved in another one.', 'Pass `encoding=` on every open, and ask the producer which encoding the file uses.'),
+      f('A config file is empty after a crash.', 'It was opened with `"w"`, which truncates, and the program died before writing the new content.', 'Write to a temporary file in the same folder, then swap it in with `os.replace`.'),
+      f('Too many open files after some hours.', 'Files are opened in a loop and never closed.', 'Use `with` everywhere. Run tests with `-X dev` to see ResourceWarning messages.'),
+    ],
+    tradeoffs: [
+      c('Reading the whole file', 'Simple, and you can go over it as often as you like.', 'Memory grows with the file.'),
+      c('Looping over the lines', 'Constant memory, works for files larger than RAM.', 'One pass, in order.'),
+    ],
+    notFor: ['Plain files are not a database. When several processes write, or you need to search and update records, use SQLite or a server database.'],
+    security: ['Never join a file name from a user straight onto a folder. `../../etc/passwd` walks out of it. Resolve the path and check that it is still inside the allowed folder.'],
+    cost: ['Many tiny writes with a flush after each are slow, because each goes to the operating system. Let the buffer work and flush where durability matters.'],
+    traps: [
+      t('A `with` block also catches errors that happen inside it.', 'It only closes the file. The exception keeps travelling to your `except` or ends the program.'),
+      t('`open(path, "w")` followed by no write leaves the file as it was.', 'The file is already empty. Use `"x"` to fail instead when the file exists.'),
+      t('CPython closes a forgotten file at once, so `with` is only style.', 'Closing on garbage collection is an implementation detail. It may happen late, and buffered data can be lost if the process is killed.'),
+    ],
+    senior: [
+      q('How do you replace a file so that readers never see half of it?', 'Write the new content to a temporary file on the same file system, flush and fsync it, then `os.replace` it over the old name. The rename is atomic on POSIX when it succeeds.'),
+      q('How do you process a 20 GB log file on a machine with 4 GB of memory?', 'Loop over the file object, which yields one line at a time, and keep only totals. Chain generators for parsing and filtering, and never call `read()` or `readlines()`.'),
+      q('A CSV export from a spreadsheet has a strange first column name. Why?', 'The file starts with a byte order mark, which plain UTF-8 reads as an invisible character in the first header. Open it with `encoding="utf-8-sig"`.'),
+    ],
+    links: [l('Python docs: open()', `${PY}/library/functions.html#open`), l('Python docs: os.replace and os.fsync', `${PY}/library/os.html#os.replace`), l('Python docs: the io module', `${PY}/library/io.html`)],
+  },
+
+  'python/handling-errors': {
+    basics: {
+      plain: 'An exception is Python\'s way of saying that a step could not be done, such as turning the word "twelve" into a number. If nothing deals with it, the program stops and prints a traceback. `try` and `except` let you name the failure you expect and say what to do then.',
+      like: like(
+        'A fire alarm on an upper floor: it is passed down the stairs until someone who knows what to do takes over.',
+        'An alarm rings and work can go on. An exception abandons the rest of the step where it was raised.',
+        ['the alarm', 'the exception'],
+        ['the floors on the way down', 'the chain of function calls'],
+        ['the person trained for it', 'a matching except block'],
+      ),
+      example: {
+        title: 'Turning text into an amount',
+        steps: [
+          s('The input is text', 'The value arrives as a string, as it would from a form or a file.', { shows: [['text', "'12'"]] }),
+          s('try watches a step', '`int(text)` is the line that might fail, so it sits inside `try`.', { shows: [['amount', '12']] }),
+          s('All went well', 'No exception was raised, so the `except` block is skipped.', { shows: [['output', '12']] }),
+          s('With "twelve" instead', '`int` cannot read the word and raises `ValueError`. Python leaves the `try` block at once and looks for a matching `except`.', { pieces: ['int("twelve")', 'ValueError', 'except ValueError', 'amount = 0'] }),
+          s('The program goes on', 'The handler chose 0, and the line after the whole `try` statement runs as usual.', { shows: [['amount', '0'], ['output', '0']] }),
+        ],
+      },
+      myths: [
+        m('Catching every error makes a program more reliable.', 'It hides bugs. Catch what you expect and can do something about.'),
+        m('The traceback should be read from the top.', 'Start at the bottom: the last line names the error, and the lines above lead to where it happened.'),
+      ],
+      remember: 'Catch the specific error where you can act on it, and let the rest travel up.',
+      first: ['python/your-first-functions'],
+    },
+    inside: [
+      b('An exception object is created', '`raise`, or a failing operation, makes an object of an exception class. It carries a message and, as it travels, a traceback.', ['type', 'ValueError'], ['message', "invalid literal for int() with base 10: 'x'"]),
+      b('The stack unwinds', 'Python leaves the current block, then the current function, then its caller, and drops each frame until a `try` with a matching clause is found.'),
+      b('Clauses are tried in order', 'The first `except` whose class fits wins, and a parent class fits its children. `except Exception` above `except ValueError` swallows the second.'),
+      b('else and finally', '`else` runs when the `try` block raised nothing. `finally` runs on every way out: success, error and `return`.'),
+      b('Errors keep their history', 'Raising inside an `except` block records the first error as context. `raise New(...) from e` marks it as the direct cause, and both are printed.', ['Joined by', 'The above exception was the direct cause']),
+      b('Nobody catches it', 'The traceback is written to stderr and the process exits with a non zero code, which job schedulers read as failure.', ['Exit code', '1']),
+    ],
+    numbers: [
+      d('Cost of a try block when nothing is raised', 'none since Python 3.11', l('What is new in Python 3.11', `${PY}/whatsnew/3.11.html`), 'Called zero cost exceptions. Raising one still costs time.'),
+    ],
+    failures: [
+      f('A job reports success although half the records are missing.', '`except Exception: pass` swallowed every failure.', 'Log with `logging.exception`, count the failures, and fail the job above a limit.'),
+      f('The log says "something went wrong" and nobody can tell where.', 'The handler replaced the error with a message and dropped the traceback.', 'Re-raise with a bare `raise`, or raise your own error `from` the original.'),
+      f('The service cannot be stopped with Ctrl+C.', 'A bare `except:` inside a loop also catches `KeyboardInterrupt`.', 'Catch `Exception` at most. Interrupts derive from `BaseException` on purpose.'),
+    ],
+    tradeoffs: [
+      c('Try first and handle the failure', 'No gap between checking and doing, and the usual case reads straight.', 'A wide `try` block can catch an error you did not mean.'),
+      c('Check before you act', 'Clear for simple conditions.', 'The file or record can change between the check and the use.'),
+    ],
+    notFor: ['Do not use exceptions for the everyday result of a lookup when `get` or a condition says it directly.', 'Do not use `assert` to check input. Running with `-O` removes every assert.'],
+    security: ['Tracebacks name files, values and sometimes secrets. Log them on the server and send the caller only a short message and a reference id.'],
+    cost: ['An exception that is raised builds an object and a traceback. That is fine for failures and slow as the normal path of a loop over millions of items.'],
+    traps: [
+      t('`finally` with a `return` still lets the exception through.', 'The return discards the exception silently. Python 3.14 warns about a return inside finally.'),
+      t('The name in `except ValueError as e` can be used after the block.', 'Python deletes `e` when the block ends. Keep the value under another name if you need it.'),
+      t('`except Exception` catches cancellation in asyncio.', '`asyncio.CancelledError` derives from `BaseException`, so it passes through, which lets tasks be cancelled.'),
+    ],
+    senior: [
+      q('Where in a service do you catch exceptions?', 'Close to the source when you can recover, such as a retry around a network call. Otherwise at the boundary: one handler per request or message that logs the traceback, answers safely and keeps the worker alive.'),
+      q('Several tasks in a TaskGroup fail at once. What do you get?', 'An `ExceptionGroup`, from Python 3.11. `except*` handles each type inside it, so a timeout and a bad value can be treated separately and neither is lost.'),
+      q('What makes a good custom exception?', 'A small family with one base class for your package, named after what went wrong for the caller, carrying the values needed to act, and always raised `from` the original cause.'),
+    ],
+    links: [l('Python tutorial: errors and exceptions', `${PY}/tutorial/errors.html`), l('Python docs: built-in exceptions', `${PY}/library/exceptions.html`), l('PEP 765: return in finally', 'https://peps.python.org/pep-0765/')],
+  },
+
+  'python/classes': {
+    basics: {
+      plain: 'A class describes a new kind of thing: what data each one holds and what it can do. An object is one thing made from that description. Classes keep related data and the functions that work on it together, so a program can talk about carts and accounts instead of loose lists.',
+      like: like(
+        'A form printed in a stack: every copy has the same boxes, and each is filled in separately.',
+        'A filled form does nothing by itself. An object also brings the actions that work on its own boxes.',
+        ['the blank form', 'the class'],
+        ['one filled copy', 'an object'],
+        ['a box on the form', 'an attribute'],
+      ),
+      example: {
+        title: 'Two carts that do not share',
+        steps: [
+          s('The class is described', '`class Cart` defines `__init__`, which sets up a new cart, and `add`, which puts an item into it.', { pieces: ['class Cart', '__init__(self)', 'add(self, item)'] }),
+          s('Two objects are made', '`Cart()` creates an object and runs `__init__` on it. Each call makes its own empty list.', { shows: [['mine.items', '[]'], ['yours.items', '[]']] }),
+          s('A method works on one object', '`mine.add("tea")` runs `add` with `self` standing for `mine`.', { shows: [['self', 'mine'], ['item', "'tea'"]] }),
+          s('Only that cart changed', 'The other object has its own list, which is still empty.', { shows: [['mine.items', "['tea']"], ['yours.items', '[]'], ['output', '0']] }),
+        ],
+      },
+      myths: [
+        m('`self` is a keyword that Python fills in by magic.', 'It is an ordinary first parameter. `mine.add("tea")` is the call `Cart.add(mine, "tea")`.'),
+        m('A list written directly in the class body gives each object its own.', 'It is one list on the class, shared by all objects. Create it in `__init__`.'),
+      ],
+      remember: 'A class is the description, each object has its own data, and self is the object in hand.',
+      first: ['python/your-first-functions', 'python/dictionaries'],
+    },
+    inside: [
+      b('The class body runs', '`class` executes its block once, like a small script, and collects the names in a namespace. From it Python builds the class object.', ['Cart', "<class 'Cart'>"]),
+      b('Calling the class builds an object', '`Cart()` creates an empty instance and calls `__init__` to fill it. The attributes usually live in a dictionary on the object.', ["mine.__dict__ after add('tea')", "{'items': ['tea']}"]),
+      b('Attribute lookup has an order', 'A property or other data descriptor on the class comes first, then the object\'s own dictionary, then other names on the class and its parents.'),
+      b('Methods are bound on the way out', 'Reading `mine.add` turns the plain function into a bound method that already holds `mine`. A new one is made on each access.', ['ac.d is ac.d', 'False'], ['ac.d == ac.d', 'True']),
+      b('Inheritance follows one list', 'Every class has a method resolution order, built by the C3 rules. `super()` calls the next class in that order, which is not always the parent you wrote.', ['class D(L1, R1)', 'D, L1, R1, B0, object']),
+    ],
+    numbers: [
+      i('Memory per object with two attributes, with and without __slots__', 'about 56 bytes against about 96 bytes', 'Measured with tracemalloc on CPython 3.14.'),
+    ],
+    failures: [
+      f('Every account shows the transactions of all the others.', 'A list or dict was written as a class attribute, so there is only one.', 'Create it in `__init__`, or use `field(default_factory=list)` in a dataclass.'),
+      f('TypeError: unhashable type, after turning a class into a dataclass.', 'A dataclass that compares by value sets `__hash__` to None, because its fields can change.', 'Use `@dataclass(frozen=True)` for values that belong in sets or keys.'),
+      f('A subclass skips the setup of one parent.', 'A class in the chain did not call `super().__init__()`.', 'With multiple inheritance, every class calls `super()` and accepts the arguments it does not use.'),
+    ],
+    tradeoffs: [
+      c('A dataclass', 'Writes `__init__`, a readable printout and equality from the fields.', 'Type hints are not checked, and it is still mutable unless frozen.'),
+      c('Inheritance', 'Shares code and lets one kind stand in for another.', 'Changes in a parent ripple to every child. Passing an object in is often looser.'),
+    ],
+    notFor: ['A class with only `__init__` and one method is usually a function with extra steps.'],
+    security: ['A double underscore only renames an attribute to `_Class__name` to avoid clashes. It hides nothing: never treat it as protection for a secret.'],
+    cost: ['`__slots__` removes the per object dictionary. It pays off with very many small objects, and it blocks adding new attributes.'],
+    traps: [
+      t('`self.count += 1` updates a counter shared on the class.', 'It reads the class value and then creates an attribute on this object. Write `type(self).count += 1` or `ClassName.count`.'),
+      t('Two objects with equal fields are equal.', 'A plain class compares identity, so they are not. Define `__eq__`, or use a dataclass.'),
+      t('`@dataclass` checks that the values match the annotated types.', 'It only reads the annotations to find the fields. `T("not a number")` is accepted for `n: int`.'),
+    ],
+    senior: [
+      q('What does `super()` do in a diamond of classes?', 'It calls the next class in the method resolution order of the actual object, so each class runs exactly once if all cooperate. That is why a mixin must call `super()` even when its own parent is `object`.'),
+      q('When do you prefer composition over inheritance?', 'When you only want to use behaviour, not to be that kind of thing. A service that holds a client can swap it in tests and is not tied to the client\'s internals.'),
+      q('What is the difference between `@property`, `@classmethod` and `@staticmethod`?', 'A property runs code when an attribute is read or set. A class method receives the class and is used for other constructors. A static method receives neither and could live outside the class.'),
+    ],
+    links: [l('Python docs: descriptor guide', `${PY}/howto/descriptor.html`), l('Python docs: the method resolution order', `${PY}/howto/mro.html`), l('Python docs: dataclasses', `${PY}/library/dataclasses.html`)],
+  },
+
+  'python/number-guessing-game': {
+    basics: {
+      plain: 'A small game joins the pieces you know: the program picks a number, a loop takes guesses, `if` compares each one, and `break` stops when it is right. Many real programs have the same shape: wait for input, judge it, change some state and repeat until done.',
+      like: like(
+        'A warmer and colder hunt: someone hides a thing and answers each try with a hint until you find it.',
+        'A friend forgives a mumbled answer. `int()` raises an error on anything that is not a number.',
+        ['the hidden thing', 'the secret number'],
+        ['each try', 'one turn of the loop'],
+        ['"found it"', 'break'],
+      ),
+      example: {
+        title: 'Three guesses at the number 7',
+        steps: [
+          s('Set the state', 'The secret is 7 and no guess has been made.', { shows: [['secret', '7'], ['tries', '0']] }),
+          s('First guess: 3', 'The counter goes up. `3 == 7` is False, so the loop takes the next guess.', { shows: [['guess', '3'], ['tries', '1']] }),
+          s('Second guess: 9', 'Again the counter goes up and the test fails.', { shows: [['guess', '9'], ['tries', '2']] }),
+          s('Third guess: 7', 'This time the test is True and `break` leaves the loop.', { shows: [['guess', '7'], ['tries', '3']] }),
+          s('Report', 'After the loop the program prints how many tries it took.', { shows: [['output', '3']] }),
+        ],
+      },
+      myths: [
+        m('`random` gives numbers nobody can predict.', 'It is a repeatable formula meant for games and simulations. Use `secrets` for anything that protects something.'),
+        m('`input()` gives a number if the player types one.', 'It gives text. Without `int()`, "7" never equals 7.'),
+      ],
+      remember: 'A game is a loop around some state: ask, compare, update, and stop on purpose.',
+      first: ['python/loops', 'python/handling-errors'],
+    },
+    inside: [
+      b('A generator is seeded', 'Python\'s `random` uses the Mersenne Twister. On first use it is seeded from the operating system, unless you call `random.seed` yourself.', ['random.Random(7) twice', 'same numbers']),
+      b('randint includes both ends', '`randint(1, 20)` can give 1 and 20. `randrange(1, 20)` stops at 19, like `range`.'),
+      b('input blocks the program', 'The call waits until a line arrives on standard input. Nothing else in the script runs meanwhile. At end of input it raises `EOFError`.'),
+      b('The loop owns the state', '`tries` and `secret` live outside the loop and `guess` inside it. A secret chosen inside the loop would change on every turn.'),
+      b('The main guard', 'With the game in `main()` behind `if __name__ == "__main__":`, a test can import the file without starting a game.', ['Imported', "__name__ is 'g'"], ['Run directly', "'__main__'"]),
+    ],
+    numbers: [
+      d('Period of the random number generator', '2**19937-1', l('Python docs: the random module', `${PY}/library/random.html`), 'A long period does not make it safe for security.'),
+      i('Guesses needed with halving, range 1 to 20', '5 at most', 'For 1 to 100 it is 7. Counted by trying every secret.'),
+    ],
+    failures: [
+      f('The game can never be won.', 'The text from `input()` is compared with a number, or the secret is drawn again each turn.', 'Convert with `int()` and choose the secret once, before the loop.'),
+      f('Typing "ten" ends the game with a traceback.', '`int()` raised `ValueError` and nothing caught it.', 'Catch `ValueError` around the conversion and ask again with `continue`.'),
+      f('A test of the game passes only sometimes.', 'The secret is random, so each run differs.', 'Pass the random source or the secret into the function, or seed a `random.Random` in the test.'),
+    ],
+    tradeoffs: [
+      c('`while True` with `break`', 'Asks first and judges afterwards, which suits input.', 'The exit is inside the body, so a missing `break` loops for ever.'),
+      c('`for` over a number of attempts', 'Cannot run for ever, and `else` handles "out of tries".', 'Invalid input uses up an attempt unless you handle it separately.'),
+    ],
+    notFor: ['Do not use `random` for passwords, reset links or session ids. The `secrets` module exists for those.'],
+    security: ['A game on a server must keep the secret and count the tries there. Anything checked only on the player\'s side can be read and changed.'],
+    cost: ['A console loop that waits on `input` holds its whole process. A web version keeps the state per player in a store and answers one guess per request.'],
+    traps: [
+      t('`text.isdigit()` is a safe test before `int(text)`.', 'It is False for "-5" and True for "²", which `int` cannot read. Try the conversion and catch `ValueError`.'),
+      t('`else` on a loop runs when the condition was never true.', 'It runs when the loop ends without `break`, including when it had nothing to loop over.'),
+      t('Seeding `random` makes it more random.', 'It makes it repeatable: the same seed gives the same sequence, which is what tests want.'),
+    ],
+    senior: [
+      q('How would you make this game testable?', 'Separate the judging from the talking: a pure function takes secret and guess and returns "higher", "lower" or "correct". The loop takes input and output functions as arguments, so a test feeds a list of answers.'),
+      q('Why is a predictable random generator a security problem?', 'Its state can be worked out from enough outputs, and then future values are known. Tokens built from it can be guessed. `secrets` draws from the operating system\'s secure source.'),
+      q('Five tries for a number up to 20. Can the player always win?', 'Yes, by always guessing the middle: each answer halves what is left, and five halvings cover 31 numbers. Up to 100 it takes seven.'),
+    ],
+    links: [l('Python docs: the random module', `${PY}/library/random.html`), l('Python docs: the secrets module', `${PY}/library/secrets.html`)],
+  },
+
+  'python/expense-tracker': {
+    basics: {
+      plain: 'An expense tracker stores what was spent and answers questions about it. The data lives in a file, so it survives when the program closes. The program reads the rows, adds them up by category or month, and shows the totals: the same steps as most business reports.',
+      like: like(
+        'A shoebox of receipts and a sheet of totals: keep every receipt, and work out the sums from them when asked.',
+        'A receipt in a box is safe from the next one. Two programs writing one CSV file at once can damage it.',
+        ['the box of receipts', 'the CSV file'],
+        ['one receipt', 'a row'],
+        ['the sheet of totals', 'a dictionary of sums'],
+      ),
+      example: {
+        title: 'What did food cost?',
+        steps: [
+          s('Three rows', 'Each row has a category and an amount.', { pieces: ['food 120.0', 'travel 450.0', 'food 80.0'] }),
+          s('Start with no totals', '`totals` is an empty dictionary. Categories appear as rows are read.', { shows: [['totals', '{}']] }),
+          s('First two rows', '`totals.get(category, 0) + amount` reads what is there, or 0, and adds the row.', { shows: [['after food', "{'food': 120.0}"], ['after travel', "{'food': 120.0, 'travel': 450.0}"]] }),
+          s('The second food row', 'The key exists now, so 80.0 is added to the 120.0 already there.', { shows: [['totals', "{'food': 200.0, 'travel': 450.0}"]] }),
+          s('Ask the question', '`totals["food"]` reads one sum.', { shows: [['output', '200.0']] }),
+        ],
+      },
+      myths: [
+        m('A CSV file remembers that a column holds numbers.', 'It holds only text. Every value you read back is a string until you convert it.'),
+        m('`float` is exact enough for money.', 'Small errors add up. Use `Decimal` or whole paise or cents.'),
+      ],
+      remember: 'Store each event as a row, convert when you read, and work out totals from the rows.',
+      first: ['python/dictionaries', 'python/reading-files'],
+    },
+    inside: [
+      b('A row becomes a line of text', '`csv.writer` turns a list into one line, and quotes a value that contains a comma, so it stays one field.', ['Read back', "1,\"a,b\" gives ['1', 'a,b']"]),
+      b('Appending keeps what is there', 'Mode `"a"` writes at the end. The header is written only when the file does not exist yet.'),
+      b('Reading gives strings', '`csv.DictReader` uses the first line as keys. A missing field becomes `None` and extra fields are collected under the key `None`.', ["Row '1' under header a,b", "{'a': '1', 'b': None}"]),
+      b('Values are converted', 'The program turns `"120.0"` into a number and `"2026-12-05"` into a date as each row is read, which is where bad data should be caught.', ["date.fromisoformat('05/12/2026')", 'ValueError']),
+      b('Grouping builds the report', 'One pass over the rows adds each amount to the sum of its group. `defaultdict` starts each new group at zero.'),
+    ],
+    numbers: [
+      d('Default precision of Decimal', '28 places', l('Python docs: the decimal module', `${PY}/library/decimal.html`)),
+      i('Adding 0.1 ten times in a float loop', '0.9999999999999999', 'As printed by CPython 3.14.'),
+    ],
+    failures: [
+      f('The report has a blank line between rows on Windows.', 'The file was opened without `newline=""`.', 'Pass `newline=""` for every file the csv module reads or writes.'),
+      f('Totals differ from the accounting system by a few paise.', 'Amounts were added as floats and rounded at the end.', 'Read amounts straight into `Decimal` from the text, and round with an explicit rule.'),
+      f('The file is half written or has two headers after a crash or two runs at once.', 'Several writers appended without coordination.', 'Move to SQLite, which has transactions, or allow only one writer.'),
+    ],
+    tradeoffs: [
+      c('A CSV file', 'Readable, opens in a spreadsheet and needs nothing installed.', 'No types, no indexes, no transactions and no protection against concurrent writes.'),
+      c('SQLite from the standard library', 'Real columns, queries and safe writes in one file.', 'You need SQL, and the file is no longer readable in an editor.'),
+    ],
+    notFor: ['A file on one computer is not for a shared ledger. Several users need a server database with access control and backups.'],
+    security: ['A value that starts with `=` can run as a formula when the CSV is opened in a spreadsheet. Clean or escape text from users before you export it.', 'Spending data is personal. Keep the file out of the repository and limit who can read it.'],
+    cost: ['Reading the whole file for each question is fine for thousands of rows. Past that, keep running totals or let a database do the grouping.'],
+    traps: [
+      t('`Decimal(0.1)` is exactly one tenth.', 'It copies the error of the float. Build it from text: `Decimal("0.1")`.'),
+      t('`round(2.5)` is 3.', 'It is 2: Python rounds halves to the even neighbour. Say which rounding you need with `Decimal.quantize`.'),
+      t('`max` of the amounts read from a CSV gives the largest number.', 'They are strings, so `max(["9", "100", "20"])` is "9". Convert first.'),
+    ],
+    senior: [
+      q('How would you handle money in this program?', 'Parse the text into `Decimal`, or store whole minor units as integers. Keep the currency beside the amount, round in one place with a named rule, and never go through float.'),
+      q('The tracker is now used by a team. What breaks first?', 'Concurrent writes and missing history. Move to a database with transactions, give each record an id and a creator, and correct mistakes with new entries instead of editing rows.'),
+      q('How do you import a bank file safely twice?', 'Give each row a stable key, from the bank reference or a hash of its fields, and skip keys already stored. Then a repeated import changes nothing.'),
+    ],
+    links: [l('Python docs: the csv module', `${PY}/library/csv.html`), l('Python docs: the decimal module', `${PY}/library/decimal.html`), l('OWASP: CSV injection', 'https://owasp.org/www-community/attacks/CSV_Injection')],
+  },
 }

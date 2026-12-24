@@ -30,6 +30,7 @@ export function depthOf(lesson: PathLesson): Depth | undefined {
   const practice = PRACTICE[id]
   const own = AUTHORED[lesson.id] ?? {}
   return {
+    basics: own.basics,
     inside: own.inside ?? [],
     numbers: own.numbers ?? [],
     failures: own.failures ?? failures(topic),

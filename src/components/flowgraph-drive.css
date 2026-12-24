@@ -73,7 +73,6 @@
   transition:
     border-color var(--dur-change) ease,
     background-color var(--dur-change) ease,
-    box-shadow var(--dur-change) ease,
     opacity var(--dur-change) ease;
 }
 

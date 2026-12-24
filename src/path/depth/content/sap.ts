@@ -493,7 +493,7 @@ const MODULES: Record<string, Partial<Depth>> = {
       ['A plant’s MRP run takes too long. What do you do?', 'Move to MRP Live if not already, limit scope with planning groups, run changed materials more often than all, remove custom logic in the run and check for huge exception volumes.'],
       ['How do you decide between make to stock and make to order here?', 'Compare customer lead time with production lead time, demand variability and cost of holding. Many plants stock components and assemble to order.'],
     ],
-    links: [link('SAP Learning: converting planned orders', `${L}/s-4hana-peo-advanced-production-operations-and-engineering-changes/converting-planned-orders-to-production-orders`)],
+    links: [],
   }),
   qm: entry({
     inside: [
@@ -1189,7 +1189,6 @@ const MODULES: Record<string, Partial<Depth>> = {
     ],
     links: [
       link('SAP Help: Event Mesh queues', 'https://help.sap.com/docs/integration-suite/isuite-event-mesh/queues'),
-      link('SAP Learning: Event Mesh in Integration Suite', `${L}/sap-integration-suite/understanding-the-event-mesh-capability-in-sap-integration-suite_a436e2ab-c040-412f-b05a-9f2f7b9d5cf2`),
     ],
   }),
   identity: entry({

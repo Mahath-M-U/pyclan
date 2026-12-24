@@ -50,7 +50,6 @@
 
   /* Topic colours, used as text on cards. */
   --cat-basics: #8cc152;
-  --nav-icon: #8ea6c4;
   --cat-data: #6fb3e0;
   --cat-functions: #e6b450;
   --cat-files: #f0906a;
@@ -66,6 +65,9 @@
   --radius-sm: 8px;
   --pill: 999px;
   --space-section: 48px;
+  --learning-content-width: 112rem;
+  --learning-panel-padding: clamp(20px, 3vw, 28px);
+  --pyxp-orb-size: 144px;
   --shadow-soft: 0 4px 16px rgb(0 0 0 / 30%);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --dur-press: 120ms;   /* press, hover, colour */
@@ -101,7 +103,6 @@
   --green: #3a7520;
 
   --cat-basics: #3a7520;
-  --nav-icon: #4c6688;
   --cat-data: #1d6a8a;
   --cat-functions: #8a5a00;
   --cat-files: #a3472f;

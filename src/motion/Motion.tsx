@@ -64,20 +64,20 @@ export function usePanelFade<T extends HTMLElement>(id: string) {
   return panel
 }
 
-function LoadingTab({ previous, skeleton }: { previous: RefObject<string | null>; skeleton?: TabSkeletonLayout }) {
+function LoadingTab({ previousRef, skeleton }: { previousRef: RefObject<string | null>; skeleton?: TabSkeletonLayout }) {
   useLayoutEffect(() => {
-    previous.current = null
-  }, [previous])
+    previousRef.current = null
+  }, [previousRef])
   return <div className="tab-panel"><TabSkeleton layout={skeleton} /></div>
 }
 
-function ReadyTab({ id, previous, children }: TabPanelProps & { previous: RefObject<string | null> }) {
+function ReadyTab({ id, previousRef, children }: TabPanelProps & { previousRef: RefObject<string | null> }) {
   const panel = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
-    if (previous.current === id) return
-    revealPanel(panel.current, previous.current === null)
-    previous.current = id
-  }, [id, previous])
+    if (previousRef.current === id) return
+    revealPanel(panel.current, previousRef.current === null)
+    previousRef.current = id
+  }, [id, previousRef])
 
   return (
     <div className="tab-panel" ref={panel}>
@@ -87,16 +87,16 @@ function ReadyTab({ id, previous, children }: TabPanelProps & { previous: RefObj
 }
 
 export function TabPanel({ id, skeleton, children }: TabPanelProps) {
-  const previous = useRef<string | null>(id)
+  const previousRef = useRef<string | null>(id)
   return (
-    <Suspense key={id} fallback={<LoadingTab previous={previous} skeleton={skeleton} />}>
-      <ReadyTab id={id} previous={previous}>{children}</ReadyTab>
+    <Suspense key={id} fallback={<LoadingTab previousRef={previousRef} skeleton={skeleton} />}>
+      <ReadyTab id={id} previousRef={previousRef}>{children}</ReadyTab>
     </Suspense>
   )
 }
 
 /** The mark on the chosen item of a set; it glides from the old choice to the new one. */
-export function ActiveMark({ on, group, className, elastic = false }: { on: boolean; group: string; className: string; elastic?: boolean }) {
+export function ActiveMark({ on, group, className, elastic = false, children }: { on: boolean; group: string; className: string; elastic?: boolean; children?: ReactNode }) {
   if (!on) return null
   return (
     <m.span
@@ -107,7 +107,18 @@ export function ActiveMark({ on, group, className, elastic = false }: { on: bool
       transition={elastic
         ? { type: 'spring', stiffness: 430, damping: 23, mass: 0.7 }
         : { type: 'spring', stiffness: 520, damping: 42 }}
-    />
+    >
+      {children}
+    </m.span>
+  )
+}
+
+/** The selection highlight shared by the main and secondary sidebars. */
+export function SidebarMark({ on, group }: { on: boolean; group: string }) {
+  return (
+    <ActiveMark on={on} group={group} className="sidebar-mark" elastic>
+      <span className="sidebar-mark-fill" />
+    </ActiveMark>
   )
 }
 

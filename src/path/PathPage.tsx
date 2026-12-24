@@ -50,7 +50,20 @@ export function PathPage() {
 
   return (
     <>
-      {entry ? <Lesson key={entry.id} entry={entry} module={module!} cloud={cloud} erp={journey.topics.includes('infor') && !journey.topics.includes('sap') ? 'infor' : 'sap'} /> : module ? <Unit key={module.id} module={module} journey={journey} /> : <Overview journey={journey} onPlan={() => setEditing(true)} />}
+      {entry ? (
+        <Lesson
+          key={entry.id}
+          entry={entry}
+          module={module!}
+          cloud={cloud}
+          erp={journey.topics.includes('infor') && !journey.topics.includes('sap') ? 'infor' : 'sap'}
+          score={journey.score}
+        />
+      ) : module ? (
+        <Unit key={module.id} module={module} journey={journey} />
+      ) : (
+        <Overview journey={journey} onPlan={() => setEditing(true)} />
+      )}
       <PlanDialog
         // Asked once, and only on the overview: someone who came for one module gets to read it.
         open={editing || (!progress.asked && !module)}

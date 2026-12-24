@@ -6,6 +6,7 @@ import { CodeText } from '../../components/CodeText'
 import { FlowSpeed } from '../../components/FlowSpeed'
 import { InfoTip } from '../../components/InfoTip'
 import { CLOUD_SPEED, COMPOSITE_SPEED, useFlowSpeed } from '../../lib/flowSpeed'
+import { useSessionState } from '../../lib/storage/session'
 import { trackOf } from '../course'
 import type { PathModule } from '../modules'
 import { journeyOf, openLesson, solve as save, useProgress } from '../progress'
@@ -163,8 +164,15 @@ function Run({ lesson, entry, module, cloud, erp }: RunProps) {
   const done = useMemo(() => progress.solved[lesson.id] ?? [], [progress, lesson.id])
   /** Positions in the lesson, in the order they are shown. A missed task is added again at the end. */
   const [queue, setQueue] = useState(() => lesson.tasks.map((_, i) => i))
-  const [at, setAt] = useState(() => firstOpen(lesson.tasks, done))
-  const [before, setBefore] = useState(() => done.includes(lesson.tasks[firstOpen(lesson.tasks, done)].id))
+  // A reload goes back to the step that was open, if the reader had got that far. Never past the first step left to do.
+  const [keptStep, keepStep] = useSessionState(`step:${lesson.id}`, '')
+  const [start] = useState(() => {
+    const open = firstOpen(lesson.tasks, done)
+    const kept = lesson.tasks.findIndex((t) => t.id === keptStep)
+    return kept >= 0 && (done.includes(lesson.tasks[open].id) || kept <= open) ? kept : open
+  })
+  const [at, setAt] = useState(start)
+  const [before, setBefore] = useState(() => done.includes(lesson.tasks[start].id))
   const [visit, setVisit] = useState(0)
   const [scoreBefore] = useState(() => journeyOf(progress).share)
   const [why, setWhy] = useState<string>()
@@ -200,6 +208,8 @@ function Run({ lesson, entry, module, cloud, erp }: RunProps) {
     const next = lesson.tasks[from[to]]
     moved.current = focus
     setAt(to)
+    // Written only when the reader moves, so clearing the view state is not undone at once.
+    keepStep(next?.id ?? '')
     setVisit((v) => v + 1)
     setBefore(!!next && done.includes(next.id))
     setWhy(undefined)
@@ -209,7 +219,7 @@ function Run({ lesson, entry, module, cloud, erp }: RunProps) {
     setStands(false)
     setTries([])
     setHeld(false)
-  }, [queue, lesson.tasks, done])
+  }, [queue, lesson.tasks, done, keepStep])
 
   // Focus moves to what the step asks, but only when the reader moved on by hand: it must not leave a terminal they are typing in.
   useEffect(() => {
@@ -297,7 +307,8 @@ function Run({ lesson, entry, module, cloud, erp }: RunProps) {
   const inPlace = deep && task.kind === 'look'
   const under = deep && !inPlace
   /** On a wide screen, what is read stands on the left and what it is about on the right. */
-  const split = task.phase === 'understand' && !!(Question || task.teach || under)
+  // Two columns only when the bench fills the left one. A short brief beside a tall explanation leaves a hole under it.
+  const split = task.phase === 'understand' && under
 
   const bench = (
     <Suspense fallback={<Placeholder state="loading" shape="canvas" title="Setting up the workspace" />}>
@@ -469,22 +480,31 @@ function Run({ lesson, entry, module, cloud, erp }: RunProps) {
 }
 
 /** One lesson: a bench that stays open, and a guide that leads through it. */
-export function Lesson({ entry, module, cloud, erp }: { entry: PathEntry; module: PathModule; cloud: CloudId; erp: ErpId }) {
+export function Lesson({ entry, module, cloud, erp, score }: { entry: PathEntry; module: PathModule; cloud: CloudId; erp: ErpId; score: number }) {
   const { lesson, failed, retry } = useTasks(entry.id, cloud, erp)
   useEffect(() => openLesson(entry.id), [entry.id])
+  // Steps are only ever added, so fewer means the progress was cleared: the lesson starts again.
+  const solved = useProgress().solved[entry.id]?.length ?? 0
+  const [seen, setSeen] = useState({ solved, round: 0 })
+  if (solved !== seen.solved) setSeen({ solved, round: solved < seen.solved ? seen.round + 1 : seen.round })
   return (
     <article className="lp-player" aria-labelledby="lp-title">
-      <nav className="gd-crumbs" aria-label="Where this lesson is">
-        <a href="/learning-path">{trackOf(module).label}</a>
-        <span aria-hidden="true">/</span>
-        <a href={`/learning-path/${module.id}`}>{module.title}</a>
-      </nav>
+      <div className="gd-lesson-bar">
+        <nav className="gd-crumbs" aria-label="Where this lesson is">
+          <a href="/learning-path">{trackOf(module).label}</a>
+          <span aria-hidden="true">/</span>
+          <a href={`/learning-path/${module.id}`}>{module.title}</a>
+        </nav>
+        <p className="gd-score" role="status">
+          <span>PyXP</span> <strong>{score}</strong>
+        </p>
+      </div>
       <div className="gd-title">
         <h1 id="lp-title">{entry.title}</h1>
         {lesson && <Goals lesson={lesson} />}
       </div>
       {lesson ? (
-        <Run lesson={lesson} entry={entry} module={module} cloud={cloud} erp={erp} />
+        <Run key={seen.round} lesson={lesson} entry={entry} module={module} cloud={cloud} erp={erp} />
       ) : failed ? (
         <div role="alert">
           <p>The lesson did not load. Check your connection and try again.</p>

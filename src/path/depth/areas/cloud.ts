@@ -9,17 +9,20 @@ import { AZURE } from '../../../platforms/azure'
 import { GCP } from '../../../platforms/gcp'
 import type { CloudId, PathLesson } from '../../tasks/types'
 import { DEPTH as AWS_DEPTH } from '../content/aws'
+import { BASICS as AWS_BASICS } from '../content/awsBasics'
 import { DEPTH as AZURE_DEPTH } from '../content/azure'
+import { BASICS as AZURE_BASICS } from '../content/azureBasics'
 import { merge } from '../content/cloudKit'
 import { DEPTH as GCP_DEPTH } from '../content/gcp'
-import type { Depth, Link } from '../types'
+import { BASICS as GCP_BASICS } from '../content/gcpBasics'
+import type { Basics, Depth, Link } from '../types'
 
 /** A component lesson says in depth what the simulator's own data knows about the service, after what was written for it. */
 
-const CLOUD: Record<CloudId, { p: Platform; written: Record<string, Partial<Depth>> }> = {
-  gcp: { p: GCP, written: GCP_DEPTH },
-  aws: { p: AWS, written: AWS_DEPTH },
-  azure: { p: AZURE, written: AZURE_DEPTH },
+const CLOUD: Record<CloudId, { p: Platform; written: Record<string, Partial<Depth>>; basics: Record<string, Basics> }> = {
+  gcp: { p: GCP, written: GCP_DEPTH, basics: GCP_BASICS },
+  aws: { p: AWS, written: AWS_DEPTH, basics: AWS_BASICS },
+  azure: { p: AZURE, written: AZURE_DEPTH, basics: AZURE_BASICS },
 }
 
 const sentence = (text: string) => (/[.?!]$/.test(text) ? text : `${text}.`)
@@ -65,5 +68,5 @@ export function depthOf(lesson: PathLesson): Depth | undefined {
   const written = of.written[lesson.id]
   // The two "build a design" lessons are about no single service, so all of theirs is written.
   if (!(id in of.p.catalog)) return written && merge({}, written)
-  return merge(derived(of.p, id as Kind), written)
+  return merge(derived(of.p, id as Kind), { ...written, basics: of.basics[lesson.id] })
 }

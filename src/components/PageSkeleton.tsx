@@ -86,7 +86,7 @@ function LearningPathSkeleton() {
         <Bar className="page-skeleton-title" />
       </header>
       <div className="page-skeleton-path-count">
-        {[92, 82, 168].map((width) => <Bar className={`page-skeleton-chip page-skeleton-width-${width}`} key={width} />)}
+        {[92, 82].map((width) => <Bar className={`page-skeleton-chip page-skeleton-width-${width}`} key={width} />)}
       </div>
       <section className="page-skeleton-path-hero" aria-hidden="true">
         <div className="page-skeleton-path-copy">
@@ -96,10 +96,10 @@ function LearningPathSkeleton() {
           <div className="page-skeleton-path-actions"><Bar /><Bar /></div>
           <div className="page-skeleton-path-count"><Bar className="page-skeleton-width-86" /><Bar className="page-skeleton-width-104" /></div>
         </div>
-        <div className="page-skeleton-path-gauge">
-          <Bar className="page-skeleton-gauge-ring" />
-          <Bar className="page-skeleton-gauge-number" />
-          <Bar className="page-skeleton-gauge-label" />
+        <div className="page-skeleton-path-score">
+          <div className="page-skeleton-path-orb">
+            <Bar className="page-skeleton-orb-value" />
+          </div>
         </div>
       </section>
       <section className="page-skeleton-path-track" aria-hidden="true">
@@ -165,5 +165,5 @@ export function PageSkeleton({ route }: { route: Route }) {
   else if (LIBRARIES.has(route)) content = <LibrarySkeleton />
   else content = <GenericSkeleton />
 
-  return <div className="page-skeleton" role="status" aria-label="Loading page" aria-busy="true">{content}</div>
+  return <div className="page-skeleton" data-route={route} role="status" aria-label="Loading page" aria-busy="true">{content}</div>
 }

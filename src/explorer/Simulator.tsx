@@ -396,7 +396,9 @@ export function Simulator({ graph, onChange, title, canFix, challenge, scenarioC
       const top = snapped(Math.max(0, (canvas?.scrollTop ?? 0) - off.y) / zoom + GRID)
       const bottom = ((canvas?.scrollTop ?? 0) - off.y + (canvas?.clientHeight || 480) - (room?.foot ?? 0)) / zoom - nodeH - GRID
       if (!guide?.node) return freeSpot(graph.nodes, left, top, bottom)
-      // freeSpot knows the usual size only.
+      // freeSpot knows the usual size only. A hole in a row comes first, so the new one lines up with its neighbours.
+      const last = Math.max(0, ...graph.nodes.map((n) => n.x))
+      for (const py of graph.nodes.map((n) => n.y).sort((a, b) => a - b)) for (let px = left; px <= last; px += GRID) if (free(px, py)) return { x: px, y: py }
       for (let px = left; ; px += GRID) for (let py = top; py <= Math.max(top, bottom); py += GRID) if (free(px, py)) return { x: px, y: py }
     }
     const at = x === undefined || y === undefined ? spot() : { x: Math.max(0, snapped(x)), y: Math.max(0, snapped(y)) }
@@ -1325,6 +1327,7 @@ export function Simulator({ graph, onChange, title, canFix, challenge, scenarioC
           {!guide && canvasHelp}
         </div>
 
+        {guide?.beside?.({ result, trace, at: result ? Math.max(0, Math.min(step ?? shown - 1, result.steps.length - 1)) : -1 })}
         {!guide && <ResizeHandle value={inspW} onChange={setInspW} min={300} max={640} initial={fitWidth(0.2, 320, 500)} label="details panel" side="right" />}
         {/* ---------------------------------------------------- inspector */}
         {/* A lesson's callout keeps off the details: they hold the settings to change and the results to read. */}
@@ -1595,7 +1598,6 @@ export function Simulator({ graph, onChange, title, canFix, challenge, scenarioC
             ))}
           </TabPanel>
         </aside>
-        {guide?.beside?.({ result, trace, at: result ? Math.max(0, Math.min(step ?? shown - 1, result.steps.length - 1)) : -1 })}
       </div>
     </section>
   )

@@ -1,13 +1,19 @@
-/* Chains that are built place by place: workflows, designs and documents. */
+/*
+ * Chains that are built place by place: a workflow of documents, and the one
+ * question about the finished chain. The boxes stand apart, joined by a wire.
+ */
 .as {
   display: grid;
-  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
 }
 
 .as-chain {
-  display: flex;
-  gap: 14px 20px;
-  align-items: stretch;
+  --as-gap: 32px;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--as-gap) 48px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -15,27 +21,52 @@
 
 .as-chain > li {
   position: relative;
+  min-width: 0;
 }
 
+/* The stage stretches what it holds. A chain keeps the height of its boxes, so none stands hollow. */
+.gd-stage > .as-chain {
+  align-self: start;
+}
+
+/* The wire into a box from the one before it, under the step numbers. */
 .as-chain > li + li::before {
   position: absolute;
-  top: 50%;
-  left: -20px;
-  width: 20px;
-  height: 2px;
+  top: calc(-1 * var(--as-gap) - 1px);
+  left: 27px;
+  width: 2px;
+  height: var(--as-gap);
   background: var(--line-strong);
   content: '';
+  transition: background-color var(--dur-change);
 }
 
-.as-chain > .is-over + li::before {
-  background: var(--coral);
+.as-chain > li + li::after {
+  position: absolute;
+  top: -7px;
+  left: 23px;
+  border: 5px solid transparent;
+  border-top: 6px solid var(--line-strong);
+  border-bottom: 0;
+  content: '';
+  transition: border-color var(--dur-change);
+}
+
+/* A link is made once both of its ends are in place. */
+.as.is-build .as-chain > .is-full + .is-full::before {
+  background: var(--green);
+}
+
+.as.is-build .as-chain > .is-full + .is-full::after {
+  border-top-color: var(--green);
 }
 
 .as-end {
   display: grid;
-  flex: 0 1 116px;
+  min-width: 160px;
   align-content: center;
-  padding: 10px 12px;
+  justify-self: start;
+  padding: 10px 16px;
   border: 1px dashed var(--line-strong);
   border-radius: var(--radius-md);
   color: var(--ink-soft);
@@ -43,26 +74,17 @@
   line-height: 1.4;
 }
 
-.as-end.is-over {
-  border-color: var(--coral);
-  color: var(--ink);
-}
-
 .as-slot {
-  display: grid;
-  flex: 1 1 0;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 6px 10px;
-  align-content: start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
   align-items: center;
-  min-width: 0;
-  grid-auto-rows: min-content;
-  min-height: 112px;
-  padding: 12px 14px;
+  min-height: 64px;
+  padding: 10px 16px;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-md);
   background: var(--surface);
-  transition: border-color 200ms, background-color 200ms, opacity 200ms;
+  transition: border-color var(--dur-change), background-color var(--dur-change);
 }
 
 .as-slot:not(.is-full) {
@@ -70,27 +92,25 @@
   background: transparent;
 }
 
-.as-slot.is-next {
+.as-slot.is-next,
+.as-slot.is-drop {
   border-color: var(--coral);
   background: var(--coral-wash);
 }
 
 .as-slot.is-here {
-  border-color: var(--coral);
-  box-shadow: 0 0 0 1px var(--coral);
+  border-color: var(--green);
+  background: color-mix(in srgb, var(--green) 10%, var(--surface));
 }
 
 .as-slot.is-out {
-  border-style: dashed;
-  opacity: 0.6;
-}
-
-.as-slot.is-out strong {
-  text-decoration: line-through;
+  border-color: var(--coral-text);
+  background: var(--coral-wash);
 }
 
 .as-n {
   display: grid;
+  flex: none;
   width: 24px;
   height: 24px;
   place-items: center;
@@ -101,15 +121,29 @@
   font-variant-numeric: tabular-nums;
 }
 
-.as-slot:is(.is-here, .is-over) .as-n {
+.as-slot.is-next .as-n,
+.as-slot.is-out .as-n {
   border-color: var(--coral);
   background: var(--coral);
   color: #ffffff;
 }
 
-.as .as-slot.is-full .as-n {
+.as-slot.is-full:not(.is-out) .as-n {
   border-color: var(--green);
   color: var(--green);
+}
+
+.as-line.is-pick .as-slot.is-full:not(.is-here, .is-out) .as-n {
+  border-color: var(--line-strong);
+  color: var(--ink-soft);
+}
+
+.as-text {
+  display: grid;
+  flex: 1 1 180px;
+  gap: 2px;
+  align-content: center;
+  min-width: 0;
 }
 
 .as-slot strong {
@@ -121,53 +155,55 @@
   hyphens: auto;
 }
 
-.as-slot > button:not(.as-drop) {
-  min-height: 32px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--ink-soft);
-  font: inherit;
-  font-size: 14px;
-  text-align: left;
-  cursor: pointer;
-}
-
-.as-slot.is-next > button:not(.as-drop) {
-  color: var(--coral-text);
-}
-
-.as-slot > .as-open {
-  color: var(--ink);
-}
-
-.as-slot > button:not(.as-drop):hover {
-  text-decoration: underline;
-}
-
 .as-head {
   color: var(--ink-soft);
   font-size: 13px;
 }
 
-.as-head ~ :is(strong, button) {
-  grid-column: 1 / -1;
-}
-
 .as-about {
-  grid-column: 1 / -1;
   color: var(--ink-soft);
   font-size: 13px;
   line-height: 1.45;
 }
 
-.as-about.as-what {
-  color: var(--ink);
+.as-need {
+  color: var(--ink-soft);
   font-size: 14px;
+  font-weight: 500;
 }
 
-.as-about.as-uses {
-  font-size: 12px;
+.as-slot.is-next .as-need {
+  color: var(--coral-text);
+}
+
+/* The place a card goes, at the end of its row. */
+.as-drop {
+  display: inline-flex;
+  flex: none;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin-left: auto;
+  padding: 8px 14px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.as-drop:hover,
+.as-slot.is-next .as-drop {
+  border-color: var(--coral-text);
+  color: var(--coral-text);
+}
+
+.as-slot.is-drop .as-drop {
+  border-style: solid;
+  background: var(--surface);
 }
 
 .as-tray {
@@ -180,6 +216,7 @@
 .as-pick {
   display: grid;
   gap: 12px;
+  align-content: start;
   padding: 16px;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-md);
@@ -204,11 +241,12 @@
 }
 
 .as-pick-title svg {
+  flex: none;
   color: var(--coral-text);
 }
 
 .as-pick-how {
-  grid-column: 1;
+  grid-column: 1 / -1;
   margin: 0;
   color: var(--ink-soft);
   font-size: 13px;
@@ -223,69 +261,12 @@
   font-variant-numeric: tabular-nums;
 }
 
-.as-need {
-  color: var(--ink-soft);
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.as-slot.is-next .as-need {
-  color: var(--coral-text);
-}
-
-/* The place a card goes: a dashed target at the foot of the place. */
-.as-drop {
-  display: inline-flex;
-  grid-column: 1 / -1;
-  gap: 8px;
-  align-items: center;
-  justify-content: center;
-  align-self: end;
-  min-height: 44px;
-  margin-top: 4px;
-  padding: 8px 12px;
-  border: 1px dashed var(--line-strong);
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--ink-soft);
-  font: inherit;
-  font-size: 13px;
-  cursor: pointer;
-  transition: border-color 150ms, background-color 150ms, color 150ms;
-}
-
-.as-drop:hover,
-.as-slot.is-next .as-drop {
-  border-color: var(--coral-text);
-  color: var(--coral-text);
-}
-
-.as-slot.is-drop {
-  border-color: var(--coral);
-  background: var(--coral-wash);
-}
-
-.as-slot.is-drop .as-drop {
-  border-style: solid;
-  background: var(--surface);
-}
-
-.as-slot.is-new {
-  animation: as-yes 420ms var(--ease-out);
-}
-
-@keyframes as-yes {
-  from {
-    background: var(--coral-wash);
-  }
-}
-
 .as-card {
   display: inline-flex;
   gap: 8px;
   align-items: center;
-  min-height: 44px;
   max-width: 100%;
+  min-height: 44px;
   padding: 8px 16px;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-sm);
@@ -297,14 +278,9 @@
   cursor: pointer;
 }
 
-.as-card:hover:not(:disabled) {
+.as-card:hover {
   border-color: var(--coral-text);
   background: var(--surface-hover);
-}
-
-.as-card:disabled {
-  opacity: 0.55;
-  cursor: default;
 }
 
 .as-card svg {
@@ -318,117 +294,185 @@
 
 .as-card.is-refused {
   border-color: var(--coral-text);
-  animation: as-no 320ms var(--ease-out);
 }
 
-@keyframes as-no {
-  25% {
-    translate: -6px 0;
-  }
-
-  60% {
-    translate: 5px 0;
-  }
+/* How the last try went, said where the cards are. */
+.as-mark {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  line-height: 1.45;
 }
 
-/* Room for the guide under the places. */
-@media (min-width: 1024px) {
-  .as.is-open {
-    min-height: 440px;
-    align-content: start;
-  }
+.as-mark svg {
+  flex: none;
+  margin-top: 2px;
 }
 
-/* A long chain goes on in the next row. */
-.as-chain:has(> :nth-child(8)) {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+.as-mark.is-right {
+  border-color: var(--green);
+  background: color-mix(in srgb, var(--green) 10%, transparent);
 }
 
-@media (max-width: 900px) {
-  .as-chain,
-  .as-chain:has(> :nth-child(8)) {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-
-  .as-chain > li {
-    flex: none;
-    min-height: 0;
-  }
-
-  .as-chain > li + li::before {
-    top: -14px;
-    left: 24px;
-    width: 2px;
-    height: 14px;
-  }
+.as-mark.is-right svg {
+  color: var(--green);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .as-card.is-refused {
-    animation: none;
-  }
-
-  .as-slot {
-    transition: none;
-  }
+.as-mark.is-wrong {
+  border-color: var(--coral-text);
+  background: var(--coral-wash);
 }
 
-@media (forced-colors: active) {
-
-  .as-slot.is-next,
-  .as-slot.is-here {
-    outline: 2px solid Highlight;
-  }
+.as-mark.is-wrong svg {
+  color: var(--coral-text);
 }
 
-@media (min-width: 1024px) {
-
-  /* Workflows: the chain on top, the trace takes the rest, its rows the same height. */
-  .as {
-    display: flex;
-    flex-direction: column;
-  }
-
-  /* Numbers and names line up, however much stands under them. */
-  .as .as-slot,
-  .gd-stage > .as-chain .as-slot {
-    padding-top: 24px;
-  }
-
-  .as-chain:has(> :nth-child(8)) {
-    grid-auto-rows: minmax(min-content, 1fr);
-  }
-
-  /* Placing: the chain is large, and the guide has room under it. */
-  .as.is-open {
-    min-height: 440px;
-    justify-content: flex-start;
-  }
-
-  .as > .as-chain {
-    flex: none;
-    min-height: clamp(200px, 32dvh, 400px);
-  }
-
-  .as .as-card {
-    min-height: 48px;
-    padding: 12px 20px;
-  }
-
-  .gd-stage > .as-chain {
-    align-self: start;
-    min-height: clamp(200px, 40dvh, 440px);
-  }
+/* The question about the finished chain: the whole row answers. */
+.as-open {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
-/* A narrow bench: the layers of a call keep their places beside each other. */
+.as-open::after {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-md);
+  content: '';
+}
+
+.as-open:focus-visible {
+  outline: none;
+}
+
+.as-open:focus-visible::after {
+  outline: 2px solid var(--coral-text);
+  outline-offset: 2px;
+}
+
+.as-line.is-pick .as-slot:not(.is-here, .is-out):hover {
+  border-color: var(--coral-text);
+  background: var(--surface-hover);
+}
+
+.as-verdict {
+  flex: none;
+  margin-left: auto;
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.as-slot.is-out .as-verdict {
+  color: var(--coral-text);
+}
+
 @media (min-width: 1024px) {
 
-  /* A wide screen: larger type, not just larger boxes. */
+  /* Placing: the cards stay at the side while the chain is filled. */
+  @container bench (min-width: 900px) {
+    .as.is-build.is-open {
+      grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
+      align-items: start;
+    }
+
+    .as.is-open > .as-pick {
+      position: sticky;
+      top: 84px;
+    }
+
+    .as.is-open .as-tray {
+      flex-direction: column;
+    }
+
+    /* A long chain goes on in a second column, so the width is used. */
+    .as-chain.as-line.is-pick.is-split {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(var(--as-rows), auto);
+      grid-auto-flow: column;
+    }
+
+    .as-chain.as-line.is-pick.is-split > .is-top::before,
+    .as-chain.as-line.is-pick.is-split > .is-top::after {
+      display: none;
+    }
+  }
+
+  @container bench (min-width: 1200px) {
+    .as-chain.as-line.is-split {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(var(--as-rows), auto);
+      grid-auto-flow: column;
+    }
+
+    .as-chain.as-line.is-split > .is-top::before,
+    .as-chain.as-line.is-split > .is-top::after {
+      display: none;
+    }
+  }
+
+  /* A wide screen: a short chain reads from left to right, and the type grows. */
   @container bench (min-width: 1400px) {
+    .as-chain.as-line:not(.is-split) {
+      --as-gap: 40px;
+
+      display: flex;
+      align-items: stretch;
+      gap: var(--as-gap);
+    }
+
+    .as-chain.as-line:not(.is-split) > .as-slot {
+      flex: 1 1 0;
+      flex-direction: column;
+      flex-wrap: nowrap;
+      align-items: flex-start;
+      min-width: 0;
+      padding: 16px;
+    }
+
+    .as-chain.as-line:not(.is-split) .as-text {
+      flex: 1 0 auto;
+      align-content: start;
+    }
+
+    .as-chain.as-line:not(.is-split) .as-drop,
+    .as-chain.as-line:not(.is-split) .as-verdict {
+      align-self: stretch;
+      margin-left: 0;
+    }
+
+    .as-chain.as-line:not(.is-split) > .as-end {
+      flex: 0 0 148px;
+      min-width: 0;
+    }
+
+    .as-chain.as-line:not(.is-split) > li + li::before {
+      top: 27px;
+      left: calc(-1 * var(--as-gap) - 1px);
+      width: var(--as-gap);
+      height: 2px;
+    }
+
+    .as-chain.as-line:not(.is-split) > li + li::after {
+      top: 23px;
+      left: -7px;
+      border: 5px solid transparent;
+      border-left: 6px solid var(--line-strong);
+      border-right: 0;
+    }
+
+    .as.is-build .as-chain.as-line:not(.is-split) > .is-full + .is-full::after {
+      border-left-color: var(--green);
+    }
 
     .as-slot strong,
     .as .as-card {
@@ -439,5 +483,27 @@
     .as-end {
       font-size: 15px;
     }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .as-slot,
+  .as-chain > li::before,
+  .as-chain > li::after {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+
+  .as-slot.is-next,
+  .as-slot.is-here,
+  .as-slot.is-out {
+    outline: 2px solid Highlight;
+  }
+
+  .as-chain > li + li::before {
+    background: CanvasText;
   }
 }
