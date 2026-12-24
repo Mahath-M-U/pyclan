@@ -1,6 +1,5 @@
 import { ResizeHandle } from '../layout/ResizeHandle'
-import { useState } from 'react'
-import { ChallengeBrief } from './ChallengeBrief'
+import { useMemo, useState } from 'react'
 import { evaluate } from './evaluate'
 import type { CheckResult } from './evaluate'
 import { usePlatform } from './platform'
@@ -21,7 +20,8 @@ export function Challenges() {
   const [solved, setSolved] = useState<Set<string>>(new Set())
 
   const ch = CHALLENGES.find((c) => c.id === activeId) ?? CHALLENGES[0]
-  const graph = graphs[ch.id] ?? ch.starter()
+  const starter = useMemo(() => ch.starter(), [ch])
+  const graph = graphs[ch.id] ?? starter
   const result = results[ch.id]
 
   const setGraph = (g: Graph) => {
@@ -37,19 +37,6 @@ export function Challenges() {
     const res = evaluate(p, ch, graph)
     setResults((all) => ({ ...all, [ch.id]: res }))
     if (!res.error && res.passed.every(Boolean)) setSolved((s) => new Set(s).add(ch.id))
-  }
-
-  const reset = () => {
-    setGraphs((all) => {
-      const next = { ...all }
-      delete next[ch.id]
-      return next
-    })
-    setResults((all) => {
-      const next = { ...all }
-      delete next[ch.id]
-      return next
-    })
   }
 
   const groups = [...new Set(CHALLENGES.map((c) => c.group ?? ''))].sort((a, b) => groupRank(p, a) - groupRank(p, b))
@@ -103,9 +90,13 @@ export function Challenges() {
       <ResizeHandle value={listW} onChange={setListW} min={230} max={480} initial={260} label="challenge list" />
 
       <div className="gcp-ch-main">
-        <ChallengeBrief ch={ch} result={result} onCheck={check} onReset={reset} />
-
-        <Simulator key={ch.id} graph={graph} onChange={setGraph} title={`Canvas for ${ch.title}`} />
+        <Simulator
+          key={ch.id}
+          graph={graph}
+          onChange={setGraph}
+          title={`Canvas for ${ch.title}`}
+          challenge={{ ch, result, onCheck: check, onReset: () => setGraph(ch.starter()) }}
+        />
       </div>
     </div>
   )

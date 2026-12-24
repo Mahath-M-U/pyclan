@@ -418,10 +418,10 @@
 }
 
 .sq-row {
-  --mark: var(--ink-soft);
+  --mark: var(--diagram-line);
   display: grid;
   width: 100%;
-  min-height: 40px;
+  min-height: 46px;
   padding: 0;
   border: 0;
   background: none;
@@ -443,20 +443,13 @@
 }
 
 .sq-row.is-ghost {
+  --mark: var(--diagram-line);
   cursor: default;
   color: var(--ink-soft);
 }
 
-.sq-row.is-ghost .sq-arrow i {
-  background: repeating-linear-gradient(90deg, var(--line-strong) 0 6px, transparent 6px 10px);
-}
-
-.sq-row.is-ghost .sq-arrow i::after {
-  border-left-color: var(--line-strong);
-}
-
-.sq-row.is-ghost .sq-arrow.is-back i::after {
-  border-right-color: var(--line-strong);
+.sq-row[aria-pressed='true'] {
+  --diagram-dot-cycle: 800ms;
 }
 
 .sq-row:not(.is-ghost):hover,
@@ -484,8 +477,14 @@
 .sq-arrow i {
   position: relative;
   display: block;
-  height: 2px;
-  background: var(--mark);
+  height: 3px;
+  color: var(--mark);
+  background: var(--diagram-dot-image) 0 0 / 10px 3px repeat-x;
+  animation: var(--diagram-dots-across) var(--diagram-dot-cycle) linear infinite;
+}
+
+.sq-arrow.is-back i {
+  animation-direction: reverse;
 }
 
 .sq-arrow i::after {

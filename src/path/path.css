@@ -36,7 +36,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin: 0 0 16px;
+  margin: 0 0 20px;
 }
 
 .path-count .count-chip {
@@ -46,9 +46,9 @@
 .path-hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 210px;
-  gap: 32px;
+  gap: 40px;
   align-items: center;
-  padding: 24px 28px;
+  padding: 28px 32px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
@@ -95,6 +95,24 @@
 
 .pyxp-gauge path.is-lit {
   fill: var(--coral);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pyxp-gauge.is-entering path {
+    animation: pyxp-notch-in 240ms var(--ease-out) calc(var(--notch, 0) * 10ms) backwards;
+  }
+
+  .pyxp-gauge.is-entering .pyxp-gauge-value {
+    animation: pyxp-score-in 420ms var(--ease-out) backwards;
+  }
+}
+
+@keyframes pyxp-notch-in {
+  from { opacity: 0.14; }
+}
+
+@keyframes pyxp-score-in {
+  from { opacity: 0.45; scale: 0.95; }
 }
 
 @media (forced-colors: active) {
@@ -229,7 +247,7 @@
 
 .lp-map > ol {
   display: grid;
-  gap: 32px;
+  gap: clamp(36px, 4vw, 48px);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1553,6 +1571,20 @@ html:has(.plan-dialog[open]) {
 
 .plan-option.is-on > svg {
   color: var(--coral-text);
+}
+
+.topic-icon-mark {
+  flex: none;
+  object-fit: contain;
+}
+
+.topic-icon-mark-light,
+:root[data-theme='light'] .topic-icon-mark-dark {
+  display: none;
+}
+
+:root[data-theme='light'] .topic-icon-mark-light {
+  display: block;
 }
 
 .plan-option:focus-within:has(:focus-visible) {

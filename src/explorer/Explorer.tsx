@@ -3,22 +3,19 @@ import { navigate, onNavigate, pathParts } from '../lib/router'
 import { useEffect, useState } from 'react'
 import { clearPattern, peekPattern } from '../lib/handoff'
 import { PageMeta } from '../components/PageMeta'
-import { Challenges } from './Challenges'
 import { Learn } from './Learn'
-import { Reference } from './ReferencePage'
 import { PlatformContext } from './platform'
 import type { Platform, Scenario } from './platform'
-import { Simulator } from './Simulator'
-import { StarterDesigns } from './StarterDesigns'
 import { ScenarioPicker } from './ScenarioPicker'
 import { designScenario, scenariosFor } from './scenarios'
 import type { Graph } from './types'
 import { TabIcon } from '../layout/TabIcon'
-import { SdkPage } from '../sdk/SdkPage'
 import { SDK_BY_PLATFORM } from '../sdk'
+import { cloudTabs } from '../tabContents'
 import { Eraser, LayoutGrid, RotateCcw, Workflow } from 'lucide-react'
 
 type Tab = 'learn' | 'designs' | 'reference' | 'sdk' | 'simulator' | 'challenges'
+const { challenges: Challenges, designs: StarterDesigns, reference: Reference, sdk: SdkPage, simulator: Simulator } = cloudTabs
 const TABS: { id: Tab; label: string }[] = [
   { id: 'learn', label: 'Learn' },
   { id: 'designs', label: 'Starter designs' },
@@ -93,7 +90,7 @@ export function Explorer({ platform }: { platform: Platform }) {
         ))}
       </nav>
 
-      <TabPanel id={tab} order={TABS.map((t) => t.id)}>
+      <TabPanel id={tab} skeleton={tab === 'simulator' ? 'canvas' : 'library'}>
         {tab === 'learn' && <Learn />}
         {tab === 'designs' && <StarterDesigns onOpenPattern={openPattern} />}
         {tab === 'reference' && <Reference />}
@@ -115,32 +112,37 @@ export function Explorer({ platform }: { platform: Platform }) {
   
         {tab === 'simulator' && (
           <div className="gcp-sim-wrap">
-            <div className="gcp-pick-current">
-              <button type="button" className="button button-accent" onClick={() => setPicking(true)}>
-                <LayoutGrid aria-hidden="true" />
-                Choose a scenario
-              </button>
-              <button type="button" className="button button-outline" onClick={() => setGraph(scenario.graph())}>
-                <RotateCcw aria-hidden="true" />
-                Reset
-              </button>
-              <button type="button" className="button button-outline" onClick={() => setGraph({ nodes: [], edges: [] })}>
-                <Eraser aria-hidden="true" />
-                Empty canvas
-              </button>
-              <a className="button button-outline" href="/integration">
-                <Workflow aria-hidden="true" />
-                Cross-platform integration
-              </a>
-              <p>
-                <strong>
-                  {scenario.group}: {scenario.title}.
-                </strong>{' '}
-                {scenario.tryThis && <>Try this: {scenario.tryThis}</>}
-              </p>
-            </div>
             <ScenarioPicker open={picking} onClose={() => setPicking(false)} onPick={openScenario} />
-            <Simulator graph={graph} onChange={setGraph} title="Simulator" canFix />
+            <Simulator
+              graph={graph}
+              onChange={setGraph}
+              title="Simulator"
+              canFix
+              scenarioControls={
+                <>
+                  <button type="button" className="button button-accent" onClick={() => setPicking(true)}>
+                    <LayoutGrid aria-hidden="true" />
+                    Choose a scenario
+                  </button>
+                  <button type="button" className="button button-outline" onClick={() => setGraph(scenario.graph())}>
+                    <RotateCcw aria-hidden="true" />
+                    Reset
+                  </button>
+                  <button type="button" className="button button-outline" onClick={() => setGraph({ nodes: [], edges: [] })}>
+                    <Eraser aria-hidden="true" />
+                    Empty canvas
+                  </button>
+                  <a className="button button-outline" href="/integration">
+                    <Workflow aria-hidden="true" />
+                    Cross-platform integration
+                  </a>
+                  <p>
+                    <strong>{scenario.group}: {scenario.title}.</strong>{' '}
+                    {scenario.tryThis && <>Try this: {scenario.tryThis}</>}
+                  </p>
+                </>
+              }
+            />
             <p className="gcp-wide-note">The simulator works best on a wide screen. On a phone, scroll the canvas sideways.</p>
           </div>
         )}

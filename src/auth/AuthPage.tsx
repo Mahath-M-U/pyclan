@@ -16,7 +16,7 @@ import { useTracePlayer } from '../lib/useTracePlayer'
 import { authTrace } from './trace'
 import { Choice } from '../components/Choice'
 import { ResizeHandle } from '../layout/ResizeHandle'
-import { CircleQuestionMark, Cookie, Fingerprint, IdCard, Key, KeyRound, FileKey, LayoutGrid, ShieldCheck, Split, Ticket, UserCheck } from 'lucide-react'
+import { Check, CircleQuestionMark, Cookie, Fingerprint, IdCard, Key, KeyRound, FileKey, LayoutGrid, ShieldAlert, ShieldCheck, Split, Ticket, UserCheck, X } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
 const METHOD_ICON: Record<string, LucideIcon> = { basic: KeyRound, apikey: Key, session: Cookie, jwt: FileKey, oauth: Ticket, oidc: IdCard, mtls: ShieldCheck, passkey: Fingerprint }
@@ -46,17 +46,29 @@ function Doc({ doc }: { doc?: DocLink }) {
 
 // ---------------------------------------------------------------- one exchange
 
-const OUTCOME: Record<Flow['outcome'], string> = { allowed: 'Allowed', denied: 'Refused', breached: 'Breached' }
+const OUTCOME: Record<Flow['outcome'], { label: string; icon: LucideIcon }> = {
+  allowed: { label: 'Allowed', icon: Check },
+  denied: { label: 'Refused', icon: X },
+  breached: { label: 'Breached', icon: ShieldAlert },
+}
+
+function flowMessage(summary: string) {
+  return summary.replace(/^(?:Allowed|Refused|Breached)(?:[.:,]\s*|\s+)/i, '')
+}
 
 export function FlowView({ method, settings, flow }: { method: AuthMethod; settings: Settings; flow: Flow }) {
   const trace = authTrace(method, settings, flow)
   const player = useTracePlayer(method.id + JSON.stringify(settings), trace.steps.length)
+  const outcome = OUTCOME[flow.outcome]
+  const OutcomeIcon = outcome.icon
   return (
     <section className="sim-results auth-results" aria-label="Simulated exchange">
-      <div className={`sim-summary${flow.outcome === 'breached' ? ' is-failed' : ''}`} aria-live="polite">
-        <p className="sim-summary-title">
-          {OUTCOME[flow.outcome]}. {flow.summary}
-        </p>
+      <div className={`sim-summary auth-summary is-${flow.outcome}`} role="status">
+        <span className="auth-summary-status">
+          <OutcomeIcon size={16} strokeWidth={2.2} aria-hidden="true" />
+          {outcome.label}
+        </span>
+        <p className="sim-summary-title">{flowMessage(flow.summary)}</p>
       </div>
       {flow.warnings.length > 0 && (
         <ul className="auth-warnings">
@@ -480,7 +492,7 @@ export function AuthPage() {
           </a>
         ))}
       </nav>
-      <TabPanel id={tab} order={TABS.map((t) => t.id)}>
+      <TabPanel id={tab}>
         {tab === 'learn' && (
           <Learn
             onTry={(id) => {

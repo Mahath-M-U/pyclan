@@ -220,7 +220,7 @@ function PythonCourse() {
         ))}
       </nav>
 
-      <TabPanel id={tab} order={TABS.map((t) => t.id)}>
+      <TabPanel id={tab}>
         {panels[tab]}
       </TabPanel>
       {/* The other parts stay in the page, hidden, so search engines read the whole tutorial. */}
@@ -284,7 +284,7 @@ function ComponentCourse({ doc }: { doc: LessonDoc }) {
           </button>
         ))}
       </nav>
-      <TabPanel id={tab} order={tabs.map((t) => t.id)}>
+      <TabPanel id={tab}>
         <section className="lesson-panel" aria-label={tabs.find((t) => t.id === tab)?.label}>
           <LessonPart part={tab} doc={doc} level={2} />
           {after && (

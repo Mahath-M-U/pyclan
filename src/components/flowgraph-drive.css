@@ -25,7 +25,6 @@
   margin: auto;
 }
 
-.flow.is-driven .flow-link,
 .flow.is-driven .flow-tile::after {
   animation: none;
 }
@@ -37,14 +36,12 @@
 }
 
 .flow.is-driven .flow-link.is-run {
-  stroke: var(--coral);
-  stroke-dasharray: none;
+  stroke: var(--diagram-active);
   stroke-width: 2.5;
 }
 
 .flow.is-driven .flow-link.is-past {
   stroke: var(--green);
-  stroke-dasharray: none;
 }
 
 .flow.is-driven .flow-link.is-wait,

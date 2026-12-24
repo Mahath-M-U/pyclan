@@ -287,11 +287,13 @@ interface SequenceFlowProps {
   ghost?: boolean
 }
 
+const ACTOR_WIDTH = 136
+
 /** Every message in order, between the systems that send and receive it. Each row opens its step. */
 export function SequenceFlow({ trace, at, onAt, shown = trace.steps.length, ghost }: SequenceFlowProps) {
   const rows = wiresOf(trace).filter((r) => ghost || r.step < shown)
   const actors = [...new Set(wiresOf(trace).flatMap(({ w }) => [w.from, w.to]))]
-  const cols = { gridTemplateColumns: `repeat(${actors.length}, minmax(116px, 1fr))` }
+  const cols = { gridTemplateColumns: `repeat(${actors.length}, minmax(${ACTOR_WIDTH}px, 1fr))` }
   const box = useRef<HTMLDivElement>(null)
   // Bring the systems of the open step into view when the chart is wider than the page.
   const lane = at === null ? -1 : Math.min(...(trace.steps[at]?.wires ?? []).flatMap((w) => [actors.indexOf(w.from), actors.indexOf(w.to)]))
@@ -303,7 +305,7 @@ export function SequenceFlow({ trace, at, onAt, shown = trace.steps.length, ghos
   }, [at, lane, lanes])
   return (
     <div className="sq" ref={box} tabIndex={0} role="region" aria-label="Every message in order">
-      <div className="sq-inner" style={{ minWidth: actors.length * 116 }}>
+      <div className="sq-inner" style={{ minWidth: actors.length * ACTOR_WIDTH }}>
         <div className="sq-actors" style={cols} aria-hidden="true">
           {actors.map((a) => (
             <span key={a}>{a}</span>
@@ -407,7 +409,7 @@ export function RunTabs({ trace, player, label, children }: RunProps & { label?:
           </button>
         ))}
       </div>
-      <TabPanel id={view} order={RUN_VIEWS.map((t) => t.id)}>
+      <TabPanel id={view}>
         {view === 'messages' ? <Messages trace={trace} player={player} onOpen={() => setView('steps')} /> : (children ?? <TraceRun trace={trace} player={player} label={label} />)}
       </TabPanel>
     </div>

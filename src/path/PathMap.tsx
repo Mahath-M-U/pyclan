@@ -66,7 +66,7 @@ export function PathMap({ className, links, at, children }: { className: string;
       <svg className="lp-wires" aria-hidden="true">
         {(JSON.parse(wires) as Wire[]).map((wire, i) => (
           <g key={i} className={`is-${links[i] ?? 'ahead'}`}>
-            <path d={wire.line} />
+            <path d={wire.line} className={`diagram-connector${links[i] === 'next' ? ' is-flowing' : ''}`} />
             <path d={wire.head} />
           </g>
         ))}

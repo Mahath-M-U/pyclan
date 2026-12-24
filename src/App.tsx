@@ -1,5 +1,9 @@
 import { Suspense, useEffect, useState } from 'react'
+import Lenis from 'lenis'
+import { AnimatePresence } from 'motion/react'
+import * as m from 'motion/react-m'
 import { PageErrorBoundary } from './components/PageErrorBoundary'
+import { PageSkeleton } from './components/PageSkeleton'
 import type { CSSProperties } from 'react'
 import './App.css'
 import { CheatSheet } from './components/CheatSheet'
@@ -76,6 +80,16 @@ function App() {
   const [saved, setSaved] = useState<Set<string>>(readSaved)
 
   useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const lenis = new Lenis({
+      autoRaf: true,
+      allowNestedScroll: 'smooth',
+      lerp: 0.1,
+    })
+    return () => lenis.destroy()
+  }, [])
+
+  useEffect(() => {
     if (!FEATURES.savedCourses) return
     try {
       window.localStorage.setItem(SAVED_KEY, JSON.stringify([...saved]))
@@ -113,7 +127,7 @@ function App() {
   if (route === 'home') page = <HomePage />
   else if (route === 'learning-path')
     page = (
-      <Suspense fallback={<p className="gcp-loading">Loading the learning path…</p>}>
+      <Suspense fallback={<PageSkeleton route={route} />}>
         <PageEnter>
           <PathPage />
         </PageEnter>
@@ -125,7 +139,7 @@ function App() {
   else if (route === 'lesson') page = <LessonPage />
   else if (route === 'learn' || route === 'saved')
     page = (
-      <Suspense fallback={<p className="gcp-loading">Loading the topics…</p>}>
+      <Suspense fallback={<PageSkeleton route={route} />}>
         <PageEnter>
           <CoursesPage savedOnly={route === 'saved'} query={query} onClearQuery={clearQuery} saved={saved} onToggleSave={toggleSave} />
         </PageEnter>
@@ -133,7 +147,7 @@ function App() {
     )
   else if (route === 'gcp')
     page = (
-      <Suspense fallback={<p className="gcp-loading">Loading the Google Cloud explorer…</p>}>
+      <Suspense fallback={<PageSkeleton route={route} />}>
         <PageEnter>
           <GcpPage key="gcp" />
         </PageEnter>
@@ -141,7 +155,7 @@ function App() {
     )
   else if (route === 'aws')
     page = (
-      <Suspense fallback={<p className="gcp-loading">Loading the AWS explorer…</p>}>
+      <Suspense fallback={<PageSkeleton route={route} />}>
         <PageEnter>
           <AwsPage key="aws" />
         </PageEnter>
@@ -149,7 +163,7 @@ function App() {
     )
   else if (route === 'azure')
     page = (
-      <Suspense fallback={<p className="gcp-loading">Loading the Azure explorer…</p>}>
+      <Suspense fallback={<PageSkeleton route={route} />}>
         <PageEnter>
           <AzurePage key="azure" />
         </PageEnter>
@@ -157,7 +171,7 @@ function App() {
     )
   else if (route === 'compare')
     page = (
-      <Suspense fallback={<p className="gcp-loading">Loading the comparison…</p>}>
+      <Suspense fallback={<PageSkeleton route={route} />}>
         <PageEnter>
           <ComparePage />
         </PageEnter>
@@ -165,7 +179,7 @@ function App() {
     )
   else if (route === 'git')
     page = (
-      <Suspense fallback={<p className="gcp-loading">Loading Git practice…</p>}>
+      <Suspense fallback={<PageSkeleton route={route} />}>
         <PageEnter>
           <GitPage />
         </PageEnter>
@@ -173,7 +187,7 @@ function App() {
     )
   else if (route === 'auth')
     page = (
-      <Suspense fallback={<p className="gcp-loading">Loading the Auth explorer…</p>}>
+      <Suspense fallback={<PageSkeleton route={route} />}>
         <PageEnter>
           <AuthPage />
         </PageEnter>
@@ -181,7 +195,7 @@ function App() {
     )
   else if (route === 'sap')
     page = (
-      <Suspense fallback={<p className="gcp-loading">Loading the SAP explorer…</p>}>
+      <Suspense fallback={<PageSkeleton route={route} />}>
         <PageEnter>
           <SapPage key="sap" />
         </PageEnter>
@@ -189,7 +203,7 @@ function App() {
     )
   else if (route === 'integration')
     page = (
-      <Suspense fallback={<p className="gcp-loading">Loading Integration…</p>}>
+      <Suspense fallback={<PageSkeleton route={route} />}>
         <PageEnter>
           <IntegrationPage key="integration" />
         </PageEnter>
@@ -197,7 +211,7 @@ function App() {
     )
   else if (route === 'blueprints')
     page = (
-      <Suspense fallback={<p className="gcp-loading">Loading Blueprints…</p>}>
+      <Suspense fallback={<PageSkeleton route={route} />}>
         <PageEnter>
           <BlueprintsPage key="blueprints" />
         </PageEnter>
@@ -205,7 +219,7 @@ function App() {
     )
   else if (route === 'agentic')
     page = (
-      <Suspense fallback={<p className="gcp-loading">Loading Agentic AI…</p>}>
+      <Suspense fallback={<PageSkeleton route={route} />}>
         <PageEnter>
           <AgenticPage key="agentic" />
         </PageEnter>
@@ -213,7 +227,7 @@ function App() {
     )
   else if (route === 'agents')
     page = (
-      <Suspense fallback={<p className="gcp-loading">Loading Agents…</p>}>
+      <Suspense fallback={<PageSkeleton route={route} />}>
         <PageEnter>
           <AgentsPage key="agents" query={query} />
         </PageEnter>
@@ -221,7 +235,7 @@ function App() {
     )
   else if (route === 'glossary')
     page = (
-      <Suspense fallback={<p className="gcp-loading">Loading the glossary…</p>}>
+      <Suspense fallback={<PageSkeleton route={route} />}>
         <PageEnter>
           <GlossaryPage key="glossary" query={query} />
         </PageEnter>
@@ -229,7 +243,7 @@ function App() {
     )
   else if (route === 'infor')
     page = (
-      <Suspense fallback={<p className="gcp-loading">Loading the Infor LN explorer…</p>}>
+      <Suspense fallback={<PageSkeleton route={route} />}>
         <PageEnter>
           <InforPage key="infor" />
         </PageEnter>
@@ -263,7 +277,18 @@ function App() {
           </>
         )}
         <main className="main" id="main" tabIndex={-1}>
-          <PageErrorBoundary key={pageOf(route)}>{route in LAZY_PAGES ? page : <PageEnter>{page}</PageEnter>}</PageErrorBoundary>
+          <AnimatePresence mode="wait" initial={false}>
+            <m.div
+              key={pageOf(route)}
+              className="page-transition"
+              initial={{ opacity: 0, y: 5 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -3 }}
+              transition={{ duration: 0.1, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <PageErrorBoundary key={pageOf(route)}>{route in LAZY_PAGES ? page : <PageEnter>{page}</PageEnter>}</PageErrorBoundary>
+            </m.div>
+          </AnimatePresence>
         </main>
       </div>
 

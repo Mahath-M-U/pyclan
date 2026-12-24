@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
+import { LayoutGrid } from 'lucide-react'
 import { ItemLayout } from '../layout/ItemLayout'
 import type { LayoutGroup } from '../layout/items'
 import { StaggerItem } from '../motion/Motion'
@@ -29,6 +30,7 @@ export interface LibraryFilter {
   id: string
   one: string
   many: string
+  icon?: ReactNode
 }
 
 interface DesignLibraryProps {
@@ -38,7 +40,7 @@ interface DesignLibraryProps {
   filters: LibraryFilter[]
   /** What the filters choose, for screen readers: "Size of design". */
   filterLabel: string
-  /** A second row of filters. When given, both rows show their label. */
+  /** A second filter. When given, both filters are menus. */
   groupFilters?: { id: string; label: string }[]
   groupLabel?: string
   /** What the list holds: "Designs". */
@@ -51,6 +53,22 @@ interface DesignLibraryProps {
   hrefFor?: (id: string) => string
   /** One item's details. `open` shows another item. */
   detail: (id: string, open: (id: string) => void) => ReactNode
+}
+
+function FilterMenu({ label, total, value, options, onChange }: { label?: string; total: number; value: string | null; options: { id: string; label: string; count: number }[]; onChange: (id: string | null) => void }) {
+  return (
+    <label className="sim-field sd-menu">
+      <span>{label}</span>
+      <select value={value ?? ''} onChange={(e) => onChange(e.target.value || null)}>
+        <option value="">Any ({total})</option>
+        {options.map((o) => (
+          <option key={o.id} value={o.id}>
+            {o.label} ({o.count})
+          </option>
+        ))}
+      </select>
+    </label>
+  )
 }
 
 /** Designs by category, with a search and filters: every one as a tile, or one with its details. */
@@ -96,36 +114,26 @@ export function DesignLibrary({ items, categories, filters, filterLabel, groupFi
       ) : (
         <div className="lib-grid-wrap">
           <div className="sd-filters">
-            <label className="sim-field">
-              <span>Search {noun}</span>
-              <input type="search" value={query} maxLength={LIMITS.query} onChange={(e) => setQuery(cleanQuery(e.target.value))} placeholder={placeholder} />
+            <label className="sim-field sd-search">
+              <span className="visually-hidden">Search {noun}</span>
+              <input type="search" value={query} maxLength={LIMITS.query} onChange={(e) => setQuery(cleanQuery(e.target.value))} placeholder={`Search ${placeholder}`} />
             </label>
-            <div className="chip-row" role="group" aria-label={filterLabel}>
-              {groupFilters && (
-                <span className="chip-row-label" aria-hidden="true">
-                  {filterLabel}
-                </span>
-              )}
-              <button type="button" className="chip" aria-pressed={!filter} onClick={() => setFilter(null)}>
-                All <span className="chip-count">{inGroup.length}</span>
-              </button>
-              {filters.map((f) => (
-                <button key={f.id} type="button" className="chip" aria-pressed={filter === f.id} onClick={() => setFilter(f.id)}>
-                  {f.many} <span className="chip-count">{inGroup.filter((d) => d.tag === f.id).length}</span>
+            {/* Two filters are two menus: as chips they would not fit on one line. */}
+            {groupFilters ? (
+              <>
+                <FilterMenu label={filterLabel} total={inGroup.length} value={filter} onChange={setFilter} options={filters.map((f) => ({ id: f.id, label: f.many, count: inGroup.filter((d) => d.tag === f.id).length }))} />
+                <FilterMenu label={groupLabel} total={inTag.length} value={group} onChange={setGroup} options={groupFilters.map((g) => ({ id: g.id, label: g.label, count: inTag.filter((d) => d.groups?.includes(g.id)).length }))} />
+              </>
+            ) : (
+              <div className="chip-row" role="group" aria-label={filterLabel}>
+                <button type="button" className="chip" aria-pressed={!filter} onClick={() => setFilter(null)}>
+                  {filters.some((f) => f.icon) && <span className="chip-icon" aria-hidden="true"><LayoutGrid size={15} /></span>}
+                  All <span className="chip-count">{inGroup.length}</span>
                 </button>
-              ))}
-            </div>
-            {groupFilters && (
-              <div className="chip-row" role="group" aria-label={groupLabel}>
-                <span className="chip-row-label" aria-hidden="true">
-                  {groupLabel}
-                </span>
-                <button type="button" className="chip" aria-pressed={!group} onClick={() => setGroup(null)}>
-                  Any <span className="chip-count">{inTag.length}</span>
-                </button>
-                {groupFilters.map((g) => (
-                  <button key={g.id} type="button" className="chip" aria-pressed={group === g.id} onClick={() => setGroup(g.id)}>
-                    {g.label} <span className="chip-count">{inTag.filter((d) => d.groups?.includes(g.id)).length}</span>
+                {filters.map((f) => (
+                  <button key={f.id} type="button" className="chip" aria-pressed={filter === f.id} onClick={() => setFilter(f.id)}>
+                    {f.icon && <span className="chip-icon" aria-hidden="true">{f.icon}</span>}
+                    {f.many} <span className="chip-count">{inGroup.filter((d) => d.tag === f.id).length}</span>
                   </button>
                 ))}
               </div>

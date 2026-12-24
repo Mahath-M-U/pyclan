@@ -83,10 +83,10 @@
 }
 
 .scene-stage {
-  --tile: 78px;
+  --tile: clamp(62px, 23cqi, 78px);
 
   display: grid;
-  grid-template-columns: var(--tile) minmax(20px, 1fr) var(--tile) minmax(20px, 1fr) var(--tile);
+  grid-template-columns: minmax(0, var(--tile)) minmax(28px, 1fr) minmax(0, var(--tile)) minmax(28px, 1fr) minmax(0, var(--tile));
   grid-template-rows: 42px auto minmax(74px, auto);
   align-items: center;
   row-gap: 10px;
@@ -261,6 +261,7 @@
   container-type: inline-size;
   grid-row: 2;
   height: 48px;
+  color: var(--diagram-line);
 }
 
 .scene-wire-in {
@@ -278,16 +279,29 @@
 .scene-wire::before {
   position: absolute;
   inset: 50% 0 auto;
-  border-top: 2px solid var(--line-strong);
+  height: 3px;
+  background: var(--diagram-dot-image) 0 0 / 10px 3px repeat-x;
   content: '';
   translate: 0 -50%;
-  transition: border-color var(--dur-press) ease;
+  animation: var(--diagram-dots-across) calc(var(--diagram-dot-cycle) / var(--flow-speed, 1)) linear infinite;
 }
 
-.scene-wire.is-lost::before,
+.scene-wire::after {
+  position: absolute;
+  top: 50%;
+  right: 1px;
+  border-block: 4px solid transparent;
+  border-left: 7px solid currentColor;
+  content: '';
+  translate: 0 -50%;
+}
+
+.scene-wire:is(.is-lost, .is-blocked) {
+  color: var(--diagram-active);
+}
+
 .scene-wire.is-blocked::before {
-  border-top-color: var(--coral);
-  border-top-style: dashed;
+  animation-play-state: paused;
 }
 
 .scene-dot {
@@ -531,6 +545,7 @@
 }
 
 .scene.is-paused .scene-stage *,
+.scene.is-paused .scene-stage ::before,
 .scene.is-paused .scene-stage ::after,
 .scene.is-paused .scene-progress {
   animation-play-state: paused;

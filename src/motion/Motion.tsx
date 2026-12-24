@@ -1,8 +1,10 @@
-import { useState } from 'react'
-import type { ReactNode } from 'react'
+import { createContext, Suspense, useContext, useLayoutEffect, useRef } from 'react'
+import type { ReactNode, RefObject } from 'react'
 import { AnimatePresence, LazyMotion, MotionConfig } from 'motion/react'
 import * as m from 'motion/react-m'
 import { DUR, EASE_OUT, from, loadFeatures } from './ready'
+import { TabSkeleton } from '../components/TabSkeleton'
+import type { TabSkeletonLayout } from '../components/TabSkeleton'
 
 // Do not use AnimatePresence's "popLayout" mode on this site: it adds a
 // <style> tag, which the Content-Security-Policy in vercel.json blocks.
@@ -30,34 +32,71 @@ export function PageEnter({ children }: { children: ReactNode }) {
   )
 }
 
+const InTabPanel = createContext(false)
+
 interface TabPanelProps {
   /** The open tab. */
   id: string
-  /** Every tab id in the order shown, so the panel slides in from the side you moved towards. */
-  order: readonly string[]
+  skeleton?: TabSkeletonLayout
   children: ReactNode
 }
 
-export function TabPanel({ id, order, children }: TabPanelProps) {
-  const index = order.indexOf(id)
-  const [last, setLast] = useState({ index, side: 0 })
-  if (index !== last.index) setLast({ index, side: index > last.index ? 1 : -1 })
+function revealPanel(panel: HTMLElement | null, fromSkeleton = false) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  return panel?.animate?.(
+    [{ opacity: fromSkeleton ? 0.72 : 0.86 }, { opacity: 1 }],
+    { duration: fromSkeleton ? 210 : 180, easing: `cubic-bezier(${EASE_OUT.join(',')})` },
+  )
+}
+
+/** Fades the active panel on a tab change, including panels that stay mounted. */
+export function usePanelFade<T extends HTMLElement>(id: string) {
+  const panel = useRef<T>(null)
+  const previous = useRef(id)
+
+  useLayoutEffect(() => {
+    if (previous.current === id) return
+    previous.current = id
+    const fade = revealPanel(panel.current)
+    return () => fade?.cancel()
+  }, [id])
+
+  return panel
+}
+
+function LoadingTab({ previous, skeleton }: { previous: RefObject<string | null>; skeleton?: TabSkeletonLayout }) {
+  useLayoutEffect(() => {
+    previous.current = null
+  }, [previous])
+  return <div className="tab-panel"><TabSkeleton layout={skeleton} /></div>
+}
+
+function ReadyTab({ id, previous, children }: TabPanelProps & { previous: RefObject<string | null> }) {
+  const panel = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    if (previous.current === id) return
+    revealPanel(panel.current, previous.current === null)
+    previous.current = id
+  }, [id, previous])
+
   return (
-    <m.div
-      key={id}
-      className="tab-panel"
-      // The first panel arrives with its page, so it has no entrance of its own.
-      initial={last.side === 0 ? false : from({ opacity: 0, x: last.side * 8 })}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{ duration: DUR.change, ease: EASE_OUT }}
-    >
-      {children}
-    </m.div>
+    <div className="tab-panel" ref={panel}>
+      <InTabPanel.Provider value>{children}</InTabPanel.Provider>
+    </div>
+  )
+}
+
+export function TabPanel({ id, skeleton, children }: TabPanelProps) {
+  const previous = useRef<string | null>(id)
+  return (
+    <Suspense key={id} fallback={<LoadingTab previous={previous} skeleton={skeleton} />}>
+      <ReadyTab id={id} previous={previous}>{children}</ReadyTab>
+    </Suspense>
   )
 }
 
 /** The mark on the chosen item of a set; it glides from the old choice to the new one. */
-export function ActiveMark({ on, group, className }: { on: boolean; group: string; className: string }) {
+export function ActiveMark({ on, group, className, elastic = false }: { on: boolean; group: string; className: string; elastic?: boolean }) {
   if (!on) return null
   return (
     <m.span
@@ -65,7 +104,9 @@ export function ActiveMark({ on, group, className }: { on: boolean; group: strin
       className={className}
       initial={false}
       aria-hidden="true"
-      transition={{ type: 'spring', stiffness: 520, damping: 42 }}
+      transition={elastic
+        ? { type: 'spring', stiffness: 430, damping: 23, mass: 0.7 }
+        : { type: 'spring', stiffness: 520, damping: 42 }}
     />
   )
 }
@@ -81,13 +122,14 @@ export function Reveal({ children }: { children: ReactNode }) {
 
 /** One row of a list that comes in row by row. Later rows share the last delay, so long lists stay quick. */
 export function StaggerItem({ index = 0, className, children, ...data }: { index?: number; className?: string; children: ReactNode; 'data-sd'?: string }) {
+  const inTabPanel = useContext(InTabPanel)
   return (
     <m.li
       {...data}
       className={className}
-      initial={from({ opacity: 0, y: 8 })}
+      initial={inTabPanel ? false : from({ opacity: 0, y: 8 })}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: Math.min(index, 6) * 0.025, duration: DUR.enter, ease: EASE_OUT }}
+      transition={inTabPanel ? { duration: 0 } : { delay: Math.min(index, 6) * 0.025, duration: DUR.enter, ease: EASE_OUT }}
     >
       {children}
     </m.li>

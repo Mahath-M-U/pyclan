@@ -1,13 +1,15 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import { Suspense, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
+import { AnimatePresence, useReducedMotion } from 'motion/react'
 import { ResizeHandle } from './ResizeHandle'
 import { ItemIcon } from './ItemIcon'
 import { ChevronLeft, ChevronRight, LayoutGrid } from 'lucide-react'
 import type { LayoutGroup } from './items'
 import * as m from 'motion/react-m'
-import { useAnimate } from 'motion/react-mini'
 import { ActiveMark } from '../motion/Motion'
-import { DUR, EASE_OUT } from '../motion/ready'
+import { EASE_OUT } from '../motion/ready'
+
+type ItemSkeletonLayout = 'cards' | 'guide'
 
 interface ItemLayoutProps {
   /** What the list holds, for screen readers and the phone menu: "Topics". */
@@ -25,6 +27,7 @@ interface ItemLayoutProps {
   wide?: boolean
   /** Set to false when the content animates its own changes, such as the course grid. */
   animateItem?: boolean
+  skeleton?: ItemSkeletonLayout
 }
 
 /** A link when the item has an address, else a button. The router opens links without a reload. */
@@ -37,7 +40,7 @@ function ItemControl({ href, onSelect, ...rest }: { href?: string; onSelect: () 
  * only the chosen item shown beside it. On phones the list becomes one menu
  * above the item, and Previous / Next buttons step through the items.
  */
-export function ItemLayout({ listLabel, groups, selected, onSelect, hrefFor, children, wide, animateItem = true }: ItemLayoutProps) {
+export function ItemLayout({ listLabel, groups, selected, onSelect, hrefFor, children, wide, animateItem = true, skeleton }: ItemLayoutProps) {
   const shown = groups.filter((g) => g.items.length > 0)
   const flat = shown.flatMap((g) => g.items)
   const index = flat.findIndex((i) => i.id === selected)
@@ -45,7 +48,7 @@ export function ItemLayout({ listLabel, groups, selected, onSelect, hrefFor, chi
   const next = index >= 0 && index < flat.length - 1 ? flat[index + 1] : undefined
   const count = shown.reduce((n, g) => n + (g.lead ? 0 : g.items.length), 0)
   const listRef = useRef<HTMLElement>(null)
-  const [mainRef, animate] = useAnimate<HTMLDivElement>()
+  const mainRef = useRef<HTMLDivElement>(null)
   const [listWidth, setListWidth] = useState(() => Math.round(Math.min(380, Math.max(300, window.innerWidth * 0.18))))
   const first = useRef(true)
 
@@ -104,20 +107,6 @@ export function ItemLayout({ listLabel, groups, selected, onSelect, hrefFor, chi
     if (above < 0) list.scrollTop += above - 8
     else if (below > 0) list.scrollTop += below + 48
   }, [selected])
-
-  // The new item eases in. This animates the content in place instead of
-  // remounting it, so anything typed or chosen inside it is kept.
-  const lastItem = useRef(selected)
-  useLayoutEffect(() => {
-    const el = mainRef.current
-    if (lastItem.current === selected) return
-    lastItem.current = selected
-    if (!el || !animateItem) return
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const parts = [...el.children].filter((c) => !c.classList.contains('il-pager'))
-    if (!parts.length) return
-    animate(parts, still ? { opacity: [0, 1] } : { opacity: [0, 1], transform: ['translateY(8px)', 'none'] }, { duration: DUR.enter, ease: EASE_OUT })
-  }, [selected, animateItem, animate, mainRef])
 
   // "[" and "]" step through the items, unless focus is in a field.
   useEffect(() => {
@@ -206,7 +195,11 @@ export function ItemLayout({ listLabel, groups, selected, onSelect, hrefFor, chi
       <ResizeHandle value={listWidth} onChange={setListWidth} min={240} max={560} initial={300} label={`${listListLabel(listLabel)} list`} />
 
       <div className="il-main" ref={mainRef}>
-        {children}
+        {animateItem ? (
+          <ItemTransition selected={selected} skeleton={skeleton}>{children}</ItemTransition>
+        ) : (
+          <Suspense fallback={<ItemSkeleton layout={skeleton} />}>{children}</Suspense>
+        )}
         {(prev || next) && (
           <div className="il-pager">
             {prev ? (
@@ -231,6 +224,82 @@ export function ItemLayout({ listLabel, groups, selected, onSelect, hrefFor, chi
             )}
           </div>
         )}
+      </div>
+    </div>
+  )
+}
+
+function ReadyItem({ id, onReady, children }: { id: string; onReady: (id: string) => void; children: ReactNode }) {
+  useLayoutEffect(() => onReady(id), [id, onReady])
+  return children
+}
+
+function ItemTransition({ selected, skeleton, children }: { selected: string; skeleton?: ItemSkeletonLayout; children: ReactNode }) {
+  const reduced = useReducedMotion()
+  const [visible, setVisible] = useState(selected)
+  const pending = visible !== selected
+  const covered = pending && !reduced
+  const item = (
+    <Suspense key={selected} fallback={<ItemSkeleton layout={skeleton} />}>
+      <ReadyItem id={selected} onReady={setVisible}>{children}</ReadyItem>
+    </Suspense>
+  )
+
+  return (
+    <div className="il-panel-transition" aria-busy={pending || undefined}>
+      <div className="il-panel-content" inert={covered}>
+        {reduced ? item : (
+          <AnimatePresence mode="wait" initial={false}>
+            <m.div
+              key={selected}
+              initial={false}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0.8 }}
+              transition={{ duration: 0.15, ease: EASE_OUT }}
+            >
+              {item}
+            </m.div>
+          </AnimatePresence>
+        )}
+      </div>
+      {/* The veil covers the outgoing item and clears only after the new item commits. */}
+      <AnimatePresence initial={false}>
+        {covered && (
+          <m.div
+            key="skeleton"
+            className="il-skeleton-veil"
+            aria-hidden="true"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1, transition: { duration: 0.12, ease: EASE_OUT } }}
+            exit={{ opacity: 0, transition: { duration: 0.18, ease: EASE_OUT } }}
+          >
+            <ItemSkeleton layout={skeleton} decorative />
+          </m.div>
+        )}
+      </AnimatePresence>
+    </div>
+  )
+}
+
+function ItemSkeleton({ layout = 'cards', decorative = false }: { layout?: ItemSkeletonLayout; decorative?: boolean }) {
+  return (
+    <div
+      className={`il-item-skeleton is-${layout}`}
+      role={decorative ? undefined : 'status'}
+      aria-label={decorative ? undefined : 'Loading section'}
+    >
+      <span className="il-item-skeleton-kicker" />
+      <span className="il-item-skeleton-title" />
+      <span className="il-item-skeleton-copy" />
+      <span className="il-item-skeleton-copy short" />
+      <div className="il-item-skeleton-grid" aria-hidden="true">
+        {[0, 1].map((card) => (
+          <span className="il-item-skeleton-card" key={card}>
+            <i />
+            <i />
+            <i />
+          </span>
+        ))}
       </div>
     </div>
   )

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, KeyboardEvent, PointerEvent, ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { Maximize, Pause, Play, RotateCcw, ZoomIn, ZoomOut } from 'lucide-react'
@@ -6,6 +6,7 @@ import { columnsFor, freeRoute, layOut, pathOf } from '../lib/flowLayout'
 import type { Box, FlowCells } from '../lib/flowLayout'
 import { COMPOSITE_SPEED, useFlowSpeed } from '../lib/flowSpeed'
 import { FlowSpeed } from './FlowSpeed'
+import { DiagramArrow } from './DiagramArrow'
 import './flowgraph-drive.css'
 
 /** Seconds a piece of work takes to cross one link at normal speed; the CSS cycle is eight of these. */
@@ -76,6 +77,7 @@ interface FlowGraphProps {
 
 /** A flow whose work keeps moving. Parts can be moved and opened; nothing is run. */
 export function FlowGraph({ flow, stages, label, look, tileHeight, stage: walked, drive }: FlowGraphProps) {
+  const marker = useId()
   const canvasRef = useRef<HTMLDivElement>(null)
   const [room, setRoom] = useState(0)
   const [tall, setTall] = useState(0)
@@ -275,13 +277,16 @@ export function FlowGraph({ flow, stages, label, look, tileHeight, stage: walked
             ))}
             <svg className="flow-links" width={layout.width} height={layout.height} aria-hidden="true">
               <defs>
-                <marker id="flow-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
-                  <path d="M0 0L10 5L0 10z" className="flow-head" />
-                </marker>
+                <DiagramArrow id={`${marker}-idle`} color="var(--diagram-line)" />
+                <DiagramArrow id={`${marker}-active`} color="var(--diagram-active)" />
+                <DiagramArrow id={`${marker}-past`} color="var(--green)" />
               </defs>
               {flow.links.map((l) => {
                 const on = selected === l.from || selected === l.to
-                return <path key={l.id} d={routeOf(l)} className={`flow-link${on ? ' is-on' : selected ? ' is-dim' : ''}${driven ? stateOf(l) : ''}`} markerEnd="url(#flow-arrow)" />
+                const state = driven ? stateOf(l) : ''
+                const arrow = state === ' is-past' ? 'past' : on || state === ' is-run' ? 'active' : 'idle'
+                const flowing = state === ' is-run' || (on && !driven)
+                return <path key={l.id} d={routeOf(l)} className={`flow-link diagram-connector${on ? ' is-on' : selected ? ' is-dim' : ''}${state}${flowing ? ' is-flowing' : ''}`} markerEnd={`url(#${marker}-${arrow})`} />
               })}
             </svg>
             {/* Driven, work crosses a link once, as the part at its end takes over. */}

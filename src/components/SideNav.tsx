@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import type { CSSProperties } from 'react'
 import * as m from 'motion/react-m'
 import { ActiveMark } from '../motion/Motion'
 import { navigate, routeHref } from '../lib/router'
@@ -71,7 +72,12 @@ export function SideNav({ route }: SideNavProps) {
                     return (
                       <li key={item.route}>
                         <a className="sidenav-link" href={routeHref(item.route)} aria-current={active ? 'page' : undefined}>
-                          <Icon className="sidenav-icon" aria-hidden="true" />
+                          {typeof Icon === 'string' ? (
+                            <span className="sidenav-brand" style={{ '--mark': `url(${item.monoIcon ?? Icon})` } as CSSProperties}>
+                              <img className={item.darkIcon ? 'sidenav-logo sidenav-logo-light' : 'sidenav-logo'} src={Icon} width={18} height={18} alt="" />
+                              {item.darkIcon && <img className="sidenav-logo sidenav-logo-dark" src={item.darkIcon} width={18} height={18} alt="" />}
+                            </span>
+                          ) : <Icon className="sidenav-icon" data-icon={item.route} aria-hidden="true" />}
                           {item.label}
                           {item.badge && <span className="sidenav-badge">{item.badge}</span>}
                           <ActiveMark on={active} group="sidenav" className="fill-mark" />

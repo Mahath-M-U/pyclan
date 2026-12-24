@@ -252,7 +252,7 @@
 
 /* The chain stands upright, with a wire between each place and the next. */
 .fa-chain {
-  --wire: 40px;
+  --wire: 48px;
   display: flex;
   flex-direction: column;
   gap: var(--wire);
@@ -273,8 +273,11 @@
   position: absolute;
   top: calc(var(--wire) * -1);
   left: calc(50% - 1px);
+  width: 3px;
   height: var(--wire);
-  border-left: 2px dashed var(--line-strong);
+  color: var(--diagram-line);
+  background: var(--diagram-dot-image) 0 0 / 3px 10px repeat-y;
+  animation: var(--diagram-dots-down) var(--diagram-dot-cycle) linear infinite;
   content: '';
   transform-origin: 50% 0;
 }
@@ -290,8 +293,7 @@
 }
 
 .fa-chain > li.is-wired::before {
-  border-left: 2px solid var(--green);
-  animation: fa-wire var(--dur-enter) var(--ease-out);
+  color: var(--green);
 }
 
 .fa-chain > li.is-wired::after {
@@ -299,24 +301,12 @@
 }
 
 .fa-chain > li.is-here::before {
-  border-left: 2px solid var(--coral);
-  animation: fa-flow calc(var(--dur-enter) * 1.5) var(--ease-out);
+  --diagram-dot-cycle: 800ms;
+  color: var(--diagram-active);
 }
 
 .fa-chain > li.is-here::after {
-  border-top-color: var(--coral);
-}
-
-@keyframes fa-wire {
-  from {
-    scale: 1 0;
-  }
-}
-
-@keyframes fa-flow {
-  from {
-    scale: 1 0;
-  }
+  border-top-color: var(--diagram-active);
 }
 
 .fa-end {
@@ -621,7 +611,7 @@ button.fa-body {
 /* ---- taking the chain apart ---- */
 
 .fk-chain {
-  --wire: 40px;
+  --wire: 48px;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--wire);
@@ -651,9 +641,17 @@ button.fa-body {
   position: absolute;
   top: calc(var(--wire) * -1 - 1px);
   left: calc(50% - 1px);
+  width: 3px;
   height: var(--wire);
-  border-left: 2px solid var(--line-strong);
+  color: var(--diagram-line);
+  background: var(--diagram-dot-image) 0 0 / 3px 10px repeat-y;
+  animation: var(--diagram-dots-down) var(--diagram-dot-cycle) linear infinite;
   content: '';
+}
+
+.fk-card.is-here::before {
+  --diagram-dot-cycle: 800ms;
+  color: var(--diagram-active);
 }
 
 .fk-card + .fk-card::after {
@@ -790,9 +788,10 @@ button.fa-body {
     top: 24px;
     left: calc(var(--wire) * -1 - 1px);
     width: var(--wire);
-    height: 0;
-    border-top: 2px solid var(--line-strong);
-    border-left: 0;
+    height: 3px;
+    background-size: 10px 3px;
+    background-repeat: repeat-x;
+    animation-name: var(--diagram-dots-across);
   }
 
   .fk-card + .fk-card::after {
@@ -934,16 +933,18 @@ button.fa-body {
   top: 36px;
   right: 8px;
   left: 8px;
-  height: 2px;
-  background: var(--line-strong);
+  height: 3px;
+  color: var(--diagram-line);
+  background: var(--diagram-dot-image) 0 0 / 10px 3px repeat-x;
 }
 
 .fs-track i {
   display: block;
   height: 100%;
-  background: var(--coral);
-  transform-origin: 0 50%;
-  transition: scale calc(var(--dur-enter) * 2) var(--ease-out);
+  color: var(--diagram-active);
+  background: var(--diagram-dot-image) 0 0 / 10px 3px repeat-x;
+  animation: var(--diagram-dots-across) 800ms linear infinite;
+  transition: clip-path calc(var(--dur-enter) * 2) var(--ease-out);
 }
 
 .fs-slide {

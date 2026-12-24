@@ -275,7 +275,7 @@
 }
 
 .picker-list h4 {
-  margin: 12px 0 6px;
+  margin: 16px 0 8px;
   color: var(--ink-soft);
   font-size: 13px;
   font-weight: 500;
@@ -291,8 +291,8 @@
 
 .picker-list ul {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(auto-fill, minmax(min(272px, 100%), 1fr));
+  gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -301,10 +301,11 @@
 .picker-item {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   width: 100%;
-  min-height: 44px;
-  padding: 6px 12px;
+  height: 100%;
+  min-height: 52px;
+  padding: 8px 14px;
   border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--page);
@@ -334,8 +335,14 @@
   cursor: not-allowed;
 }
 
+.picker-item > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .picker-item small {
   display: block;
+  margin-top: 2px;
   font-size: 12px;
 }
 
@@ -407,6 +414,7 @@
 
 .lm {
   container: lm / inline-size;
+  --lm-layer-gap: 20px;
   min-width: 0;
   margin: 0;
   padding: 14px;
@@ -417,7 +425,12 @@
 
 .lm-stage {
   display: grid;
-  gap: 10px;
+  gap: 20px;
+}
+
+.lm[data-live],
+.lm:has(.lm-node[data-state='now']) {
+  --diagram-dot-cycle: 800ms;
 }
 
 .lm-side {
@@ -440,7 +453,7 @@
 
 .lm-list {
   display: grid;
-  gap: 8px;
+  gap: var(--lm-layer-gap);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -459,8 +472,7 @@
   position: absolute;
   bottom: 100%;
   left: 24px;
-  height: 9px;
-  border-left: 2px solid var(--line-strong);
+  height: calc(var(--lm-layer-gap) + 1px);
   content: '';
 }
 
@@ -476,21 +488,29 @@
 }
 
 .lm-from .lm-end {
-  margin-bottom: 8px;
+  margin-bottom: var(--lm-layer-gap);
 }
 
 .lm-to .lm-end {
   position: relative;
-  margin-top: 8px;
+  margin-top: var(--lm-layer-gap);
 }
 
 .lm-to .lm-end::before {
   position: absolute;
   bottom: 100%;
   left: 24px;
-  height: 9px;
-  border-left: 2px solid var(--line-strong);
+  height: calc(var(--lm-layer-gap) + 1px);
   content: '';
+}
+
+.lm-side .lm-list > li::before,
+.lm-to .lm-end::before,
+.lm-side .lm-list::before {
+  width: 3px;
+  color: var(--diagram-line);
+  background: var(--diagram-dot-image) 0 0 / 3px 10px repeat-y;
+  animation: var(--diagram-dots-down) var(--diagram-dot-cycle) linear infinite;
 }
 
 .lm-end > span:nth-of-type(2) {
@@ -695,10 +715,9 @@
 
   .lm-side .lm-list::before {
     position: absolute;
-    top: -9px;
+    top: calc(-1 * var(--lm-layer-gap));
     bottom: 26px;
     left: 24px;
-    border-left: 2px solid var(--line-strong);
     content: '';
   }
 
@@ -725,8 +744,12 @@
     flex-direction: column-reverse;
   }
 
+  .lm-to .lm-list::before {
+    animation-direction: reverse;
+  }
+
   .lm-to .lm-end {
-    margin: 0 0 8px;
+    margin: 0 0 var(--lm-layer-gap);
   }
 
   .lm-to .lm-end::before {
@@ -739,7 +762,7 @@
     min-width: 0;
     grid-template-rows: auto 1fr;
     align-items: end;
-    padding: 34px 14px 12px;
+    padding: 34px 20px 12px;
   }
 
   .lm-watch {
@@ -755,9 +778,12 @@
   .lm-link::after {
     position: absolute;
     top: 50%;
-    width: 14px;
-    border-top: 2px solid var(--line-strong);
+    width: 20px;
+    height: 3px;
+    color: var(--diagram-line);
+    background: var(--diagram-dot-image) 0 0 / 10px 3px repeat-x;
     content: '';
+    animation: var(--diagram-dots-across) var(--diagram-dot-cycle) linear infinite;
   }
 
   .lm-link::before {
@@ -1519,7 +1545,10 @@
 .cd-wire::after {
   order: 0;
   flex: 1;
-  border-top: 2px dotted var(--line-strong);
+  height: 3px;
+  color: var(--diagram-line);
+  background: var(--diagram-dot-image) 0 0 / 10px 3px repeat-x;
+  animation: var(--diagram-dots-across) var(--diagram-dot-cycle) linear infinite;
   content: '';
 }
 

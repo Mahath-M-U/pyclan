@@ -20,7 +20,7 @@ import { ProcessChallenge } from '../process/ProcessChallenge'
 import { ProcessGuide, ProcessPicture, ProcessSimulator } from '../process/ProcessSimulator'
 import type { ProcessStart } from '../process/ProcessSimulator'
 import { TabIcon } from '../layout/TabIcon'
-import { SdkPage } from '../sdk/SdkPage'
+import { cloudTabs } from '../tabContents'
 import { SAP_SDK } from '../sdk/sap'
 import { LessonLink } from '../components/LessonLink'
 import { LoadedDesign, ProcessDesigns } from '../components/ProcessDesigns'
@@ -33,6 +33,7 @@ import { ALL_MODULES, moduleFromItem, moduleGroups } from '../components/moduleD
 import { SAP_MODULES, SAP_MODULE_COLORS } from './modules'
 
 type Tab = 'learn' | 'designs' | 'sdk' | 'simulator' | 'challenges'
+const { sdk: SdkPage } = cloudTabs
 const TABS: { id: Tab; label: string }[] = [
   { id: 'learn', label: 'Learn' },
   { id: 'designs', label: 'Starter designs' },
@@ -357,7 +358,7 @@ export function SapPage() {
         ))}
       </nav>
 
-      <TabPanel id={tab} order={TABS.map((t) => t.id)}>
+      <TabPanel id={tab} skeleton={tab === 'simulator' ? 'canvas' : 'library'}>
         {tab === 'learn' && <Learn onRun={simulate} />}
         {tab === 'designs' && (
           <ProcessDesigns

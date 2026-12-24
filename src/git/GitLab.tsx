@@ -11,8 +11,8 @@ export type { StoryState } from './state'
 
 // ---------------------------------------------------------------- graph
 
-const GAP = 56
-const LANE = 44
+const GAP = 80
+const LANE = 60
 
 export function GitGraph({ repo }: { repo: Repo }) {
   const layout = useMemo(() => {
@@ -76,7 +76,7 @@ export function GitGraph({ repo }: { repo: Repo }) {
                 const x2 = layout.x.get(c.id)!
                 const y2 = y(c.id)
                 const d = y1 === y2 ? `M${x1},${y1} L${x2},${y2}` : `M${x1},${y1} C${x1 + GAP / 2},${y1} ${x2 - GAP / 2},${y2} ${x2},${y2}`
-                return <path key={`${p}-${c.id}`} d={d} className="git-edge" />
+                return <path key={`${p}-${c.id}`} d={d} className={`git-edge diagram-connector${c.id === layout.head ? ' is-head is-flowing' : ''}`} />
               }),
           )}
           {layout.commits.map((c) => {

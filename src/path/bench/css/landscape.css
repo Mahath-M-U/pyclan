@@ -63,7 +63,6 @@
 
 /* The modules as a map beside one module's details. */
 .ld-board {
-  --ld-line: color-mix(in srgb, var(--ink-soft) 55%, transparent);
 
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
@@ -97,7 +96,7 @@
   align-content: center;
   align-items: center;
   justify-content: center;
-  column-gap: clamp(64px, 9cqi, 200px);
+  column-gap: clamp(76px, 11cqi, 200px);
 }
 
 .ld-hub,
@@ -107,7 +106,7 @@
 
 .ld-spokes {
   display: grid;
-  gap: 20px;
+  gap: 34px;
 }
 
 /* Steps of one case: a column joined by arrows, top to bottom. */
@@ -120,7 +119,7 @@
 
 .ld-steps {
   display: grid;
-  gap: 40px;
+  gap: 56px;
 }
 
 /* The lines lie under the boxes, and are measured from them. */
@@ -133,14 +132,15 @@
   pointer-events: none;
 }
 
-.ld-wires path {
+.ld-wire {
   fill: none;
-  stroke: var(--ld-line);
+  stroke: var(--diagram-line);
   stroke-width: 1.5;
+  stroke-linecap: round;
 }
 
-.ld-wires path.is-lit {
-  stroke: var(--coral);
+.ld-wire.is-lit {
+  stroke: var(--diagram-active);
   stroke-width: 2.5;
 }
 
@@ -150,21 +150,23 @@
   z-index: 1;
   top: 0;
   left: 0;
-  width: 12px;
-  height: 12px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
-  background: var(--coral);
-  box-shadow: 0 0 0 4px var(--coral-wash);
+  background: var(--diagram-active);
+  box-shadow: 0 0 0 3px var(--coral-wash);
   offset-rotate: 0deg;
   pointer-events: none;
-  animation: ld-go calc(var(--dur-enter) * 3) var(--ease-out) forwards;
+  animation: ld-go calc(var(--dur-enter) * 3) linear forwards;
 }
 
 @keyframes ld-go {
   from {
     offset-distance: 0%;
+    opacity: 0;
   }
 
+  10%,
   85% {
     opacity: 1;
   }
@@ -455,7 +457,7 @@
 
   .ld-map.is-fan {
     grid-template-columns: minmax(0, 1fr);
-    row-gap: 40px;
+    row-gap: 56px;
   }
 
   .ld-spokes {
@@ -537,7 +539,7 @@
     outline: 2px solid Highlight;
   }
 
-  .ld-wires path {
+  .ld-wire {
     stroke: CanvasText;
   }
 }

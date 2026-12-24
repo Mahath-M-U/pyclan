@@ -1,10 +1,11 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useId, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { Boxes, ChartColumn, Check, Code2, Factory, Landmark, Play, Power, Route as RouteIcon, ShoppingCart, Truck, Users, Warehouse, Workflow, X } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { BenchProps } from '../guide/Lesson'
 import { useCue, useGuide, usePlayer, useReplay } from '../guide/guide'
 import { Changed } from '../../motion/Changed'
+import { DiagramArrow } from '../../components/DiagramArrow'
 import type { PathLesson, Task, WorkItem } from '../tasks/types'
 
 type Modules = NonNullable<PathLesson['modules']>
@@ -108,6 +109,7 @@ function useWires(steps: boolean) {
  * works with. Selecting one shows what it is for and the work it takes.
  */
 function Board({ modules, done, typical, here, moving, sent, off, onPick }: BoardProps) {
+  const marker = useId()
   const [picked, setPicked] = useState(0)
   const steps = modules.every((m) => m.group.startsWith('Step '))
   const shown = here ?? picked
@@ -151,10 +153,14 @@ function Board({ modules, done, typical, here, moving, sent, off, onPick }: Boar
     <div className="ld-board" data-guide="modules" data-guide-clear="">
       <div ref={map} className={`ld-map ${steps ? 'is-steps' : 'is-fan'}`}>
         <svg className="ld-wires" aria-hidden="true">
-          {wires.map((d, i) => (
-            <path key={i} d={d} />
-          ))}
-          {lit && <path key={`lit-${lit}`} className="is-lit mo-swap" d={lit} />}
+          <defs>
+            <DiagramArrow id={`${marker}-idle`} color="var(--diagram-line)" />
+            <DiagramArrow id={`${marker}-active`} color="var(--diagram-active)" />
+          </defs>
+          {wires.map((d, i) => {
+            const active = d === lit
+            return <path key={i} d={d} className={`ld-wire diagram-connector${active ? ' is-lit is-flowing' : ''}`} markerEnd={`url(#${marker}-${active ? 'active' : 'idle'})`} />
+          })}
         </svg>
         {travel && <i key={sent!.n} className="ld-dot" style={{ offsetPath: `path('${travel}')` }} aria-hidden="true" />}
         {steps ? (

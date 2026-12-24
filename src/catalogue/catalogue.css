@@ -60,9 +60,14 @@
   white-space: nowrap;
 }
 
-.cat-chips .chip-swatch,
-.cat-chips .chip[aria-pressed='true'] .chip-swatch {
-  background: var(--cat);
+.cat-chips .chip > svg,
+.cat-chips .chip-logo {
+  flex: none;
+  color: var(--cat, var(--ink-soft));
+}
+
+.cat-chips .chip-logo {
+  object-fit: contain;
 }
 
 .cat-chips .chip:disabled {

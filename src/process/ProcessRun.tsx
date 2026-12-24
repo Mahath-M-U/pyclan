@@ -79,7 +79,7 @@ export function ProcessRun<R extends AnyRun>({ kit, p, values, onCase }: Process
           </button>
         ))}
       </div>
-      <TabPanel id={panel} order={tabs.map((t) => t.id)}>
+      <TabPanel id={panel}>
         {panel === 'process' && <ProcessMap key={p.id} p={p} run={run as RunProcess} steps={result.steps} at={player.at} onStep={player.open} onCase={onCase} />}
         {panel === 'steps' && <StepTrace trace={trace} at={player.at} onAt={player.open} />}
         {panel === 'messages' && <Messages trace={trace} player={player} onOpen={() => setPanel('steps')} />}

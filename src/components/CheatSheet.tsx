@@ -39,7 +39,13 @@ export function CheatSheet({ query, onClearQuery }: CheatSheetProps) {
   const needle = query.trim().toLowerCase()
   const visible = cheatSections.filter((section) => matches(section, needle))
   const [wanted, select] = useSubRoute('cheatsheet')
-  const groups = groupBy(visible, (s) => s.group, (s) => ({ id: s.id, label: s.title, icon: <ItemIcon icon={CHEAT_ICONS[s.id] ?? BookMarked} /> }))
+  const groups = groupBy(visible, (s) => s.group, (s) => ({
+    id: s.id,
+    label: s.title,
+    icon: s.id === 'getting-started'
+      ? <img className="item-topic-logo" src="/brand/platforms/python.svg" width={16} height={16} alt="" />
+      : <ItemIcon icon={CHEAT_ICONS[s.id] ?? BookMarked} />,
+  }))
   const selectedId = pickSelected(groups, wanted)
   const section = visible.find((s) => s.id === selectedId)
 

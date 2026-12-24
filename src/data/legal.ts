@@ -191,7 +191,7 @@ export const legalPages: Record<LegalPageId, LegalPage> = {
           'Microsoft, Azure and the names of Azure services are trademarks of the Microsoft group of companies.',
           'SAP is a trademark or registered trademark of SAP SE in Germany and other countries.',
           'Infor and Infor LN are trademarks or registered trademarks of Infor or its affiliates.',
-          'Git is a trademark of Software Freedom Conservancy. GitHub is a trademark of GitHub, Inc. Vercel is a trademark of Vercel Inc.',
+          'Git and the Git logo are trademarks of Software Freedom Conservancy. GitHub is a trademark of GitHub, Inc. Vercel is a trademark of Vercel Inc.',
           'All other names are the property of their respective owners.',
         ],
       },
@@ -205,7 +205,7 @@ export const legalPages: Record<LegalPageId, LegalPage> = {
         heading: 'Why these names appear',
         paragraphs: [
           'PyClan names products and platforms only to teach how they work. Explorers and simulations describe publicly documented behaviour and use invented sample data. They are not official training material from any of these companies.',
-          'Products are shown by name with generic open-source icons from Lucide (ISC License). PyClan does not use the SAP logo or official cloud product icons. Google offers its icons for architecture diagrams but publishes no licence terms for them. AWS allows its Architecture Icons in architecture diagrams, whitepapers, presentations, data sheets and posters, but does not mention websites. Microsoft permits its Azure architecture icons in architectural diagrams, training materials and documentation, but its icon download could not be reached when the Azure explorer was built. So PyClan uses open icons for every platform for now.',
+          'The sidebar uses the Python, Git, Google Cloud, AWS, Azure, SAP and Infor logos to identify the platforms and tools covered. The explorers use open-source component icons from Lucide (ISC License).',
           'New platforms added to PyClan will be listed on this page.',
         ],
       },
@@ -234,7 +234,7 @@ export const legalPages: Record<LegalPageId, LegalPage> = {
         heading: 'What the licences do not cover',
         list: [
           'The PyClan name, crest, Sett mark and sound logo, which identify the project.',
-          'Product names such as Python, Google Cloud, AWS, Azure and SAP, which belong to their owners (see the Trademarks and affiliations page).',
+          'Third-party product names and logos, including Google Cloud, AWS and Azure, which belong to their respective owners (see the Trademarks and affiliations page).',
           'Third-party fonts and libraries, which keep their own licences (listed below).',
         ],
       },
@@ -245,6 +245,9 @@ export const legalPages: Record<LegalPageId, LegalPage> = {
           'React and Vite, under the MIT License.',
           'Pyodide, which runs practice code in the browser, under the Mozilla Public License 2.0 (source at github.com/pyodide/pyodide). It includes Python, under the PSF License.',
           'Lucide icons, under the ISC License, used for the cloud explorers’ component icons.',
+          'Git logo by Jason Long, under the Creative Commons Attribution 3.0 Unported License (git-scm.com/community/logos).',
+          'Infor logo by Infor, sourced from Wikimedia Commons (INFORlogo.png) under the Creative Commons Attribution-ShareAlike 4.0 International License.',
+          'Changes: in the sidebar both logos are shown in grey until pointed at or selected. The grey Infor mark is redrawn and is shared under the same license.',
         ],
       },
       {

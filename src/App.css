@@ -255,6 +255,16 @@
   color: var(--on-bar);
 }
 
+.masthead-link[aria-current='page'] svg {
+  color: var(--coral-text);
+}
+
+:is(.gcp-tab, .sub-tab, .lesson-tab)[aria-current='page'] svg,
+:is(.gcp-tab, .lesson-tab)[aria-pressed='true'] svg,
+[role='tab'][aria-selected='true'] svg {
+  color: var(--coral-text);
+}
+
 /* Coral rule that grows in under the current page. */
 .masthead-link::after {
   content: '';
@@ -557,10 +567,35 @@
   transform: scaleY(1);
 }
 
-.sidenav-icon {
+.sidenav-icon,
+.sidenav-logo {
   width: 18px;
   height: 18px;
   flex: none;
+}
+
+.sidenav-logo {
+  object-fit: contain;
+}
+
+.item-topic-logo {
+  display: block;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  object-fit: contain;
+}
+
+.sidenav-logo-light,
+:root[data-theme='light'] .sidenav-logo-dark {
+  display: none;
+}
+
+:root[data-theme='light'] .sidenav-logo-light {
+  display: block;
+}
+
+.sidenav-icon {
   fill: none;
   stroke: currentColor;
   stroke-width: 1.6;
@@ -568,8 +603,63 @@
   stroke-linejoin: round;
 }
 
-.sidenav-link[aria-current='page'] .sidenav-icon {
-  stroke: var(--coral-text);
+/* Every icon rests in one soft grey and takes its own colour on hover and on
+   the current page. */
+.sidenav-icon {
+  color: var(--ink-soft);
+}
+
+.sidenav-icon[data-icon='learning-path'] {
+  --tone: var(--cat-basics);
+}
+
+.sidenav-icon[data-icon='auth'] {
+  --tone: var(--cat-files);
+}
+
+.sidenav-icon[data-icon='integration'] {
+  --tone: var(--cat-projects);
+}
+
+.sidenav-icon[data-icon='blueprints'] {
+  --tone: var(--cat-data);
+}
+
+.sidenav-icon[data-icon='agentic'] {
+  --tone: var(--cat-oop);
+}
+
+:is(.sidenav-link:hover, .sidenav-link[aria-current='page']) .sidenav-icon {
+  color: var(--tone, var(--ink));
+}
+
+/* A logo at rest is its own shape filled with that grey. */
+.sidenav-brand {
+  position: relative;
+  display: flex;
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+.sidenav-brand::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--ink-soft);
+  mask: var(--mark) center / contain no-repeat;
+}
+
+.sidenav-brand > img {
+  visibility: hidden;
+}
+
+:is(.sidenav-link:hover, .sidenav-link[aria-current='page']) .sidenav-brand::before {
+  display: none;
+}
+
+:is(.sidenav-link:hover, .sidenav-link[aria-current='page']) .sidenav-brand > img {
+  visibility: visible;
 }
 
 .sidenav-badge {
@@ -774,6 +864,21 @@
     border-color var(--dur-press) ease,
     color var(--dur-press) ease,
     scale var(--dur-press) var(--ease-out);
+}
+
+.chip-icon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  color: var(--ink-soft);
+}
+
+.chip-icon svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 1.8;
 }
 
 .chip:hover {
@@ -1588,21 +1693,23 @@
   white-space: nowrap;
 }
 
-/* Dashed connector with a dot travelling along it, like a request. */
+/* Dotted connector with a marker travelling along it, like a request. */
 /* Its own container, so the dot can travel the full width with a transform. */
 .flow-edge {
   container-type: inline-size;
   position: relative;
-  width: 56px;
-  height: 2px;
-  margin: 0 6px;
-  background: repeating-linear-gradient(90deg, var(--line-strong) 0 6px, transparent 6px 10px);
+  width: 64px;
+  height: 3px;
+  margin: 0 8px;
+  color: var(--diagram-line);
+  background: var(--diagram-dot-image) 0 0 / 10px 3px repeat-x;
+  animation: var(--diagram-dots-across) var(--diagram-dot-cycle) linear infinite;
 }
 
 .flow-edge::after {
   content: '';
   position: absolute;
-  top: -3px;
+  top: -2.5px;
   left: 0;
   width: 8px;
   height: 8px;
@@ -2393,30 +2500,16 @@
 
 .sim-edge {
   fill: none;
-  stroke: var(--line-strong);
+  stroke: var(--diagram-line);
   stroke-width: 2;
-  transition: stroke var(--dur-press) ease;
+  stroke-linecap: round;
+  transition: stroke var(--dur-press) ease, stroke-width var(--dur-press) ease;
 }
 
-.sim-arrow-head {
-  fill: var(--line-strong);
-}
-
-.sim-arrow-head.is-active {
-  fill: var(--coral);
-}
-
-.sim-edge.is-active {
-  stroke: var(--coral);
-  stroke-width: 3;
-  stroke-dasharray: 8 6;
-  animation: sim-flow calc(600ms / var(--flow-speed, 1)) linear infinite;
-}
-
-@keyframes sim-flow {
-  to {
-    stroke-dashoffset: -14;
-  }
+.sim-edge.is-active,
+.sim-edge.is-picked {
+  stroke: var(--diagram-active);
+  stroke-width: 2.5;
 }
 
 .sim-node {
@@ -2692,13 +2785,12 @@
   cursor: pointer;
 }
 
-.sim-edge.is-picked {
-  stroke: var(--coral);
+.sim-edge.is-loose {
+  stroke: var(--diagram-active);
 }
 
-.sim-edge.is-loose {
-  stroke: var(--coral);
-  stroke-dasharray: 6 5;
+.sim-canvas.is-paused .diagram-connector {
+  animation-play-state: paused;
 }
 
 .sim-add-menu {
@@ -3582,13 +3674,12 @@
 .gcp-pick-current {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 12px;
+  gap: 6px 8px;
   align-items: center;
-  margin-bottom: 12px;
 }
 
 .gcp-pick-current p {
-  flex: 1 1 320px;
+  flex: 1 1 270px;
   margin: 0;
   color: var(--ink-soft);
   font-size: 14px;
@@ -4064,11 +4155,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sim-edge.is-active {
-    animation: none;
-    stroke-dasharray: none;
-  }
-
+  .sim-edge,
   .sim-node,
   .sim-step {
     transition: none;
@@ -4388,6 +4475,11 @@
 .sap-learn {
   display: grid;
   gap: 32px;
+}
+
+/* Auth's overview heading sits directly above its topic list. */
+.auth .sap-learn {
+  gap: 0;
 }
 
 .sap-ideas {
@@ -5396,8 +5488,52 @@
   color: var(--coral-text);
 }
 
+.toggle-group button:has(.toggle-selection-mark) {
+  position: relative;
+  isolation: isolate;
+}
+
+.toggle-group .toggle-selection-mark {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 9px;
+  background: var(--surface-hover);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  pointer-events: none;
+}
+
+.toggle-group button[aria-pressed='true']:has(.toggle-selection-mark) {
+  background: transparent;
+  box-shadow: none;
+}
+
 .toggle-group button svg {
   flex: none;
+}
+
+.toggle-group button .platform-brand-icon,
+.toggle-group button .platform-general-icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.toggle-group button .platform-brand-icon {
+  object-fit: contain;
+}
+
+.toggle-group button .platform-brand-icon-light,
+:root[data-theme='light'] .toggle-group button .platform-brand-icon-dark {
+  display: none;
+}
+
+:root[data-theme='light'] .toggle-group button .platform-brand-icon-light {
+  display: block;
+}
+
+.toggle-group button .platform-general-icon {
+  color: var(--coral-text);
 }
 
 .toggle-group button:disabled {
@@ -5770,8 +5906,13 @@
 
 .git-edge {
   fill: none;
-  stroke: var(--line-strong);
+  stroke: var(--diagram-line);
   stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.git-edge.is-head {
+  stroke: var(--diagram-active);
 }
 
 .git-dot {
@@ -5888,6 +6029,56 @@
   gap: 12px;
 }
 
+.auth-results .auth-summary {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  padding: 13px 16px;
+  border: 1px solid color-mix(in srgb, var(--green) 42%, var(--line));
+  border-left-width: 3px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--green) 6%, var(--surface));
+}
+
+.auth-summary.is-denied,
+.auth-summary.is-breached {
+  border-color: color-mix(in srgb, var(--coral) 42%, var(--line));
+  background: color-mix(in srgb, var(--coral) 6%, var(--surface));
+}
+
+.auth-summary-status {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.5;
+}
+
+.auth-summary.is-denied .auth-summary-status,
+.auth-summary.is-breached .auth-summary-status {
+  color: var(--coral-text);
+}
+
+.auth-summary .sim-summary-title {
+  min-width: 0;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 450;
+  line-height: 1.5;
+}
+
+@media (max-width: 520px) {
+  .auth-results .auth-summary {
+    flex-direction: column;
+    gap: 5px;
+    padding: 12px 14px;
+  }
+}
+
 .auth-warnings {
   margin: 0;
   padding: 10px 12px 10px 28px;
@@ -5960,6 +6151,10 @@
   gap: 12px;
   align-items: start;
   margin-top: 8px;
+}
+
+.auth .sap-learn > .il {
+  margin-top: 0;
 }
 
 .il-list {
@@ -6038,6 +6233,135 @@
 .il-main {
   min-width: 0;
   scroll-margin-top: 92px;
+}
+
+.il-panel-transition {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+}
+
+.il-panel-content {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+}
+
+.il-skeleton-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: clip;
+  background: var(--page);
+  pointer-events: none;
+}
+
+.il-item-skeleton {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-height: 220px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.il-item-skeleton > span,
+.il-item-skeleton-card > i {
+  display: block;
+  border-radius: 7px;
+  background: linear-gradient(100deg, var(--surface-hover) 20%, var(--line) 38%, var(--surface-hover) 56%);
+  background-size: 220% 100%;
+  animation: il-item-shimmer 1.35s ease-in-out infinite;
+}
+
+.il-skeleton-veil :is(.il-item-skeleton > span, .il-item-skeleton-card > i) {
+  animation: none;
+}
+
+.il-item-skeleton-kicker {
+  width: 90px;
+  height: 11px;
+}
+
+.il-item-skeleton-title {
+  width: min(360px, 74%);
+  height: 26px;
+}
+
+.il-item-skeleton-copy {
+  width: min(520px, 90%);
+  height: 13px;
+}
+
+.il-item-skeleton-copy.short {
+  width: min(350px, 64%);
+}
+
+.il-item-skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.il-item-skeleton-card {
+  display: grid;
+  align-content: start;
+  gap: 9px;
+  min-height: 94px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--page);
+}
+
+.il-item-skeleton-card > i {
+  width: 76%;
+  height: 12px;
+}
+
+.il-item-skeleton-card > i:nth-child(2) {
+  width: 92%;
+  height: 10px;
+}
+
+.il-item-skeleton-card > i:nth-child(3) {
+  width: 58%;
+  height: 10px;
+}
+
+.il-item-skeleton.is-guide {
+  gap: 14px;
+  padding: 4px 0 16px;
+  border: 0;
+  background: var(--page);
+}
+
+.il-item-skeleton.is-guide .il-item-skeleton-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin-left: clamp(16px, 3vw, 44px);
+}
+
+.il-item-skeleton.is-guide .il-item-skeleton-card {
+  min-height: 118px;
+}
+
+.il-item-skeleton.is-guide .il-item-skeleton-card:nth-child(2) {
+  min-height: 160px;
+}
+
+@keyframes il-item-shimmer {
+  to { background-position-x: -220%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .il-item-skeleton > span,
+  .il-item-skeleton-card > i {
+    animation: none;
+  }
 }
 
 .il-main > .cheat-card {
@@ -6565,7 +6889,9 @@ body.is-resizing {
 }
 
 .kbd-dialog::backdrop {
-  background: rgb(0 0 0 / 45%);
+  background: rgb(0 0 0 / 50%);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
 }
 
 /* The page behind keeps its place while the list is open. */
@@ -7000,7 +7326,7 @@ html:has(.kbd-dialog[open]) {
 
 .ag-form {
   display: grid;
-  gap: 18px;
+  gap: 20px;
 }
 
 .ag-result .gcp-h2 {
@@ -7011,6 +7337,10 @@ html:has(.kbd-dialog[open]) {
   margin: 0;
   padding: 0;
   border: 0;
+}
+
+.ag-form .ag-q {
+  padding-bottom: 2px;
 }
 
 .ag-q legend {
@@ -7046,6 +7376,17 @@ html:has(.kbd-dialog[open]) {
   background: var(--coral-wash);
   color: var(--coral-text);
   font-weight: 500;
+}
+
+:is(.chip, .gcp-ch-item)[aria-pressed='true'] svg,
+.ag-seg label.is-on svg {
+  color: var(--coral-text);
+}
+
+.ag-form .ag-seg label.is-on {
+  border-color: var(--coral);
+  background: var(--coral-wash);
+  color: var(--coral-text);
 }
 
 .ag-seg input {
@@ -7384,18 +7725,9 @@ html:has(.kbd-dialog[open]) {
   background: var(--line-strong);
 }
 
-/* Group headings in the accent colour; icons a step quieter than labels. */
+/* Group headings in the accent colour. */
 .sidenav-label {
   color: var(--coral-text);
-}
-
-.sidenav-icon {
-  opacity: 0.82;
-}
-
-.sidenav-link:hover .sidenav-icon,
-.sidenav-link[aria-current='page'] .sidenav-icon {
-  opacity: 1;
 }
 
 /* Hairlines between items in a page's item list, so items that wrap onto
@@ -7874,7 +8206,7 @@ select,
 /* Component library: a landing grid of every component. */
 .lib-grid-wrap {
   display: grid;
-  gap: 28px;
+  gap: 20px;
 }
 
 .lib-group-title {
@@ -8336,10 +8668,6 @@ select,
   color: var(--ink);
 }
 
-.sidenav-link[aria-current='page'] .sidenav-icon {
-  stroke: currentColor;
-}
-
 @media (max-width: 1023px) {
   .sidenav-link[aria-current='page'],
   .gl-side-item[aria-pressed='true'] {
@@ -8558,17 +8886,12 @@ select:focus-visible {
   padding: 12px 14px;
 }
 
-/*
- * Scenario and practice cards: short and wide. The text uses the full width,
- * the checklist sits beside it on wide screens, and the buttons, the run note
- * and the reading links share one row.
- */
+/* Scenario and practice cards outside the cloud simulator. */
 .gcp-ch-brief {
   padding: 18px 20px;
 }
 
-.gcp-ch-brief > p,
-.gcp-ch-text > p {
+.gcp-ch-brief > p {
   max-width: none;
 }
 
@@ -8578,18 +8901,6 @@ select:focus-visible {
   line-height: 1.3;
 }
 
-.gcp-ch-text > p:last-child {
-  margin: 0;
-  color: var(--ink-soft);
-  font-size: 14px;
-  line-height: 1.6;
-}
-
-.gcp-ch-brief:has(.gcp-ch-text) {
-  display: grid;
-  gap: 14px 32px;
-}
-
 .gcp-ch-brief .gcp-ch-checks {
   align-content: start;
   gap: 6px;
@@ -8597,50 +8908,14 @@ select:focus-visible {
   font-size: 14px;
 }
 
-.gcp-ch-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-}
-
-.gcp-ch-foot .gcp-ch-actions {
-  margin: 0;
-}
-
-.gcp-ch-foot > div:empty {
-  display: none;
-}
-
-.gcp-ch-foot .sim-note,
-.gcp-ch-foot .gcp-ch-result {
-  margin: 0;
-  font-size: 13px;
-}
-
 @media (min-width: 1024px) {
-  .gcp-ch-brief:has(.gcp-ch-text) {
-    grid-template-columns: minmax(0, 1.4fr) minmax(260px, 1fr);
-    grid-template-areas:
-      'text checks'
-      'foot foot';
-  }
-
-  .gcp-ch-text {
-    grid-area: text;
-  }
-
   .gcp-ch-brief .gcp-ch-checks {
-    grid-area: checks;
     padding: 12px 14px;
     border: 1px solid var(--line);
     border-radius: var(--radius-md);
     background: var(--page);
   }
 
-  .gcp-ch-foot {
-    grid-area: foot;
-  }
 }
 
 /* Simulator details panel: three main tabs, with sub-tabs for the run's results. */
@@ -8680,66 +8955,136 @@ select:focus-visible {
   color: var(--ink);
 }
 
-/* Scenario cards: the description and links on the left; checklist, buttons and result on the right. */
-.gcp-ch-text {
+/* The challenge brief lives in the simulator's details panel. */
+.sim-challenge {
   display: grid;
-  align-content: start;
-  gap: 8px;
+  gap: 14px;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
-.gcp-ch-text .sim-note {
-  margin: 0;
-  font-size: 13px;
-}
-
-.gcp-ch-side {
+.sim-challenge-heading {
   display: grid;
-  align-content: start;
-  gap: 12px;
+  gap: 6px;
 }
 
-.gcp-ch-side .gcp-ch-actions {
+.sim-challenge-heading > :is(h2, p) {
   margin: 0;
 }
 
-.gcp-ch-side .gcp-ch-result {
-  margin: 0;
-  font-size: 13px;
+.sim-challenge-heading h2 {
+  font-size: 18px;
+  line-height: 1.3;
 }
 
-.gcp-ch-side > div:empty {
-  display: none;
+.sim-challenge-heading p:not(.sim-inspect-cat) {
+  font-size: 14px;
+  line-height: 1.55;
 }
 
-@media (min-width: 1024px) {
-  .gcp-ch-brief:has(.gcp-ch-text) {
-    grid-template-areas: 'text side';
-  }
-
-  .gcp-ch-side {
-    grid-area: side;
-    padding: 12px 14px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-md);
-    background: var(--page);
-  }
-
-  .gcp-ch-side .gcp-ch-checks {
-    padding: 0;
-    border: 0;
-    background: none;
-  }
+.sim-challenge-checklist {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--page);
 }
 
-.gcp-ch-side .gcp-ch-checks,
-.gcp-ch-side .gcp-ch-actions {
-  grid-area: auto;
-}
-
-.gcp-ch-side .gcp-ch-actions {
+.gcp-ch-check-head {
   display: flex;
   flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 10px;
+}
+
+.gcp-ch-check-head h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.gcp-ch-check-head > span {
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--pill);
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.sim-challenge .gcp-ch-checks {
+  gap: 0;
+  margin: 0;
+}
+
+.sim-challenge .gcp-ch-checks li {
+  grid-template-columns: 16px minmax(0, 1fr);
+  padding-block: 7px;
+  border-top: 1px solid var(--line);
+}
+
+.sim-challenge .gcp-ch-mark {
+  display: grid;
+  place-items: center;
+  min-height: 21px;
+}
+
+.sim-challenge-resources {
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.sim-challenge-resources summary {
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.sim-challenge-resources :is(p, ul) {
+  margin: 8px 0 0;
+}
+
+.sim-challenge-resources ul {
+  padding-inline-start: 16px;
+}
+
+.sim-challenge-resources a {
+  color: var(--coral-text);
+  text-underline-offset: 3px;
+}
+
+.sim-challenge-footer {
+  display: grid;
   gap: 8px;
+  padding-block: 10px 4px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.sim-challenge-footer .gcp-ch-actions {
+  margin: 0;
+}
+
+.sim-challenge-footer .button {
+  width: auto;
+  gap: 7px;
+}
+
+.sim-challenge-footer .button-accent {
+  flex: 1 0 auto;
+}
+
+.sim-challenge-footer .gcp-ch-result {
+  margin: 0;
+  font-size: 13px;
+}
+
+.sim-challenge-footer > div:empty {
+  display: none;
 }
 
 /* Challenge lists: drag the bar beside the list to resize it. */
@@ -8756,14 +9101,6 @@ select:focus-visible {
   .gcp-challenges > .resize-handle {
     display: block;
   }
-}
-
-.gcp-ch-side .gcp-ch-actions {
-  flex-direction: row;
-}
-
-.gcp-ch-side .gcp-ch-actions .button {
-  width: auto;
 }
 
 /* The simulator lays out by its own width, so it fits inside narrower pages such as Challenges. */
@@ -9045,13 +9382,6 @@ select:focus-visible {
     align-items: center;
     gap: 10px;
     padding-top: 0;
-  }
-}
-
-/* Scenario cards: room for both buttons side by side in the right column. */
-@media (min-width: 1024px) {
-  .gcp-ch-brief:has(.gcp-ch-side) {
-    grid-template-columns: minmax(0, 1fr) minmax(320px, 360px);
   }
 }
 
@@ -9758,11 +10088,11 @@ html:has(.side-panel[open]) {
   top: 0;
   left: 0;
   z-index: 2;
-  width: 12px;
-  height: 12px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
-  background: var(--coral);
-  box-shadow: 0 0 0 4px var(--coral-wash);
+  background: var(--diagram-active);
+  box-shadow: 0 0 0 3px var(--coral-wash);
   offset-rotate: 0deg;
   pointer-events: none;
 }
@@ -10096,30 +10426,41 @@ details[open]::details-content {
 }
 
 /* Starter designs: search and size filters above the tiles, and one design's details. */
+/* Search and filters on one line. It wraps only when the column is too narrow. */
 .sd-filters {
-  display: grid;
-  gap: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
 }
 
-.sd-filters .sim-field {
-  max-width: 420px;
+.sd-filters .sd-search {
+  flex: 1 1 140px;
+  max-width: 340px;
+}
+
+.sd-filters .sim-field input,
+.sd-filters .sim-field select {
+  width: 100%;
+  height: 34px;
 }
 
 .sd-filters .chip-row {
-  align-items: center;
+  gap: 6px;
   margin-bottom: 0;
 }
 
-.chip-row-label {
-  min-width: 72px;
-  color: var(--ink-soft);
-  font-size: 13px;
+.sd-filters .chip {
+  gap: 6px;
+  height: 34px;
+  padding: 0 11px;
 }
 
-@media (max-width: 720px) {
-  .chip-row-label {
-    flex-basis: 100%;
-  }
+.sd-filters .sd-menu {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
 }
 
 .lib-tile .sd-tag {
@@ -10317,29 +10658,19 @@ details[open]::details-content {
 
 .flow-link {
   fill: none;
-  stroke: color-mix(in srgb, var(--ink-soft) 75%, transparent);
-  stroke-dasharray: 6 5;
-  stroke-width: 1.5;
-  animation: flow-march calc(900ms / var(--flow-speed)) linear infinite;
+  stroke: var(--diagram-line);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  transition: stroke 220ms ease, stroke-width 220ms ease, opacity 220ms ease;
 }
 
 .flow-link.is-on {
-  stroke: var(--coral);
-  stroke-width: 2.5;
+  stroke: var(--diagram-active);
+  stroke-width: 2.25;
 }
 
 .flow-link.is-dim {
-  opacity: 0.4;
-}
-
-.flow-head {
-  fill: var(--ink-soft);
-}
-
-@keyframes flow-march {
-  to {
-    stroke-dashoffset: -11;
-  }
+  opacity: 0.32;
 }
 
 /* Work crossing a link. The cycle is eight steps long and a crossing takes one, see FlowDiagram.tsx. */
@@ -10350,8 +10681,8 @@ details[open]::details-content {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: var(--coral);
-  box-shadow: 0 0 0 4px var(--coral-wash);
+  background: var(--diagram-active);
+  box-shadow: 0 0 0 3px var(--coral-wash);
   offset-rotate: 0deg;
   opacity: 0;
   pointer-events: none;
@@ -10453,7 +10784,7 @@ details[open]::details-content {
   height: 36px;
 }
 
-.flow-canvas.is-paused .flow-link,
+.flow-canvas.is-paused .diagram-connector,
 .flow-canvas.is-paused .flow-dot,
 .flow-canvas.is-paused .flow-tile::after {
   animation-play-state: paused;
@@ -10478,9 +10809,12 @@ details[open]::details-content {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .flow-link,
   .flow-tile::after {
     animation: none;
+  }
+
+  .flow-link {
+    transition: none;
   }
 
   .flow-dot,
@@ -10580,6 +10914,268 @@ details[open]::details-content {
 .sim-toolbar .toggle-group button {
   min-height: 28px;
   padding-block: 2px;
+}
+
+/* The view switch and both views share the same workspace frame. */
+.sim.is-workspace {
+  --sim-run-top: calc(var(--sim-header-height, 68px) + 8px);
+  --sim-run-gap: 6px;
+  --sim-workspace-top: calc(var(--sim-run-top) + var(--sim-run-height, 40px) + var(--sim-run-gap));
+  --sim-workspace-height: calc(100dvh - var(--sim-workspace-top) - 12px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--sim-run-gap) 10px;
+}
+
+.sim.is-workspace > * {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.sim.is-workspace > .sim-topbar {
+  position: static;
+  align-items: center;
+  min-height: 40px;
+  gap: 6px;
+  margin: 0;
+  background: var(--page);
+}
+
+.sim-run-speed select {
+  height: 40px;
+  border-radius: var(--pill);
+}
+
+@container sim (min-width: 900px) {
+  .sim.is-workspace > .gcp-pick-current {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .sim.is-workspace > .gcp-pick-current + .sim-topbar {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+.sim.has-challenge .sim-inspector {
+  scroll-margin-top: var(--sim-workspace-top);
+}
+
+.sim.has-challenge .sim-inspector > .sim-tabs {
+  justify-content: space-between;
+}
+
+.sim.has-challenge .sim-inspector > .sim-tabs > .sim-tab {
+  padding-inline: 3px;
+  font-size: 12px;
+}
+
+@container sim (min-width: 760px) {
+  .sim.has-challenge .sim-challenge-jump {
+    display: none;
+  }
+
+  .sim.has-challenge .sim-inspector > .sim-tabs {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--surface);
+  }
+
+  .sim-challenge-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+  }
+}
+
+@container sim (760px <= width < 1080px) {
+  .sim.has-challenge .sim-layout {
+    grid-template-columns: minmax(160px, 20%) minmax(0, 1fr) minmax(268px, 31%);
+    gap: 8px;
+  }
+
+  .sim.has-challenge .sim-layout > .resize-handle {
+    display: none;
+  }
+
+  .sim.has-challenge .sim-layout > .sim-inspector {
+    grid-column: auto;
+  }
+}
+
+.sim.is-workspace .sim-centre {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+  height: clamp(340px, 67dvh, 620px);
+  background: var(--page);
+}
+
+.sim.is-workspace .sim-layers {
+  position: relative;
+  z-index: 3;
+  flex: none;
+  min-width: 0;
+}
+
+.sim.is-workspace .sim-toolbar {
+  flex-wrap: nowrap;
+  height: 46px;
+  margin: 0;
+}
+
+.sim.is-workspace .sim-toolbar > .toggle-group {
+  flex: none;
+  flex-wrap: nowrap;
+}
+
+.sim-tool-strip {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 100%;
+  padding-inline: 3px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.sim-tool-strip > * {
+  flex: none;
+  white-space: nowrap;
+}
+
+.sim-layers-popover {
+  position: absolute;
+  inset: calc(100% + 8px) 0 auto;
+}
+
+.sim-layers-popover .sim-layers-panel {
+  max-height: min(260px, 45dvh);
+  margin: 0;
+  overflow-y: auto;
+  box-shadow: var(--shadow-soft);
+}
+
+.sim.is-workspace .sim-centre > :is(.sim-canvas, .sim-sequence) {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  height: auto;
+}
+
+.sim.is-workspace :is(.sim-canvas, .sim-sequence > .sq) {
+  overscroll-behavior: contain;
+}
+
+.sim.is-workspace .sim-canvas[hidden] {
+  display: none;
+}
+
+.sim.is-workspace .sim-progress {
+  flex: none;
+  margin: 0;
+}
+
+.sim.is-workspace .sim-help {
+  flex: none;
+  height: 3em;
+  margin: 0;
+  overflow-y: auto;
+  line-height: 1.45;
+}
+
+@media (min-height: 620px) {
+  .sim.is-workspace .sim-topbar {
+    position: sticky;
+    top: var(--sim-run-top);
+    z-index: 5;
+  }
+
+  .sim.is-workspace .sim-centre {
+    position: sticky;
+    top: var(--sim-workspace-top);
+    z-index: 2;
+    height: var(--sim-workspace-height);
+  }
+
+  @container sim (min-width: 760px) {
+    .sim.is-workspace .sim-layout {
+      min-height: calc(var(--sim-workspace-height) + var(--sim-dock-room, 0px));
+    }
+
+    .sim.is-workspace .sim-layout > :is(.sim-palette, .resize-handle) {
+      top: var(--sim-workspace-top);
+      height: var(--sim-workspace-height);
+      min-height: 0;
+    }
+  }
+
+  @container sim (min-width: 1080px) {
+    .sim.is-workspace .sim-layout > .sim-inspector {
+      top: var(--sim-workspace-top);
+      height: var(--sim-workspace-height);
+      min-height: 0;
+    }
+  }
+
+  @container sim (760px <= width < 1080px) {
+    .sim.has-challenge .sim-layout > .sim-inspector {
+      position: sticky;
+      top: var(--sim-workspace-top);
+      height: var(--sim-workspace-height);
+    }
+  }
+
+  @container sim (width < 760px) {
+    .sim.is-workspace .sim-centre {
+      position: relative;
+      top: auto;
+    }
+
+    .sim.is-workspace .sim-layers {
+      position: sticky;
+      top: var(--sim-workspace-top);
+      background: var(--page);
+    }
+  }
+}
+
+@media (min-width: 1024px) and (min-height: 620px) {
+  /* Use the page's space before the footer as travel for the sticky workspace. */
+  .shell:has(.gcp-ch-main > .sim.is-workspace, .gcp-sim-wrap > .sim.is-workspace) {
+    --sim-dock-room: 88px;
+    padding-bottom: 8px;
+  }
+}
+
+@container sim (width < 760px) {
+  .sim.is-workspace .sim-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sim.is-workspace :is(.sim-palette, .sim-inspector) {
+    position: static;
+  }
+
+  .sim.is-workspace .sim-palette {
+    max-height: 220px;
+  }
+
+  .sim.is-workspace .sim-inspector {
+    max-height: none;
+  }
+
+  .sim.is-workspace .sim-help {
+    height: 4.5em;
+  }
 }
 
 /* One quiet line or two above the cards: the status is in the text and in the cards below. */
@@ -10763,7 +11359,11 @@ details[open]::details-content {
   place-items: center;
   width: 16px;
   height: 1.35em;
-  color: var(--ink-soft);
+  color: var(--accent, var(--cat-basics));
+}
+
+.il-item[aria-current='true'] > .il-item-icon {
+  color: var(--coral-text);
 }
 
 .il-item-icon svg {
@@ -10780,9 +11380,12 @@ details[open]::details-content {
 }
 
 :is(.il-item, .gcp-ch-item, .gl-side-item):hover > .il-item-icon,
-.il-item[aria-current='true'] > .il-item-icon,
 :is(.gcp-ch-item, .gl-side-item)[aria-pressed='true'] > .il-item-icon {
   color: var(--ink);
+}
+
+.il-item[aria-current='true'] > .il-item-icon {
+  color: var(--coral-text);
 }
 
 .gl-side-item > .il-item-icon + span {

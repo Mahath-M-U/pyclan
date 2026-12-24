@@ -42,8 +42,13 @@
   background: var(--surface-hover);
 }
 
-.sub-tab[aria-current='page'] > svg {
+.sub-tab[aria-current='page'] > svg,
+.sub-tab[aria-current='page'] > .platform-general-icon {
   color: var(--coral-text);
+}
+
+.sub-tab[aria-current='page'] > .platform-brand-icon {
+  filter: drop-shadow(0 0 4px var(--coral-wash));
 }
 
 .sub-tab-mark {

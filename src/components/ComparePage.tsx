@@ -779,7 +779,7 @@ export function ComparePage() {
         ))}
       </nav>
 
-      <TabPanel id={tab} order={TABS.map((t) => t.id)}>
+      <TabPanel id={tab}>
         {(tab === 'jobs' || tab === 'cost') && (
           <ItemLayout
             listLabel="Jobs"

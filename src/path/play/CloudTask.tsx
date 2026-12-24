@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react'
-import { ChallengeBrief } from '../../explorer/ChallengeBrief'
 import { evaluate } from '../../explorer/evaluate'
 import type { CheckResult } from '../../explorer/evaluate'
 import { PlatformContext } from '../../explorer/platform'
@@ -12,33 +11,32 @@ import { usePlatformOf } from './usePlatformOf'
 export function CloudTask({ task, onSolved }: TaskProps<'cloud'>) {
   const p = usePlatformOf(task.cloud ?? 'gcp')
   const ch = useMemo(() => p && challengeById(p, task.challenge), [p, task.challenge])
+  const starter = useMemo(() => ch?.starter(), [ch])
   const [graph, setGraph] = useState(() => undefined as ReturnType<NonNullable<typeof ch>['starter']> | undefined)
   const [result, setResult] = useState<CheckResult>()
-  if (!p || !ch) return <p className="lp-wait">Loading the simulator…</p>
-  const now = graph ?? ch.starter()
+  if (!p || !ch || !starter) return <p className="lp-wait">Loading the simulator…</p>
+  const now = graph ?? starter
+  const change = (design: typeof now) => {
+    setGraph(design)
+    setResult(undefined)
+  }
   return (
     <PlatformContext.Provider value={p}>
       <div className="lp-lab">
-        <ChallengeBrief
-          ch={ch}
-          result={result}
-          onCheck={() => {
-            const res = evaluate(p, ch, now)
-            setResult(res)
-            if (!res.error && res.passed.every(Boolean)) onSolved()
-          }}
-          onReset={() => {
-            setGraph(ch.starter())
-            setResult(undefined)
-          }}
-        />
         <Simulator
           graph={now}
-          onChange={(g) => {
-            setGraph(g)
-            setResult(undefined)
-          }}
+          onChange={change}
           title={`Canvas for ${ch.title}`}
+          challenge={{
+            ch,
+            result,
+            onCheck: () => {
+              const res = evaluate(p, ch, now)
+              setResult(res)
+              if (!res.error && res.passed.every(Boolean)) onSolved()
+            },
+            onReset: () => change(ch.starter()),
+          }}
         />
       </div>
     </PlatformContext.Provider>

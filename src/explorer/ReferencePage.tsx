@@ -85,11 +85,15 @@ function OptionIcon({ option }: { option: ComparisonOption }) {
   return <Icon size={22} strokeWidth={1.8} aria-hidden="true" />
 }
 
+function optionCategory(platform: Platform, topic: Comparison, option: ComparisonOption) {
+  return platform.catalog['kind' in option ? option.kind : topic.kind].category
+}
+
 function ComparisonCards({ topic, platform }: { topic: Comparison; platform: Platform }) {
   return (
     <ul className="ref-option-grid">
       {topic.options.map((option) => (
-        <li key={option.name} className="ref-option" data-cat={platform.catalog['kind' in option ? option.kind : topic.kind].category}>
+        <li key={option.name} className="ref-option" data-cat={optionCategory(platform, topic, option)}>
           <div className="ref-option-head">
             <span className="lib-tile-icon"><OptionIcon option={option} /></span>
             <h4>{option.name}</h4>
@@ -118,7 +122,7 @@ function ComparisonCards({ topic, platform }: { topic: Comparison; platform: Pla
   )
 }
 
-function ComparisonTable({ topic }: { topic: Comparison }) {
+function ComparisonTable({ topic, platform }: { topic: Comparison; platform: Platform }) {
   return (
     <div className="gcp-table-wrap ref-table-wrap" role="region" aria-label={`${topic.title} comparison table`} tabIndex={0}>
       <table className="gcp-table ref-table">
@@ -126,8 +130,11 @@ function ComparisonTable({ topic }: { topic: Comparison }) {
           <tr>
             <th scope="col">Comparison</th>
             {topic.options.map((option) => (
-              <th key={option.name} scope="col">
-                <span className="ref-table-name"><OptionIcon option={option} />{option.name}</span>
+              <th key={option.name} scope="col" data-cat={optionCategory(platform, topic, option)}>
+                <span className="ref-table-name">
+                  <span className="lib-tile-icon"><OptionIcon option={option} /></span>
+                  {option.name}
+                </span>
               </th>
             ))}
           </tr>
@@ -154,22 +161,23 @@ function ComparisonDetail({ topic, platform, isService }: { topic: Comparison; p
   const [view, setView] = useState<'cards' | 'table'>('cards')
   return (
     <article className="ref-detail" aria-labelledby="ref-detail-title">
+      {/* Title, summary and layout switch share one row, so the options start higher. */}
       <div className="ref-detail-heading" data-cat={platform.catalog[topic.kind].category}>
-        <span className="lib-tile-icon"><KindIcon kind={topic.kind} size={24} /></span>
+        <span className="lib-tile-icon"><KindIcon kind={topic.kind} size={22} /></span>
         <div>
           <p className="sim-inspect-cat">{isService ? 'Service comparison' : platform.catalog[topic.kind].name}</p>
           <h3 id="ref-detail-title">{topic.title}</h3>
         </div>
+        <p className="gcp-section-lede">{topic.lede}</p>
+        <div className="ref-toolbar">
+          <span className="ref-option-count">{`${topic.options.length} ${isService ? 'components' : 'options'}`}</span>
+          <ToggleGroup label="Comparison layout" options={[
+            { id: 'cards', label: 'Cards', icon: <LayoutGrid size={16} aria-hidden="true" /> },
+            { id: 'table', label: 'Table', icon: <Table2 size={16} aria-hidden="true" /> },
+          ]} on={[view]} onToggle={setView} />
+        </div>
       </div>
-      <p className="gcp-section-lede">{topic.lede}</p>
-      <div className="ref-toolbar">
-        <span className="ref-option-count">{`${topic.options.length} ${isService ? 'components' : 'options'}`}</span>
-        <ToggleGroup label="Comparison layout" options={[
-          { id: 'cards', label: 'Cards', icon: <LayoutGrid size={16} aria-hidden="true" /> },
-          { id: 'table', label: 'Table', icon: <Table2 size={16} aria-hidden="true" /> },
-        ]} on={[view]} onToggle={setView} />
-      </div>
-      {view === 'cards' ? <ComparisonCards topic={topic} platform={platform} /> : <ComparisonTable topic={topic} />}
+      {view === 'cards' ? <ComparisonCards topic={topic} platform={platform} /> : <ComparisonTable topic={topic} platform={platform} />}
       {topic.note && <p className="sim-note">{topic.note}</p>}
       <section className="ref-sources" aria-label="Documentation">
         <h4>Official documentation</h4>

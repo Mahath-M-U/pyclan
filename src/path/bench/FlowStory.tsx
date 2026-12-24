@@ -51,9 +51,9 @@ export function FlowStory({ flow, at, onOpen }: { flow: FlowDef; at: number; onO
   return (
     <div className="fs" data-guide-clear="">
       <div className="fs-rail" style={{ '--columns': n + 2 } as CSSProperties}>
-        {/* The line and the marker move by scale and shift, so nothing is laid out again. */}
+        {/* Clip the completed line so the spacing between its dots stays constant. */}
         <span className="fs-track" aria-hidden="true">
-          <i style={{ scale: `${place} 1` }} />
+          <i style={{ clipPath: `inset(0 ${(1 - place) * 100}% 0 0)` }} />
         </span>
         <span className="fs-slide" style={{ translate: `${place * 100}% 0` }} aria-hidden="true">
           <i className={`fs-dot${ran ? '' : ' is-idle'}`} />

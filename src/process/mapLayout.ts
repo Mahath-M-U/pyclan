@@ -4,9 +4,9 @@ import type { MapNode, ProcessMapDef } from './types'
 
 export const NODE_W = 132
 export const NODE_H = 50
-const GAP_X = 28
-const GAP_Y = 16
-const PAD = 13
+const GAP_X = 52
+const GAP_Y = 34
+const PAD = 19
 
 export interface Box {
   x: number

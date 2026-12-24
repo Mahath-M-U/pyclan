@@ -1,6 +1,7 @@
 import { Ban, Check, Info, Maximize2, Minimize2, Minus, Square } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { DiagramArrow } from '../components/DiagramArrow'
 import { NODE_H, NODE_W, layoutOf } from './mapLayout'
 import { linksOfProcess, pathOfRun, settingsOf } from './types'
 import type { EdgeCase, ProcessDef, RunStep, StepStatus, Values } from './types'
@@ -39,6 +40,7 @@ interface ProcessMapProps {
 }
 
 export function ProcessMap({ p, run, steps, at = null, onStep, onCase }: ProcessMapProps) {
+  const marker = useId()
   const box = useRef<HTMLDivElement>(null)
   const [room, setRoom] = useState(0)
   const [whole, setWhole] = useState(false)
@@ -68,10 +70,11 @@ export function ProcessMap({ p, run, steps, at = null, onStep, onCase }: Process
   const path = pathOfRun(shown)
   const here = at === null ? undefined : steps[at]?.at
   const pairs = path.slice(1).map((to, i): [string, string] => [path[i], to])
-  const walked = new Set(pairs.map((x) => x.join('>')))
+  const walked = new Map(pairs.map((pair) => [pair.join('>'), pair]))
   const visits = new Map<string, number[]>()
   shown.forEach((s, i) => visits.set(s.at, [...(visits.get(s.at) ?? []), i]))
-  const moved = at !== null && at > 0 && steps[at - 1].at !== here ? map.route(steps[at - 1].at, here!) : undefined
+  const incoming = at !== null && at > 0 && steps[at - 1].at !== here ? steps[at - 1].at : undefined
+  const moved = incoming && here ? map.route(incoming, here) : undefined
 
   // What to look at when the picture is wider than the page: the open step, or where this run leaves the usual way.
   // A picture that only shows, as in a starter design, is read from its start.
@@ -111,12 +114,18 @@ export function ProcessMap({ p, run, steps, at = null, onStep, onCase }: Process
           ))}
           <div className="pm-field" style={{ left: LANE_W, width: map.width }}>
             <svg width={map.width} height={map.height} aria-hidden="true">
+              <defs>
+                <DiagramArrow id={`${marker}-idle`} color="var(--diagram-line)" />
+                <DiagramArrow id={`${marker}-run`} color="var(--ink)" />
+                <DiagramArrow id={`${marker}-active`} color="var(--diagram-active)" />
+              </defs>
               {links.filter((l) => !walked.has(l.join('>'))).map(([a, b]) => (
-                <path key={`${a}>${b}`} className="pm-line" d={map.route(a, b)} />
+                <path key={`${a}>${b}`} className="pm-line diagram-connector" d={map.route(a, b)} markerEnd={`url(#${marker}-idle)`} />
               ))}
-              {pairs.map(([a, b], i) => (
-                <path key={i} className="pm-line is-run" d={map.route(a, b)} />
-              ))}
+              {[...walked].map(([key, [a, b]]) => {
+                const active = a === incoming && b === here
+                return <path key={key} className={`pm-line diagram-connector is-run${active ? ' is-active is-flowing' : ''}`} d={map.route(a, b)} markerEnd={`url(#${marker}-${active ? 'active' : 'run'})`} />
+              })}
             </svg>
             {[...map.boxes.values()]
               .sort((a, b) => a.node.col - b.node.col || a.row - b.row)

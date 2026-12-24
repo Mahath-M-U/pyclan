@@ -23,6 +23,7 @@ import { canonicalPath, currentRoute, routeHref } from './lib/router'
 import type { Route } from './lib/router'
 import { MotionRoot } from './motion/Motion'
 import { LAZY_PAGES } from './pages'
+import { preloadTabContents, tabContentForPath } from './tabContents'
 import type { LazyRoute } from './pages'
 import { MODULES, TRACKS } from './path/modules'
 import { AWS } from './platforms/aws'
@@ -205,7 +206,7 @@ export async function prepare() {
       sessionStorage: { getItem: () => null, setItem: nothing, removeItem: nothing },
     },
   })
-  await Promise.all(Object.values(LAZY_PAGES).map((page) => page.preload()))
+  await Promise.all([preloadTabContents(), ...Object.values(LAZY_PAGES).map((page) => page.preload())])
 }
 
 export function render({ path, seo, main, trail, others }: PrerenderPage) {
@@ -219,5 +220,6 @@ export function render({ path, seo, main, trail, others }: PrerenderPage) {
       </MotionRoot>
     </StrictMode>,
   )
-  return { html, jsonLd: pageData(path, seo, main, trail, others), file: route in FILES ? FILES[route as LazyRoute] : undefined }
+  const files = [route in FILES ? FILES[route as LazyRoute] : undefined, tabContentForPath(path)?.file].filter((file) => file !== undefined)
+  return { html, jsonLd: pageData(path, seo, main, trail, others), files }
 }

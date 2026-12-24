@@ -1,16 +1,17 @@
 import { useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { ReactNode } from 'react'
 import * as m from 'motion/react-m'
-import { ArrowRight, BookOpen, Bot, Building2, Cloud, Factory, FileText, GitBranch, KeyRound, LayoutTemplate, Route as RouteIcon, Scale, Sparkles, Workflow, BrainCircuit, Wrench, X } from 'lucide-react'
+import { ArrowRight, BookOpen, Bot, BrainCircuit, Building2, Cloud, Code2, Download, Dumbbell, Factory, FileText, Gauge, GitBranch, KeyRound, LayoutGrid, LayoutTemplate, Library, Lightbulb, ListFilter, Route as RouteIcon, Scale, ShieldCheck, Sparkles, Workflow, Wrench, X } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { CodeLine } from '../components/CodeLine'
 import { CourseCard } from '../components/CourseCard'
 import { courseHref, categories, courses } from '../data/courses'
+import { ItemIcon } from '../layout/ItemIcon'
 import { navigate, onNavigate } from '../lib/router'
 import { ALL_COUNT, ALL_GROUPS, SORTS, filtersPath, findTopics, readFilters } from './filters'
 import type { Filters, SortOrder } from './filters'
 import { LEVELS, SUBJECTS, TYPES } from './types'
-import type { CatalogueGroup, CatalogueItem } from './types'
+import type { CatalogueGroup, CatalogueItem, SubjectId, TypeId } from './types'
 import './catalogue.css'
 
 interface CoursesPageProps {
@@ -41,6 +42,25 @@ const ICONS: Record<string, LucideIcon> = {
   auth: KeyRound,
 }
 
+const SUBJECT_ICONS: Record<SubjectId, LucideIcon | string> = {
+  python: '/brand/platforms/python.svg',
+  git: '/brand/platforms/git.svg',
+  cloud: Cloud,
+  ai: BrainCircuit,
+  erp: Building2,
+  design: ShieldCheck,
+}
+
+const TYPE_ICONS: Record<TypeId, LucideIcon> = {
+  course: BookOpen,
+  reference: Library,
+  explainer: Lightbulb,
+  code: Code2,
+  practice: Dumbbell,
+  design: LayoutTemplate,
+  download: Download,
+}
+
 /** How many of a group show before "Show all", while several groups share the page. */
 const PREVIEW = 6
 const firstCourse = courses[0]
@@ -53,10 +73,18 @@ const typeName = new Map(TYPES.map((type) => [type.id, type.one]))
 
 const readSearch = () => window.location.search
 
-function Chip({ on, count, onClick, children }: { on: boolean; count: number; onClick: () => void; children: ReactNode }) {
+function Chip({ on, count, onClick, icon, subject, children }: {
+  on: boolean
+  count: number
+  onClick: () => void
+  icon?: LucideIcon | string
+  subject?: SubjectId
+  children: ReactNode
+}) {
   return (
     // A button that would show nothing can't be chosen, but one that is already on can be left.
-    <button type="button" className="chip" aria-pressed={on} disabled={count === 0 && !on} onClick={onClick}>
+    <button type="button" className="chip" data-subject={subject} aria-pressed={on} disabled={count === 0 && !on} onClick={onClick}>
+      {typeof icon === 'string' ? <img className="chip-logo" src={icon} width={16} height={16} alt="" /> : icon && <ItemIcon icon={icon} />}
       {children} <span className="chip-count">{count}</span>
     </button>
   )
@@ -164,28 +192,27 @@ export function CoursesPage({ savedOnly, query, onClearQuery, saved, onToggleSav
       {!savedIsEmpty && (
         <section className="cat-filters" aria-label="Filters">
           <FilterRow label="Subject" chosen={filters.subject}>
-            <Chip on={!filters.subject} count={counts.subject.all} onClick={() => change({ subject: undefined })}>
+            <Chip icon={LayoutGrid} on={!filters.subject} count={counts.subject.all} onClick={() => change({ subject: undefined })}>
               All
             </Chip>
             {SUBJECTS.map((s) => (
-              <Chip key={s.id} on={filters.subject === s.id} count={counts.subject.of(s.id)} onClick={() => change({ subject: s.id })}>
-                <span className="chip-swatch" data-subject={s.id} aria-hidden="true" />
+              <Chip key={s.id} icon={SUBJECT_ICONS[s.id]} subject={s.id} on={filters.subject === s.id} count={counts.subject.of(s.id)} onClick={() => change({ subject: s.id })}>
                 {s.label}
               </Chip>
             ))}
           </FilterRow>
           <FilterRow label="Type" chosen={filters.type}>
-            <Chip on={!filters.type} count={counts.type.all} onClick={() => change({ type: undefined })}>
+            <Chip icon={ListFilter} on={!filters.type} count={counts.type.all} onClick={() => change({ type: undefined })}>
               Any
             </Chip>
             {TYPES.map((t) => (
-              <Chip key={t.id} on={filters.type === t.id} count={counts.type.of(t.id)} onClick={() => change({ type: t.id })}>
+              <Chip key={t.id} icon={TYPE_ICONS[t.id]} on={filters.type === t.id} count={counts.type.of(t.id)} onClick={() => change({ type: t.id })}>
                 {t.label}
               </Chip>
             ))}
           </FilterRow>
           <FilterRow label="Level" chosen={filters.level}>
-            <Chip on={!filters.level} count={counts.level.all} onClick={() => change({ level: undefined })}>
+            <Chip icon={Gauge} on={!filters.level} count={counts.level.all} onClick={() => change({ level: undefined })}>
               Any
             </Chip>
             {LEVELS.map((l, i) => (

@@ -13,8 +13,7 @@ export function PlatformBar({ platform, onPlatform }: { platform: PlatformChoice
       <span className="ag-platform-label" aria-hidden="true">
         Platform
       </span>
-      <ToggleGroup label="Platform" options={PLATFORMS.map((p) => ({ id: p.id, label: p.name, icon: <PlatformIcon id={p.id} /> }))} on={[platform]} onToggle={onPlatform} />
-      {platform === 'general' && <span className="ag-hint">Choose one to see its own services in the diagrams.</span>}
+      <ToggleGroup label="Platform" options={PLATFORMS.map((p) => ({ id: p.id, label: p.name, icon: <PlatformIcon id={p.id} /> }))} on={[platform]} onToggle={onPlatform} animateSelection />
     </div>
   )
 }
