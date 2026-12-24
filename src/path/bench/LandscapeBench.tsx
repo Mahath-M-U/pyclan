@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { Check, Play, Power, X } from 'lucide-react'
+import { Boxes, ChartColumn, Check, Code2, Factory, Landmark, Play, Power, Route as RouteIcon, ShoppingCart, Truck, Users, Warehouse, Workflow, X } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import type { BenchProps } from '../guide/Lesson'
 import { useCue, useGuide, usePlayer, useReplay } from '../guide/guide'
-import type { PathLesson, Task } from '../tasks/types'
+import type { PathLesson, Task, WorkItem } from '../tasks/types'
 
 type Modules = NonNullable<PathLesson['modules']>
 type Work = Extract<Task, { kind: 'look' | 'dayrun' | 'route' | 'cutoff' }>
@@ -13,52 +14,128 @@ interface BoardProps {
   modules: Modules
   /** What each module has done so far. */
   done: string[][]
+  /** The work the lesson sends to each module, to show what it is for before anything runs. */
+  typical: string[][]
   here?: number
+  /** What is on its way to the module that lights up. */
+  moving?: string
   off?: boolean
   onPick?: (i: number) => void
 }
 
-/** The modules side by side, each with the work it has taken. */
-const Board = ({ modules, done, here, off, onPick }: BoardProps) => (
-  <ul className="ld-board" data-guide="modules" data-guide-clear="">
-    {modules.map((m, i) => {
-      const head = (
-        <>
-          <small>{m.group}</small>
-          <strong>{m.name}</strong>
-        </>
-      )
-      return (
-        <li key={m.name} data-guide={`module-${i}`} className={`ld-module${here === i ? ' is-here' : ''}${off && i === 0 ? ' is-off' : ''}`}>
-          {onPick ? (
-            <button type="button" onClick={() => onPick(i)}>
-              {head}
-            </button>
-          ) : (
-            <div>{head}</div>
-          )}
-          <p>{off && i === 0 ? 'Switched off' : m.what}</p>
-          {done[i].length > 0 && (
-            <ul>
-              {done[i].map((x) => (
+/** An icon for what a module does, read from its group. */
+function iconOf(group: string, name: string): LucideIcon {
+  const g = `${group} ${name}`.toLowerCase()
+  if (/financ|pays|counts|accounting|ledger|controlling/.test(g)) return Landmark
+  if (/sales|order management|customer|crm|service/.test(g)) return ShoppingCart
+  if (/buy|procure|purchas|spend|supplier/.test(g)) return Truck
+  if (/store|warehouse|stock|inventory/.test(g)) return Warehouse
+  if (/make|manufactur|production|project/.test(g)) return Factory
+  if (/move|supply chain|transport|logistic/.test(g)) return RouteIcon
+  if (/employ|people|travel|hr|payroll/.test(g)) return Users
+  if (/data|analytic|looks ahead|planning|report/.test(g)) return ChartColumn
+  if (/platform|development|abap|infor os|copy|beside/.test(g)) return Code2
+  if (/ai|process/.test(g)) return Workflow
+  return Boxes
+}
+
+/**
+ * The modules as a map. Steps of one case stand in a row, joined by arrows.
+ * Otherwise the module of the lesson stands on the left, joined to the ones it
+ * works with. Selecting one shows what it is for and the work it takes.
+ */
+function Board({ modules, done, typical, here, moving, off, onPick }: BoardProps) {
+  const [picked, setPicked] = useState(0)
+  const steps = modules.every((m) => m.group.startsWith('Step '))
+  const shown = here ?? picked
+  const m = modules[shown]
+  const node = (i: number) => {
+    const x = modules[i]
+    const Icon = iconOf(x.group, x.name)
+    const head = (
+      <>
+        <span className="ld-icon" aria-hidden="true">
+          {steps ? i + 1 : <Icon size={18} />}
+        </span>
+        <span className="ld-label">
+          {!steps && <small>{x.group}</small>}
+          <strong>{x.name}</strong>
+        </span>
+        {done[i].length > 0 && <span className="ld-count">{done[i].length}</span>}
+      </>
+    )
+    return (
+      <li key={x.name} data-guide={`module-${i}`} className={`ld-module${here === i ? ' is-here' : ''}${shown === i ? ' is-shown' : ''}${off && i === 0 ? ' is-off' : ''}${!steps && i === 0 ? ' is-main' : ''}`}>
+        <button
+          type="button"
+          aria-pressed={shown === i}
+          onClick={() => {
+            setPicked(i)
+            onPick?.(i)
+          }}
+        >
+          {head}
+        </button>
+        {here === i && moving && <p className="ld-moving">{moving}</p>}
+      </li>
+    )
+  }
+  return (
+    <div className="ld-board" data-guide="modules" data-guide-clear="">
+      {steps ? (
+        <ol className="ld-map is-steps">{modules.map((_, i) => node(i))}</ol>
+      ) : (
+        <div className="ld-map is-fan">
+          <ul className="ld-hub">{node(0)}</ul>
+          <ul className="ld-spokes">{modules.slice(1).map((_, i) => node(i + 1))}</ul>
+        </div>
+      )}
+      <section className="ld-detail" aria-live="polite" aria-label={`About ${m.name}`}>
+        <small>{steps ? `Step ${shown + 1} of ${modules.length}` : m.group}</small>
+        <h4>{m.name}</h4>
+        <p>{off && shown === 0 ? 'Switched off: nothing reaches it, and no other module does its work.' : m.what}</p>
+        {done[shown].length > 0 ? (
+          <>
+            <h5>Done in this run</h5>
+            <ul className="is-done">
+              {done[shown].map((x) => (
                 <li key={x}>
                   <Check size={13} strokeWidth={3} aria-hidden="true" />
                   {x}
                 </li>
               ))}
             </ul>
-          )}
-        </li>
-      )
-    })}
-  </ul>
-)
+          </>
+        ) : (
+          typical[shown].length > 0 && (
+            <>
+              <h5>Work it takes</h5>
+              <ul>
+                {typical[shown].map((x) => (
+                  <li key={x}>{x}</li>
+                ))}
+              </ul>
+            </>
+          )
+        )}
+        {!onPick && <p className="ld-tip">Select a module on the map to read about it.</p>}
+      </section>
+    </div>
+  )
+}
+
+/** Every piece of work the lesson sends anywhere, listed under the module it belongs to. */
+const typicalOf = (lesson: PathLesson): string[][] => {
+  const all = lesson.tasks.flatMap((t) => ('items' in t && Array.isArray(t.items) ? (t.items as { text: string; to?: number }[]) : []))
+  return lesson.modules!.map((_, i) => [...new Set(all.filter((x) => (x.to ?? 0) === i).map((x) => x.text))].slice(0, 5))
+}
 
 /** A day of work, and where each piece of it goes. */
-function Day({ modules, work }: { modules: Modules; work: Extract<Work, { kind: 'look' | 'dayrun' | 'cutoff' }> }) {
+function Day({ modules, work, typical, sample }: { modules: Modules; work: Extract<Work, { kind: 'look' | 'dayrun' | 'cutoff' }>; typical: string[][]; sample: WorkItem[] }) {
   const { task, before, done, solve } = useGuide()
   const on = task === work && work.kind !== 'look'
-  const items = work.kind === 'look' ? [] : work.items
+  // On Understand there is nothing to do yet, but the reader can already send a sample day through.
+  const items = work.kind === 'look' ? sample : work.items
   const cut = work.kind === 'cutoff'
   const [off, setOff] = useState(false)
   const [seen, setSeen] = useState(false)
@@ -115,7 +192,7 @@ function Day({ modules, work }: { modules: Modules; work: Extract<Work, { kind: 
           </button>
         </div>
       )}
-      <Board modules={modules} here={now?.to} off={off} done={modules.map((_, i) => (off && !i ? [] : past.filter((x) => x.to === i).map((x) => x.text)))} />
+      <Board modules={modules} typical={typical} here={now ? (now.to ?? 0) : undefined} moving={now?.text} off={off} done={modules.map((_, i) => (off && !i ? [] : past.filter((x) => x.to === i).map((x) => x.text)))} />
       {left.length > 0 && (
         <div className="bn-panel ld-left" role="status">
           <div className="bn-head">
@@ -136,7 +213,7 @@ function Day({ modules, work }: { modules: Modules; work: Extract<Work, { kind: 
 }
 
 /** One piece of work after the other, sent to its module by the reader. */
-function Route({ modules, work }: { modules: Modules; work: Extract<Work, { kind: 'route' }> }) {
+function Route({ modules, work, typical }: { modules: Modules; work: Extract<Work, { kind: 'route' }>; typical: string[][] }) {
   const { task, before, done, solve, say } = useGuide()
   const on = task === work
   const { items } = work
@@ -164,7 +241,7 @@ function Route({ modules, work }: { modules: Modules; work: Extract<Work, { kind
           <strong>All of it has reached its module</strong>
         )}
       </div>
-      <Board modules={modules} onPick={now ? send : undefined} done={modules.map((_, i) => items.slice(0, at).filter((x) => x.to === i).map((x) => x.text))} />
+      <Board modules={modules} typical={typical} onPick={now ? send : undefined} done={modules.map((_, i) => items.slice(0, at).filter((x) => x.to === i).map((x) => x.text))} />
     </div>
   )
 }
@@ -175,5 +252,7 @@ export function LandscapeBench({ lesson }: BenchProps) {
   const [on, setOn] = useState<{ work: Work; visit: number }>(() => ({ work: isWork(task) ? task : lesson.tasks.find(isWork)!, visit }))
   if (isWork(task) && visit !== on.visit) setOn({ work: task, visit })
   const { work } = on
-  return work.kind === 'route' ? <Route key={on.visit} modules={lesson.modules!} work={work} /> : <Day key={on.visit} modules={lesson.modules!} work={work} />
+  const typical = typicalOf(lesson)
+  const sample = (lesson.tasks.find((t) => t.kind === 'dayrun') as Extract<Task, { kind: 'dayrun' }> | undefined)?.items ?? []
+  return work.kind === 'route' ? <Route key={on.visit} modules={lesson.modules!} work={work} typical={typical} /> : <Day key={on.visit} modules={lesson.modules!} work={work} typical={typical} sample={sample} />
 }
