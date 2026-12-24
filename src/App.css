@@ -7752,6 +7752,13 @@ html:has(.kbd-dialog[open]) {
   border-top: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
 }
 
+/* The same light line as the main sidebar, between the groups of the second one. */
+.il-group + .il-group,
+.gcp-ch-group + .gcp-ch-group {
+  padding-top: 6px;
+  border-top: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
+}
+
 /* A shorter footer: link lists flow into columns. */
 .footer-main {
   grid-template-columns: minmax(260px, 1.1fr) minmax(0, 2.6fr) minmax(0, 1.2fr);
