@@ -603,10 +603,10 @@
   stroke-linejoin: round;
 }
 
-/* Every icon rests in one soft grey and takes its own colour on hover and on
-   the current page. */
+/* Every icon rests in the same green as the second sidebar and takes its own
+   colour on hover and on the current page. */
 .sidenav-icon {
-  color: var(--ink-soft);
+  color: var(--cat-basics);
 }
 
 .sidenav-icon[data-icon='learning-path'] {
@@ -633,7 +633,7 @@
   color: var(--tone, var(--ink));
 }
 
-/* A logo at rest is its own shape filled with that grey. */
+/* A logo at rest is its own shape filled with that green. */
 .sidenav-brand {
   position: relative;
   display: flex;
@@ -646,7 +646,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: var(--ink-soft);
+  background: var(--cat-basics);
   mask: var(--mark) center / contain no-repeat;
 }
 
@@ -10290,12 +10290,18 @@ details[open]::details-content {
 
 .sidenav-area {
   display: grid;
-  gap: 12px;
+  gap: 8px;
 }
 
 .sidenav-area + .sidenav-area {
   padding-top: 20px;
   border-top: 1px solid var(--line);
+}
+
+/* A lighter line between the groups inside each half. */
+.sidenav-group + .sidenav-group {
+  padding-top: 8px;
+  border-top: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
 }
 
 .sidenav-area-title {

@@ -12,7 +12,7 @@ export interface NavItem {
   label: string
   icon: LucideIcon | string
   darkIcon?: string
-  /** Shape for the grey resting state, where the logo's own outline would hide its lettering. */
+  /** Shape for the one-colour resting state, where the logo's own outline would hide its lettering. */
   monoIcon?: string
   badge?: string
 }
