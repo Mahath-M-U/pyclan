@@ -24,7 +24,7 @@ export const startLessons = (erp: ErpId = 'sap'): PathLesson[] =>
       page: `/learning-path/${m.id}`,
       ...project,
       tasks: [
-        { kind: 'look', id: 'goal', phase: 'understand', name: 'The project', ask: m.goal, teach: { text: [project.summary], picture: { type: 'boxes', boxes: m.steps.map((s, i) => ({ label: String(i + 1), detail: s })), chain: true } } },
+        { kind: 'look', id: 'goal', phase: 'understand', name: 'The project', ask: m.goal, teach: { text: [project.summary], picture: { type: 'boxes', boxes: m.steps.map((s, i) => ({ label: String(i + 1), detail: s })), goals: true } } },
         ...tasks,
         ...(m.id === 'erp-compare' ? SIDE_BY_SIDE : []),
         ...matchTask('terms', 'Match each word with its meaning', m.terms.map((t) => [t.term, t.meaning]), { name: 'The words' }),
