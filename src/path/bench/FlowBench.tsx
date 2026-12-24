@@ -27,7 +27,8 @@ function Board({ flow, at, out, onOpen }: { flow: FlowDef; at: number; out?: num
             <strong>{s.name}</strong>
             {out === i && <span className="visually-hidden"> (taken out)</span>}
           </button>
-          {s.parts && <span className="as-about">{s.parts}</span>}
+          <span className="as-about as-what">{s.what}</span>
+          {s.parts && <span className="as-about as-uses">Uses: {s.parts}</span>}
         </li>
       ))}
       <li className={`as-end${at >= flow.stages.length - 1 ? ' is-over' : ''}`}>{flow.end}</li>
@@ -41,7 +42,7 @@ function Trace({ flow, at, out }: { flow: FlowDef; at: number; out?: number }) {
     <section className="bn-panel fb-trace" data-guide="trace" data-guide-clear="" aria-label="Trace">
       <div className="bn-head">
         <h3>Trace</h3>
-        <span>{at < 0 ? 'Not run yet' : `${Math.min(at + 1, flow.stages.length)} of ${flow.stages.length}`}</span>
+        <span>{at < 0 ? 'The plan. Press Run to follow it' : `${Math.min(at + 1, flow.stages.length)} of ${flow.stages.length}`}</span>
       </div>
       <ol>
         {flow.stages.map((s, i) => {
@@ -50,7 +51,7 @@ function Trace({ flow, at, out }: { flow: FlowDef; at: number; out?: number }) {
             <li key={s.name} className={`${run ? 'is-over' : ''}${i === at ? ' is-here' : ''}${run && out === i ? ' is-bad' : ''}`}>
               <span className="fb-n">{i + 1}</span>
               <strong>{s.name}</strong>
-              <span>{!run ? '…' : out === i ? `Did not happen: ${lower(s.what)}` : s.what}</span>
+              <span>{run && out === i ? `Did not happen: ${lower(s.what)}` : s.what}</span>
             </li>
           )
         })}
