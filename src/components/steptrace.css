@@ -442,7 +442,24 @@
   --mark: var(--coral-text);
 }
 
-.sq-row:hover,
+.sq-row.is-ghost {
+  cursor: default;
+  color: var(--ink-soft);
+}
+
+.sq-row.is-ghost .sq-arrow i {
+  background: repeating-linear-gradient(90deg, var(--line-strong) 0 6px, transparent 6px 10px);
+}
+
+.sq-row.is-ghost .sq-arrow i::after {
+  border-left-color: var(--line-strong);
+}
+
+.sq-row.is-ghost .sq-arrow.is-back i::after {
+  border-right-color: var(--line-strong);
+}
+
+.sq-row:not(.is-ghost):hover,
 .sq-row[aria-pressed='true'] {
   background: var(--coral-wash);
 }

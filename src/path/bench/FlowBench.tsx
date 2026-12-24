@@ -114,7 +114,8 @@ function Build({ flow, work }: { flow: FlowDef; work: Extract<Work, { kind: 'flo
     if (on && !done && !before) solve(work.recall ? `From memory: ${names.join(', then ')}.` : 'It runs from end to end. You put every stage where its work is needed.')
   })
   useReplay(() => built && player.play())
-  if (built) {
+  // On a question after this step, the finished chain stands, not a half-built one.
+  if (built || !on) {
     return (
       <div className="fb">
         <Board flow={flow} at={player.at} onOpen={player.open} />

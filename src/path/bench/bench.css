@@ -786,6 +786,7 @@
   align-content: start;
   align-items: center;
   min-width: 0;
+  grid-auto-rows: min-content;
   min-height: 112px;
   padding: 12px 14px;
   border: 1px solid var(--line-strong);
@@ -850,7 +851,7 @@
   hyphens: auto;
 }
 
-.as-slot > button {
+.as-slot > button:not(.as-drop) {
   min-height: 32px;
   padding: 0;
   border: 0;
@@ -862,7 +863,7 @@
   cursor: pointer;
 }
 
-.as-slot.is-next > button {
+.as-slot.is-next > button:not(.as-drop) {
   color: var(--coral-text);
 }
 
@@ -870,7 +871,7 @@
   color: var(--ink);
 }
 
-.as-slot > button:hover {
+.as-slot > button:not(.as-drop):hover {
   text-decoration: underline;
 }
 
@@ -904,6 +905,110 @@
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
+}
+
+/* The cards to choose from, with what to do and how far along it is. */
+.as-pick {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.as-pick-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 16px;
+  align-items: baseline;
+}
+
+.as-pick-title {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.as-pick-title svg {
+  color: var(--coral-text);
+}
+
+.as-pick-how {
+  grid-column: 1;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.as-pick-count {
+  grid-row: 1;
+  grid-column: 2;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.as-need {
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.as-slot.is-next .as-need {
+  color: var(--coral-text);
+}
+
+/* The place a card goes: a dashed target at the foot of the place. */
+.as-drop {
+  display: inline-flex;
+  grid-column: 1 / -1;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  align-self: end;
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 8px 12px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: border-color 150ms, background-color 150ms, color 150ms;
+}
+
+.as-drop:hover,
+.as-slot.is-next .as-drop {
+  border-color: var(--coral-text);
+  color: var(--coral-text);
+}
+
+.as-slot.is-drop {
+  border-color: var(--coral);
+  background: var(--coral-wash);
+}
+
+.as-slot.is-drop .as-drop {
+  border-style: solid;
+  background: var(--surface);
+}
+
+.as-slot.is-new {
+  animation: as-yes 420ms var(--ease-out);
+}
+
+@keyframes as-yes {
+  from {
+    background: var(--coral-wash);
+  }
 }
 
 .as-card {
@@ -2836,4 +2941,56 @@ fieldset > .lb-label {
   margin: 0;
   color: var(--ink-soft);
   font-size: 14px;
+}
+
+/* Integration styles: the choices described before one is picked, and moments still to come. */
+.sb-wait > p {
+  margin: 0;
+}
+
+.fb-trace .sb-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+  width: 100%;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.fb-trace .sb-options li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  flex: none;
+  min-height: 0;
+  max-height: none;
+  align-content: start;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.sb-options strong {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.sb-options span {
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.sb-later {
+  color: var(--ink-faint, var(--ink-soft));
+  opacity: 0.7;
+}
+
+.fb-trace .sb-options li > * {
+  grid-row: auto;
+  grid-column: 1;
 }

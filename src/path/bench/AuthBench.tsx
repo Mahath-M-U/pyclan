@@ -184,9 +184,9 @@ function Exchange({ m, work, ch, choice }: { m: AuthMethod; work: Work; ch?: Aut
         ) : (
           <>
             <div className="bn-panel" data-guide="messages" data-guide-clear="">
-              <SequenceFlow trace={trace} at={null} onAt={player.open} shown={task.kind === 'look' ? trace.steps.length : 0} />
+              <SequenceFlow trace={trace} at={null} onAt={player.open} ghost={task.kind !== 'look'} />
             </div>
-            <p className="ab-hint">{task.kind === 'look' ? `The ${trace.steps.length} messages of this sign-in. Press Sign in to send them one at a time and read each one.` : `These take part in this sign-in, with ${trace.steps.length} messages between them. Press Sign in to send them one after the other.`}</p>
+            <p className="ab-hint">{task.kind === 'look' ? `The ${trace.steps.length} messages of this sign-in. Press Sign in to send them one at a time and read each one.` : `Who talks to whom in this sign-in: ${trace.steps.length} messages, still unread. Press Sign in to send them one after the other and read what each one carries.`}</p>
           </>
         )}
       </div>
