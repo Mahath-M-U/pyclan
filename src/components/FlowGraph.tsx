@@ -72,7 +72,7 @@ interface FlowGraphProps {
    * `now` are lit, `past` are marked done and `out` taken out. The diagram then
    * fits its panel in height as well, up to --flow-height.
    */
-  drive?: { now: string[]; past: string[]; out: string[] }
+  drive?: { now: string[]; past: string[]; out: string[]; /** The run is over and its result has arrived. */ done?: boolean }
 }
 
 /** A flow whose work keeps moving. Parts can be moved and opened; nothing is run. */
@@ -126,8 +126,11 @@ export function FlowGraph({ flow, stages, label, look, tileHeight, stage: walked
   const fit = inPanel?.fit ?? wideFit
   const scale = fit * zoom
 
-  const now = new Set(drive?.now)
-  const past = new Set(drive?.past)
+  // Once the result has arrived nothing is at work any more, and whoever receives it has it.
+  const ends = flow.cells.at(-1)!
+  const arrived = drive?.done && ends.stage === undefined ? ends.nodes.map((n) => n.id) : []
+  const now = new Set(drive?.done ? [] : drive?.now)
+  const past = new Set(drive?.done ? [...drive.past, ...drive.now, ...arrived] : drive?.past)
   const out = new Set(drive?.out)
   const started = driven && (now.size > 0 || past.size > 0 || walked !== undefined)
   // Whoever starts it has done their part as soon as it runs.

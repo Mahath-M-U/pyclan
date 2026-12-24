@@ -191,7 +191,7 @@ function nodeSubtitle(p: Platform, n: SimNode): string {
   if (n.kind === 'gke') parts.push(c.clusterType === 'regional' ? 'regional' : 'zonal')
   if (n.kind === 'gemini') parts.push(c.model === 'pro' ? p.modelLabels.proShort : p.modelLabels.flashShort)
   if (n.kind === 'pubsub' && shows(p, 'pubsub', 'retry')) parts.push(c.retry === 'backoff' ? 'backoff' : 'retry now')
-  if (n.kind === 'iam') parts.push(`${c.bindings?.length ?? 0} grants`)
+  if (n.kind === 'iam') parts.push(c.bindings?.length === 1 ? '1 grant' : `${c.bindings?.length ?? 0} grants`)
   const zone = zoneOf(p, n)
   if (zone) parts.push(zone)
   else if (c.region) parts.push(c.region)

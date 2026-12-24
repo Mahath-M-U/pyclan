@@ -58,6 +58,30 @@ const app = (host: string, what = 'Call your own API'): Op => (s) => ({
   res: answer(j({ answer: s.answer }), JSON_TYPE, 'X-Request-ID: 7f3c9a2e'),
 })
 
+const ORDER = { order: '1000123', status: 'open' }
+
+/** The methods a reader can send to their own service: request line, body sent, status and body back. */
+const METHODS: Record<string, { what: string; line: string; body?: unknown; code: string; res?: unknown }> = {
+  'run.invoke': { what: 'Read an order', line: 'GET /orders/1000123', code: '200 OK', res: ORDER },
+  'run.post': { what: 'Create an order', line: 'POST /orders', body: { customer: 'C-204', total: 1000 }, code: '201 Created', res: ORDER },
+  'run.put': { what: 'Replace an order', line: 'PUT /orders/1000123', body: { customer: 'C-204', total: 1000, status: 'shipped' }, code: '200 OK', res: { order: '1000123', status: 'shipped' } },
+  'run.delete': { what: 'Delete an order', line: 'DELETE /orders/1000123', code: '204 No Content' },
+}
+
+/** The call to your own app, sent with the method the reader chose. Any other exchange comes back as it is. */
+export function withMethod(x: Exchange, action: string): Exchange {
+  const m = METHODS[action]
+  if (!m || !x.req[0].startsWith('POST /chat ')) return x
+  const host = x.req[1].slice('Host: '.length)
+  return {
+    ...x,
+    what: m.what,
+    req: http(m.line, host, m.body ? j(m.body) : [], ...(m.body ? [JSON_TYPE] : []), ...(action === 'run.post' ? ['Idempotency-Key: 7f3c9a2e'] : []), 'X-Request-ID: 7f3c9a2e'),
+    code: m.code,
+    res: m.res ? answer(j(m.res), JSON_TYPE, 'X-Request-ID: 7f3c9a2e') : ['X-Request-ID: 7f3c9a2e'],
+  }
+}
+
 const sql = (dialect = 'PostgreSQL'): Record<string, Op> => ({
   'sql.read': () => ({ what: 'Run a query', family: 'sql', req: ['-- parameters: $1 = \'open\'', 'SELECT id, status, due', 'FROM orders', 'WHERE status = $1', 'ORDER BY due LIMIT 50;'], code: 'SELECT 2', res: [' id      | status | due', '---------+--------+------------', ' 1000123 | open   | 2026-12-21', ' 1000124 | open   | 2026-12-24'], note: `${dialect} answers with a command tag, not an HTTP status. Errors carry a five-character SQLSTATE.` }),
   'sql.write': () => ({ what: 'Insert or update a row', family: 'sql', req: ['INSERT INTO orders (id, status, due)', 'VALUES ($1, $2, $3)', 'ON CONFLICT (id) DO UPDATE', '  SET status = EXCLUDED.status, due = EXCLUDED.due;'], code: 'INSERT 0 1', res: ['One row written.'], note: 'ON CONFLICT makes a repeat harmless: the same order sent twice still gives one row.' }),

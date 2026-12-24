@@ -52,7 +52,7 @@ export interface Depth {
   notFor: string[]
   security: string[]
   cost: string[]
-  /** What exams test, and what is true. */
+  /** Easy mistakes, and what is true. */
   traps: { trap: string; truth: string }[]
   senior: { ask: string; answer: string }[]
   links: Link[]

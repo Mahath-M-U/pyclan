@@ -1,5 +1,5 @@
 /**
- * How models work and how they get knowledge, from the first idea to senior level.
+ * How models work and how they get knowledge, from the first idea to the fine detail.
  * A number marked documented was read on the linked page in December 2026; vendors change them.
  */
 import type { Depth, Link } from '../types'
@@ -219,7 +219,7 @@ export const DEPTH: Record<string, Partial<Depth>> = {
       plain:
         'A model only knows what it learned in training. It has never read your manuals, prices or contracts. Retrieval-augmented generation, or RAG, first searches your documents for the parts that match a question, puts those parts in front of the model, and asks it to answer from them. You get answers about your own facts, with the page they came from.',
       like: {
-        picture: 'An open-book exam with a good index. You do not learn the book by heart. You look up the two pages that matter, read them, answer in your own words and note the page numbers.',
+        picture: 'An open-book test with a good index. You do not learn the book by heart. You look up the two pages that matter, read them, answer in your own words and note the page numbers.',
         maps: [
           ['The book', 'Your documents'],
           ['The index at the back', 'The search index over small passages'],
@@ -543,7 +543,7 @@ export const DEPTH: Record<string, Partial<Depth>> = {
     security: ['Scores about people can be unfair. Test by group, and let a person decide actions that affect them.'],
     cost: ['Send only chosen cases to the language model, so text is paid for where it matters.'],
     traps: [
-      { trap: 'Use a foundation model for any machine learning task.', truth: 'Tabular classification and regression usually belong to classic models. Exams expect the simplest service that fits.' },
+      { trap: 'Use a foundation model for any machine learning task.', truth: 'Tabular classification and regression usually belong to classic models. Start with the simplest service that fits.' },
       { trap: 'Judge a forecast and a generated email with the same metric.', truth: 'Predictions are scored against outcomes. Generated text is judged with examples, rubrics and people.' },
     ],
     senior: [
@@ -817,7 +817,7 @@ export const DEPTH: Record<string, Partial<Depth>> = {
       plain:
         'A reasoning model writes out its working before it answers, like rough notes. It breaks the problem into steps, tries options and checks itself, and only then gives the reply. Those working tokens usually are not all shown to you, but you pay for them and wait for them. It helps with hard problems and is wasted on easy ones.',
       like: {
-        picture: 'An exam answer with a scrap sheet. For “what is 2 + 2” you write the answer. For a timetable with five constraints you scribble first, cross things out, and then write the clean version.',
+        picture: 'A test answer with a scrap sheet. For “what is 2 + 2” you write the answer. For a timetable with five constraints you scribble first, cross things out, and then write the clean version.',
         maps: [
           ['The scrap sheet', 'Thinking tokens'],
           ['Deciding how much to scribble', 'The effort setting'],
@@ -1281,14 +1281,14 @@ export const DEPTH: Record<string, Partial<Depth>> = {
       plain:
         'There are two ways to search text. Keyword search finds the exact words and is very good with codes and names. Vector search finds the same meaning in other words. Each misses what the other catches. Hybrid search runs both and merges the two lists. A re-ranker then reads the best candidates closely and puts the right one on top.',
       like: {
-        picture: 'Asking both the parts clerk who knows every number by heart and the engineer who knows what each part is for, then letting a senior colleague pick from their two shortlists.',
+        picture: 'Asking both the parts clerk who knows every number by heart and the engineer who knows what each part is for, then letting an experienced colleague pick from their two shortlists.',
         maps: [
           ['The clerk', 'Keyword search (BM25)'],
           ['The engineer', 'Vector search'],
           ['Putting the two shortlists together', 'Rank fusion'],
-          ['The senior colleague reading each one', 'The re-ranker'],
+          ['The experienced colleague reading each one', 'The re-ranker'],
         ],
-        stops: 'The senior colleague can ask for a part neither suggested. A re-ranker cannot: it only reorders what the searches found.',
+        stops: 'The experienced colleague can ask for a part neither suggested. A re-ranker cannot: it only reorders what the searches found.',
       },
       example: {
         title: '“sealed bearing 6204 for a small fan” (illustrative)',
@@ -1479,7 +1479,7 @@ export const DEPTH: Record<string, Partial<Depth>> = {
         maps: [
           ['The accountant’s training', 'The base model'],
           ['Checked examples of your scheme', 'The training set'],
-          ['An exam with cases they never saw', 'The hidden test set'],
+          ['A test with cases they never saw', 'The hidden test set'],
           ['Today’s price list, kept on the desk', 'Facts supplied by RAG, not by training'],
         ],
         stops: 'You can ask an accountant to forget one client. You cannot remove one example from a trained model; you train again without it.',

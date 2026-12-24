@@ -13,6 +13,8 @@ export type { StoryState } from './state'
 
 const GAP = 80
 const LANE = 60
+/** Between two names on one commit, so they read as two. */
+const REF_LINE = 15
 
 export function GitGraph({ repo }: { repo: Repo }) {
   const layout = useMemo(() => {
@@ -59,7 +61,8 @@ export function GitGraph({ repo }: { repo: Repo }) {
     return { commits, x, laneOf, lanes, labels, width: 56 + commits.length * GAP, head }
   }, [repo])
 
-  const top = 34
+  // Room above the first lane for every name stacked on one commit.
+  const top = Math.max(34, 22 + (Math.max(1, ...[...layout.labels.values()].map((l) => l.length)) - 1) * REF_LINE)
   const y = (id: string) => top + (layout.laneOf.get(id) ?? 0) * LANE
   const height = top + layout.lanes * LANE
 
@@ -88,7 +91,7 @@ export function GitGraph({ repo }: { repo: Repo }) {
                 <title>{`${c.id} ${c.message} (${c.author})`}</title>
                 <circle cx={cx} cy={cy} r={c.id === layout.head ? 8 : 6} className={`git-dot lane-${(layout.laneOf.get(c.id) ?? 0) % 5}${c.id === layout.head ? ' is-head' : ''}`} />
                 {refs.map((ref, i) => (
-                  <text key={ref} x={cx} y={cy - 12 - i * 12} className={`git-ref${ref.startsWith('origin/') ? ' is-remote' : ''}${ref.startsWith('HEAD') ? ' is-head' : ''}`} textAnchor="middle">
+                  <text key={ref} x={cx} y={cy - 13 - i * REF_LINE} className={`git-ref${ref.startsWith('origin/') ? ' is-remote' : ''}${ref.startsWith('HEAD') ? ' is-head' : ''}`} textAnchor="middle">
                     {ref}
                   </text>
                 ))}

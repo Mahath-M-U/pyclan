@@ -148,7 +148,7 @@ export function Learn() {
             <SimilarComponents kind={selected} />
             {detail && detail.examAngle.length > 0 && (
               <>
-                <h4>For design reviews and certification exams</h4>
+                <h4>For design reviews</h4>
                 <ul>
                   {detail.examAngle.map((x) => (
                     <li key={x}>{x}</li>

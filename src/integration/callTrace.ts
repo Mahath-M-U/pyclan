@@ -322,18 +322,18 @@ export function callTrace(p: Plan, c: CallSettings): Trace {
     })
 
     if (fault === 'link') {
-      const lines = connector ? ['HTTP/1.1 403 Forbidden', 'Access denied to resource /sap/opu/odata/sap/API_SALES_ORDER_SRV', 'The path is not in the list of allowed resources.'] : isPrivate ? ['tunnel 1: down', 'tunnel 2: down', 'route to 10.20.0.0/16: withdrawn'] : ['ClientHello sent', 'no ServerHello after 10 s']
-      return stop('link', connector ? '403 Forbidden' : slow, connector ? 'Cloud Connector refuses the path' : 'Nothing gets across', connector ? layer('link').fail.cause : 'There is no status code: the packets are lost between the two networks. Every other call on this path fails at the same moment.', [check(connector ? 'Cloud Connector' : sender, 'Connection', lines, connector ? '403' : slow, 'bad')])
+      const lines = connector ? ['HTTP/1.1 503 Service Unavailable', 'There is no SAP Cloud Connector (SCC) connected to your subaccount', 'matching the requested tunnel.'] : isPrivate ? ['tunnel 1: down', 'tunnel 2: down', 'route to 10.20.0.0/16: withdrawn'] : ['ClientHello sent', 'no ServerHello after 10 s']
+      return stop('link', connector ? '503 Service Unavailable' : slow, connector ? 'The tunnel is closed' : 'Nothing gets across', connector ? layer('link').fail.cause : 'There is no status code: the packets are lost between the two networks. Every other call on this path fails at the same moment.', [check(connector ? 'BTP connectivity' : sender, 'Connection', lines, connector ? '503' : slow, 'bad')])
     }
     add({
       title: connector ? 'Through the Cloud Connector tunnel' : isPrivate ? 'Across the private path' : 'An encrypted connection is made',
       sub: layer('link').name,
       text: connector ? 'Cloud Connector opened this tunnel from inside the SAP network, so no inbound port is open. It checks the path against its list and then calls the real server.' : `${It} and ${door} agree on keys, and ${it} checks the certificate. From here on, everything between them is encrypted.${isPrivate ? ' The packets carry private addresses at both ends.' : ''}`,
       tone: 'ok',
-      code: connector ? 'Allowed' : 'TLSv1.3',
+      code: connector ? 'Connected' : 'TLSv1.3',
       ...layered('link'),
       wires: connector
-        ? [check('Cloud Connector', 'Access control', ['virtual host:  sap-s4.virtual:44300', 'real host:     sap-s4.example.internal:44300', 'path:          /sap/opu/odata/sap/API_SALES_ORDER_SRV', 'listed:        yes'], 'Allowed')]
+        ? [check('Cloud Connector', 'Tunnel', ['opened from:   inside the SAP network', 'to:            your BTP subaccount', 'state:         connected'], 'Connected')]
         : [wire('ClientHello', sender, door, [`server name: ${host}`, 'offers: TLS 1.3, TLS 1.2'], { sealed: false, how: isPrivate ? 'TCP, private addresses' : 'TCP' }), wire('Certificate', door, sender, [`issued for: ${host.replace(/^[^.]+/, '*')}`, 'chain: leads to a trusted authority', 'valid: yes'], { code: 'TLSv1.3', tone: 'ok', how: 'TLS handshake' })],
       facts: [['Still visible on the way', isPrivate ? 'Only the two private addresses and the size' : 'The server’s name, both addresses and the size'], ['Not visible', 'The path, the token and the data'], ['Who looks after it', layer('link').owner]],
     })
@@ -343,7 +343,7 @@ export function callTrace(p: Plan, c: CallSettings): Trace {
     const request = wire(db ? 'Connect' : push || style === 'events' ? 'Delivery' : 'Request', sender, door, arrives, db ? {} : { how: 'HTTPS' })
     const doorHow = helper ? { how: 'HTTPS' } : {}
     if (fault === 'entry') {
-      const f = wrongName ? { code: '403 Forbidden', res: ['Public network access is turned off for this resource.'] } : connector ? { code: '404 Not Found', res: ['No service found for namespace, name API_SALES_ORDER_SRV, version 0001'] } : helper ? failure('http', 'busy') : bad('busy')
+      const f = wrongName ? { code: '403 Forbidden', res: ['Public network access is turned off for this resource.'] } : connector ? { code: '403 Forbidden', res: ['Access denied to resource /sap/opu/odata/sap/API_SALES_ORDER_SRV', 'The path is not in the list of allowed resources.'] } : helper ? failure('http', 'busy') : bad('busy')
       return stop('entry', f.code, 'The door stays shut', wrongName ? 'The call comes to the public address, where the target refuses everybody.' : layer('entry').fail.cause, [request, wire('Answer', door, sender, f.res, { code: f.code, tone: 'bad', ...doorHow })])
     }
     add({
@@ -353,7 +353,7 @@ export function callTrace(p: Plan, c: CallSettings): Trace {
       tone: 'ok',
       code: helper ? 'POST' : db ? 'Connected' : ex.req[0].split(' ')[0],
       ...layered('entry'),
-      wires: [request],
+      wires: connector ? [request, check(door, 'Access control', ['virtual host:  sap-s4.virtual:44300', 'real host:     sap-s4.example.internal:44300', 'path:          /sap/opu/odata/sap/API_SALES_ORDER_SRV', 'listed:        yes'], 'Allowed')] : [request],
       facts: [['The door', layer('entry').name], ['Inside the encryption', ex.family === 'file' ? 'The signed request for access, file names and contents' : ex.family === 'kafka' ? 'The sign-in and every record' : db ? 'Database user, password or token, and every query' : 'Path, token and body'], ...(ex.note && !helper ? ([['Good to know', ex.note]] as [string, string][]) : [])],
     })
 

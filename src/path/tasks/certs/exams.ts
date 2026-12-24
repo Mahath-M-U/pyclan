@@ -105,19 +105,20 @@ export const EXAMS: Record<string, Exam> = {
   },
   C_CPI: {
     code: 'C_CPI', name: 'SAP Certified – Integration Developer', vendor: 'SAP', level: 'Associate',
-    format: 'SAP states the topic areas; check the current format on SAP Learning before you book.',
-    guide: 'https://training.sap.com/certification/C_CPI_2404',
-    domains: [['Modeling Processes', '41–50%'], ['Managing APIs', '21–30%'], ['SAP Integration Suite Overview', '11–20%'], ['Managing Cloud Integration', '11–20%'], ['Introducing iPaaS', '≤10%']],
-    objectives: { MP: 'Modeling Processes', API: 'Managing APIs', OV: 'SAP Integration Suite Overview', CI: 'Managing Cloud Integration', IP: 'Introducing iPaaS' },
-    unverified: 'Topic areas are from SAP’s page for C_CPI_2404; SAP may have a newer version. Steps were not checked in a live tenant.',
+    format: 'A 3-hour system-based assessment: tasks in a practice system. Pass at 90%.',
+    guide: 'https://learning.sap.com/certifications/sap-certified-associate-integration-developer',
+    domains: [['Business Data Integration', '91%'], ['Internal Data Processing Pipeline', '≤10%']],
+    // The two names are too broad to say which lesson covers which, so the lessons point at the exam as a whole.
+    objectives: {},
+    unverified: 'SAP names two topic areas only: Business Data Integration and Internal Data Processing Pipeline. These lessons are wider than those names. Steps were not checked in a live tenant.',
   },
   'LN-MPC': {
     code: 'LN-MPC104-100', name: 'Infor Certified LN Manufacturing and Planning Consultant (LN 10.5)', vendor: 'Infor', level: 'Consultant',
-    format: '72 questions in 90 minutes, proctored onsite or online.',
-    guide: 'https://www.infor.com/resources/ln-manufacturing-planning-consultant-certification',
+    format: 'Infor no longer publishes the format of this version. Check the current exam with Infor before you book.',
+    guide: 'https://www.infor.com/customer-success/certification',
     domains: [['Implementation', '30%'], ['Administration', '28%'], ['Using', '24%'], ['Set up and Configuration', '18%']],
     objectives: { IMP: 'Implementation: analyze master data, production orders, material issue, backflushing, subcontracting, planning', ADM: 'Administration: maintain orders, parameters, BOMs, routings, items, warehouse management, inventory', USE: 'Using: parameters, calendars, warehouse processes, inventory and production planning', SET: 'Set up and configuration: BOMs, routings, production orders, planning, items' },
-    unverified: 'Session codes and menu names here are from general LN 10.x knowledge and were not checked in a live system: they can differ by version and company setup.',
+    unverified: 'These topics follow the guide for LN 10.5, which is no longer online. Infor has since announced a 10.7 exam. Session codes and menu names are from general LN 10.x knowledge and were not checked in a live system.',
   },
 }
 

@@ -140,4 +140,21 @@
   .ab-chart > .sq {
     max-height: 620px;
   }
+
+  /* Beside the chart, the open message and who holds what are as tall as it is. */
+  .ab-flow > .ab-pair {
+    align-self: stretch;
+    align-content: stretch;
+  }
+
+  .ab-pair > .ab-step,
+  .ab-held > .in,
+  .ab-pair .ab-step :is(.ph, .ph-ghost) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ab-pair .ab-step :is(.ph, .ph-ghost) {
+    flex: 1;
+  }
 }

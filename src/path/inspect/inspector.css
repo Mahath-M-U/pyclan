@@ -10,6 +10,20 @@
   padding: 0 8px;
 }
 
+/* Before a run, the stand-in fills its card, however tall what stands beside it has made the card. */
+.in > .ph,
+.in > .ph > .ph-ghost {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.in > .ph > .ph-ghost > i {
+  flex: 1;
+  min-height: 18px;
+  max-height: 56px;
+}
+
 .in-count {
   display: inline-block;
   min-width: 18px;

@@ -56,7 +56,7 @@ function derived(p: Platform, kind: Kind): Partial<Depth> {
     ],
     security: [...grants.values()].slice(0, 3),
     cost: [`Billing model: ${info.pricingModel.charAt(0).toLowerCase()}${info.pricingModel.slice(1)}.`],
-    traps: detail?.examAngle.length ? [{ trap: 'Exam angle', truth: detail.examAngle.join(' ') }] : [],
+    senior: detail?.examAngle.length ? [{ ask: 'What decides if this is the right pick?', answer: detail.examAngle.join(' ') }] : [],
     links: links.filter((l, i) => links.findIndex((x) => x.url === l.url) === i).slice(0, 7),
   }
 }

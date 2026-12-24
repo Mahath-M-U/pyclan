@@ -1,5 +1,5 @@
 import type { Tone, Trace, TraceStep, Wire } from '../lib/trace'
-import { SAMPLE, actionOp, carried, cloudOp, failure } from '../platforms/wire'
+import { SAMPLE, actionOp, carried, cloudOp, failure, withMethod } from '../platforms/wire'
 import type { Exchange, Family, Sample, Trouble } from '../platforms/wire'
 import type { Continent, RunResult, Step } from './engine'
 import type { Platform } from './platform'
@@ -55,7 +55,8 @@ export function runTrace(p: Platform, graph: Graph, r: RunResult, sent: Sent): T
     const from = c.from ? node(c.from).kind : undefined
     if (p.computeKinds.includes(n.kind) && from && ['storage', 'pubsub', 'tasks'].includes(from)) return delivery(p, n, from, name(n.id))
     const op = c.action ? actionOp(p.id, c.action, n.kind) : cloudOp(p.id, n.kind, c.op)
-    return op?.({ ...sample, ...(seenPassages && asks ? { passages } : {}) })
+    const x = op?.({ ...sample, ...(seenPassages && asks ? { passages } : {}) })
+    return x && withMethod(x, sent.action)
   }
 
   let grounded = false
@@ -88,8 +89,12 @@ export function runTrace(p: Platform, graph: Graph, r: RunResult, sent: Sent): T
       }
       const direct = r.steps.find((x) => x.call?.from === start.id)
       const body = r.answer ? JSON.stringify({ answer: r.answer }, null, 2).split('\n') : ['The answer from the step before.']
-      const hops = chain.length > 1 ? chain.slice(1).reverse().map((id, k) => between('Answer', name(id), name(chain[chain.length - 2 - k]), ['Content-Type: application/json', '', ...body], 'http', { code: '200 OK', tone: 'ok' })) : [inside('Answer', [direct ? `From ${name(direct.nodeId)}, unchanged.` : 'Done.'], 'Received')]
-      return done(hops, chain.length > 1 ? '200 OK' : 'Received')
+      // A method the reader chose answers with its own status and body, such as 204 and nothing for a DELETE.
+      const app = chain.length > 1 ? cloudOp(p.id, node(chain[1]).kind)?.(sample) : undefined
+      const chosen = app && withMethod(app, sent.action)
+      const back = chosen && chosen !== app ? { code: chosen.code, lines: chosen.res } : { code: '200 OK', lines: ['Content-Type: application/json', '', ...body] }
+      const hops = chain.length > 1 ? chain.slice(1).reverse().map((id, k) => between('Answer', name(id), name(chain[chain.length - 2 - k]), back.lines, 'http', { code: back.code, tone: 'ok' })) : [inside('Answer', [direct ? `From ${name(direct.nodeId)}, unchanged.` : 'Done.'], 'Received')]
+      return done(hops, chain.length > 1 ? back.code : 'Received')
     }
 
     // Where the run begins, and notes about how the parts are joined.

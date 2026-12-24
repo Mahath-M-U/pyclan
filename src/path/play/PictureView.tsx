@@ -1,5 +1,6 @@
 import { Suspense, lazy } from 'react'
 import { CircleCheck } from 'lucide-react'
+import { Placeholder } from '../guide/Placeholder'
 import type { Picture } from '../tasks/types'
 
 // Each kind of picture brings its own engine or catalogue, so it loads with the lesson that shows it.
@@ -61,5 +62,5 @@ function draw(of: Picture, whole: boolean) {
 
 /** Something to look at. `whole` shows a diagram complete, once the reader has worked out how it goes. */
 export function PictureView({ of, whole = false }: { of: Picture; whole?: boolean }) {
-  return <Suspense fallback={<p className="lp-wait">Loading the picture…</p>}>{draw(of, whole)}</Suspense>
+  return <Suspense fallback={<Placeholder state="loading" shape="canvas" title="Loading the picture" />}>{draw(of, whole)}</Suspense>
 }

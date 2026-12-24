@@ -94,10 +94,6 @@
   }
 }
 
-.fb.is-plain .tr-head dl {
-  display: none;
-}
-
 /* ---- the run: what is sent, the picture, and what is held ---- */
 
 .fb-request {

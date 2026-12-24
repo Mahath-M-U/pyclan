@@ -949,7 +949,7 @@ export const LESSONS: CertLessonDef[] = [
     group: 'Integration Suite',
     title: 'SAP Integration Suite: iPaaS and its capabilities',
     summary: 'Know what an integration platform as a service is, which capabilities SAP Integration Suite has, and which one fits a given integration need.',
-    exams: ['C_CPI OV', 'C_CPI IP'],
+    exams: ['C_CPI'],
     docs: IS_HELP,
     idea: [
       'An integration platform as a service (iPaaS) is a cloud service for building, running and monitoring integrations without running your own middleware. SAP Integration Suite is SAP’s iPaaS on SAP Business Technology Platform (BTP). You subscribe to it in a BTP subaccount and turn on the capabilities you need.',
@@ -1028,7 +1028,7 @@ export const LESSONS: CertLessonDef[] = [
     group: 'Integration Suite',
     title: 'Modeling an integration flow: adapters, steps and error handling',
     summary: 'Build an iFlow with sender and receiver adapters, routing, splitting and request-reply steps, externalized parameters, and an exception subprocess.',
-    exams: ['C_CPI MP'],
+    exams: ['C_CPI'],
     docs: IS_HELP,
     idea: [
       'An integration flow (iFlow) has a sender, an integration process, and one or more receivers. Adapters connect them: HTTPS, SOAP, IDoc, OData, SFTP, AS2, Mail, JMS, ProcessDirect (to call another iFlow) and many more. The sender adapter decides how the flow starts (an inbound call, or a timer or poll for SFTP).',
@@ -1108,7 +1108,7 @@ export const LESSONS: CertLessonDef[] = [
     group: 'Integration Suite',
     title: 'Mapping and scripting: message mapping, XSLT and Groovy',
     summary: 'Transform messages with graphical message mapping, XSLT or Groovy scripts, use value mapping for code lists, and pick the right tool for each job.',
-    exams: ['C_CPI MP'],
+    exams: ['C_CPI'],
     docs: IS_HELP,
     idea: [
       'Message mapping is graphical: you load the source and target structures (XSD, WSDL, EDMX), drag fields from one to the other, and use functions (concatenate, if, date conversion, counters). It suits structural mappings that business analysts can read. Value mapping holds lists of code pairs (such as country codes or units) used by the mapping.',
@@ -1199,7 +1199,7 @@ export const LESSONS: CertLessonDef[] = [
     group: 'Integration Suite',
     title: 'API Management: providers, proxies, policies and products',
     summary: 'Expose an S/4HANA service as an API proxy, secure and limit it with policies, bundle APIs into products, and let developers subscribe in the developer hub.',
-    exams: ['C_CPI API'],
+    exams: ['C_CPI'],
     docs: IS_HELP,
     idea: [
       'An API provider describes where the real service lives, for example an on-premise S/4HANA system reached through the Cloud Connector, or an internet host. An API proxy is the public face of that service: it has its own URL and runs policies on each request and response before calling the target.',
@@ -1278,7 +1278,7 @@ export const LESSONS: CertLessonDef[] = [
     group: 'Integration Suite',
     title: 'Operating Cloud Integration: deploy, monitor, secure and troubleshoot',
     summary: 'Deploy iFlows, read message processing logs, raise the log level to trace, manage security material and keystore, and handle JMS queues and data stores.',
-    exams: ['C_CPI CI'],
+    exams: ['C_CPI'],
     docs: IS_HELP,
     idea: [
       'In the Monitor area you see each message’s processing log (MPL): its status (completed, failed, retry, escalated), the steps it took and the error. For a hard case you raise the iFlow’s log level to Trace for a short time to see message content at each step; trace data holds payloads, so use it briefly and with care.',
@@ -1432,7 +1432,7 @@ export const LESSONS: CertLessonDef[] = [
     group: 'Exam practice',
     title: 'Exam practice: an integration developer’s scenario',
     summary: 'A C_CPI-style case across modeling, mapping, APIs and operations for one distributor.',
-    exams: ['C_CPI MP', 'C_CPI API', 'C_CPI CI', 'C_CPI OV'],
+    exams: ['C_CPI'],
     docs: IS_HELP,
     idea: [
       'Case (written for PyClan): Indus Distributors connects its web shop, S/4HANA and 40 resellers. Orders arrive as JSON over HTTPS and must become sales orders; resellers need a stock API with keys and limits; failures must never lose an order; and support must be able to find any order’s path.',

@@ -21,8 +21,8 @@ export interface DepthViewProps {
   picture?: ReactNode
 }
 
-type TabId = 'idea' | 'inside' | 'numbers' | 'breaks' | 'choose' | 'exam'
-const TAB_NAMES: Record<TabId, string> = { idea: 'The idea', inside: 'How it works', numbers: 'Numbers', breaks: 'When it breaks', choose: 'Choose well', exam: 'Exam and senior level' }
+type TabId = 'idea' | 'inside' | 'numbers' | 'breaks' | 'choose' | 'deeper'
+const TAB_NAMES: Record<TabId, string> = { idea: 'The idea', inside: 'How it works', numbers: 'Numbers', breaks: 'When it breaks', choose: 'Choose well', deeper: 'Go deeper' }
 
 /** The step of a list or of a set of tabs that an arrow key goes to, or nothing for another key. */
 function stepTo(key: string, at: number, count: number): number | undefined {
@@ -122,8 +122,9 @@ function Shows({ of }: { of: Beat['shows'] }) {
   if (!of?.length) return null
   return (
     <dl className="dv-shows" aria-label="What you can see at this point">
+      {/* Two headers can both be called "Header", so the key is the whole pair. */}
       {of.map(([key, value]) => (
-        <div key={key}>
+        <div key={`${key} ${value}`}>
           <dt>{key}</dt>
           <dd>{value}</dd>
         </div>
@@ -403,22 +404,22 @@ function Ask({ tag, ask, lead, answer }: { tag?: string; ask: string; lead?: str
   )
 }
 
-function Exam({ depth }: { depth: Depth }) {
+function Deeper({ depth }: { depth: Depth }) {
   return (
     <>
       <div className="dv-asks">
         {depth.traps.length > 0 && (
           <section>
-            <h3>Exam traps</h3>
+            <h3>Easy to get wrong</h3>
             <p className="dv-hint">Decide what is wrong with it, then open it.</p>
             {depth.traps.map((t) => (
-              <Ask key={t.trap} tag="Trap" ask={t.trap} lead="What is true:" answer={t.truth} />
+              <Ask key={t.trap} tag="Check" ask={t.trap} lead="What is true:" answer={t.truth} />
             ))}
           </section>
         )}
         {depth.senior.length > 0 && (
           <section>
-            <h3>Senior engineer questions</h3>
+            <h3>Think it through</h3>
             <p className="dv-hint">Say your answer first, then open it.</p>
             {depth.senior.map((s) => (
               <Ask key={s.ask} ask={s.ask} answer={s.answer} />
@@ -656,7 +657,7 @@ function Tabs({ depth, picture }: { depth: Depth; picture?: ReactNode }) {
     numbers: depth.numbers.length > 0,
     breaks: depth.failures.length > 0,
     choose: depth.tradeoffs.length + depth.notFor.length + depth.security.length + depth.cost.length > 0,
-    exam: depth.traps.length + depth.senior.length + depth.links.length > 0,
+    deeper: depth.traps.length + depth.senior.length + depth.links.length > 0,
   }
   const tabs = (Object.keys(TAB_NAMES) as TabId[]).filter((t) => has[t])
   // The beginner's view opens first. A lesson without one starts on the first tab it has.
@@ -698,7 +699,7 @@ function Tabs({ depth, picture }: { depth: Depth; picture?: ReactNode }) {
           {now === 'numbers' && <Numbers of={depth.numbers} />}
           {now === 'breaks' && <Breaks of={depth.failures} />}
           {now === 'choose' && <Choose depth={depth} />}
-          {now === 'exam' && <Exam depth={depth} />}
+          {now === 'deeper' && <Deeper depth={depth} />}
         </div>
       )}
     </section>

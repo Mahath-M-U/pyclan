@@ -6,6 +6,7 @@ import { CodeText } from '../../components/CodeText'
 import { Reveal } from '../../motion/Motion'
 import { hrefOf } from '../course'
 import type { PathModule } from '../modules'
+import { Placeholder } from '../guide/Placeholder'
 import { countOf, following, journeyOf, openLesson, shareOf, solve, useProgress } from '../progress'
 import { useTasks } from '../tasks/load'
 import type { CloudId, PathEntry, PathLesson, Task, TaskKind, Teach } from '../tasks/types'
@@ -71,7 +72,7 @@ function TaskView({ task, solved, onSolved, onMissed }: TaskViewProps) {
     <>
       {task.teach && <TeachView teach={task.teach} />}
       {Work && (
-        <Suspense fallback={<p className="lp-wait">Loading the exercise…</p>}>
+        <Suspense fallback={<Placeholder state="loading" shape="rows" title="Loading the exercise" />}>
           {tool && before && <p className="lp-note">You solved this before. You can do it again.</p>}
           <Work task={task as never} solved={before} onSolved={onSolved} onMissed={onMissed} />
         </Suspense>
@@ -265,7 +266,7 @@ export function Player({ entry, module, cloud }: { entry: PathEntry; module: Pat
           </button>
         </div>
       ) : (
-        <p className="lp-wait">Loading the lesson…</p>
+        <Placeholder state="loading" shape="rows" title="Loading the lesson" />
       )}
     </article>
   )

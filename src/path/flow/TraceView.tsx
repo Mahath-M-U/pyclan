@@ -237,11 +237,14 @@ export function TraceView({ run, at, onOpen, compare }: TraceViewProps) {
   }
 
   const tokens = run.tokens.in + run.tokens.out
+  // A run that asks no model has nothing to count, so those two totals are left out rather than shown as 0.
+  const hasTokens = tokens > 0 || (compare !== undefined && compare.tokens.in + compare.tokens.out > 0)
+  const hasCalls = run.llmCalls > 0 || (compare !== undefined && compare.llmCalls > 0)
   const stats: [name: string, value: string, change: string, note?: string][] = [
     ['Total time', time(run.total), compare ? gap(run.total, compare.total, time) : ''],
-    ['Tokens', count(tokens), compare ? gap(tokens, compare.tokens.in + compare.tokens.out, count) : '', tokens ? `${count(run.tokens.in)} in, ${count(run.tokens.out)} out${run.tokens.cached ? `, ${count(run.tokens.cached)} cached` : ''}` : undefined],
-    ['Model calls', String(run.llmCalls), compare ? gap(run.llmCalls, compare.llmCalls, String) : ''],
   ]
+  if (hasTokens) stats.push(['Tokens', count(tokens), compare ? gap(tokens, compare.tokens.in + compare.tokens.out, count) : '', tokens ? `${count(run.tokens.in)} in, ${count(run.tokens.out)} out${run.tokens.cached ? `, ${count(run.tokens.cached)} cached` : ''}` : undefined])
+  if (hasCalls) stats.push(['Model calls', String(run.llmCalls), compare ? gap(run.llmCalls, compare.llmCalls, String) : ''])
   const off = run.spans.filter((s) => s.status !== 'ok').length
 
   return (
@@ -271,7 +274,7 @@ export function TraceView({ run, at, onOpen, compare }: TraceViewProps) {
             </dl>
             <p>
               <span className={`tr-tag is-${off ? 'degraded' : 'ok'}`}>{off ? `${off} of ${run.spans.length} not as usual` : 'All spans OK'}</span>
-              <span>Times and tokens are illustrative.</span>
+              <span>{hasTokens ? 'Times and tokens are illustrative.' : 'Times are illustrative.'}</span>
             </p>
             {at >= run.spans.length - 1 && (
               <p className={`tr-result${run.ok ? '' : ' is-off'}`}>
@@ -324,7 +327,7 @@ export function TraceView({ run, at, onOpen, compare }: TraceViewProps) {
                             </span>
                             <span className="tr-track" aria-hidden="true">
                               {!later && ghost && <i className="tr-ghost" style={{ left: `${(old.start / scale) * 100}%`, width: `${(old.ms / scale) * 100}%` }} />}
-                              {!later && !(ghost && s.ms === 0) && <i className="tr-bar" style={{ left: `${(s.start / scale) * 100}%`, width: `${(s.ms / scale) * 100}%` }} />}
+                              {!later && !(ghost && s.ms === 0) && <i className="tr-bar" style={{ left: `min(${(s.start / scale) * 100}%, calc(100% - ${s.status === 'removed' || s.status === 'skipped' ? 14 : 3}px))`, width: `${(s.ms / scale) * 100}%` }} />}
                             </span>
                             <span className="tr-ms">{later ? '' : s.status === 'removed' || s.status === 'skipped' ? 'not run' : time(s.ms)}</span>
                             <span className="tr-tok">{!later && tokensOf > 0 ? `${count(tokensOf)} tok` : ''}</span>

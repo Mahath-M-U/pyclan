@@ -168,6 +168,7 @@
 .gd-phases button,
 .gd-tools button,
 .gd-close,
+.gd-fold,
 .gd-options button {
   transition:
     background-color var(--dur-press) ease,
@@ -177,7 +178,8 @@
 }
 
 .gd-tools button:active,
-.gd-close:active {
+.gd-close:active,
+.gd-fold:active {
   scale: 0.98;
 }
 
@@ -378,6 +380,29 @@
 .gd-question .lp-slot.is-full,
 .gd-question .lp-chip {
   background: var(--page);
+}
+
+/* The question card is as wide as the bench, so the answers use it instead of standing in a narrow column. */
+.gd-question :is(.lp-options, .lp-type, .lp-sort, .lp-slots, .lp-slots.is-match, .lp-pool) {
+  max-width: none;
+}
+
+.gd-question .lp-options {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+}
+
+.gd-question .lp-options.is-code {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
+}
+
+.gd-question .lp-option {
+  height: 100%;
+}
+
+.gd-question .lp-sort ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  column-gap: 32px;
 }
 
 .gd-frame.has-question .gd-stage {
@@ -672,7 +697,8 @@
   overflow-wrap: anywhere;
 }
 
-.gd-close {
+.gd-close,
+.gd-fold {
   position: absolute;
   top: 8px;
   right: 8px;
@@ -688,9 +714,33 @@
   cursor: pointer;
 }
 
-.gd-close:hover {
+.gd-close:hover,
+.gd-fold:hover {
   background: var(--surface-hover);
   color: var(--ink);
+}
+
+/* The fold button stands beside the close button, and the title keeps clear of both. */
+.gd-fold {
+  right: 42px;
+}
+
+.gd-card:has(> .gd-fold) :is(.gd-step, h2) {
+  margin-right: 68px;
+}
+
+/* Folded, the card is its title, and the way on once the step is done. */
+.gd-card.is-folded > :not(.gd-step, h2, .gd-close, .gd-fold, .gd-actions:has(> .gd-next)) {
+  display: none;
+}
+
+/* Above a wide bench the answers stand side by side, so none is stretched across the screen. */
+.gd-card.is-inline .gd-options {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+}
+
+.gd-card.is-inline .gd-options.is-code {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
 }
 
 .gd-options {

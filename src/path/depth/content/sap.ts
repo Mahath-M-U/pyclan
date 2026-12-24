@@ -1436,24 +1436,24 @@ const MODULES: Record<string, Partial<Depth>> = {
     ],
     tradeoffs: [
       ['Broad view across modules', 'Fits integration and architect questions.', 'Less depth on one module’s settings.'],
-      ['Deep in one module', 'Fits module certification.', 'Integration questions expose gaps.'],
+      ['Deep in one module', 'Fits a specialist role.', 'Integration questions expose gaps.'],
     ],
     notFor: ['Replacing practice in a real system. Reading does not teach error messages.'],
     security: ['Expect questions on segregation of duties: say which two actions should not sit with one person and why.'],
-    cost: ['Practice systems and exam attempts cost money. Check SAP’s current offers before planning.'],
+    cost: ['Practice systems cost money. Check SAP’s current offers before planning.'],
     traps: [
-      ['The longest or most technical option is right.', 'Exam answers turn on one word such as before, automatically or only. Read for it.'],
-      ['ECC answers are fine for an S/4HANA exam.', 'Several areas changed, for example the universal journal and business partner.'],
+      ['The longest or most technical option is right.', 'Answers often turn on one word such as before, automatically or only. Read for it.'],
+      ['ECC answers are fine for an S/4HANA system.', 'Several areas changed, for example the universal journal and business partner.'],
     ],
     senior: [
       ['A posting is missing. How do you investigate?', 'Check the source document status, then the accounting document, the error log or blocked list, the account determination and the period.'],
       ['A client wants a custom change. What do you ask?', 'What business outcome, whether standard configuration covers it, the volume, who maintains it and what happens at upgrade.'],
     ],
-    links: [link('SAP Learning: certifications', 'https://learning.sap.com/certifications')],
+    links: [link('SAP Learning', 'https://learning.sap.com/')],
   }),
 }
 
-/** What a scenario lesson adds to the run it already shows: how it breaks, what the exam turns on, what a senior asks. */
+/** What a scenario lesson adds to the run it already shows: how it breaks, what is easy to get wrong, what to think through. */
 const SAP_RUNS: Record<string, Partial<Depth>> = {
   'sap/o2c': entry({
     failures: [
@@ -2454,7 +2454,7 @@ const SAP_BASICS: Record<string, Basics> = {
     plain: 'A scenario question describes a situation in a company and asks what happens or what you would do. To answer you follow the documents: what was recorded, what it changed in stock and money, and which rule or setting decides the next step.',
     picture: 'A detective who reads the receipts in order to find where the story changed.',
     maps: [['The receipts', 'Documents'], ['Their order', 'Document flow'], ['The house rules', 'Configuration']],
-    stops: 'A detective may guess. In an exam and on a project you name the check that would prove it.',
+    stops: 'A detective may guess. On a project you name the check that would prove it.',
     title: 'Why was no invoice created?',
     steps: [
       ['Read the question', 'A shop got its 10 bicycles but no bill.'],

@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode, RefObject } from 'react'
-import { ArrowRight, Check, Lightbulb, X } from 'lucide-react'
+import { ArrowRight, Check, ChevronDown, ChevronUp, Lightbulb, X } from 'lucide-react'
 import { CodeLine } from '../../components/CodeLine'
 import { CodeText } from '../../components/CodeText'
 import { pageTop, useReducedMotion } from './guide'
@@ -176,6 +176,12 @@ export function Coach({ frame, target, above = false, step, title, text, hints, 
   const [shown, setShown] = useState(0)
   const inline = above && wide
   const docked = inline || !wide || !rect
+  // On a phone the card lies on the lower end of the bench, so the reader can fold it to its title. A new step opens it again.
+  const page = `${step} ${title} ${done !== undefined}`
+  const [foldedOn, setFoldedOn] = useState<string>()
+  // A step that is only read stands in the page and hides nothing, so it has nothing to fold.
+  const foldable = !wide && !quiet && !onRead
+  const folded = foldable && foldedOn === page
 
   useLayoutEffect(() => {
     const el = card.current
@@ -357,7 +363,7 @@ export function Coach({ frame, target, above = false, step, title, text, hints, 
       {rect && !done && !quiet && <div className="gd-ring" aria-hidden="true" style={{ left: rect.x - 5, top: rect.y - 5, width: rect.w + 10, height: rect.h + 10 }} />}
       <section
         ref={card}
-        className={`gd-card${inline ? ' is-inline' : docked ? ' is-docked' : ` is-${placed?.side ?? 'bottom'}`}${done && !wrong ? ' is-done' : ''}${options?.some((o) => o.code) ? ' is-wide' : ''}`}
+        className={`gd-card${inline ? ' is-inline' : docked ? ' is-docked' : ` is-${placed?.side ?? 'bottom'}`}${done && !wrong ? ' is-done' : ''}${options?.some((o) => o.code) ? ' is-wide' : ''}${folded ? ' is-folded' : ''}`}
         aria-label="Guide"
         style={docked ? undefined : { left: placed?.x ?? 0, top: placed?.y ?? 0, visibility: placed ? undefined : 'hidden' }}
         onPointerEnter={() => onHold(true)}
@@ -373,6 +379,11 @@ export function Coach({ frame, target, above = false, step, title, text, hints, 
       >
         {!docked && placed && placed.side !== 'free' && <span className="gd-tip" aria-hidden="true" style={placed.side === 'top' || placed.side === 'bottom' ? { left: placed.tip } : { top: placed.tip }} />}
         <p className="gd-step">{step}</p>
+        {foldable && (
+          <button type="button" className="gd-fold" onClick={() => setFoldedOn(folded ? undefined : page)} aria-expanded={!folded} aria-label="Guide text">
+            {folded ? <ChevronUp size={18} aria-hidden="true" /> : <ChevronDown size={18} aria-hidden="true" />}
+          </button>
+        )}
         <button type="button" className="gd-close" onClick={onHide} aria-label="Hide the guide">
           <X size={16} aria-hidden="true" />
         </button>

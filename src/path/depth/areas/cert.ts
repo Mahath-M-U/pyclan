@@ -15,7 +15,7 @@ import type { Depth } from '../types'
 const DEFS = new Map<string, CertLessonDef>([...GCP, ...AWS, ...AZURE, ...SAP, ...INFOR].map((d) => [`${d.area}-cert/${d.id}`, d]))
 
 /** Titles for the further paragraphs of each lab, from whoever wrote its content. */
-const TITLES: Record<string, string[]> = { ...ERP_ASKS, ...(ERP as { ASKS?: Record<string, string[]> }).ASKS, ...ASKS }
+const TITLES: Record<string, string[]> = { ...ERP_ASKS, ...ASKS }
 
 /** A lab says in depth what its own definition knows, after what was written for it. */
 function derived(id: string, d: CertLessonDef): Partial<Depth> {
@@ -34,7 +34,7 @@ function derived(id: string, d: CertLessonDef): Partial<Depth> {
       { label: 'Vendor documentation', url: d.docs },
       ...d.exams.flatMap((ref) => {
         const exam = EXAMS[ref.split(' ')[0]]
-        return exam ? [{ label: `${exam.code} exam guide`, url: exam.guide }] : []
+        return exam ? [{ label: `${exam.code} official page`, url: exam.guide }] : []
       }),
     ],
   }

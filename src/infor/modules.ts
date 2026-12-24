@@ -285,7 +285,7 @@ export const INFOR_MODULES: PlatformModule[] = [
     covers: ['API catalogue and proxies', 'OAuth 2.0 clients and scopes', 'Throttling and monitoring'],
     meetIt: 'When an agent tool must read or write LN data.',
     connects: 'Sits in front of LN and other Infor APIs.',
-    doc: { label: 'Infor ION API Administration Guide', url: 'https://docs.infor.com/ionapi/latest/en-us/ionapiag_cloud/cover.html' },
+    doc: { label: 'Infor OS: API Gateway guide', url: 'https://docs.infor.com/inforos/2026.x/en-us/useradminlib_cloud/apigatewayag_cloud/ukw1489188859837.html' },
   },
   {
     id: 'datafabric',

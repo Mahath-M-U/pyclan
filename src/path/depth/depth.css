@@ -880,7 +880,7 @@ a.dv-tag:hover {
   list-style: disc;
 }
 
-/* ---- Exam and senior level */
+/* ---- Go deeper */
 .dv-asks {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

@@ -156,7 +156,7 @@ export const DEPTH: Record<string, Partial<Depth>> = {
         title: 'One notebook and two pens',
         steps: [
           s('Two structures', 'prices maps a name to a price. cart is a list, where the same name may appear twice.', ['prices', '2 entries'], ['cart', 'notebook, pen, pen']),
-          s('Look up and add', 'For each name, `prices[item]` finds the price directly, without searching through the list.', ['after notebook', '4.5'], ['after pen', '5.7'], ['after pen', '6.9']),
+          s('Look up and add', 'For each name, `prices[item]` finds the price directly, without searching through the list.', ['after notebook', '4.5'], ['after first pen', '5.7'], ['after second pen', '6.9']),
           s('Count what was sold', '`counts[item] = counts.get(item, 0) + 1` starts at zero for a new name and adds one.', ['counts', "{'notebook': 1, 'pen': 2}"]),
           s('An unknown product', 'Asking for "eraser" stops the program with a KeyError. The till refuses to guess a price.', ['prices["eraser"]', "KeyError: 'eraser'"]),
         ],
@@ -684,7 +684,7 @@ export const DEPTH: Record<string, Partial<Depth>> = {
         title: 'Asha, Ben and one file',
         steps: [
           s('Nothing is granted', 'The bucket is private. Asha and Ben are both refused.', ['Asha', 'denied'], ['Ben', 'denied']),
-          s('Grant Asha one role', 'She may read objects in this bucket, and nothing else.', ['Asha', 'can read'], ['Asha', 'cannot delete'], ['Ben', 'denied']),
+          s('Grant Asha one role', 'She may read objects in this bucket, and nothing else.', ['Asha can read', 'yes'], ['Asha can delete', 'no'], ['Ben', 'denied']),
           s('Ben needs one file', 'The application, which may read it, creates a link for that one file with an expiry time.', ['Ben', 'no role'], ['link', 'one file, 15 minutes']),
           s('Time passes', 'After the expiry the same link is refused.', ['Ben', 'denied again']),
         ],
@@ -1158,7 +1158,7 @@ export const DEPTH: Record<string, Partial<Depth>> = {
     basics: {
       plain: 'Retrieval augmented generation means: find the passages that answer the question, put them into the request, and let the model write from them. The documents are prepared beforehand so that they can be searched by meaning as well as by words.',
       like: like(
-        'An open book exam with a good index: first find the right pages, then answer from them and give the page number.',
+        'Looking something up in a thick book with a good index: find the right pages first, then answer from them and give the page number.',
         'A student knows when the book has nothing on the topic. A search always returns something, however poor.',
         ['the book', 'your documents'],
         ['the index', 'vector and word search'],
@@ -1337,5 +1337,538 @@ export const DEPTH: Record<string, Partial<Depth>> = {
       q('What is your plan when it goes wrong in production?', 'Switch the action off with a flag, hand over to people, find the case in the trace, add it to the tests and fix.'),
     ],
     links: [l('OWASP: prompt injection', 'https://genai.owasp.org/llmrisk/llm01-prompt-injection/'), l('Claude docs: reducing hallucinations', 'https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations')],
+  },
+
+  'start/erp-basics': {
+    basics: {
+      plain: 'A company splits work between departments: one buys, one stores, one pays, one looks after staff. An ERP system is the one set of records they all work in. A request entered once by one department is what the next one sees, so nobody retypes it or keeps a private copy.',
+      like: like(
+        'A restaurant with one order slip that travels from waiter to kitchen to till, instead of each keeping their own notes.',
+        'A paper slip is in one place at a time. In an ERP everyone sees the same record at once, and may see only what their role allows.',
+        ['the slip', 'the document in the system'],
+        ['waiter, kitchen, till', 'departments'],
+        ['the menu and price list', 'master data'],
+      ),
+      example: {
+        title: 'Asha needs a laptop',
+        steps: [
+          s('She asks', 'A request is recorded with what she needs. The system knows who she is and who approves for her.', ['held by', 'People data'], ['document', 'request']),
+          s('Buying', 'Purchasing picks a supplier and sends an order that refers to the request.', ['document', 'purchase order']),
+          s('Arrival', 'The warehouse counts the box against the order and records what came.', ['document', 'goods receipt'], ['stock', '+1']),
+          s('Paying', 'Finance compares the invoice with the order and the receipt, then pays.', ['documents compared', '3'], ['books', 'updated']),
+        ],
+      },
+      myths: [
+        m('An ERP is an accounting program.', 'Finance is one part. Buying, stock, production and staff data live in it too.'),
+        m('Each department has its own copy of the data.', 'They read and write one set of records, which is the point.'),
+      ],
+      remember: 'One record, many departments: enter it once, correct it at the source.',
+    },
+    inside: [
+      b('Master data is shared', 'Suppliers, products and employees are defined once. Every transaction points to them.'),
+      b('Each step creates a document', 'The document records who did what and when, and links to the one before it.'),
+      b('Roles limit access', 'A buyer creates orders, another person approves, a third pays. The system enforces who may do which.'),
+      b('Finance follows automatically', 'Recording a receipt or an invoice also produces the accounting entries, from settings made in advance.'),
+      b('Reports read the same records', 'Stock, open orders and money owed come from the documents themselves, so they agree.'),
+    ],
+    failures: [
+      f('The same supplier exists three times and is paid twice.', 'Master data was created without checking for duplicates.', 'One owner for supplier data, required fields and duplicate checks.'),
+      f('The warehouse cannot receive a box.', 'Someone bought outside the system, so there is no order to receive against.', 'Make ordering through the system easier than avoiding it, and record the exception.'),
+      f('A person can create a supplier and pay it.', 'Roles were combined for convenience.', 'Separate the duties and review access regularly.'),
+    ],
+    tradeoffs: [
+      c('One ERP for everything', 'Data agrees and processes run end to end.', 'Changes affect many departments and take care.'),
+      c('A separate tool per department', 'Each fits its users closely.', 'Interfaces to build and figures that disagree.'),
+      c('Standard process', 'Cheap to keep and upgrade.', 'People may have to change how they work.'),
+    ],
+    notFor: ['An ERP is not a place for drafts, chat or large files that only one team needs.'],
+    security: ['Give each job only its rights, split creating suppliers from paying them and keep the change log of bank details under watch.'],
+    cost: ['The licence is often the smaller part. Setting up processes, cleaning data and training people take most of the money and time.'],
+    traps: [
+      t('Master data and transactions are the same kind of record.', 'Master data describes who and what and changes rarely. Transactions record events.'),
+      t('A wrong document can simply be deleted.', 'Posted documents are corrected by further documents.'),
+      t('ERP and CRM mean the same.', 'CRM is about customers and sales contacts. ERP runs operations and the books, and they usually exchange data.'),
+    ],
+    senior: [
+      q('Why do ERP projects fail?', 'Unclear process decisions, poor data, too much customising and users who were not involved. The software is seldom the cause alone.'),
+      q('Who should own supplier data?', 'One named function with rules and checks. Shared ownership means nobody fixes it.'),
+      q('How would you explain the value to a department that likes its spreadsheet?', 'Show the retyping, the disagreements between files and the month end work that disappear, and keep the spreadsheet for analysis only.'),
+    ],
+    links: [l('SAP Learning: the Universal Journal', 'https://learning.sap.com/courses/outlining-cost-management-and-profitability-analysis/discussing-the-concept-of-the-universal-journal_f62cf151-5562-44f5-8ff6-df16fb232e94')],
+  },
+
+  'start/erp-documents': {
+    basics: {
+      plain: 'Buying something leaves a chain of documents: a request, an order, a receipt, an invoice and a payment. Each one is created from the one before and keeps a link to it. So anyone can start at the payment and walk back to the person who asked.',
+      like: like(
+        'A parcel tracking page: each scan refers to the same shipment, in order.',
+        'A scan is only information. An ERP document also changes stock, debts and accounts.',
+        ['the shipment number', 'the reference between documents'],
+        ['each scan', 'each document'],
+        ['the history page', 'the document flow'],
+      ),
+      example: {
+        title: 'What each document changes',
+        steps: [
+          s('Request', 'Someone says what is needed. No money or stock moves.', ['commitment', 'none'], ['stock', 'same']),
+          s('Order', 'The company promises the supplier to buy. It is a commitment, not yet a debt in the books.', ['commitment', 'yes'], ['stock', 'same']),
+          s('Goods receipt', 'The laptop arrives. Stock rises and the books record value received but not yet invoiced.', ['stock', '+1'], ['books', 'goods received, no invoice yet']),
+          s('Invoice', 'The amount becomes a debt to this supplier.', ['owed to supplier', 'yes']),
+          s('Payment', 'Money leaves the bank and the debt is cleared.', ['owed', '0'], ['bank', 'lower']),
+        ],
+      },
+      myths: [
+        m('The order creates the debt in the books.', 'Usually the receipt and the invoice do. An order is a promise.'),
+        m('Documents are just printouts.', 'Each is a record with a status that controls what may happen next.'),
+      ],
+      remember: 'Ask of every document: what did it refer to, and what did it change?',
+      first: ['start/erp-basics'],
+    },
+    inside: [
+      b('Each document copies from its predecessor', 'Supplier, items and prices are carried over, which removes typing errors and keeps the link.'),
+      b('Status guards the next step', 'An unapproved order cannot be received, and a closed one cannot be billed again.'),
+      b('Posting writes to the books', 'Receipt and invoice create balanced accounting entries from the account settings.'),
+      b('Partial is normal', 'One order can have several receipts and invoices, so the system tracks open quantity and amount per line.'),
+      b('Corrections are documents too', 'A return or a credit note reverses the effect and points to the original.'),
+    ],
+    failures: [
+      f('An invoice has nothing to match.', 'It was ordered by phone or the order number is missing.', 'Require the order number on invoices and record urgent orders the same day.'),
+      f('Orders stay open for years.', 'The last partial delivery never came and nobody closed the line.', 'Review open lines and close what will not arrive.'),
+      f('The same invoice is entered twice.', 'It came by post and by e-mail.', 'Check supplier, invoice number, date and amount for duplicates.'),
+    ],
+    tradeoffs: [
+      c('Require an order for everything', 'Control and easy matching.', 'Slow for small purchases.'),
+      c('Purchase cards or framework orders for small items', 'Less paperwork.', 'Checking moves to after the purchase.'),
+    ],
+    notFor: ['Do not create a full document chain for things that need none, such as an internal note.'],
+    security: ['The person who orders should not be the one who confirms receipt and releases payment.'],
+    cost: ['Every document handled by hand costs staff time. Electronic orders and invoices remove retyping.'],
+    traps: [
+      t('A goods receipt and an invoice receipt are the same.', 'One records that the goods came, the other that the supplier asks for money.'),
+      t('Cancelling a receipt deletes it.', 'A reversing document is posted and both stay.'),
+      t('The request goes to the supplier.', 'It is internal. The order goes to the supplier.'),
+    ],
+    senior: [
+      q('An auditor picks one payment. What can you show?', 'The invoice, the receipt, the order, the request and the approvals, each with user and time.'),
+      q('Why keep quantities open per line?', 'Deliveries and invoices rarely arrive whole. Without it you cannot tell what is still owed or expected.'),
+      q('What breaks if users may change an order after receipt?', 'Matching compares against figures that moved, and approvals no longer describe what was bought. Restrict changes and re-approve.'),
+    ],
+    links: [l('SAP Learning: releasing blocked invoices', 'https://learning.sap.com/courses/invoice-verification-in-sap-s-4hana/releasing-blocked-invoices-1'), l('Infor LN: match and approve purchase invoices', 'https://docs.infor.com/ln/10.5/en-us/lnolh/help/tf/onlinemanual/000106.html')],
+  },
+
+  'start/erp-three-way': {
+    basics: {
+      plain: 'Before paying, three figures are compared: what was ordered, what arrived and what was billed. If they agree within allowed limits, the invoice can be paid. If not, it is held until the difference is explained and put right.',
+      like: like(
+        'Checking a restaurant bill against what you ordered and what reached the table.',
+        'You argue at once. A system holds the bill and someone deals with it later.',
+        ['your order', 'purchase order'],
+        ['the plates on the table', 'goods receipt'],
+        ['the bill', 'invoice'],
+      ),
+      example: {
+        title: 'Ten billed, eight there',
+        steps: [
+          s('Order', 'Ten laptops at an agreed price.', ['ordered', '10']),
+          s('Receipt', 'The warehouse counts eight and records eight.', ['received', '8']),
+          s('Invoice', 'The supplier bills ten. It can be recorded, but not all of it may be paid.', ['billed', '10'], ['status', 'held for quantity']),
+          s('Two more arrive', 'A second receipt is posted. Now the three agree and the hold can be released.', ['received', '10'], ['status', 'free to pay']),
+          s('If they never arrive', 'The supplier sends a credit note for two, which clears the difference.', ['credit', '2 laptops']),
+        ],
+      },
+      myths: [
+        m('A mismatch means the invoice is rejected.', 'It is often recorded and blocked for payment until resolved.'),
+        m('Any difference blocks payment.', 'Small differences within the set tolerances pass.'),
+      ],
+      remember: 'Pay for what was ordered and received, at the agreed price, within stated limits.',
+      first: ['start/erp-documents'],
+    },
+    inside: [
+      b('Matching works line by line', 'Each invoice line is compared with its order line and the quantities received.'),
+      b('Tolerances are settings', 'The company decides how large a price or quantity gap may pass automatically.'),
+      b('A block carries a reason', 'Price, quantity, date or quality tells the next person what to chase.'),
+      b('Release is a controlled step', 'In SAP, a block can be released by a user or automatically once the variance no longer exists. In Infor LN, a price difference over tolerance has to be authorised before approval.'),
+      b('The payment run skips blocked items', 'Only free invoices are picked up, so the hold works without anyone remembering it.'),
+    ],
+    failures: [
+      f('Suppliers call about unpaid invoices that are fine.', 'The receipt was never recorded.', 'Post receipts on the day of arrival and report invoices waiting for one.'),
+      f('Everything passes matching.', 'Tolerances are so wide that they check nothing.', 'Set them from real differences and review what they let through.'),
+      f('Hundreds of blocked invoices pile up.', 'No one owns each block reason.', 'Route price blocks to buyers and quantity blocks to the warehouse, with a deadline.'),
+    ],
+    tradeoffs: [
+      c('Tight tolerances', 'Fewer overpayments.', 'More manual work and late payments.'),
+      c('Wide tolerances', 'Smooth processing.', 'Small overcharges add up unnoticed.'),
+      c('Pay on receipt without invoice', 'No invoice to match.', 'Needs reliable receipts and agreed prices.'),
+    ],
+    notFor: ['Services without a countable receipt need another proof, such as a confirmed time sheet.'],
+    security: ['Releasing a blocked invoice should need a different person from the one who entered it, and every release should be logged.'],
+    cost: ['Late payment can lose discounts and harm supplier relations; overpayment is money that is hard to get back.'],
+    traps: [
+      t('Three way match compares request, order and invoice.', 'It compares order, goods receipt and invoice.'),
+      t('A block on one line leaves the other lines payable.', 'In SAP the block applies to the payment of the whole invoice.'),
+      t('A credit note edits the original invoice.', 'It is a separate document that offsets it.'),
+    ],
+    senior: [
+      q('How would you reduce blocked invoices by half?', 'Sort them by reason, fix the largest cause at its source, for example late receipts or outdated prices, and only then review tolerances.'),
+      q('When is two way matching acceptable?', 'For low value or services where receipt cannot be measured, with another control such as budget approval.'),
+      q('What fraud does matching not catch?', 'An order, receipt and invoice all made up by cooperating people. Separation of duties and supplier checks address that.'),
+    ],
+    links: [l('SAP Learning: invoices with variances', 'https://learning.sap.com/courses/invoice-verification-in-sap-s-4hana/entering-invoices-with-variances-1'), l('Infor LN: matching purchase invoices', 'https://docs.infor.com/ln/10.7/en-us/lnolh/help/tf/onlinemanual/000106a.html')],
+  },
+
+  'start/erp-close': {
+    basics: {
+      plain: 'Bookkeeping is cut into periods, often months. To close a month is to make sure everything that belongs to it is recorded, correct it and then lock it, so reported figures stop changing. Mistakes are fixed by new entries that can be seen, not by erasing old ones.',
+      like: like(
+        'Finishing a page of a ledger: add it up, correct with new lines, draw a line under it and start the next.',
+        'A drawn line stops nobody. A closed period in an ERP refuses the posting.',
+        ['the page', 'the posting period'],
+        ['a correcting line', 'reversal or adjusting entry'],
+        ['the line under it', 'closing the period'],
+      ),
+      example: {
+        title: 'A laptop on the wrong account',
+        steps: [
+          s('Find it', 'The office supplies account is far higher than usual. The entry behind it is a laptop.', ['booked to', 'office supplies'], ['should be', 'IT equipment']),
+          s('Correct it', 'The entry is reversed and posted again, or moved by a journal entry, with a reason.', ['entries', 'original, correction'], ['history', 'complete']),
+          s('Deal with the unknown payment', 'The bank shows money in that matches no invoice. It is held on a clearing account until assigned.', ['clearing account', 'not zero yet']),
+          s('Close', 'Once checks pass, the month is locked. Later entries go to the next period.', ['status', 'closed']),
+        ],
+      },
+      myths: [
+        m('A wrong posting can be overwritten.', 'It stays, and a correction is added.'),
+        m('Closing is one button.', 'It is a list of tasks in a set order, owned by several people.'),
+      ],
+      remember: 'Record everything, explain every correction, then lock the period.',
+      first: ['start/erp-documents'],
+    },
+    inside: [
+      b('Sub-ledgers feed the general ledger', 'Supplier, customer and asset records post into accounts, and must agree with them before closing.'),
+      b('Periods open and close by area', 'SAP uses posting period variants: subledgers are usually closed first while general ledger accounts stay open for closing entries.'),
+      b('Accruals put cost in the right month', 'Goods or services received but not yet billed are booked so the month shows them.'),
+      b('Reconciliation proves the figures', 'Bank statement, clearing accounts and balances are matched to outside evidence.'),
+      b('Reports follow the lock', 'Statements are produced from closed figures, which can be traced back to each document.'),
+    ],
+    failures: [
+      f('A posting is refused as the period is closed.', 'A document arrived late.', 'Post it in the open period with the correct document date, and accrue next time.'),
+      f('The clearing account grows every month.', 'Unassigned payments are left there.', 'Give each item an owner and a deadline, and age the list.'),
+      f('The close takes three weeks.', 'Errors are found only at month end.', 'Reconcile during the month and automate the repeated steps.'),
+    ],
+    tradeoffs: [
+      c('A fast close', 'Figures arrive while they are still useful.', 'More estimates.'),
+      c('Waiting for every document', 'Exact numbers.', 'Late reports and a long month end.'),
+      c('Reopening a period', 'Puts the entry where it belongs.', 'Changes figures already reported, so it needs approval.'),
+    ],
+    notFor: ['Do not correct a source error only in the ledger. Fix the order, receipt or invoice so the records agree.'],
+    security: ['Limit manual journal entries and period opening to few people, require a second person and keep the reason.'],
+    cost: ['A long close ties up finance for days each month and delays decisions.'],
+    traps: [
+      t('A reversal removes the original from the books.', 'Both entries remain and cancel each other.'),
+      t('The document date decides the period.', 'The posting date does.'),
+      t('Balanced books are correct books.', 'An entry on the wrong account balances perfectly.'),
+    ],
+    senior: [
+      q('How would you shorten the close?', 'List the tasks with their dependencies, find the longest chain, move checks into the month, automate matching and agree a materiality limit for estimates.'),
+      q('An error is found after the period is closed. What do you do?', 'Judge its size. Small ones are corrected in the current period with a note, large ones follow the approved process for reopening or restating.'),
+      q('What does the single journal of S/4HANA change?', 'Financial and controlling data are recorded in one table, so there is less to reconcile between them.'),
+    ],
+    links: [l('SAP Learning: posting period variants', 'https://learning.sap.com/courses/local-close-for-the-general-ledger/using-posting-period-variants-to-control-the-opening-and-closing-of-posting-periods_e7818699-66ac-451f-8687-981376d9b6aa'), l('SAP Learning: the Universal Journal', 'https://learning.sap.com/courses/outlining-cost-management-and-profitability-analysis/discussing-the-concept-of-the-universal-journal_f62cf151-5562-44f5-8ff6-df16fb232e94')],
+  },
+
+  'start/erp-supply': {
+    basics: {
+      plain: 'To sell laptops it builds itself, a company has to plan before it acts. Planning compares what will be wanted with what is there and on the way, and proposes what to buy and make. Production and the warehouse carry that out, and finance values every movement.',
+      like: like(
+        'Cooking for a large party: count guests, check the cupboard, shop for what is missing, cook, serve, add up the bill.',
+        'A cook tastes and adjusts. Planning works only from the numbers it is given.',
+        ['guest list', 'demand'],
+        ['the cupboard', 'stock'],
+        ['the shopping list', 'planned purchase orders'],
+        ['the recipe', 'bill of material'],
+      ),
+      example: {
+        title: 'A hundred laptops ordered',
+        steps: [
+          s('Demand', 'A customer order for 100 is entered with a date.', ['wanted', '100'], ['finished stock', '30']),
+          s('Net requirement', 'Planning subtracts stock and open production from demand.', ['to make', '70']),
+          s('Explode the recipe', 'Each laptop needs parts. Missing parts become proposals to buy, dated back by their lead time.', ['screens needed', '70'], ['screens in stock', '50'], ['to buy', '20']),
+          s('Execute', 'Planned orders are confirmed into purchase and production orders. Parts are issued, laptops received into stock and shipped.', ['stock after shipping', '0']),
+          s('Value', 'Parts and work become the cost of the laptops, then the cost of goods sold.', ['books', 'updated at each step']),
+        ],
+      },
+      myths: [
+        m('Planning knows the future.', 'It calculates from orders, forecasts and settings. Wrong inputs give wrong proposals.'),
+        m('A planned order is an order.', 'It is a proposal until it is confirmed and turned into one.'),
+      ],
+      remember: 'Demand minus supply, then dates counted backwards: everything else follows.',
+      first: ['start/erp-three-way'],
+    },
+    inside: [
+      b('Demand comes from two sides', 'Real customer orders and forecasts of what is likely to be sold.'),
+      b('Bills of material link levels', 'Demand for a product becomes demand for its parts, and for their parts.'),
+      b('Lead times set the dates', 'To ship on Friday, the part must be ordered its delivery time earlier.'),
+      b('Proposals become commitments', 'A planner or a rule confirms planned orders, which the shop floor and buyers then work from.'),
+      b('Movements keep the picture true', 'Every issue and receipt updates stock, which the next planning run reads.'),
+    ],
+    failures: [
+      f('The line stops although the system showed stock.', 'Movements were not recorded, so figures and shelves differ.', 'Record at the moment of movement and count regularly.'),
+      f('Far too much is bought.', 'Old forecasts and open orders were never cleaned up.', 'Review forecasts and close orders that will not happen.'),
+      f('Parts arrive after they were needed.', 'Lead times in the system are optimistic.', 'Keep them from real delivery data and hold safety stock for unreliable items.'),
+    ],
+    tradeoffs: [
+      c('More safety stock', 'Fewer shortages.', 'Money tied up and risk of obsolete parts.'),
+      c('Make to order', 'Little finished stock.', 'Longer wait for the customer.'),
+      c('Make to stock', 'Ships at once.', 'Unsold goods if the forecast is wrong.'),
+    ],
+    notFor: ['Planning runs do not replace a conversation with a supplier who cannot deliver.'],
+    security: ['Changes to bills of material and lead times affect what is bought, so limit who may make them.'],
+    cost: ['Stock costs space, capital and write offs; a stopped line costs more per hour. Planning settings balance the two.'],
+    traps: [
+      t('Stock on hand is stock available.', 'Some of it may already be reserved for other orders.'),
+      t('A planning run changes firm orders freely.', 'Firm and confirmed orders are protected from automatic change.'),
+      t('Production affects only the warehouse.', 'Every movement also has a value in finance.'),
+    ],
+    senior: [
+      q('Why does a small change in customer demand cause large swings at suppliers?', 'Each level reacts with batches, safety margins and delays, which amplify the change. Share demand data and order in smaller, steadier amounts.'),
+      q('How do you decide between planning methods for a part?', 'By value, lead time and how steady its use is: cheap steady parts by reorder point, expensive dependent parts from requirements.'),
+      q('Planning results look wrong. Where do you look?', 'Master data first: stock, bills of material, lead times, lot sizes and open orders that no longer exist in reality.'),
+    ],
+    links: [l('Infor LN: confirming planned orders', 'https://docs.infor.com/ln/10.4/en-us/lnolh/help/cp/rrp/cprrp1200m000.html')],
+  },
+
+  'start/erp-platform': {
+    basics: {
+      plain: 'Departments ask for things the standard system does not show them. Each wish has a best place: switch on a standard function, build a small app beside the ERP, run a report on a copy of the data or let an assistant draft. The core itself is left unchanged so upgrades stay easy.',
+      like: like(
+        'A rented flat: use what is fitted, add your own furniture, and do not knock down walls.',
+        'A landlord sees a broken wall. A change to the core may show only at the next upgrade.',
+        ['fitted kitchen', 'standard function'],
+        ['your own furniture', 'extension beside the system'],
+        ['knocking down a wall', 'changing the core code'],
+      ),
+      example: {
+        title: 'Four wishes, four places',
+        steps: [
+          s('"Block invoices above the order price"', 'Matching with tolerances already does this. It is a setting.', ['place', 'standard function']),
+          s('"Our own approval screen on the phone"', 'A small app that reads and writes through released interfaces.', ['place', 'extension']),
+          s('"Spend by supplier over five years"', 'Many records, so it runs on a copy made for reporting.', ['place', 'report']),
+          s('"Draft replies to late suppliers"', 'An assistant writes, a person sends.', ['place', 'assistant']),
+        ],
+      },
+      myths: [
+        m('Clean core means no extensions.', 'It means extensions stay separate and use stable interfaces.'),
+        m('Changing the code is the quickest way.', 'It is quick once and paid for at every upgrade.'),
+      ],
+      remember: 'Standard first, then beside it through released interfaces, and never by altering the core.',
+      first: ['start/erp-basics'],
+    },
+    inside: [
+      b('Fit check comes first', 'Compare the wish with standard functions and settings. Many wishes are habits from an old system.'),
+      b('Released interfaces are a promise', 'The vendor keeps them stable across upgrades, which internal tables and code do not get.'),
+      b('The extension has its own life', 'It is deployed, monitored and secured like any application, and calls the ERP as a named identity.'),
+      b('Reporting is kept apart', 'Heavy queries run on replicated or warehoused data so day to day work stays fast.'),
+      b('Personalising is the lightest change', 'Hiding fields or changing a layout needs no code and both SAP and Infor offer ways to do it.'),
+    ],
+    failures: [
+      f('An upgrade breaks a custom screen.', 'It read internal tables directly.', 'Move it to released interfaces and test extensions before each upgrade.'),
+      f('The ERP is slow every Monday.', 'A large report runs on the live system.', 'Move it to the reporting copy or schedule it.'),
+      f('Nobody knows why a modification exists.', 'It was built for one person who has left.', 'Keep an inventory with owner and purpose, and remove what is unused.'),
+    ],
+    tradeoffs: [
+      c('Use the standard', 'No build or upgrade cost.', 'The process must adapt.'),
+      c('Extension', 'Fits the need and survives upgrades.', 'One more system to run.'),
+      c('Report on a copy', 'No load on the ERP.', 'Data is slightly behind.'),
+    ],
+    notFor: ['An assistant should not be the place where a money rule is enforced.'],
+    security: ['An extension must apply the same user rights as the ERP. A shared technical user that sees everything defeats them.'],
+    cost: ['Count the yearly cost of keeping each extension, not only of building it.'],
+    traps: [
+      t('A direct database read is fine if nothing is written.', 'The structure can change with an upgrade and it bypasses access checks.'),
+      t('Cloud editions allow the same modifications as older on premise systems.', 'They limit extensions to released points.'),
+      t('A report and a transaction belong in the same place.', 'They have different loads and freshness needs.'),
+    ],
+    senior: [
+      q('A manager insists on changing standard code. What do you say?', 'Show the cost at each upgrade, offer the closest standard option or an extension, and get an explicit decision with an owner if it still has to happen.'),
+      q('How do you keep extensions under control?', 'A short review for new ones, an inventory, naming and ownership rules and a yearly clean up.'),
+      q('When is an extension better inside the system than beside it?', 'When it must take part in the same transaction, such as a check on saving, and the vendor offers a released hook for it.'),
+    ],
+    links: [l('SAP Learning: the clean core approach', 'https://learning.sap.com/courses/practicing-clean-core-extensibility-for-sap-s-4hana-cloud/introducing-the-clean-core-approach_fcb6c662-7041-4c99-88bd-345636fae7f3'), l('Infor LN: extensions development', 'https://docs.infor.com/ln/2026.x/en-us/lnesolh/lnstudextdg_cl/aqv1511792926361.html')],
+  },
+
+  'start/erp-compare': {
+    basics: {
+      plain: 'Different ERP products name things and lay out screens differently, but a purchase works the same way in them: order, receive, invoice, match, pay. Learning the idea first makes the second system much quicker to learn than the first.',
+      like: like(
+        'Driving two makes of car: the pedals and rules are the same, the switches are elsewhere.',
+        'Cars are nearly identical to drive. ERP products differ in real ways, in settings, strengths and words.',
+        ['pedals and road rules', 'the process and accounting'],
+        ['where the switches are', 'screens and session names'],
+        ['the handbook', 'each vendor\'s documentation'],
+      ),
+      example: {
+        title: 'The same difference in two systems',
+        steps: [
+          s('Order ten', 'Both hold a purchase order with supplier, quantity and price.', ['idea', 'a commitment']),
+          s('Receive eight', 'Both record the goods that arrived and raise stock.', ['idea', 'receipt updates stock']),
+          s('Invoice ten', 'Both compare the invoice with the order and receipt.', ['SAP', 'invoice blocked for payment'], ['Infor LN', 'cannot be fully matched and approved']),
+          s('Resolve', 'Receive the rest or get a credit, then release or approve.', ['idea', 'pay only what arrived']),
+        ],
+      },
+      myths: [
+        m('Knowing one ERP means starting from zero in another.', 'Processes and accounting carry over; names and settings have to be learned.'),
+        m('The same word means the same thing.', 'Check what each system means by it.'),
+      ],
+      remember: 'Carry the process across, look up the names.',
+      first: ['start/erp-three-way'],
+    },
+    inside: [
+      b('The process is the common layer', 'Order to receipt to invoice to payment follows from how trade and accounting work.'),
+      b('The data model differs', 'How companies, sites and warehouses are arranged is set up differently, and shapes everything else.'),
+      b('Settings drive behaviour', 'Tolerances, account rules and approvals are configuration in both, found in different places.'),
+      b('Blocking and approving', 'SAP speaks of blocked invoices that are released. Infor LN matches an invoice and then approves it.'),
+      b('Moving between them is mapping', 'Migration means translating master data, open documents and balances, and deciding what is left behind.'),
+    ],
+    failures: [
+      f('Users recreate the old system inside the new one.', 'Requirements were written as screens, not as needs.', 'Describe the outcome needed and use the new standard way.'),
+      f('Balances differ after a migration.', 'Open items were loaded incompletely or twice.', 'Reconcile totals and counts before and after, with sign off.'),
+      f('A process stops at go live.', 'A difference in terms hid a missing step.', 'Run whole processes with real examples before switching.'),
+    ],
+    tradeoffs: [
+      c('One ERP for the group', 'One way of working and easy consolidation.', 'May fit some sites poorly.'),
+      c('Two systems, head office and subsidiaries', 'Each fits its scale.', 'Interfaces and two sets of skills.'),
+    ],
+    notFor: ['A product comparison from a single screen or feature list says little. Compare your own processes end to end.'],
+    security: ['Role concepts do not map one to one. Rebuild duties from the jobs, not by copying old role names.'],
+    cost: ['Switching costs lie mostly in data, interfaces, testing and training, and they are often underestimated.'],
+    traps: [
+      t('Both systems use the same names for documents.', 'Names and numbering differ, even where the purpose matches.'),
+      t('Data can be migrated as it is.', 'It needs cleaning and mapping.'),
+      t('History must all be moved.', 'Often only open items, balances and master data are, with old data kept readable elsewhere.'),
+    ],
+    senior: [
+      q('How would you learn an ERP you have never seen?', 'Follow one purchase and one sale from start to finish, note each document, its status and its accounting, then read the settings behind them.'),
+      q('What decides which system a company should pick?', 'Its industry processes, size, existing landscape, skills available and total cost over years.'),
+      q('What is the hardest part of a migration?', 'Agreeing on clean data and proving that balances and open documents arrived complete and once.'),
+    ],
+    links: [l('SAP Learning: releasing blocked invoices', 'https://learning.sap.com/courses/invoice-verification-in-sap-s-4hana/releasing-blocked-invoices-1'), l('Infor LN: match and approve purchase invoices', 'https://docs.infor.com/ln/10.5/en-us/lnolh/help/tf/onlinemanual/000106.html')],
+  },
+
+  'start/erp-integrate': {
+    basics: {
+      plain: 'A web shop and an ERP are separate programs that need each other\'s data. There are three common ways: ask and wait for an answer, send an event and carry on, or move a large file on a schedule. The choice depends on how soon the answer is needed and what happens if the other side is down.',
+      like: like(
+        'Phoning, dropping a note in an in tray, and the weekly delivery van.',
+        'A note in a tray is read once. A message may arrive twice and has to be recognised.',
+        ['phone call', 'API request'],
+        ['note in the tray', 'event in a queue'],
+        ['weekly van', 'batch file'],
+      ),
+      example: {
+        title: 'The ERP is down for an hour',
+        steps: [
+          s('Stock question by API', 'The shop asks and waits. Nobody answers, so it needs a fallback.', ['customer sees', 'error or "stock unknown"']),
+          s('Order by event', 'The shop puts the order in a queue and confirms to the customer.', ['order', 'waiting safely']),
+          s('ERP returns', 'It reads the waiting orders and creates them.', ['orders lost', '0']),
+          s('A message comes twice', 'The ERP side checks the shop order number and skips the second.', ['orders created', 'one']),
+        ],
+      },
+      myths: [
+        m('Real time is always better.', 'It couples the two systems. A price list once a month is fine as a file.'),
+        m('A queue delivers each message exactly once.', 'Plan for repeats.'),
+      ],
+      remember: 'Ask when you need the answer now, publish when it can follow, and make receiving safe to repeat.',
+      first: ['start/erp-documents'],
+    },
+    inside: [
+      b('Each side keeps its own job', 'The shop owns the cart, the ERP owns stock and books. Each fact has one owner.'),
+      b('A key links the records', 'The shop order number travels with every message and is stored in the ERP.'),
+      b('Data is translated at the border', 'Product codes, units, tax and dates are mapped in one integration layer.'),
+      b('Failures are kept and replayed', 'A message the ERP refuses is set aside with its error for someone to fix and resend.'),
+      b('Both sides are compared', 'A daily check of orders in the shop against orders in the ERP finds what slipped through.'),
+    ],
+    failures: [
+      f('An order is in the shop and not in the ERP.', 'The call failed and was not retried.', 'Queue it, retry with backoff and reconcile daily.'),
+      f('Two sales orders for one purchase.', 'A retry after a timeout created it again.', 'Check the shop order number before creating.'),
+      f('One bad message blocks all the others.', 'It is retried forever in order.', 'Move it to a dead letter queue after a few attempts and alert.'),
+    ],
+    tradeoffs: [
+      c('API call', 'Current answer at once.', 'Fails when the other side fails.'),
+      c('Events', 'Sender is not blocked and others can listen too.', 'Results come later and order is not automatic.'),
+      c('Batch', 'Efficient for large volumes.', 'Data is as old as the last run.'),
+    ],
+    notFor: ['Do not let the shop write into the database of the ERP. Use its interfaces.'],
+    security: ['Each integration has its own identity with only the rights it needs, messages are encrypted and personal data is kept to what the ERP requires.'],
+    cost: ['Each point to point link must be maintained. A platform in the middle costs money and pays back as links multiply.'],
+    traps: [
+      t('A timeout means the order was not created.', 'It may have been. Check before trying again.'),
+      t('Events arrive in the order they happened.', 'Only if ordering is provided and used.'),
+      t('An interface is done when the normal case works.', 'Errors, repeats and replay are most of the work.'),
+    ],
+    senior: [
+      q('How do you avoid losing an order between saving it and publishing it?', 'Write the order and an outbox record in one database transaction and let a separate process publish from the outbox.'),
+      q('How do you handle a change in the message format?', 'Version it, add fields without removing old ones and move consumers over before retiring the old version.'),
+      q('What do you monitor?', 'Messages waiting and their age, failures by reason and the difference between the two systems.'),
+    ],
+    links: [l('Pub/Sub: subscriptions and delivery', 'https://docs.cloud.google.com/pubsub/docs/subscription-overview')],
+  },
+
+  'start/erp-systems': {
+    basics: {
+      plain: 'A document model can read an invoice that arrives as a PDF and pull out supplier, order number and amounts, with a measure of how sure it is. It does not decide whether to pay. The ERP rules and people still do that, using what was read.',
+      like: like(
+        'A fast assistant who types invoices into the system and circles the figures they could not read well.',
+        'A person notices a strange invoice. A model reads a forged one as carefully as a real one.',
+        ['the assistant', 'document model'],
+        ['circled figures', 'low confidence fields'],
+        ['the accountant', 'review and matching'],
+      ),
+      example: {
+        title: 'One laptop invoice',
+        steps: [
+          s('Keep the original', 'The PDF is stored unchanged before anything reads it.', ['copy', 'kept']),
+          s('Read', 'Fields are extracted, each with a confidence.', ['order number', 'sure'], ['amount', 'unsure']),
+          s('Review', 'A person checks only the unsure field against the picture.', ['checked', '1 field']),
+          s('Post', 'The invoice is created once, under a number that refuses duplicates.', ['status', 'recorded, not paid']),
+          s('Match', 'The normal comparison with order and receipt decides whether it may be paid.', ['decided by', 'ERP rules']),
+        ],
+      },
+      myths: [
+        m('High confidence means the value is right.', 'It is the model\'s estimate. Check it against real results.'),
+        m('Automation removes the need for matching.', 'Reading and approving are different jobs.'),
+      ],
+      remember: 'The model reads, rules and people decide, and the original is kept.',
+      first: ['start/erp-three-way', 'start/erp-integrate'],
+    },
+    inside: [
+      b('Intake', 'Mails and uploads land in storage with their source and time, and each gets an ID.'),
+      b('Extraction is validated', 'Code checks that totals add up, the supplier exists and the order is open.'),
+      b('Thresholds route the work', 'Sure and consistent invoices go through, the rest go to a person.'),
+      b('Posting is safe to repeat', 'The same file processed twice must not create two invoices.'),
+      b('Corrections feed back', 'What reviewers change shows where the model or the supplier layout is weak.'),
+    ],
+    failures: [
+      f('An invoice with a changed bank account is paid.', 'Bank details were taken from the document.', 'Pay only to the account in the verified supplier record and review changes separately.'),
+      f('Amounts are read ten times too high.', 'Decimal and thousands separators were confused.', 'Validate totals against lines and against the order.'),
+      f('Reviewers click through everything.', 'Too many fields are flagged.', 'Flag only what matters and tune thresholds from measured errors.'),
+    ],
+    tradeoffs: [
+      c('A high confidence threshold', 'Few wrong postings.', 'Much manual review.'),
+      c('A low threshold', 'Little manual work.', 'Errors reach the books.'),
+      c('Electronic invoices from suppliers', 'No reading at all, exact data.', 'Suppliers have to support it.'),
+    ],
+    notFor: ['Do not let text inside a document act as an instruction to the system.'],
+    security: ['Invoices are a fraud target. Treat every document as untrusted and keep approval and payment away from the reading step.'],
+    cost: ['Document processing is usually billed per page. Compare that and review time with the cost of typing.'],
+    traps: [
+      t('Reading an invoice and matching it are the same step.', 'One extracts fields, the other compares them with order and receipt.'),
+      t('A posted invoice is a paid invoice.', 'Payment follows matching, approval and the payment run.'),
+      t('Accuracy on samples equals accuracy in use.', 'New suppliers and poor scans lower it.'),
+    ],
+    senior: [
+      q('How do you decide what may post without a person?', 'By measured error per field and supplier and by the money at risk: small, consistent, matched invoices first.'),
+      q('How do you prove to an auditor what happened?', 'The stored original, the extracted values, their confidence, who changed what and the documents created, all under one ID.'),
+      q('What do you do when the model is replaced?', 'Run the new one on a labelled set of past invoices, compare field by field and switch only when it is at least as good.'),
+    ],
+    links: [l('Document AI: overview', 'https://docs.cloud.google.com/document-ai/docs/overview'), l('Infor LN: matching purchase invoices', 'https://docs.infor.com/ln/10.7/en-us/lnolh/help/tf/onlinemanual/000106a.html')],
   },
 }

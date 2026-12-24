@@ -173,6 +173,8 @@ export interface Drive {
   now: string[]
   past: string[]
   out: string[]
+  /** The run is over and its result has arrived. */
+  done?: boolean
 }
 
 const LETTERS = [...'abcdef']

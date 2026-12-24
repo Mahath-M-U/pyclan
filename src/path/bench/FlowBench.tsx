@@ -33,9 +33,6 @@ const beat = (spans: number) => Math.round(Math.max(650, Math.min(1400, 8000 / s
 /** The player's step, with the first one on show as soon as it starts, so nothing flashes empty. */
 const shownAt = (player: { at: number; playing: boolean }) => (player.playing ? Math.max(0, player.at) : player.at)
 
-/** The class of a bench. A plain run has no tokens and no real times, so the trace's totals are left out. */
-const benchOf = ({ flow, script }: Chain) => (isPlain(script, flow) ? 'fb is-plain' : 'fb')
-
 /** The last span of a stage, which is where the run stands once the stage is done. */
 const endOf = (run: FlowRun, stage: number) => run.spans.findLastIndex((s) => s.stage === stage)
 
@@ -61,7 +58,10 @@ function Run({ flow, script, work }: Chain & { work: Extract<Work, { kind: 'look
   useReplay(() => player.play())
   useCue(!on ? undefined : done && !before ? { above: true } : { above: true, target: 'run', hints: ['Press Run and follow the marked stage.', 'Click a row of the trace at any time to go back to it.'] })
   const at = shownAt(player)
-  const drive = useMemo(() => stageDrive(driveOf(run, at), run, at), [run, at])
+  // The end of the diagram is reached when the last step is over and it did hand something on.
+  const last = run.spans.at(-1)?.status
+  const over = !player.playing && at === run.spans.length - 1 && last !== 'error' && last !== 'skipped' && last !== 'removed'
+  const drive = useMemo(() => ({ ...stageDrive(driveOf(run, at), run, at), done: over }), [run, at, over])
   const groups = useMemo(() => flowGroups(flow, script, run, at), [flow, script, run, at])
   // What the step added stands at the foot of a long list, so the list goes to it. A panel with a token bar stays at the bar.
   const side = useRef<HTMLDivElement>(null)
@@ -84,7 +84,7 @@ function Run({ flow, script, work }: Chain & { work: Extract<Work, { kind: 'look
     <FlowStory flow={flow} at={stage ?? -1} onOpen={(i) => player.open(endOf(run, i))} />
   )
   return (
-    <div className={`${benchOf({ flow, script })}${reading ? ' is-fill' : ''}`}>
+    <div className={`fb${reading ? ' is-fill' : ''}`}>
       <div className="fb-bar">
         <h3>{flow.title}</h3>
         <RunButton player={player} ran={at >= 0} />
@@ -155,7 +155,7 @@ function Build({ flow, script, work }: Chain & { work: Extract<Work, { kind: 'fl
   const over = built || !on
   const at = !over ? -1 : player.playing || player.at >= 0 ? shownAt(player) : run.spans.length - 1
   return (
-    <div className={`${benchOf({ flow, script })} is-fill`}>
+    <div className="fb is-fill">
       <div className="fb-bar">
         <h3>{flow.title}</h3>
         {over && <RunButton player={player} ran />}
@@ -208,7 +208,7 @@ function Parts({ flow, script, work }: Chain & { work: Extract<Work, { kind: 'fl
   const at = !over ? -1 : player.playing || player.at >= 0 ? shownAt(player) : run.spans.length - 1
   const lit = over && at >= 0 ? places.indexOf(run.spans[at].stage) : -1
   return (
-    <div className={`${benchOf({ flow, script })} is-fill`}>
+    <div className="fb is-fill">
       <div className="fb-bar">
         <h3>{flow.title}</h3>
         {over && <RunButton player={player} ran />}
@@ -337,7 +337,7 @@ function Break({ flow, script, work }: Chain & { work: Extract<Work, { kind: 'fl
     player.play()
   }
   return (
-    <div className={benchOf({ flow, script })}>
+    <div className="fb">
       <div className="fb-bar">
         <h3>{flow.title}</h3>
         <RunButton player={player} ran />

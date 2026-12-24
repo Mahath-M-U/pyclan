@@ -49,7 +49,7 @@ export function FlowDiagram({ b, cloud, platformName, catalog, stage, drive }: F
       const k = part?.length === 1 ? 'abcdef'.indexOf(part) : -1
       return (k < 0 ? undefined : diagram.cells.find((c) => c.stage === Number(n) - 1)?.nodes[k]?.id) ?? id
     }
-    return drive && { now: drive.now.map(byPlace), past: drive.past.map(byPlace), out: drive.out.map(byPlace) }
+    return drive && { ...drive, now: drive.now.map(byPlace), past: drive.past.map(byPlace), out: drive.out.map(byPlace) }
   }, [drive, diagram])
 
   return (

@@ -154,12 +154,9 @@ function derived(system: System, lesson: PathLesson): Partial<Depth> | undefined
   return edgeDepth(system, def, cases)
 }
 
-/** Addresses in the module lists that answer "not found". They are left out here until those lists are corrected. */
-const DEAD = ['/summarizing-key-products-of-sap-business-technology-platform', '/ionapiag_cloud/cover.html']
-
 /** The same link said twice is shown once, and the list stays short. */
 const unique = (links: Link[]) =>
-  links.filter((x, i) => links.findIndex((y) => y.url === x.url) === i && !DEAD.some((end) => x.url.endsWith(end))).slice(0, 6)
+  links.filter((x, i) => links.findIndex((y) => y.url === x.url) === i).slice(0, 6)
 
 export function depthOf(lesson: PathLesson): Depth | undefined {
   const area = lesson.id.slice(0, lesson.id.indexOf('/'))

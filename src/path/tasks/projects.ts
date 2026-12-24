@@ -410,7 +410,7 @@ const erp = (area: ErpId): Record<string, Project> => {
       summary: 'The web shop sells laptops, and the ERP has to know. Connect them so that nothing gets lost.',
       bench: 'style',
       tasks: [
-        { kind: 'styletry', id: 'run', phase: 'observe', name: 'Ask and wait', ask: 'The shop asks the ERP for its stock', style: 'api', down: false },
+        { kind: 'styletry', id: 'run', phase: 'observe', name: 'Ask and wait', ask: 'The shop asks the ERP about an order', style: 'api', down: false },
         { kind: 'styletry', id: 'run2', phase: 'observe', name: 'Tell and go on', ask: 'The shop tells the ERP about an order', style: 'events', down: false },
         { kind: 'stylepick', id: 'make1', phase: 'build', name: 'Show the stock', ask: 'A customer looks at a laptop and wants to know: is it in stock?', options: ['api', 'events', 'batch'], answer: 0, weight: 0 },
         { kind: 'stylepick', id: 'make2', phase: 'build', name: 'Send the order', ask: 'An order must reach the ERP, the warehouse and the mail service', options: ['api', 'events', 'batch'], answer: 1, weight: 0 },

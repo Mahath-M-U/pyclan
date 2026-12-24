@@ -1811,7 +1811,7 @@ patterns({
 
 // ------------------------------------------------------------ connection cases
 
-/** The question a senior engineer is asked about each case. The case itself gives the rest. */
+/** A harder question to think through about each case. The case itself gives the rest. */
 function cases(notes: Record<string, [ask: string, answer: string]>) {
   for (const [id, [ask, answer]] of Object.entries(notes)) DEPTH[`connect/${id}`] = { senior: [{ ask, answer }] }
 }
