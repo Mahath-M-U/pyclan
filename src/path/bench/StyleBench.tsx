@@ -122,7 +122,7 @@ function Journey({ work, choice }: { work: Work; choice: BenchProps['choice'] })
             {moments.map(([clock, , text, bad], i) => (
               <li key={clock + text} className={`sb-row${i <= player.at ? ' is-over' : ''}${i === player.at ? ' is-here' : ''}${i <= player.at && bad ? ' is-bad' : ''}`}>
                 <span className="fb-n">{clock}</span>
-                <span>{i <= player.at ? text : '…'}</span>
+                <span>{i <= player.at || task.kind === 'look' ? text : '…'}</span>
               </li>
             ))}
           </ol>
