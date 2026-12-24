@@ -182,9 +182,12 @@ function Exchange({ m, work, ch, choice }: { m: AuthMethod; work: Work; ch?: Aut
             )}
           </>
         ) : (
-          <div className="bn-panel ab-empty">
-            <p>Nothing has been sent yet. The messages appear here one after the other.</p>
-          </div>
+          <>
+            <div className="bn-panel" data-guide="messages" data-guide-clear="">
+              <SequenceFlow trace={trace} at={null} onAt={player.open} shown={task.kind === 'look' ? trace.steps.length : 0} />
+            </div>
+            <p className="ab-hint">{task.kind === 'look' ? `The ${trace.steps.length} messages of this sign-in. Press Sign in to send them one at a time and read each one.` : `These take part in this sign-in, with ${trace.steps.length} messages between them. Press Sign in to send them one after the other.`}</p>
+          </>
         )}
       </div>
     </div>
