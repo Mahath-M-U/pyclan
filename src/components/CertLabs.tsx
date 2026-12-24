@@ -25,10 +25,19 @@ export function CertLabs({ area }: { area: CertArea }) {
       on = false
     }
   }, [area])
+  // Opened from the list of every topic: bring the lab it named into view and mark it.
+  const hash = typeof window === 'undefined' ? '' : window.location.hash.slice(1)
+  const target = hash.startsWith(`cert-${area}-`) ? hash : ''
+  useEffect(() => {
+    if (lessons && target) requestAnimationFrame(() => document.getElementById(target)?.scrollIntoView({ block: 'center' }))
+  }, [lessons, target])
   if (!lessons) return null
   const codes = [...new Set(lessons.flatMap((l) => l.exams.map((e) => e.split(' ')[0])))].filter((c) => EXAMS[c])
+  // A lab can stand under two exams; the anchor goes on its first place only.
+  const inExam = (l: CertLessonDef, code: string) => l.exams.some((e) => e.startsWith(`${code} `) || e === code)
+  const home = (l: CertLessonDef) => codes.find((c) => inExam(l, c))
   return (
-    <section className="cert-labs" aria-labelledby={`cert-labs-${area}`}>
+    <section className="cert-labs" id={`cert-${area}`} aria-labelledby={`cert-labs-${area}`}>
       <h3 id={`cert-labs-${area}`} className="lib-group-title">
         <GraduationCap size={16} aria-hidden="true" /> Certification prep labs <span className="sim-count">{lessons.length}</span>
       </h3>
@@ -42,12 +51,13 @@ export function CertLabs({ area }: { area: CertArea }) {
             {EXAMS[code].unverified && <p className="cert-labs-note">{EXAMS[code].unverified}</p>}
             <ul>
               {lessons
-                .filter((l) => l.exams.some((e) => e.startsWith(`${code} `) || e === code))
+                .filter((l) => inExam(l, code))
                 .map((l) => (
-                  <li key={l.id}>
+                  <li key={l.id} id={home(l) === code ? `cert-${area}-${l.id}` : undefined} className={home(l) === code && target === `cert-${area}-${l.id}` ? 'is-target' : undefined}>
                     <a href={`/learning-path/${l.module}/${l.area}-cert-${l.id}`}>
                       {l.title}
                     </a>
+                    {home(l) === code && target === `cert-${area}-${l.id}` && <p className="cert-labs-sum">{l.summary}</p>}
                   </li>
                 ))}
             </ul>

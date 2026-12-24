@@ -283,11 +283,13 @@ interface SequenceFlowProps {
   at: number | null
   onAt: (i: number) => void
   shown?: number
+  /** Every message as a faint, unnamed arrow: who talks to whom, before anything is sent. */
+  ghost?: boolean
 }
 
 /** Every message in order, between the systems that send and receive it. Each row opens its step. */
-export function SequenceFlow({ trace, at, onAt, shown = trace.steps.length }: SequenceFlowProps) {
-  const rows = wiresOf(trace).filter((r) => r.step < shown)
+export function SequenceFlow({ trace, at, onAt, shown = trace.steps.length, ghost }: SequenceFlowProps) {
+  const rows = wiresOf(trace).filter((r) => ghost || r.step < shown)
   const actors = [...new Set(wiresOf(trace).flatMap(({ w }) => [w.from, w.to]))]
   const cols = { gridTemplateColumns: `repeat(${actors.length}, minmax(116px, 1fr))` }
   const box = useRef<HTMLDivElement>(null)
@@ -319,17 +321,17 @@ export function SequenceFlow({ trace, at, onAt, shown = trace.steps.length }: Se
               const span = Math.abs(a - b) + 1
               const place = { gridColumn: `${Math.min(a, b) + 1} / span ${span}` }
               // A request is best known by its first line; the rest by what they are.
-              const label = /^(Request|Query|Delivery)$/.test(w.tag) ? w.lines[0] : w.tag === 'Input' && w.how ? w.how.replace(/^(Transaction|Session|Fiori app) /, '') : w.tag
+              const label = ghost ? `Message ${step + 1}` : /^(Request|Query|Delivery)$/.test(w.tag) ? w.lines[0] : w.tag === 'Input' && w.how ? w.how.replace(/^(Transaction|Session|Fiori app) /, '') : w.tag
               return (
                 <li key={i}>
-                  <button type="button" className={`sq-row is-${w.tone ?? 'info'}`} style={cols} aria-pressed={at === step} aria-label={`Step ${step + 1}, ${w.tag}, ${a === b ? `inside ${w.from}` : `${w.from} to ${w.to}`}: ${w.code ?? label}`} onClick={() => onAt(step)}>
+                  <button type="button" disabled={ghost} className={`sq-row is-${ghost ? 'ghost' : (w.tone ?? 'info')}`} style={cols} aria-pressed={at === step} aria-label={ghost ? `${label}, ${w.from} to ${w.to}, not sent yet` : `Step ${step + 1}, ${w.tag}, ${a === b ? `inside ${w.from}` : `${w.from} to ${w.to}`}: ${w.code ?? label}`} onClick={() => onAt(step)}>
                     {a === b ? (
                       <span className="sq-self" style={place}>
-                        <span>{w.code ?? w.tag}</span>
+                        <span>{ghost ? label : (w.code ?? w.tag)}</span>
                       </span>
                     ) : (
                       <span className={`sq-arrow${b < a ? ' is-back' : ''}`} style={{ ...place, paddingInline: `calc(100% / ${span * 2})` }}>
-                        <span className="sq-label">{w.code ?? label}</span>
+                        <span className="sq-label">{ghost ? label : (w.code ?? label)}</span>
                         <i aria-hidden="true" />
                       </span>
                     )}

@@ -127,7 +127,7 @@ function Board({ modules, done, typical, here, moving, off, onPick }: BoardProps
 /** Every piece of work the lesson sends anywhere, listed under the module it belongs to. */
 const typicalOf = (lesson: PathLesson): string[][] => {
   const all = lesson.tasks.flatMap((t) => ('items' in t && Array.isArray(t.items) ? (t.items as { text: string; to?: number }[]) : []))
-  return lesson.modules!.map((_, i) => [...new Set(all.filter((x) => (x.to ?? 0) === i).map((x) => x.text))].slice(0, 5))
+  return lesson.modules!.map((_, i) => [...new Set(all.filter((x) => typeof x?.text === 'string' && x.text.trim() && (x.to ?? 0) === i).map((x) => x.text))].slice(0, 5))
 }
 
 /** A day of work, and where each piece of it goes. */

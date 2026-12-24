@@ -11396,6 +11396,22 @@ details[open]::details-content {
   text-decoration: none;
 }
 
+/* The lab named by the link that opened the page. */
+.cert-labs-exam li.is-target {
+  margin-inline: -8px;
+  padding: 8px;
+  border: 1px solid var(--coral);
+  border-radius: var(--radius-sm);
+  background: var(--coral-wash);
+}
+
+.cert-labs-sum {
+  margin: 4px 0 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
 .cert-labs-exam a:hover,
 .cert-labs-exam a:focus-visible {
   color: var(--coral-text);

@@ -94,8 +94,8 @@ function onLinkClick(e: MouseEvent) {
   if (!link || !link.hasAttribute('href') || link.target || link.hasAttribute('download')) return
   const url = new URL(link.href)
   if (url.protocol !== window.location.protocol || url.host !== window.location.host) return
-  // In-page anchors such as "#main" scroll normally.
-  if (url.hash) return
+  // In-page anchors such as "#main" scroll normally. An anchor on another page opens that page, which finds the anchor itself.
+  if (url.hash && url.pathname === window.location.pathname) return
   const first = url.pathname.split('/')[1]
   if (first !== '' && !(ROUTES as string[]).includes(first)) return
   e.preventDefault()
