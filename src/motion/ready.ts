@@ -14,3 +14,6 @@ export const loadFeatures = () =>
 export const from = <T,>(state: T): T | false => (ready ? state : false)
 
 export const EASE_OUT = [0.22, 1, 0.36, 1] as const
+
+/** In seconds. The same times as --dur-press, --dur-change and --dur-enter in index.css. */
+export const DUR = { press: 0.12, change: 0.18, enter: 0.24 } as const

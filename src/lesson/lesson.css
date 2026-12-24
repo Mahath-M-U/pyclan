@@ -220,8 +220,8 @@
   color: var(--ink);
   text-decoration: none;
   transition:
-    border-color 150ms ease,
-    background-color 150ms ease;
+    border-color var(--dur-press) ease,
+    background-color var(--dur-press) ease;
 }
 
 .link-rows a:hover,

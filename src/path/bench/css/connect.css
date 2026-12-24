@@ -1,0 +1,100 @@
+.cn-evidence pre {
+  margin: 0;
+  overflow-x: auto;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--chrome);
+  color: var(--on-chrome);
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Connections: what the systems say, and the layers of the call. */
+.cn {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.cn-evidence {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+.cn-evidence dt {
+  margin-bottom: 6px;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.cn-evidence dd {
+  margin: 0;
+}
+
+.cn-map .lm {
+  margin: 0;
+}
+
+.cn-about {
+  margin: 12px 0 0;
+  color: var(--ink-soft);
+  line-height: 1.55;
+}
+
+@media (min-width: 1024px) {
+
+  /* Connections: the layers spread over the height. */
+  .cn {
+    display: grid;
+    grid-template-rows: auto minmax(min-content, 1fr);
+  }
+
+  .cn.has-evidence {
+    grid-template-rows: auto auto minmax(min-content, 1fr);
+  }
+
+  .cn-map,
+  .cn-map > .lm,
+  .cn-map .lm-stage {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .cn-map > .lm,
+  .cn-map .lm-stage {
+    flex: 1;
+  }
+}
+
+/* A narrow bench: the layers of a call keep their places beside each other. */
+@media (min-width: 1024px) {
+  @container bench (min-width: 640px) {
+    .cn-map .lm-stage {
+      display: grid;
+      grid-template-rows: minmax(min-content, 1fr);
+    }
+  }
+
+  @container bench (min-width: 1100px) {
+
+    /* What the systems say stands beside the layers. */
+    .cn.has-evidence {
+      grid-template-columns: minmax(320px, 0.4fr) minmax(0, 1fr);
+      grid-template-rows: auto minmax(min-content, 1fr);
+    }
+
+    .cn.has-evidence > .fb-bar {
+      grid-column: 1 / -1;
+    }
+
+    .cn.has-evidence > .cn-evidence {
+      grid-template-columns: minmax(0, 1fr);
+      align-content: start;
+    }
+  }
+}

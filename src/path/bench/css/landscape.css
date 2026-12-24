@@ -1,0 +1,543 @@
+/* Modules side by side, and the work that goes to them. */
+.ld {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  container: ld / inline-size;
+}
+
+.ld .fb-bar {
+  flex-wrap: wrap;
+}
+
+.ld-now {
+  flex: 1 1 24ch;
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.ld-work {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: baseline;
+  padding: 16px 20px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.ld-work.is-refused {
+  border-color: var(--coral-text);
+  background: var(--coral-wash);
+}
+
+.ld-work > span {
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ld-work strong {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.ld-work em {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  margin-left: auto;
+  font-size: 14px;
+  font-style: normal;
+}
+
+.ld-work em.is-good {
+  color: var(--green);
+}
+
+.ld-work em.is-bad {
+  color: var(--coral-text);
+}
+
+/* The modules as a map beside one module's details. */
+.ld-board {
+  --ld-line: color-mix(in srgb, var(--ink-soft) 55%, transparent);
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
+  gap: 16px;
+  min-width: 0;
+}
+
+.ld-map {
+  position: relative;
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--surface);
+  background-image: radial-gradient(color-mix(in srgb, var(--ink-soft) 22%, transparent) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* :where() weighs nothing, so the gaps set for the hub and the spokes are not wiped out by this reset. */
+:where(.ld-map) ul,
+:where(.ld-map) ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The lesson's module on the left, joined by one line to each module it works with. */
+.ld-map.is-fan {
+  display: grid;
+  grid-template-columns: minmax(0, 340px) minmax(0, 420px);
+  align-content: center;
+  align-items: center;
+  justify-content: center;
+  column-gap: clamp(64px, 9cqi, 200px);
+}
+
+.ld-hub,
+.ld-spokes {
+  min-width: 0;
+}
+
+.ld-spokes {
+  display: grid;
+  gap: 20px;
+}
+
+/* Steps of one case: a column joined by arrows, top to bottom. */
+.ld-map.is-steps {
+  display: grid;
+  grid-template-columns: minmax(0, 560px);
+  align-content: center;
+  justify-content: center;
+}
+
+.ld-steps {
+  display: grid;
+  gap: 40px;
+}
+
+/* The lines lie under the boxes, and are measured from them. */
+.ld-wires {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.ld-wires path {
+  fill: none;
+  stroke: var(--ld-line);
+  stroke-width: 1.5;
+}
+
+.ld-wires path.is-lit {
+  stroke: var(--coral);
+  stroke-width: 2.5;
+}
+
+/* What is sent, on its way along the line. */
+.ld-dot {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--coral);
+  box-shadow: 0 0 0 4px var(--coral-wash);
+  offset-rotate: 0deg;
+  pointer-events: none;
+  animation: ld-go calc(var(--dur-enter) * 3) var(--ease-out) forwards;
+}
+
+@keyframes ld-go {
+  from {
+    offset-distance: 0%;
+  }
+
+  85% {
+    opacity: 1;
+  }
+
+  to {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+
+.ld-module > button {
+  position: relative;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 72px;
+  padding: 12px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--page);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ld-module > button:hover {
+  background: var(--surface-hover);
+}
+
+.ld-module.is-main > button {
+  min-height: 104px;
+}
+
+.ld-module.is-shown > button {
+  border-color: var(--ink-soft);
+}
+
+.ld-module.is-here > button {
+  border-color: var(--coral);
+  box-shadow: 0 0 0 1px var(--coral);
+}
+
+.ld-module.is-off > button {
+  border-style: dashed;
+  opacity: 0.6;
+}
+
+.ld-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.ld-module.is-here .ld-icon {
+  color: var(--coral-text);
+}
+
+.ld-label {
+  display: grid;
+  min-width: 0;
+}
+
+.ld-label small {
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.ld-label strong {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.ld-count {
+  min-width: 22px;
+  padding: 1px 6px;
+  border-radius: var(--pill);
+  background: color-mix(in srgb, var(--green) 18%, transparent);
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.ld-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 18px 20px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  overflow: auto;
+}
+
+.ld-detail > small {
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.ld-detail h4 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.ld-detail > p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.ld-detail > .ld-moving {
+  margin-top: 6px;
+  padding: 8px 12px;
+  border: 1px solid var(--coral);
+  border-radius: var(--radius-sm);
+  background: var(--coral-wash);
+  color: var(--ink);
+}
+
+.ld-moving span {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.ld-detail h5 {
+  margin: 10px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ld-detail ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0 0 0 18px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.ld-detail ul.is-done {
+  padding: 0;
+  list-style: none;
+}
+
+.ld-detail ul.is-done li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+}
+
+.ld-detail ul.is-done svg {
+  margin-top: 4px;
+  color: var(--green);
+}
+
+.ld-detail .ld-tip {
+  margin-top: auto;
+  padding-top: 10px;
+  font-size: 13px;
+}
+
+/* The work of the run, one line each, with where it went. */
+.ld-queue {
+  min-width: 0;
+  padding: 14px 16px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.ld-queue h4 {
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ld-queue ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 8px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ld-queue li {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 2px 10px;
+  align-content: start;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.ld-queue small {
+  grid-column: 2;
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.ld-n {
+  display: grid;
+  grid-row: span 2;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ld-queue .is-now {
+  border-color: var(--coral);
+  background: var(--coral-wash);
+}
+
+.ld-queue .is-done .ld-n {
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.ld-queue .is-lost {
+  border-style: dashed;
+  border-color: var(--coral-text);
+}
+
+.ld-queue .is-lost :is(.ld-n, small) {
+  border-color: var(--coral-text);
+  color: var(--coral-text);
+}
+
+.ld-left ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 6px 16px;
+  margin: 0;
+  padding: 14px 16px;
+  list-style: none;
+}
+
+.ld-left li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.ld-left svg {
+  margin-top: 3px;
+  color: var(--coral-text);
+}
+
+@container ld (max-width: 859px) {
+  .ld-board {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* A narrow map: the first module on top, the others under it, set in to leave room for the trunk. */
+@container ld (max-width: 559px) {
+  .ld-map {
+    padding: 16px;
+  }
+
+  .ld-map.is-fan {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 40px;
+  }
+
+  .ld-spokes {
+    padding-left: 40px;
+  }
+
+  .ld-now {
+    flex-basis: 100%;
+  }
+
+  .ld-work em {
+    margin-left: 0;
+  }
+}
+
+/* A wide screen: larger boxes and larger type. */
+@container ld (min-width: 1300px) {
+  .ld-board {
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 440px);
+  }
+
+  .ld-map.is-fan {
+    grid-template-columns: minmax(0, 420px) minmax(0, 520px);
+  }
+
+  .ld-map.is-steps {
+    grid-template-columns: minmax(0, 720px);
+  }
+
+  .ld-module > button {
+    min-height: 88px;
+    padding: 16px 20px;
+  }
+
+  .ld-module.is-main > button {
+    min-height: 128px;
+  }
+
+  .ld-label strong {
+    font-size: 17px;
+  }
+
+  .ld-detail > p,
+  .ld-detail li {
+    font-size: 16px;
+  }
+
+  .ld-detail h4 {
+    font-size: 22px;
+  }
+}
+
+@media (min-width: 1024px) {
+  /* The map takes the height the window has left, up to what its boxes can fill. */
+  .ld {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ld > * {
+    flex: none;
+  }
+
+  .ld > .ld-board {
+    flex: 1 0 auto;
+    max-height: 640px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ld-dot {
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .ld-module.is-here > button,
+  .ld-queue .is-now {
+    outline: 2px solid Highlight;
+  }
+
+  .ld-wires path {
+    stroke: CanvasText;
+  }
+}

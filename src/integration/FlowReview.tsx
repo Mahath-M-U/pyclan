@@ -1,4 +1,5 @@
 import { Wrench } from 'lucide-react'
+import { Changed } from '../motion/Changed'
 import { StaggerItem } from '../motion/Motion'
 import type { Change } from './change'
 import type { Finding, FlowResult, FlowSettings } from './engine'
@@ -12,8 +13,9 @@ function Fact({ label, value, tone }: { label: string; value: string; tone?: 'go
   return (
     <div className={tone ? `is-${tone}` : undefined}>
       <dt>{label}</dt>
-      {/* The key restarts a short highlight whenever the value changes. */}
-      <dd key={value}>{value}</dd>
+      <dd>
+        <Changed value={value} />
+      </dd>
     </div>
   )
 }

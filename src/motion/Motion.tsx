@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { AnimatePresence, LazyMotion, MotionConfig } from 'motion/react'
 import * as m from 'motion/react-m'
-import { EASE_OUT, from, loadFeatures } from './ready'
+import { DUR, EASE_OUT, from, loadFeatures } from './ready'
 
 // Do not use AnimatePresence's "popLayout" mode on this site: it adds a
 // <style> tag, which the Content-Security-Policy in vercel.json blocks.
@@ -11,7 +11,7 @@ import { EASE_OUT, from, loadFeatures } from './ready'
 export function MotionRoot({ children }: { children: ReactNode }) {
   return (
     <LazyMotion features={loadFeatures} strict>
-      <MotionConfig reducedMotion="user" transition={{ duration: 0.28, ease: EASE_OUT }}>
+      <MotionConfig reducedMotion="user" transition={{ duration: DUR.enter, ease: EASE_OUT }}>
         {children}
       </MotionConfig>
     </LazyMotion>
@@ -24,7 +24,7 @@ export function MotionRoot({ children }: { children: ReactNode }) {
  */
 export function PageEnter({ children }: { children: ReactNode }) {
   return (
-    <m.div initial={from({ opacity: 0, y: 12 })} animate={{ opacity: 1, y: 0 }}>
+    <m.div initial={from({ opacity: 0, y: 8 })} animate={{ opacity: 1, y: 0 }}>
       {children}
     </m.div>
   )
@@ -47,8 +47,9 @@ export function TabPanel({ id, order, children }: TabPanelProps) {
       key={id}
       className="tab-panel"
       // The first panel arrives with its page, so it has no entrance of its own.
-      initial={last.side === 0 ? false : from({ opacity: 0, x: last.side * 20 })}
+      initial={last.side === 0 ? false : from({ opacity: 0, x: last.side * 8 })}
       animate={{ opacity: 1, x: 0 }}
+      transition={{ duration: DUR.change, ease: EASE_OUT }}
     >
       {children}
     </m.div>
@@ -84,9 +85,9 @@ export function StaggerItem({ index = 0, className, children, ...data }: { index
     <m.li
       {...data}
       className={className}
-      initial={from({ opacity: 0, y: 10 })}
+      initial={from({ opacity: 0, y: 8 })}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: Math.min(index, 12) * 0.035, duration: 0.3, ease: EASE_OUT }}
+      transition={{ delay: Math.min(index, 6) * 0.025, duration: DUR.enter, ease: EASE_OUT }}
     >
       {children}
     </m.li>
@@ -98,7 +99,7 @@ export function Collapse({ open, children }: { open: boolean; children: ReactNod
   return (
     <AnimatePresence initial={false}>
       {open && (
-        <m.div key="panel" style={{ overflow: 'hidden' }} initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}>
+        <m.div key="panel" style={{ overflow: 'hidden' }} initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: DUR.change, ease: EASE_OUT }}>
           {children}
         </m.div>
       )}

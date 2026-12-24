@@ -7,9 +7,13 @@ import type { AuthMethod, Settings } from '../../auth/methods'
 import { authTrace } from '../../auth/trace'
 import { Choice } from '../../components/Choice'
 import { SequenceFlow } from '../../components/StepTrace'
+import { Changed } from '../../motion/Changed'
 // The facts and the outcome are styled with the processes, which this bench may be opened without.
 import '../../process/process.css'
 import type { BenchProps } from '../guide/Lesson'
+import { Placeholder } from '../guide/Placeholder'
+import { authState } from '../inspect/auth'
+import { Inspector } from '../inspect/Inspector'
 import { useCue, useGuide, usePlayer, useReplay } from '../guide/guide'
 import type { Cue } from '../guide/guide'
 import type { Task } from '../tasks/types'
@@ -71,7 +75,7 @@ function Exchange({ m, work, ch, choice }: { m: AuthMethod; work: Work; ch?: Aut
 
   const label = (key: string) => m.fields.find((f) => f.key === key)!
   let cue: Cue | undefined
-  if (work.kind === 'authrun') cue = { target: 'run', hints: ['Press the button and follow the arrows.', 'Click a message to read what is in it.'] }
+  if (work.kind === 'authrun') cue = { above: true, target: 'run', hints: ['Press the button and follow the arrows.', 'Click a message to read what is in it.'] }
   else if (work.kind === 'authguess') cue = choice ? undefined : { above: true, target: 'settings', options: work.options.map((o) => ({ label: o })) }
   else if (work.kind === 'authset') {
     const way = wayIn(m, work.start, work.fixed)
@@ -99,16 +103,17 @@ function Exchange({ m, work, ch, choice }: { m: AuthMethod; work: Work; ch?: Aut
 
   const step = trace.steps[player.at]
   const wire = step?.wires[0]
+  const held = useMemo(() => authState(m, settings, flow, player.at), [m, settings, flow, player.at])
   return (
-    <div className="eb has-settings">
+    <div className="ab-bench">
       <div className="fb-bar">
         <h3>{m.name}</h3>
-        <button type="button" className="console-run is-main" data-guide="run" onClick={send} disabled={player.playing || (work.kind === 'authguess' && on && !choice && !before)}>
+        <button type="button" className="console-run is-main mo-press" data-guide="run" onClick={send} disabled={player.playing || (work.kind === 'authguess' && on && !choice && !before)}>
           <Play size={15} aria-hidden="true" />
           {player.playing ? 'Sending…' : sent ? 'Send it again' : 'Sign in'}
         </button>
       </div>
-      <form className="bn-panel eb-settings" data-guide="settings" data-guide-clear="" onSubmit={(e) => e.preventDefault()} aria-label="Settings">
+      <form className="bn-panel ab-settings" data-guide="settings" data-guide-clear="" onSubmit={(e) => e.preventDefault()} aria-label="Settings">
         <div className="bn-head">
           <h3>How it is set up</h3>
         </div>
@@ -156,39 +161,50 @@ function Exchange({ m, work, ch, choice }: { m: AuthMethod; work: Work; ch?: Aut
           )}
         </div>
       </form>
-      <div className="eb-main">
-        {sent ? (
-          <>
-            <div className="bn-panel" ref={chart} data-guide="messages" data-guide-clear="">
-              <SequenceFlow trace={trace} at={player.at < 0 ? null : player.at} onAt={player.open} shown={player.at + 1} />
-            </div>
-            {step && (
+      <div className="ab-main">
+        <div className="ab-flow">
+          <div className="bn-panel ab-chart" ref={chart} data-guide="messages" data-guide-clear="">
+            {sent ? <SequenceFlow trace={trace} at={player.at < 0 ? null : player.at} onAt={player.open} shown={player.at + 1} /> : <SequenceFlow trace={trace} at={null} onAt={player.open} ghost={task.kind !== 'look'} />}
+          </div>
+          {!sent && <p className="ab-hint">{task.kind === 'look' ? `The ${trace.steps.length} messages of this sign-in. Press Sign in to send them one at a time and read each one.` : `Who talks to whom: ${trace.steps.length} messages, still unread. Press Sign in to send them and read what each one carries.`}</p>}
+          {sent &&
+            (player.playing ? (
+              <div className="ab-wait">
+                <Placeholder state="loading" shape="rows" title="Waiting for the sign-in to end" />
+              </div>
+            ) : (
+              <div className={`pr-summary is-${flow.outcome === 'allowed' ? 'complete' : flow.outcome === 'breached' ? 'blocked' : 'stopped'} ${flow.outcome === 'allowed' ? 'mo-yes' : 'mo-no'}`} role="status">
+                <span className="pr-outcome">{END[flow.outcome]}</span>
+                <p>{flow.summary}</p>
+              </div>
+            ))}
+          <div className="ab-pair">
+            {step ? (
               <section className="bn-panel ab-step" aria-label="The open message">
                 <div className="bn-head">
-                  <h3>{step.title}</h3>
+                  <h3>
+                    <Changed value={step.title} />
+                  </h3>
                   <span>{step.sub}</span>
                 </div>
-                <div className="eb-in">
+                <div key={player.at} className="eb-in mo-swap">
                   <p>{step.text}</p>
                   {wire && wire.lines.length > 0 && <pre>{wire.lines.join('\n')}</pre>}
                 </div>
               </section>
+            ) : (
+              <section className="bn-panel ab-step" aria-label="The open message">
+                <div className="bn-head">
+                  <h3>The open message</h3>
+                </div>
+                <Placeholder state="idle" shape="code" text="Each message shows here as it is sent, with its lines." />
+              </section>
             )}
-            {!player.playing && (
-              <div className={`pr-summary is-${flow.outcome === 'allowed' ? 'complete' : flow.outcome === 'breached' ? 'blocked' : 'stopped'}`} role="status">
-                <span className="pr-outcome">{END[flow.outcome]}</span>
-                <p>{flow.summary}</p>
-              </div>
-            )}
-          </>
-        ) : (
-          <>
-            <div className="bn-panel" data-guide="messages" data-guide-clear="">
-              <SequenceFlow trace={trace} at={null} onAt={player.open} ghost={task.kind !== 'look'} />
+            <div className="ab-held" data-guide="held">
+              <Inspector title="Who holds what" groups={held} idle={step ? undefined : 'Sign in to see what each side holds, message by message.'} />
             </div>
-            <p className="ab-hint">{task.kind === 'look' ? `The ${trace.steps.length} messages of this sign-in. Press Sign in to send them one at a time and read each one.` : `Who talks to whom in this sign-in: ${trace.steps.length} messages, still unread. Press Sign in to send them one after the other and read what each one carries.`}</p>
-          </>
-        )}
+          </div>
+        </div>
       </div>
     </div>
   )

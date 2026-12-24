@@ -17,6 +17,7 @@ import type { Platform, SettingKey } from './platform'
 import type { ActionId, Category, Graph, Kind, NodeConfig, PrincipalId, RoleId, SimNode, StorageClass } from './types'
 import { runTrace } from './stepTrace'
 import type { Sent } from './stepTrace'
+import type { Trace } from '../lib/trace'
 import { Choice } from '../components/Choice'
 import { SequenceFlow, StepTrace } from '../components/StepTrace'
 import { ToggleGroup } from '../components/ToggleGroup'
@@ -26,7 +27,7 @@ import { ResizeHandle } from '../layout/ResizeHandle'
 import { AnimatePresence } from 'motion/react'
 import * as m from 'motion/react-m'
 import { ActiveMark, Collapse, TabPanel } from '../motion/Motion'
-import { EASE_OUT, from } from '../motion/ready'
+import { DUR, EASE_OUT, from } from '../motion/ready'
 import { LIMITS, cleanQuery, cleanText } from '../lib/input'
 
 type PanelTab = 'request' | 'config' | 'io' | 'events' | 'logs' | 'trace' | 'cost' | 'traffic'
@@ -68,18 +69,25 @@ const H = 62
 
 const PANEL_ORDER = PANEL_GROUPS.flatMap((g) => g.tabs.map((t) => t.id))
 
+/** How big a component is drawn. A lesson may ask for more room than the explorer gives. */
+interface Size {
+  w: number
+  h: number
+}
+const SIZE: Size = { w: W, h: H }
+
 /** The curve from the right side of one component to the left side of the next. */
-function edgePath(a: SimNode, b: SimNode): string {
-  const x1 = a.x + W
-  const y1 = a.y + H / 2
+function edgePath(a: SimNode, b: SimNode, { w, h }: Size): string {
+  const x1 = a.x + w
+  const y1 = a.y + h / 2
   const x2 = b.x
-  const y2 = b.y + H / 2
+  const y2 = b.y + h / 2
   const bend = Math.max(40, Math.abs(x2 - x1) / 2)
   return `M${x1} ${y1} C${x1 + bend} ${y1}, ${x2 - bend} ${y2}, ${x2} ${y2}`
 }
 
 /** The middle of that curve, where its disconnect button sits. */
-const edgeMiddle = (a: SimNode, b: SimNode) => ({ x: (a.x + W + b.x) / 2, y: (a.y + b.y + H) / 2 })
+const edgeMiddle = (a: SimNode, b: SimNode, { w, h }: Size) => ({ x: (a.x + w + b.x) / 2, y: (a.y + b.y + h) / 2 })
 
 /** A component pulses when the request reaches it, and shakes when it refuses or fails. */
 const NODE_MOTION = {
@@ -105,6 +113,14 @@ export interface SimGuide {
   onRun: (result: RunResult) => void
   /** The run has been played to its end. */
   onEnd: (result: RunResult) => void
+  /** Larger components, so their labels read in full. */
+  node?: { w: number; h: number }
+  /** How far a fitted design may be scaled up on a wide canvas. 1 without it. */
+  maxZoom?: number
+  /** Shown after the details, and told which step of the last run is on show (-1 before the first run). */
+  beside?: (run: { result: RunResult | null; trace?: Trace; at: number }) => ReactNode
+  /** Stands in for the details before a component is selected, or before a request is sent. */
+  empty?: (what: 'selection' | 'results') => ReactNode
 }
 
 interface SimulatorProps {
@@ -162,21 +178,21 @@ function nodeSubtitle(p: Platform, n: SimNode): string {
 }
 
 /**
- * Guided lessons: the design at 100%, or down to 75% when the canvas cannot
- * hold it at that size; past that the canvas scrolls, so labels stay readable.
+ * Guided lessons: the design as large as the canvas holds, up to `max`, and
+ * down to 75% when it cannot; past that the canvas scrolls, so labels stay readable.
  * In the middle of the canvas when it fits. `foot` is the band the canvas controls stand in,
  * which the design keeps out of. `above` is the share of the spare height left
  * over it. The shift is never negative, so nothing lands where the canvas
  * cannot scroll to. `at` keeps a zoom the reader chose.
  */
-function frameDesign(canvas: HTMLElement, nodes: SimNode[], foot: number, above: number, at?: number) {
+function frameDesign(canvas: HTMLElement, nodes: SimNode[], size: Size, max: number, foot: number, above: number, at?: number) {
   if (!nodes.length) return { zoom: at ?? 1, x: 0, y: 0 }
-  const right = Math.max(...nodes.map((n) => n.x + W))
-  const bottom = Math.max(...nodes.map((n) => n.y + H))
+  const right = Math.max(...nodes.map((n) => n.x + size.w))
+  const bottom = Math.max(...nodes.map((n) => n.y + size.h))
   const tall = canvas.clientHeight - foot
   const left = Math.min(...nodes.map((n) => n.x))
   const top = Math.min(...nodes.map((n) => n.y))
-  const zoom = at ?? Math.max(0.75, Math.floor(Math.min(1, canvas.clientWidth / (right - left + 40), tall / (bottom - top + 16)) * 20) / 20)
+  const zoom = at ?? Math.max(0.75, Math.floor(Math.min(max, canvas.clientWidth / (right - left + 40), tall / (bottom - top + 16)) * 20) / 20)
   const place = (room: number, first: number, last: number, share: number) => Math.max(0, Math.round((room - (last - first) * zoom) * share - first * zoom))
   return { zoom, x: place(canvas.clientWidth, left, right, 0.5), y: place(tall, top, bottom, above) }
 }
@@ -238,7 +254,7 @@ export function Simulator({ graph, onChange, title, canFix, guide }: SimulatorPr
   if (hist.seen !== graph) setHist((h) => ({ past: [...h.past, h.seen].slice(-100), future: [], seen: graph }))
   // A design's first components come in one after another; ones added later come in at once.
   const [firstIds] = useState(() => new Map(graph.nodes.map((n, i) => [n.id, i])))
-  const enterDelay = (id: string) => (result ? 0 : Math.min(firstIds.get(id) ?? 0, 10) * 0.04)
+  const enterDelay = (id: string) => (result ? 0 : Math.min(firstIds.get(id) ?? 0, 6) * 0.025)
   const drag = useRef<{ id: string; dx: number; dy: number; moved: boolean } | null>(null)
 
   const home = p.id as PlatformKey
@@ -258,6 +274,8 @@ export function Simulator({ graph, onChange, title, canFix, guide }: SimulatorPr
   const selected = selectedId ? byId.get(selectedId) : undefined
 
   const paused = !!guide?.paused
+  const size = guide?.node ?? SIZE
+  const { w: nodeW, h: nodeH } = size
   // Playback: reveal steps one by one at the stepped scale, never in real time.
   useEffect(() => {
     if (!result || shown >= result.steps.length || paused) return
@@ -329,10 +347,15 @@ export function Simulator({ graph, onChange, title, canFix, guide }: SimulatorPr
     const id = newId(kind, graph)
     const canvas = canvasRef.current
     // Without a given place: the first free one in the part of the canvas on show.
-    const at =
-      x === undefined || y === undefined
-        ? freeSpot(graph.nodes, snapped(Math.max(0, (canvas?.scrollLeft ?? 0) - off.x) / zoom + GRID * 2), snapped(Math.max(0, (canvas?.scrollTop ?? 0) - off.y) / zoom + GRID), ((canvas?.scrollTop ?? 0) - off.y + (canvas?.clientHeight ?? 480) - (room?.foot ?? 0)) / zoom - H - GRID)
-        : { x: Math.max(0, snapped(x)), y: Math.max(0, snapped(y)) }
+    const spot = () => {
+      const left = snapped(Math.max(0, (canvas?.scrollLeft ?? 0) - off.x) / zoom + GRID * 2)
+      const top = snapped(Math.max(0, (canvas?.scrollTop ?? 0) - off.y) / zoom + GRID)
+      const bottom = ((canvas?.scrollTop ?? 0) - off.y + (canvas?.clientHeight ?? 480) - (room?.foot ?? 0)) / zoom - nodeH - GRID
+      if (!guide?.node) return freeSpot(graph.nodes, left, top, bottom)
+      // freeSpot knows the usual size only.
+      for (let px = left; ; px += GRID) for (let py = top; py <= Math.max(top, bottom); py += GRID) if (free(px, py)) return { x: px, y: py }
+    }
+    const at = x === undefined || y === undefined ? spot() : { x: Math.max(0, snapped(x)), y: Math.max(0, snapped(y)) }
     change({
       nodes: [...graph.nodes, makeNode(id, kind, at.x, at.y)],
       edges: caller ? [...graph.edges, { id: `${caller}->${id}`, from: caller, to: id }] : graph.edges,
@@ -405,15 +428,15 @@ export function Simulator({ graph, onChange, title, canFix, guide }: SimulatorPr
     startConnect(null)
   }
 
-  const free = (x: number, y: number) => !graph.nodes.some((n) => Math.abs(n.x - x) < W + GRID && Math.abs(n.y - y) < H + GRID)
+  const free = (x: number, y: number) => !graph.nodes.some((n) => Math.abs(n.x - x) < nodeW + GRID && Math.abs(n.y - y) < nodeH + GRID)
 
   /** Opens the list beside a component, for a new one it will call. */
   const openMenuBeside = (n: SimNode) => {
-    const x = n.x + W + GRID * 3
+    const x = n.x + nodeW + GRID * 3
     let y = n.y
     while (!free(x, y)) y += GRID
     startConnect(n.id)
-    openMenu(x, y + H / 2, n.id)
+    openMenu(x, y + nodeH / 2, n.id)
   }
 
   /** Opens the full list in the middle of what is visible. */
@@ -423,14 +446,14 @@ export function Simulator({ graph, onChange, title, canFix, guide }: SimulatorPr
     startConnect(null)
     const x = (canvas.scrollLeft + canvas.clientWidth / 2 - off.x) / zoom
     let y = (canvas.scrollTop + canvas.clientHeight / 2 - off.y) / zoom
-    while (!free(x - W / 2, y - H / 2)) y += GRID
+    while (!free(x - nodeW / 2, y - nodeH / 2)) y += GRID
     openMenu(x, y)
   }
 
   const pickFromMenu = (kind: Kind) => {
     if (!menu) return
     // Beside its caller the new component starts at the point; elsewhere it is centred on it.
-    addNode(kind, menu.from ? menu.x : menu.x - W / 2, menu.y - H / 2, menu.from)
+    addNode(kind, menu.from ? menu.x : menu.x - nodeW / 2, menu.y - nodeH / 2, menu.from)
     closeMenu()
     canvasRef.current?.focus({ preventScroll: true })
   }
@@ -617,17 +640,17 @@ export function Simulator({ graph, onChange, title, canFix, guide }: SimulatorPr
     if (!kind || !CATALOG[kind] || !canvas) return
     e.preventDefault()
     const box = canvas.getBoundingClientRect()
-    addNode(kind, Math.round((e.clientX - box.left + canvas.scrollLeft - off.x) / zoom - W / 2), Math.round((e.clientY - box.top + canvas.scrollTop - off.y) / zoom - H / 2))
+    addNode(kind, Math.round((e.clientX - box.left + canvas.scrollLeft - off.x) / zoom - nodeW / 2), Math.round((e.clientY - box.top + canvas.scrollTop - off.y) / zoom - nodeH / 2))
   }
 
   // A guided canvas has no spare room to scroll into: the plane is as large as what is on show.
   // A guided plane ends just past the design, so a fitted one does not scroll; below it there is room to scroll it clear of the controls.
-  const width = Math.max(room ? Math.floor((room.w - off.x) / zoom) : 960, ...nodes.map((n) => n.x + W + (guided ? 12 : 40)))
-  const height = Math.max(room ? Math.floor((room.h - off.y) / zoom) : 480, ...nodes.map((n) => n.y + H + (guided ? Math.floor((room?.foot ?? 0) / zoom) : 40)))
+  const width = Math.max(room ? Math.floor((room.w - off.x) / zoom) : 960, ...nodes.map((n) => n.x + nodeW + (guided ? 12 : 40)))
+  const height = Math.max(room ? Math.floor((room.h - off.y) / zoom) : 480, ...nodes.map((n) => n.y + nodeH + (guided ? Math.floor((room?.foot ?? 0) / zoom) : 40)))
 
   const centre = (canvas: HTMLElement, design: SimNode[], at?: number) => {
     // A design that is built on sits a little high: the guide and what gets added have room below it.
-    const view = frameDesign(canvas, design, footOf(toolsRef.current), guide?.fixed ? 0.5 : 0.35, at)
+    const view = frameDesign(canvas, design, size, guide?.maxZoom ?? 1, footOf(toolsRef.current), guide?.fixed ? 0.5 : 0.35, at)
     setZoom(view.zoom)
     setOff({ x: view.x, y: view.y })
     if (at === undefined) canvas.scrollTo({ left: 0, top: 0 })
@@ -647,8 +670,8 @@ export function Simulator({ graph, onChange, title, canFix, guide }: SimulatorPr
       byHand.current = false
       return centre(canvas, nodes)
     }
-    const right = Math.max(...nodes.map((n) => n.x + W)) + 20
-    const bottom = Math.max(...nodes.map((n) => n.y + H)) + 20
+    const right = Math.max(...nodes.map((n) => n.x + nodeW)) + 20
+    const bottom = Math.max(...nodes.map((n) => n.y + nodeH)) + 20
     setZoom(Math.min(1.5, Math.max(0.4, Math.min(canvas.clientWidth / right, canvas.clientHeight / bottom))))
     canvas.scrollTo({ left: 0, top: 0 })
   }
@@ -761,7 +784,7 @@ export function Simulator({ graph, onChange, title, canFix, guide }: SimulatorPr
   const packetFrom = current?.fromId ? byId.get(current.fromId) : undefined
   const packetTo = current ? byId.get(current.nodeId) : undefined
   const packet =
-    packetFrom && packetTo && shownIds.has(packetFrom.id) && shownIds.has(packetTo.id) && graph.edges.some((e) => e.id === activeEdge) ? edgePath(packetFrom, packetTo) : undefined
+    packetFrom && packetTo && shownIds.has(packetFrom.id) && shownIds.has(packetTo.id) && graph.edges.some((e) => e.id === activeEdge) ? edgePath(packetFrom, packetTo, size) : undefined
   const packetTime = Math.min(result?.steps[shown]?.animMs ?? 600, 1200) / 1000 / speed
   const reachedNodes = new Set(result ? result.steps.slice(0, shown).map((s) => s.nodeId) : [])
 
@@ -1036,13 +1059,13 @@ export function Simulator({ graph, onChange, title, canFix, guide }: SimulatorPr
                   return (
                     <m.path
                       key={e.id}
-                      d={edgePath(a, b)}
+                      d={edgePath(a, b, size)}
                       className={`sim-edge${active ? ' is-active' : ''}${selectedEdge === e.id || hoveredEdge === e.id ? ' is-picked' : ''}`}
                       markerEnd={active ? 'url(#sim-arrow-active)' : 'url(#sim-arrow)'}
                       initial={from({ opacity: 0 })}
                       animate={{ opacity: 1 }}
                       exit={{ opacity: 0 }}
-                      transition={{ delay: enterDelay(e.to), duration: 0.25 }}
+                      transition={{ delay: enterDelay(e.to), duration: DUR.enter }}
                     />
                   )
                 })}
@@ -1050,7 +1073,7 @@ export function Simulator({ graph, onChange, title, canFix, guide }: SimulatorPr
                 {drawnEdges.map(({ e, a, b }) => (
                   <path
                     key={e.id}
-                    d={edgePath(a, b)}
+                    d={edgePath(a, b, size)}
                     className="sim-edge-hit"
                     onPointerEnter={() => setHoveredEdge(e.id)}
                     onPointerLeave={() => setHoveredEdge(null)}
@@ -1062,7 +1085,7 @@ export function Simulator({ graph, onChange, title, canFix, guide }: SimulatorPr
                   />
                 ))}
                 {linkEnd && connectFrom && byId.has(connectFrom) && (
-                  <path className="sim-edge is-loose" d={edgePath(byId.get(connectFrom)!, { ...byId.get(connectFrom)!, x: linkEnd.x, y: linkEnd.y - H / 2 })} markerEnd="url(#sim-arrow)" />
+                  <path className="sim-edge is-loose" d={edgePath(byId.get(connectFrom)!, { ...byId.get(connectFrom)!, x: linkEnd.x, y: linkEnd.y - nodeH / 2 }, size)} markerEnd="url(#sim-arrow)" />
                 )}
               </svg>
               {packet && !reduced && (
@@ -1092,7 +1115,7 @@ export function Simulator({ graph, onChange, title, canFix, guide }: SimulatorPr
                     initial={from('hidden')}
                     animate={activeNode !== n.id ? 'idle' : status === 'denied' || status === 'failed' ? 'refused' : 'active'}
                     exit="hidden"
-                    transition={{ duration: 0.3, delay: enterDelay(n.id), ease: EASE_OUT }}
+                    transition={{ duration: DUR.enter, delay: enterDelay(n.id), ease: EASE_OUT }}
                     role="button"
                     tabIndex={0}
                     aria-pressed={selectedId === n.id}
@@ -1109,7 +1132,7 @@ export function Simulator({ graph, onChange, title, canFix, guide }: SimulatorPr
                       .filter(Boolean)
                       .join(' ')}
                     data-cat={info.category}
-                    style={{ left: n.x, top: n.y, width: W, height: H }}
+                    style={{ left: n.x, top: n.y, width: nodeW, height: nodeH }}
                     onPointerDown={(e) => onNodePointerDown(e, n)}
                     onPointerMove={onNodePointerMove}
                     onPointerUp={() => onNodePointerUp(n)}
@@ -1173,7 +1196,7 @@ export function Simulator({ graph, onChange, title, canFix, guide }: SimulatorPr
               })}
               </AnimatePresence>
               {drawnEdges.map(({ e, a, b }) => {
-                const mid = edgeMiddle(a, b)
+                const mid = edgeMiddle(a, b, size)
                 const what = `Disconnect ${CATALOG[a.kind].name} from ${CATALOG[b.kind].name}`
                 return (
                   <button
@@ -1328,7 +1351,7 @@ export function Simulator({ graph, onChange, title, canFix, guide }: SimulatorPr
             </div>
           )}
           {tab !== 'request' && tab !== 'config' && tab !== 'traffic' && !result && (
-            <p className="sim-note">Press Send request to send one through the design. Its input, output, logs, trace and cost appear here.</p>
+            guide?.empty?.('results') ?? <p className="sim-note">Press Send request to send one through the design. Its input, output, logs, trace and cost appear here.</p>
           )}
           {tab === 'io' && result && (
             <>
@@ -1493,7 +1516,7 @@ export function Simulator({ graph, onChange, title, canFix, guide }: SimulatorPr
               onSwap={(k) => swapNode(selected, k)}
             />
           ) : (
-            <div className="sim-inspector-empty">
+            guide?.empty?.('selection') ?? <div className="sim-inspector-empty">
               <h3>Nothing selected</h3>
               <p>Select a component on the canvas to change its settings, grant access on IAM, or switch on a failure.</p>
               <p className="sim-note">
@@ -1504,6 +1527,7 @@ export function Simulator({ graph, onChange, title, canFix, guide }: SimulatorPr
             ))}
           </TabPanel>
         </aside>
+        {guide?.beside?.({ result, trace, at: result ? Math.max(0, Math.min(step ?? shown - 1, result.steps.length - 1)) : -1 })}
       </div>
     </section>
   )

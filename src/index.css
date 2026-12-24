@@ -67,6 +67,9 @@
   --space-section: 48px;
   --shadow-soft: 0 4px 16px rgb(0 0 0 / 30%);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-press: 120ms;   /* press, hover, colour */
+  --dur-change: 180ms;  /* tab, number, feedback, swap */
+  --dur-enter: 240ms;   /* panel, card, dialog */
   --shadow-lift: 0 18px 36px -20px rgb(0 0 0 / 80%), 0 2px 8px rgb(0 0 0 / 35%);
 }
 

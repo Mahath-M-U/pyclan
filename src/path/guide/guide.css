@@ -34,8 +34,39 @@
   gap: 16px;
 }
 
-.gd-frame > * {
+.gd-frame > *,
+.gd-work > * {
   min-width: 0;
+}
+
+/* What the step is about, and the bench. */
+.gd-body,
+.gd-work {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.gd-work {
+  gap: 16px;
+}
+
+.gd-lead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.gd-lead:empty {
+  display: none;
+}
+
+/* The diagram of a lesson, as a tab of its depth. Benches size themselves by this box. */
+.gd-picture {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  container: bench / inline-size;
 }
 
 /* On a computer the lesson fills the window, and the bench takes what the words leave. */
@@ -51,13 +82,21 @@
     min-height: calc(100dvh - 116px);
   }
 
-  .lp-player > h1 {
+  .lp-player > h1,
+  .gd-title > h1 {
     margin-bottom: 16px;
   }
 
   .gd-frame,
+  .gd-body,
+  .gd-work,
   .gd-stage {
     flex: 1 0 auto;
+  }
+
+  /* Where there is depth to read, the page scrolls instead of filling the window. */
+  .gd-frame.is-reading :is(.gd-body, .gd-work, .gd-stage) {
+    flex: 0 0 auto;
   }
 
   .gd-stage {
@@ -95,6 +134,22 @@
   color: var(--ink-soft);
   font-size: 14px;
   content: '\2192' / '';
+}
+
+.gd-phases button,
+.gd-tools button,
+.gd-close,
+.gd-options button {
+  transition:
+    background-color var(--dur-press) ease,
+    border-color var(--dur-press) ease,
+    color var(--dur-press) ease,
+    scale var(--dur-press) var(--ease-out);
+}
+
+.gd-tools button:active,
+.gd-close:active {
+  scale: 0.98;
 }
 
 .gd-phases button {
@@ -187,15 +242,20 @@
   font: inherit;
 }
 
-/* What the step is about, in words. */
+/* What the step is about, in words. Everything in it stands one under the other. */
 .gd-brief {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
+  gap: 16px;
 }
 
-.gd-brief > p {
-  max-width: 80ch;
+.gd-text {
+  display: grid;
+  gap: 12px;
+  max-width: 64ch;
+}
+
+.gd-text p {
   margin: 0;
   line-height: 1.6;
 }
@@ -217,18 +277,28 @@
   }
 }
 
-/* Words and their notes stand side by side where there is width, so the bench starts higher. */
-.gd-brief:has(> .gd-notes):not(:has(> pre, > div, > ul, > ol)) {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
-  column-gap: 24px;
-  align-items: start;
-}
-
+/* Terms in equal boxes, two beside each other at most. An odd last one takes its whole row. */
 .gd-notes {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
-  gap: 12px 24px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(240px, calc(50% - 6px))), 1fr));
+  gap: 12px;
+  max-width: 72ch;
   margin: 0;
+}
+
+.gd-notes > div {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.gd-notes > div:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.gd-question .gd-notes > div {
+  background: var(--page);
 }
 
 .gd-notes dt {
@@ -237,6 +307,7 @@
 }
 
 .gd-notes dd {
+  max-width: 66ch;
   margin: 2px 0 0;
   color: var(--ink-soft);
   font-size: 14px;
@@ -284,7 +355,105 @@
 
 .gd-stage {
   min-width: 0;
-  transition: opacity 200ms ease;
+  transition: opacity var(--dur-change) ease;
+}
+
+/* A bench comes in softly over its placeholder. */
+.gd-stage > :not(.ph) {
+  animation: mo-swap var(--dur-change) ease;
+}
+
+/*
+ * Wide enough for two columns: what is read on the left, the bench on the right,
+ * in view while the left side scrolls. Only Understand is laid out this way.
+ */
+.gd-body.is-split {
+  container: lesson / inline-size;
+}
+
+/* What is read needs less room than a bench, so text and depth stand side by side earlier and leave no empty strip. */
+@container lesson (min-width: 960px) and (max-width: 1179.98px) {
+  .gd-work.is-in-place {
+    display: grid;
+    grid-template-areas: 'lead stage';
+    grid-template-columns: minmax(340px, 2fr) minmax(0, 3fr);
+    gap: 16px 24px;
+    align-items: start;
+  }
+
+  .gd-work.is-in-place > .gd-lead {
+    grid-area: lead;
+  }
+
+  .gd-work.is-in-place > .gd-stage {
+    grid-area: stage;
+  }
+}
+
+@container lesson (min-width: 1180px) {
+  .gd-work {
+    display: grid;
+    grid-template-areas:
+      'lead stage'
+      'deep stage';
+    grid-template-columns: clamp(420px, 38%, 72ch) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: 16px 24px;
+    align-items: start;
+  }
+
+  .gd-work > .gd-lead {
+    grid-area: lead;
+  }
+
+  .gd-work > .gd-deep {
+    grid-area: deep;
+  }
+
+  .gd-work > .gd-stage {
+    grid-area: stage;
+  }
+
+  /* Under the site header. A bench taller than the window scrolls inside itself. */
+  .gd-work:not(.is-in-place) > .gd-stage {
+    position: sticky;
+    top: 84px;
+    min-height: clamp(420px, calc(100dvh - 400px), 680px);
+    max-height: calc(100dvh - 100px);
+    overflow: auto;
+  }
+}
+
+/* The title, with what the reader will be able to do behind an icon beside it. */
+.gd-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.gd-title .infotip-panel {
+  right: auto;
+  left: 0;
+}
+
+.gd-title .infotip-panel strong {
+  color: var(--ink);
+}
+
+@media (max-width: 640px) {
+  .gd-title .infotip {
+    position: static;
+  }
+
+  .gd-title {
+    position: relative;
+  }
+
+  .gd-title .infotip-panel {
+    top: 100%;
+    width: 100%;
+  }
 }
 
 /* The callout and the ring around what it points at. */
@@ -318,7 +487,7 @@
   border-radius: var(--radius-md);
   background: var(--surface);
   box-shadow: var(--shadow-lift);
-  animation: gd-in 260ms var(--ease-out);
+  animation: mo-enter var(--dur-enter) var(--ease-out);
 }
 
 .gd-card.is-wide {
@@ -332,13 +501,6 @@
 
 .gd-card.is-done {
   border-color: var(--green);
-}
-
-@keyframes gd-in {
-  from {
-    opacity: 0;
-    translate: 0 8px;
-  }
 }
 
 .gd-card.is-docked {
@@ -356,6 +518,17 @@
   border: 1px solid var(--line);
   border-radius: var(--radius);
   box-shadow: none;
+}
+
+.gd-card.is-inline :is(h2, p:not(.gd-step)) {
+  max-width: 76ch;
+}
+
+/* On a narrow screen a step that is only read stands in the page. Floating at the foot, it would lie on what it asks to be read. */
+.gd-frame.is-look .gd-card.is-docked {
+  position: relative;
+  bottom: auto;
+  order: 0;
 }
 
 .gd-card.is-inline.is-done {
@@ -446,6 +619,7 @@
 
 .gd-card .gd-feedback {
   color: var(--coral-text);
+  animation: mo-no var(--dur-enter) ease-out;
 }
 
 .gd-card :is(.gd-hint, .gd-done) {
@@ -472,6 +646,7 @@
 
 .gd-done svg {
   color: var(--green);
+  animation: mo-yes var(--dur-change) var(--ease-out);
 }
 
 .gd-card code {
@@ -712,7 +887,10 @@ li:not(.is-over) > .gd-mark svg {
 
 @media (prefers-reduced-motion: reduce) {
   .gd-ring,
-  .gd-card {
+  .gd-card,
+  .gd-card .gd-feedback,
+  .gd-done svg,
+  .gd-stage > :not(.ph) {
     animation: none;
   }
 

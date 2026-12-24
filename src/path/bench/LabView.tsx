@@ -1,8 +1,20 @@
-import { useMemo, useState } from 'react'
-import type { CSSProperties } from 'react'
-import { useCue, useGuide } from '../guide/guide'
-import { LABS } from './labs'
-import type { Block, Control, LabId, Settings, Value } from './labs'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import type { CSSProperties, KeyboardEvent, PointerEvent } from 'react'
+import { CircleCheck, CircleDashed, History, Play, Target } from 'lucide-react'
+import { useFlowSpeed } from '../../lib/flowSpeed'
+import { pageTop, useCue, useGuide, useReducedMotion, useReplay } from '../guide/guide'
+import { LABS, READING } from './labs'
+import type { Block, Check, Control, Lab, LabGoal, LabId, Outcome, Settings, Value } from './labs'
+
+/** How long a run takes at the speed a lesson usually plays. Long enough to see that something ran. */
+const RUN_MS = 600
+
+/** A control's value in the words the control shows. */
+function said(c: Control, v: Value): string {
+  if (c.type === 'switch') return v ? 'on' : 'off'
+  if (c.type === 'range') return c.show ? c.show(v as number) : String(v)
+  return c.options.find(([o]) => o === v)?.[1] ?? String(v)
+}
 
 function Field({ c, value, onChange }: { c: Control; value: Value; onChange: (v: Value) => void }) {
   const guide = `control-${c.key}`
@@ -19,9 +31,9 @@ function Field({ c, value, onChange }: { c: Control; value: Value; onChange: (v:
       <label className="lb-field" data-guide={guide}>
         <span className="lb-label">
           {c.label}
-          <output>{c.show ? c.show(value as number) : String(value)}</output>
+          <output>{said(c, value)}</output>
         </span>
-        <input type="range" min={c.min} max={c.max} step={c.step} value={value as number} onChange={(e) => onChange(Number(e.target.value))} />
+        <input type="range" min={c.min} max={c.max} step={c.step} value={value as number} aria-valuetext={said(c, value)} onChange={(e) => onChange(Number(e.target.value))} />
       </label>
     )
   }
@@ -41,71 +53,121 @@ function Field({ c, value, onChange }: { c: Control; value: Value; onChange: (v:
 }
 
 const part = (share: number) => ({ '--share': `${Math.max(0, Math.min(1, share)) * 100}%` }) as CSSProperties
+const order = (i: number) => ({ '--i': i }) as CSSProperties
 
-function BlockView({ b }: { b: Block }) {
+/** The same block of the run before, to mark what moved. */
+const match = (b: Block, before?: Block[]) => before?.find((x) => x.type === b.type && ('label' in x ? x.label : '') === ('label' in b ? b.label : ''))
+
+/** A block of a result. With the run before, what differs from it says so. */
+function BlockView({ b, was }: { b: Block; was?: Block }) {
   switch (b.type) {
-    case 'stats':
+    case 'stats': {
+      const old = was?.type === 'stats' ? new Map(was.items.map(([label, value]) => [label, value])) : undefined
       return (
         <dl className="lb-stats">
-          {b.items.map(([label, value, tone]) => (
-            <div key={label} className={tone && `is-${tone}`}>
-              <dt>{label}</dt>
-              <dd>{value}</dd>
-            </div>
-          ))}
+          {b.items.map(([label, value, tone]) => {
+            const from = old?.get(label)
+            const moved = from !== undefined && from !== value
+            return (
+              <div key={label} className={[tone && `is-${tone}`, moved && 'is-moved'].filter(Boolean).join(' ') || undefined}>
+                <dt>{label}</dt>
+                <dd>
+                  <span className={moved ? 'mo-rise' : undefined}>{value}</span>
+                  {moved && <small>was {from}</small>}
+                </dd>
+              </div>
+            )
+          })}
         </dl>
       )
-    case 'bars':
+    }
+    case 'bars': {
+      const old = was?.type === 'bars' ? new Map(was.items.map(([name, , text]) => [name, text])) : undefined
       return (
         <section>
           <h4>{b.label}</h4>
           <ul className="lb-bars">
-            {b.items.map(([name, share, text, tone], i) => (
-              <li key={name + i} className={tone && `is-${tone}`}>
-                <span>{name}</span>
-                <span className="lb-bar" style={part(share)} aria-hidden="true" />
-                <span className="lb-value">{text}</span>
-              </li>
-            ))}
+            {b.items.map(([name, share, text, tone], i) => {
+              const from = old?.get(name)
+              return (
+                <li key={name + i} className={tone && `is-${tone}`} style={order(i)}>
+                  <span>{name}</span>
+                  <span className="lb-bar" style={part(share)} aria-hidden="true" />
+                  <span className="lb-value">
+                    {text}
+                    {from !== undefined && from !== text && <small>was {from}</small>}
+                    {old && from === undefined && <small>new</small>}
+                  </span>
+                </li>
+              )
+            })}
           </ul>
         </section>
       )
-    case 'chips':
+    }
+    case 'chips': {
+      // Counted, so that the second of two equal chips is not taken for the first.
+      const left = was?.type === 'chips' ? was.items.map(([text, sub]) => `${text}|${sub ?? ''}`) : undefined
       return b.items.length ? (
         <section>
-          <h4>{b.label}</h4>
+          <h4>
+            {b.label}
+            {was?.type === 'chips' && was.items.length !== b.items.length && (
+              <small>
+                {b.items.length} now, {was.items.length} before
+              </small>
+            )}
+          </h4>
           <ul className="lb-chips">
-            {b.items.map(([text, sub, tone], i) => (
-              <li key={text + i} className={tone && `is-${tone}`}>
-                {text}
-                {sub && <small>{sub}</small>}
-              </li>
-            ))}
+            {b.items.map(([text, sub, tone], i) => {
+              const at = left?.indexOf(`${text}|${sub ?? ''}`)
+              if (at !== undefined && at >= 0) left!.splice(at, 1)
+              return (
+                <li key={text + i} className={[tone && `is-${tone}`, at === -1 && 'is-new'].filter(Boolean).join(' ') || undefined}>
+                  {text}
+                  {sub && <small>{sub}</small>}
+                  {at === -1 && <span className="visually-hidden">, new</span>}
+                </li>
+              )
+            })}
           </ul>
         </section>
       ) : null
-    case 'log':
+    }
+    case 'log': {
+      const old = was?.type === 'log' ? was.lines.map(([who, text]) => `${who}|${text}`) : undefined
       return (
         <section>
           <h4>{b.label}</h4>
           <ul className="lb-log">
-            {b.lines.map(([who, text, tone], i) => (
-              <li key={who + text + i} className={tone && `is-${tone}`}>
-                <strong>{who}</strong>
-                <span>{text}</span>
-              </li>
-            ))}
+            {b.lines.map(([who, text, tone], i) => {
+              const moved = old !== undefined && !old.includes(`${who}|${text}`)
+              return (
+                <li key={who + text + i} className={[tone && `is-${tone}`, moved && 'is-moved'].filter(Boolean).join(' ') || undefined}>
+                  <strong>{who}</strong>
+                  <span>
+                    {text}
+                    {moved && <em className="lb-mark">Changed</em>}
+                  </span>
+                </li>
+              )
+            })}
           </ul>
         </section>
       )
-    case 'lanes':
+    }
+    case 'lanes': {
+      const old = was?.type === 'lanes' ? new Map(was.rows.map(([name, spans]) => [name, JSON.stringify(spans)])) : undefined
       return (
         <section>
           <h4>{b.label}</h4>
           <ul className="lb-lanes">
-            {b.rows.map(([name, spans]) => (
-              <li key={name}>
-                <span>{name}</span>
+            {b.rows.map(([name, spans], i) => (
+              <li key={name} style={order(i)}>
+                <span>
+                  {name}
+                  {old && old.get(name) !== JSON.stringify(spans) && <em className="lb-mark">{old.has(name) ? 'Changed' : 'New'}</em>}
+                </span>
                 <span className="lb-lane">
                   {spans.map(([from, to, label, tone]) => (
                     <span key={from} className={tone && `is-${tone}`} style={{ left: `${(from / b.total) * 100}%`, width: `${((to - from) / b.total) * 100}%` }}>
@@ -119,38 +181,256 @@ function BlockView({ b }: { b: Block }) {
           </ul>
         </section>
       )
+    }
   }
 }
 
-/** A lab: controls on the left, what they lead to on the right. A goal is reached as soon as the result is right. */
-export function LabView({ id, goal, on }: { id: LabId; goal: number; on: boolean }) {
-  const { before, done, solve } = useGuide()
-  const lab = LABS[id]
-  const g = lab.goals[goal]
-  const [settings, setSettings] = useState<Settings>(() => (before ? g.solution : { ...lab.start, ...g.from }))
-  const { blocks } = useMemo(() => lab.run(settings), [lab, settings])
-  useCue(on && !(done && !before) ? { target: g.target && `control-${g.target}`, hints: g.hints, above: true } : undefined)
-  const change = (key: string, v: Value) => {
-    const next = { ...settings, [key]: v }
-    setSettings(next)
-    if (on && !done && !before && g.test(lab.run(next).facts, next)) solve(g.why)
-  }
+const rows = (b: Block) => (b.type === 'stats' || b.type === 'bars' || b.type === 'chips' ? b.items.length : b.type === 'log' ? Math.min(8, b.lines.length) : b.rows.length)
+
+/** The outline of a result: one ghost for each thing the blocks will show, so the page does not jump when they arrive. */
+function Ghost({ blocks }: { blocks: Block[] }) {
   return (
-    <div className="lb bn-panel">
+    <>
+      <div className="ph-ghost lb-g-goal">
+        <i />
+      </div>
+      {blocks.map((b, at) => {
+        const count = Math.min(16, rows(b))
+        if (!count) return null
+        const items = Array.from({ length: count }, (_, i) => <i key={i} />)
+        return b.type === 'stats' ? (
+          <div key={at} className="ph-ghost lb-g-stats">
+            {items}
+          </div>
+        ) : (
+          <div key={at} className="lb-g">
+            <div className="ph-ghost lb-g-label">
+              <i />
+            </div>
+            <div className={`ph-ghost lb-g-${b.type}`}>{items}</div>
+          </div>
+        )
+      })}
+    </>
+  )
+}
+
+/** How far the goal is: each thing it asks for, where it stands, and what still misses. */
+function Meter({ goal, checks, out, settings }: { goal: LabGoal; checks: Check[]; out: Outcome; settings: Settings }) {
+  const met = goal.test(out.facts, settings)
+  const missing = checks.filter((c) => !c.ok(out.facts, settings)).length
+  return (
+    <section className={`lb-goal lb-wide${met ? ' is-met' : ''}`} aria-label="Goal">
+      <h4>
+        {met ? <CircleCheck size={18} className="mo-yes" aria-hidden="true" /> : <Target size={18} aria-hidden="true" />}
+        {met ? 'Goal reached' : checks.length === 1 ? 'Not there yet' : `Not there yet: ${missing} of ${checks.length} still ${missing === 1 ? 'misses' : 'miss'}`}
+      </h4>
+      <ul>
+        {checks.map((c) => {
+          const ok = c.ok(out.facts, settings)
+          const at = c.at?.(out.facts, settings)
+          return (
+            <li key={c.label} className={ok ? 'is-ok' : 'is-miss'}>
+              {ok ? <CircleCheck size={15} aria-hidden="true" /> : <CircleDashed size={15} aria-hidden="true" />}
+              <span>
+                {c.label}
+                <span className="visually-hidden">{ok ? ', met' : ', not met'}</span>
+              </span>
+              <b>{c.now(out.facts, settings)}</b>
+              {at && (
+                <span className="lb-gauge" aria-hidden="true" style={{ '--at': Math.max(0, Math.min(1, at[0])), '--limit': `${Math.max(0, Math.min(1, at[1])) * 100}%` } as CSSProperties}>
+                  <i />
+                </span>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+      {checks.some((c) => c.at) && <p>The mark on a bar is the limit.</p>}
+    </section>
+  )
+}
+
+interface Shot {
+  settings: Settings
+  out: Outcome
+}
+
+const same = (a: Settings, b: Settings) => Object.keys(a).every((k) => a[k] === b[k])
+
+/**
+ * A lab: controls on the left, what a run of them leads to on the right.
+ * Nothing shows until Run is pressed, and a goal is tested on the run.
+ */
+export function LabView({ id, goal, on }: { id: LabId; goal: number; on: boolean }) {
+  const { before, done, paused, usual, solve, busy } = useGuide()
+  const [speed] = useFlowSpeed(usual)
+  const reduced = useReducedMotion()
+  const lab: Lab = LABS[id]
+  const g = lab.goals[goal]
+  const reading = READING[id]
+  const opening = useMemo(() => ({ ...lab.start, ...g.from }), [lab, g])
+  const [settings, setSettings] = useState<Settings>(() => (before ? g.solution : opening))
+  /** The run on show and the one before it. A task solved earlier opens with its answer run. */
+  const [shots, setShots] = useState<{ last?: Shot; prev?: Shot; runs: number }>(() => (before ? { last: { settings: g.solution, out: lab.run(g.solution) }, runs: 0 } : { runs: 0 }))
+  /** A run that is under way. `again` is Replay, which shows the same run once more. */
+  const [flight, setFlight] = useState<{ settings: Settings; again?: boolean }>()
+  /** A slider is held, so the guide does not move its ring away under the finger. */
+  const [held, setHeld] = useState(false)
+  const result = useRef<HTMLDivElement>(null)
+  const { last, prev } = shots
+
+  const stale = !!last && !flight && !same(settings, last.settings)
+  const fresh = !!last && !stale
+  const touched = !same(settings, last?.settings ?? opening)
+  const aim = (held ? false : touched) || !g.target ? 'run' : `control-${g.target}`
+  useCue(on && !(done && !before) ? { target: aim, hints: g.hints, above: true } : undefined)
+
+  const start = (again?: boolean) => {
+    setFlight({ settings: again && last ? last.settings : settings, again })
+  }
+  const run = () => {
+    start()
+    // On a narrow screen the result is under the controls, so it is brought up to be seen.
+    const top = result.current?.getBoundingClientRect().top ?? 0
+    if (top > window.innerHeight * 0.7) window.scrollBy({ top: top - pageTop(), behavior: reduced ? 'instant' : 'smooth' })
+  }
+  useReplay(() => {
+    if (last) start(true)
+  })
+
+  const land = useRef(() => {})
+  useEffect(() => {
+    land.current = () => {
+      if (!flight) return
+      const out = lab.run(flight.settings)
+      setShots((was) => ({ last: { settings: flight.settings, out }, prev: flight.again ? was.prev : was.last, runs: was.runs + 1 }))
+      setFlight(undefined)
+      if (on && !flight.again && !done && !before && g.test(out.facts, flight.settings)) solve(g.why)
+    }
+  })
+  useEffect(() => {
+    if (!flight || paused) return
+    const timer = window.setTimeout(() => land.current(), reduced ? 0 : (RUN_MS * usual) / speed)
+    return () => window.clearTimeout(timer)
+  }, [flight, paused, reduced, speed, usual])
+  // After the goal is reached the lesson goes on by itself, so a further run holds it back until it is over.
+  const holds = !!flight && done
+  useEffect(() => {
+    busy(holds)
+    return () => busy(false)
+  }, [holds, busy])
+
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (e.key !== 'Enter' || !(e.ctrlKey || e.metaKey) || e.repeat) return
+    e.preventDefault()
+    run()
+  }
+  const onPointerDown = (e: PointerEvent) => {
+    if (!(e.target instanceof HTMLInputElement) || e.target.type !== 'range') return
+    setHeld(true)
+    const release = () => {
+      setHeld(false)
+      window.removeEventListener('pointerup', release)
+      window.removeEventListener('pointercancel', release)
+    }
+    window.addEventListener('pointerup', release)
+    window.addEventListener('pointercancel', release)
+  }
+
+  const checks = reading.goals[goal]
+  const changes = last && prev ? lab.controls.filter((c) => last.settings[c.key] !== prev.settings[c.key]) : []
+  const missing = last ? checks.filter((c) => !c.ok(last.out.facts, last.settings)) : []
+  const announce = flight ? (paused ? 'Run paused' : 'Running') : shots.runs && last ? `Run done. ${g.test(last.out.facts, last.settings) ? 'Goal reached.' : `Not there yet: ${missing.map((c) => c.label).join(', ')}.`}` : ''
+
+  return (
+    <div className="lb bn-panel" onKeyDown={onKeyDown}>
       <div className="bn-head">
         <h3>{lab.title}</h3>
         <span>A small model, not a real product</span>
       </div>
       <div className="lb-body">
-        <form className="lb-controls" onSubmit={(e) => e.preventDefault()} aria-label="Settings">
+        <form
+          className="lb-controls"
+          aria-label="Settings"
+          onSubmit={(e) => {
+            e.preventDefault()
+            run()
+          }}
+          onPointerDown={onPointerDown}
+        >
           {lab.controls.map((c) => (
-            <Field key={c.key} c={c} value={settings[c.key]} onChange={(v) => change(c.key, v)} />
+            <Field key={c.key} c={c} value={settings[c.key]} onChange={(v) => setSettings((s) => ({ ...s, [c.key]: v }))} />
           ))}
+          <div className="lb-go">
+            <button type="submit" className={`button ${fresh ? 'button-outline' : 'button-accent'}`} data-guide="run" aria-keyshortcuts="Control+Enter Meta+Enter">
+              <Play aria-hidden="true" />
+              {last ? 'Run again' : 'Run'}
+            </button>
+            <span aria-hidden="true">Ctrl or Cmd + Enter</span>
+          </div>
         </form>
-        <div className="lb-result" data-guide="result" data-guide-clear="">
-          {blocks.map((b, i) => (
-            <BlockView key={b.type + i} b={b} />
-          ))}
+        <div ref={result} className={`lb-result${stale ? ' is-stale' : ''}`} data-guide="result" data-guide-clear="" aria-busy={!!flight || undefined} role="region" aria-label="Result">
+          {flight ? (
+            <div className={`ph lb-ghost is-loading${paused ? ' is-paused' : ''}`}>
+              {paused && (
+                <div className="ph-say">
+                  <p>The run is paused. Press Resume to finish it.</p>
+                </div>
+              )}
+              <Ghost blocks={(last?.out ?? lab.run(opening)).blocks} />
+            </div>
+          ) : !last ? (
+            <div className="ph lb-ghost is-idle">
+              <div className="ph-say">
+                <p className="ph-title">Nothing has run yet</p>
+                <p>Set the controls, then press Run. The result shows here, with how far the goal still is.</p>
+              </div>
+              <div className="lb-ghost-blocks" aria-hidden="true">
+                <Ghost blocks={lab.run(opening).blocks} />
+              </div>
+            </div>
+          ) : (
+            // A new key for each run, so the blocks come in again.
+            <div key={shots.runs} className={`lb-out${shots.runs ? ' is-new mo-list' : ''}`}>
+              {stale && (
+                <p className="lb-stale lb-wide mo-enter">
+                  <History size={16} aria-hidden="true" />
+                  <span>
+                    <strong>From your last run.</strong> The settings have changed since. Press Run to see what they do.
+                  </span>
+                </p>
+              )}
+              <Meter goal={g} checks={checks} out={last.out} settings={last.settings} />
+              <div className="lb-read lb-wide" style={order(1)}>
+                {prev && (
+                  <p>
+                    <strong>Since the run before</strong>
+                    {changes.length
+                      ? changes.map((c) => (
+                          <span key={c.key} className="lb-change">
+                            {c.label}: <s>{said(c, prev.settings[c.key])}</s> <span aria-hidden="true">→</span>
+                            <span className="visually-hidden">changed to</span> <b>{said(c, last.settings[c.key])}</b>
+                          </span>
+                        ))
+                      : 'Same settings, so the same result.'}
+                  </p>
+                )}
+                <p>
+                  <strong>Why it looks like this</strong>
+                  {reading.cause(last.settings, last.out.facts)}
+                </p>
+              </div>
+              {last.out.blocks.map((b, i) => (
+                <div key={b.type + i} className="lb-block" style={order(i + 2)}>
+                  <BlockView b={b} was={match(b, prev?.out.blocks)} />
+                </div>
+              ))}
+            </div>
+          )}
+          <p className="visually-hidden" role="status">
+            {announce}
+          </p>
         </div>
       </div>
     </div>

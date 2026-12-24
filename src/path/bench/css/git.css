@@ -1,0 +1,374 @@
+/* Git: the four places a change passes through, over the terminal and the graph. */
+.gb {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.gb-places {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gb-place {
+  position: relative;
+  min-width: 0;
+  min-height: 112px;
+  padding: 12px 14px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.gb-place + .gb-place::before {
+  position: absolute;
+  top: 18px;
+  left: -13px;
+  width: 13px;
+  height: 2px;
+  background: var(--line-strong);
+  content: '';
+}
+
+.gb-place h3 {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.gb-place h3 svg {
+  flex: none;
+  color: var(--coral-text);
+}
+
+.gb-place > p {
+  margin: 2px 0 10px;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.gb-place ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gb-item {
+  display: grid;
+  padding: 6px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--page);
+  font-size: 13px;
+}
+
+.gb-item code {
+  font-family: var(--mono);
+  overflow-wrap: anywhere;
+}
+
+.gb-item span {
+  color: var(--ink-soft);
+}
+
+.gb-item:is(.is-modified, .is-untracked, .is-both) {
+  border-color: var(--coral);
+  background: var(--coral-wash);
+}
+
+.gb-item:is(.is-staged, .is-commit, .is-merged) {
+  border-color: var(--green);
+  background: color-mix(in srgb, var(--green) 10%, var(--page));
+}
+
+.gb-item:is(.is-conflict, .is-deleted) {
+  border-color: var(--coral-text);
+  border-style: dashed;
+  background: var(--coral-wash);
+}
+
+.gb-place > p:is(.gb-none, .gb-note) {
+  margin: 0;
+  font-size: 13px;
+}
+
+.gb-place > .gb-note {
+  margin-top: 8px;
+  color: var(--coral-text);
+}
+
+.gb-act {
+  margin-top: 10px;
+}
+
+.gb-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.gb-work {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+/* The terminal with the graph under it, and the file editor with the inside of the repository beside them. */
+.gb-shell,
+.gb-side,
+.gb-state {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  align-content: start;
+  min-width: 0;
+}
+
+.gb-state {
+  gap: 8px;
+}
+
+.gb-said {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+/* Six parts: the tabs wrap, so none of them is cut off. */
+.gb .in > .in-tabs {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+
+.gb .in-panel {
+  max-height: 380px;
+  overflow: auto;
+}
+
+.gb .in-panel:focus-visible {
+  outline-offset: -2px;
+}
+
+.gb-model {
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.gb-model summary {
+  cursor: pointer;
+}
+
+.gb-model ul {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding-left: 18px;
+}
+
+.gb-model a {
+  color: inherit;
+}
+
+.gb-edit {
+  padding: 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+@media (max-width: 900px) {
+  .gb-places {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .gb-place {
+    min-height: 0;
+  }
+
+  .gb-place:nth-child(3)::before {
+    display: none;
+  }
+
+  .gb-work {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .gb-place {
+    padding: 10px;
+  }
+}
+
+.gb-act .button {
+  max-width: 100%;
+  height: auto;
+  min-height: 40px;
+  padding: 8px 16px;
+  font-size: 14px;
+  line-height: 1.3;
+  text-align: center;
+  white-space: normal;
+}
+
+.gb .git-term-screen {
+  max-height: 400px;
+}
+
+@media (min-width: 1024px) {
+
+  /* What scrolls takes the size of its panel, and never makes the page longer. */
+  .gb .git-term-screen {
+    contain: size;
+  }
+
+  /* Git: the terminal and the graph share what the four places leave. */
+  .gb {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .gb-work {
+    flex: 1 0 auto;
+    grid-template-rows: minmax(min-content, 1fr);
+    align-items: stretch;
+  }
+
+  .gb-shell,
+  .gb-screen {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  /* The terminal takes what the column beside it leaves over, so the two end together. */
+  .gb-screen,
+  .gb .git-term {
+    flex: 1;
+  }
+
+  .gb .git-term-screen {
+    flex: 1;
+    min-height: 280px;
+    max-height: none;
+  }
+
+  /* The inside of the repository fills its column and scrolls, so a long list makes nothing taller. */
+  @container bench (min-width: 761px) {
+    .gb-side,
+    .gb-state {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .gb-state {
+      flex: 1;
+    }
+
+    .gb-state > .in {
+      flex: 1 0 280px;
+      contain: size;
+    }
+
+    .gb .in-panel {
+      flex: 1 1 0;
+      min-height: 0;
+      max-height: none;
+    }
+
+    .gb-graph .git-graph {
+      padding-block: 12px;
+    }
+  }
+
+  /* The two buttons of the file editor share a row, so the step fits under the four places. */
+  .gb-edit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .gb-edit > .git-editor {
+    display: contents;
+  }
+
+  .gb-edit > .git-editor > :not(.button) {
+    flex-basis: 100%;
+  }
+
+  .gb .git-graph-scroll {
+    display: grid;
+    justify-content: safe center;
+  }
+}
+
+/* A narrow bench, such as the one beside what is read: one column. */
+@container bench (max-width: 760px) {
+  .gb-places {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .gb-place:nth-child(3)::before {
+    display: none;
+  }
+
+  .gb-work {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+}
+
+/* A wide bench. */
+@media (min-width: 1024px) {
+
+  @container bench (min-width: 900px) {
+    .gb .git-graph-scroll svg {
+      zoom: 1.24;
+    }
+  }
+
+  /* A wide screen: larger type, not just larger boxes. */
+  @container bench (min-width: 1400px) {
+
+    .gb .git-term {
+      font-size: 15px;
+    }
+
+    .gb .git-graph-scroll svg {
+      zoom: 1.6;
+    }
+
+    .gb-place {
+      min-height: 168px;
+      padding: 16px 20px;
+    }
+
+    .gb-place h3 {
+      font-size: 17px;
+    }
+
+    .gb-place > p,
+    .gb-place > p:is(.gb-none, .gb-note),
+    .gb-item {
+      font-size: 15px;
+    }
+  }
+}

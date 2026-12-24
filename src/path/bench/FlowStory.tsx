@@ -1,6 +1,7 @@
 import { ArrowRight, Binary, BookOpen, Boxes, Brain, CircleCheck, ClipboardCheck, Database, DoorOpen, FileText, Filter, Hash, Inbox, ListOrdered, Network, PenLine, Route, ScrollText, Search, Server, ShieldCheck, Split, UserCheck, Wrench } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { createElement } from 'react'
+import type { CSSProperties } from 'react'
 import type { FlowDef } from '../tasks/types'
 
 /** A picture for a stage, from the words of its name, then of its job. The first match wins. */
@@ -49,11 +50,14 @@ export function FlowStory({ flow, at, onOpen }: { flow: FlowDef; at: number; onO
   const chips = s.example ? pieces(s.example) : undefined
   return (
     <div className="fs" data-guide-clear="">
-      <div className="fs-rail" style={{ gridTemplateColumns: `repeat(${n + 2}, minmax(0, 1fr))` }}>
+      <div className="fs-rail" style={{ '--columns': n + 2 } as CSSProperties}>
+        {/* The line and the marker move by scale and shift, so nothing is laid out again. */}
         <span className="fs-track" aria-hidden="true">
-          <i style={{ width: `${place * 100}%` }} />
+          <i style={{ scale: `${place} 1` }} />
         </span>
-        <span className={`fs-dot${ran ? '' : ' is-idle'}`} style={{ left: `${place * 100}%` }} aria-hidden="true" />
+        <span className="fs-slide" style={{ translate: `${place * 100}% 0` }} aria-hidden="true">
+          <i className={`fs-dot${ran ? '' : ' is-idle'}`} />
+        </span>
         <div className={`fs-end${ran ? ' is-over' : ' is-here'}`}>
           <span className="fs-end-dot" aria-hidden="true" />
           <span>{flow.start}</span>

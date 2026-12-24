@@ -10,6 +10,7 @@ import '@fontsource/newsreader/latin-500.css'
 import '@fontsource/ibm-plex-mono/latin-400.css'
 import '@fontsource/ibm-plex-mono/latin-500.css'
 import './index.css'
+import './motion/motion.css'
 import App from './App.tsx'
 import { currentRoute, startRouter } from './lib/router'
 import { MotionRoot } from './motion/Motion'
@@ -26,6 +27,11 @@ window.addEventListener('vite:preloadError', (event) => {
 })
 
 startRouter()
+
+// Nothing animates while a page first loads. The first key or pointer press turns
+// entrances on for everything that appears from then on (see motion.css).
+const live = () => document.documentElement.setAttribute('data-live', '')
+for (const type of ['pointerdown', 'keydown', 'popstate']) window.addEventListener(type, live, { once: true, capture: true })
 
 const root = document.getElementById('root')!
 

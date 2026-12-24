@@ -1,0 +1,64 @@
+/* What every bench is made of: panels with a heading, on the page. */
+.bn-panel {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.bn-head {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 44px;
+  padding: 4px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.bn-head h3 {
+  display: inline-flex;
+  flex: 1;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.bn-head > span {
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.bn-head.is-code {
+  border-color: var(--chrome-line);
+  background: var(--chrome-raised);
+  color: var(--on-chrome);
+}
+
+.bn-head.is-code > span {
+  color: var(--on-chrome-soft);
+}
+
+.bn-head.is-code > .is-bad {
+  color: #ff9a8b;
+}
+
+.console-run.is-main {
+  border-color: var(--coral);
+  background: var(--coral);
+  color: #ffffff;
+}
+
+.console-run.is-main:hover:not(:disabled),
+.console-run.is-main:focus-visible {
+  background: var(--coral-hover);
+}
+
+@media (min-width: 1024px) {
+  .gd-stage:has(> :is(.pb, .gb, .fb, .eb, .ld, .cn, .sb, .lb, .as, .as-chain)) {
+    container: bench / inline-size;
+  }
+}

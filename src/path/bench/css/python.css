@@ -1,0 +1,643 @@
+/* What every bench is made of: panels with a heading, on the page. */
+.pb-code,
+.pb-inside,
+.pb-term {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+/* Python: the editor on the left, the program from the inside on the right. */
+.pb {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  align-items: stretch;
+}
+
+.pb-code {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 460px;
+  border-color: var(--chrome-line);
+  background: var(--chrome);
+}
+
+.pb-keys {
+  font-size: 12px;
+}
+
+.pb-scroll {
+  overflow: auto;
+}
+
+.pb-editor {
+  --row: 26px;
+  --gutter: 52px;
+  position: relative;
+  width: max(100%, calc(var(--cols) * 1ch + var(--gutter)));
+  min-height: calc(var(--lines) * var(--row) + 28px);
+  padding: 14px 0;
+  font-family: var(--mono);
+  font-size: 15px;
+  line-height: var(--row);
+  letter-spacing: 0;
+}
+
+.pb-paint {
+  margin: 0;
+  color: var(--on-chrome);
+  font: inherit;
+}
+
+.pb-row {
+  position: relative;
+  display: block;
+  height: var(--row);
+  padding-left: var(--gutter);
+  white-space: pre;
+}
+
+.pb-row > i {
+  position: absolute;
+  left: 0;
+  width: 32px;
+  color: var(--on-chrome-soft);
+  font-style: normal;
+  font-size: 13px;
+  text-align: right;
+}
+
+.pb-row code {
+  font: inherit;
+}
+
+.pb-editor textarea {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 14px 0 14px var(--gutter);
+  overflow: hidden;
+  border: 0;
+  outline-offset: -3px;
+  background: transparent;
+  color: transparent;
+  caret-color: var(--on-chrome);
+  font: inherit;
+  letter-spacing: inherit;
+  white-space: pre;
+  resize: none;
+}
+
+.pb-editor textarea::selection {
+  background: color-mix(in srgb, var(--coral) 45%, transparent);
+  color: transparent;
+}
+
+.pb-line {
+  position: absolute;
+  top: calc(14px + var(--at) * var(--row));
+  right: 8px;
+  left: 8px;
+  height: var(--row);
+  border-radius: 6px;
+}
+
+.pb-line.is-now {
+  background: color-mix(in srgb, var(--coral) 34%, transparent);
+  box-shadow: inset 0 0 0 1px var(--coral-text);
+  transition: top 160ms var(--ease-out);
+}
+
+.pb-line.is-bad {
+  box-shadow: inset 0 0 0 1px #ff9a8b;
+}
+
+.pb-tail {
+  margin: 0 16px 16px;
+  padding: 10px 14px;
+  border: 1px dashed var(--chrome-line);
+  border-radius: var(--radius-sm);
+  color: var(--on-chrome-soft);
+  font-size: 13px;
+}
+
+.pb-tail p {
+  margin: 0 0 6px;
+}
+
+.pb-tail pre,
+.pb-goal pre {
+  margin: 0;
+  overflow-x: auto;
+  font-family: var(--mono);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.pb-tail code {
+  display: block;
+  color: var(--on-chrome);
+}
+
+.pb-right {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 12px;
+  min-width: 0;
+}
+
+.pb-inside {
+  display: flex;
+  flex-direction: column;
+}
+
+.pb-picture {
+  display: grid;
+  min-height: 112px;
+  padding: 14px 16px;
+  align-items: center;
+  overflow-x: auto;
+}
+
+.pb-empty {
+  margin: 0;
+  color: var(--ink-soft);
+  font-family: var(--font-sans);
+  font-size: 14px;
+}
+
+.pb-term .pb-empty {
+  color: var(--on-chrome-soft);
+}
+
+.pb-flow {
+  display: flex;
+  align-items: center;
+}
+
+.pb-reads {
+  display: grid;
+  gap: 8px;
+}
+
+.pb-tile {
+  display: grid;
+  justify-items: center;
+  min-width: 84px;
+  max-width: 200px;
+  padding: 6px 12px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--page);
+  font-family: var(--mono);
+  animation: pb-pop 220ms var(--ease-out) both;
+}
+
+.pb-tile small {
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.pb-tile b {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pb-tile.is-out {
+  border-color: var(--green);
+  animation-delay: 260ms;
+}
+
+.pb-tile.is-out b {
+  color: var(--green);
+}
+
+.is-bad .pb-tile.is-out {
+  border-color: var(--coral);
+}
+
+.is-bad .pb-tile.is-out b,
+.is-bad .pb-op {
+  color: var(--coral-text);
+}
+
+.pb-op {
+  max-width: 180px;
+  padding: 8px 12px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 10px;
+  font-family: var(--mono);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.pb-wire {
+  position: relative;
+  flex: 1 1 28px;
+  min-width: 24px;
+  max-width: 72px;
+  height: 2px;
+  background: var(--line-strong);
+}
+
+.pb-wire::after {
+  position: absolute;
+  top: -3px;
+  left: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--green);
+  content: '';
+  animation: pb-run 420ms ease-in both;
+}
+
+.pb-wire.is-late::after {
+  animation-delay: 160ms;
+}
+
+@keyframes pb-run {
+  to {
+    left: calc(100% - 8px);
+  }
+}
+
+@keyframes pb-pop {
+  from {
+    opacity: 0;
+    scale: 0.94;
+  }
+}
+
+.pb-time {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 12px;
+  border-block: 1px solid var(--line);
+}
+
+.pb-time button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.pb-time button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.pb-time input {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--coral);
+}
+
+.pb-table {
+  flex: 1;
+  max-height: 232px;
+  overflow: auto;
+}
+
+.pb-table > .pb-empty {
+  padding: 14px 16px;
+}
+
+.pb-names {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.pb-names :is(th, td) {
+  padding: 7px 16px;
+  border-bottom: 1px solid var(--line);
+  font-weight: 400;
+  text-align: left;
+  vertical-align: baseline;
+}
+
+.pb-names thead th {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.pb-names tbody th,
+.pb-names code {
+  font-family: var(--mono);
+  overflow-wrap: anywhere;
+}
+
+.pb-names td:last-child {
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.pb-names small {
+  display: block;
+  color: var(--ink-soft);
+  font-family: var(--font-sans);
+  font-size: 12px;
+}
+
+.pb-names .is-new :is(th, td) {
+  background: color-mix(in srgb, var(--green) 14%, transparent);
+}
+
+.pb-names .is-watched:not(.is-new) :is(th, td) {
+  background: var(--coral-wash);
+}
+
+/* A dot after the name that the step is about. */
+.pb-names .is-watched th::after {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-left: 8px;
+  border-radius: 50%;
+  background: var(--coral-text);
+  content: '';
+}
+
+@media (forced-colors: active) {
+  .pb-line.is-now {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  .pb-names .is-watched th::after {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+}
+
+.pb-term {
+  border-color: var(--chrome-line);
+  background: var(--chrome);
+  color: var(--on-chrome);
+}
+
+.pb-out {
+  min-height: 72px;
+  max-height: 180px;
+  padding: 12px 16px;
+  overflow: auto;
+}
+
+.pb-out pre {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.pb-out .is-bad {
+  color: #ff9a8b;
+}
+
+.pb-goal {
+  padding: 10px 16px 14px;
+  border-top: 1px dashed var(--chrome-line);
+}
+
+.pb-goal p {
+  margin: 0 0 4px;
+  color: var(--on-chrome-soft);
+  font-size: 13px;
+}
+
+.pb-guess {
+  display: grid;
+  gap: 10px;
+  padding: 12px 16px 14px;
+}
+
+.pb-guess label {
+  color: var(--on-chrome-soft);
+  font-size: 13px;
+}
+
+.pb-guess textarea {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--on-chrome-soft);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--on-chrome);
+  font-family: var(--mono);
+  font-size: 14px;
+  line-height: 1.6;
+  resize: none;
+}
+
+.pb-guess > span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 900px) {
+  .pb {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pb-code {
+    min-height: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pb-tile,
+  .pb-wire::after,
+  .pb-line.is-now {
+    animation: none;
+    transition: none;
+  }
+
+  .pb-wire::after {
+    left: calc(100% - 8px);
+  }
+}
+
+@media (min-width: 1024px) {
+
+  /* What scrolls takes the size of its panel, and never makes the page longer. */
+  .pb-table,
+  .pb-out {
+    contain: size;
+  }
+
+  /* Python. A long program scrolls inside the editor, which keeps the height of the column beside it. */
+  .pb-scroll {
+    display: flex;
+    flex-direction: column;
+    contain: size;
+  }
+
+  /* A click anywhere under the code lands in the editor. */
+  .pb-editor {
+    flex: 1 0 auto;
+  }
+
+  .pb-tail {
+    flex: none;
+  }
+
+  /*
+   * The terminal goes under the editor, and the interpreter has the whole height beside them: under the
+   * hood needs the room. The rows keep their shares whatever is in them, so a run moves nothing.
+   */
+  .pb {
+    grid-template-rows: minmax(min-content, 3fr) minmax(min-content, 2fr);
+  }
+
+  .pb-right {
+    display: contents;
+  }
+
+  .pb-code {
+    grid-area: 1 / 1;
+    min-height: 288px;
+  }
+
+  .pb-term {
+    grid-area: 2 / 1;
+    min-height: 196px;
+  }
+
+  .pb-inside {
+    grid-area: 1 / 2 / 3;
+    min-height: 440px;
+    overflow: auto;
+    contain: size;
+    container: inside / size;
+  }
+
+  /* In a short window the two keep a usable strip each, and the interpreter itself scrolls. */
+  .pb-inside > :is(.pb-hood, .pb-table) {
+    flex: 2 1 0;
+    min-height: 88px;
+    overflow: auto;
+  }
+
+  .pb-inside > .pb-hood {
+    flex-grow: 3;
+  }
+
+  .pb-inside > .pb-hood.is-closed {
+    min-height: 0;
+  }
+
+  .pb-picture {
+    min-height: 128px;
+  }
+
+  /* A short panel gives the picture only what its tiles need. */
+  @container inside (max-height: 500px) {
+    .pb-picture {
+      min-height: 88px;
+      padding-block: 8px;
+    }
+  }
+
+  .pb-picture:has(> .pb-empty) {
+    place-items: center;
+    text-align: center;
+  }
+
+  /* Never more than two values on top of each other, or the names below would move. */
+  .pb-reads:has(> :nth-child(3)) {
+    grid-template-rows: repeat(2, auto);
+    grid-auto-flow: column;
+  }
+
+  .pb-table {
+    max-height: none;
+  }
+
+  .pb-table:has(> .pb-empty) {
+    display: grid;
+    place-content: center;
+    text-align: center;
+  }
+
+  .pb-term {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .pb-term > :not(.pb-out) {
+    flex: none;
+  }
+
+  .pb-out {
+    flex: 1;
+    min-height: 64px;
+    max-height: none;
+  }
+}
+
+/* A narrow bench: the layers of a call keep their places beside each other. */
+@media (min-width: 1024px) {
+
+  /* A wide screen: larger type, not just larger boxes. */
+  @container bench (min-width: 1400px) {
+    .pb-editor {
+      --row: 28px;
+      --gutter: 56px;
+      font-size: 17px;
+    }
+
+    .pb-names {
+      font-size: 16px;
+    }
+
+    .pb-out pre,
+    .pb-guess textarea,
+    .pb-goal pre {
+      font-size: 16px;
+    }
+
+    .pb-tile {
+      min-width: 112px;
+      max-width: 280px;
+      padding: 8px 16px;
+    }
+
+    .pb-tile b,
+    .pb-op {
+      font-size: 17px;
+    }
+
+    .pb-op {
+      max-width: 240px;
+    }
+
+    .pb-empty {
+      font-size: 16px;
+    }
+  }
+}

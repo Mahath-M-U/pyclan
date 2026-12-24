@@ -1,9 +1,10 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { Eraser, Play, Square } from 'lucide-react'
-import { runPython } from '../lib/pythonRunner'
+import { pythonReady, runPython } from '../lib/pythonRunner'
 import { LIMITS, cleanText } from '../lib/input'
 import type { RunResult } from '../lib/pythonRunner'
+import { PythonLoading } from './PythonLoading'
 
 type State = 'idle' | 'loading' | 'running' | RunResult
 
@@ -36,6 +37,8 @@ export function PythonRunner({ starter = [], task, tail, typed, onDone }: Python
   const [input, setInput] = useState('')
   const [output, setOutput] = useState('')
   const [state, setState] = useState<State>('idle')
+  const [share, setShare] = useState(0)
+  const [reason, setReason] = useState<string>()
   const stop = useRef<(() => void) | null>(null)
   const busy = state === 'loading' || state === 'running'
   const asksForInput = typed === undefined && /\binput\s*\(/.test(code)
@@ -47,17 +50,21 @@ export function PythonRunner({ starter = [], task, tail, typed, onDone }: Python
     if (busy || !code.trim()) return
     setOutput('')
     setState('loading')
+    setShare(0)
+    setReason(undefined)
     let printed = ''
     stop.current = runPython({
       code: tail ? `${code}\n\n${tail.join('\n')}\n` : code,
       input: typed ?? (asksForInput ? input : ''),
+      onProgress: setShare,
       onRunning: () => setState('running'),
       onOutput: (text) => {
         printed += text
         setOutput(printed)
       },
-      onEnd: (result) => {
+      onEnd: (result, why) => {
         stop.current = null
+        setReason(why)
         setState(result)
         onDone?.(printed, result)
       },
@@ -143,11 +150,12 @@ export function PythonRunner({ starter = [], task, tail, typed, onDone }: Python
             <code className="console-cmd">
               <span className="console-prompt">$ </span>python3 practice.py
             </code>
+            {state === 'loading' && !pythonReady() && <PythonLoading share={share} />}
             {output && <pre className={`pyrun-output${state === 'error' ? ' is-error' : ''}`}>{output}</pre>}
           </>
         )}
         <span className={`pyrun-status${state === 'error' || state === 'timeout' || state === 'failed' ? ' is-error' : ''}`} role="status">
-          {state === 'ok' && !output ? 'Finished. Your code printed nothing.' : state === 'ok' ? 'Process finished' : STATUS[state]}
+          {state === 'ok' && !output ? 'Finished. Your code printed nothing.' : state === 'ok' ? 'Process finished' : state === 'loading' && !pythonReady() ? '' : (state === 'failed' && reason) || STATUS[state]}
         </span>
       </div>
     </div>

@@ -1,0 +1,243 @@
+/* Enterprise: a process with its decisions beside it and its books below it. */
+.eb {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.eb > .fb-bar {
+  grid-column: 1 / -1;
+}
+
+.eb.has-settings {
+  grid-template-columns: 300px minmax(0, 1fr);
+}
+
+.eb-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.eb-main .pr-summary {
+  margin: 0;
+}
+
+.eb-in {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: 16px;
+  overflow-x: auto;
+}
+
+.eb-checks {
+  flex-direction: column;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.eb-checks li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+}
+
+.eb-tabs {
+  gap: 4px;
+  padding: 0 8px;
+}
+
+.eb-tabs button {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.eb-tabs button:hover {
+  color: var(--ink);
+}
+
+.eb-tabs [aria-selected='true'] {
+  border-color: var(--coral);
+  color: var(--ink);
+}
+
+@media (max-width: 1023px) {
+  .eb.has-settings {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.eb .pm {
+  margin: 0;
+}
+
+/* Signing in: what is unusual stands out. */
+.eb .pf-facts .is-odd {
+  color: var(--coral-text);
+}
+
+/*
+ * From a small laptop up the lesson fills the window (guide.css), so every
+ * bench takes the height and width it gets. The side bar makes that much less
+ * than the window, so how a bench is split goes by its own width.
+ */
+.eb-later {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+
+  /* What scrolls takes the size of its panel, and never makes the page longer. */
+  .eb-main > [data-guide='messages'],
+  .eb-main > [data-guide='books'] > .eb-in {
+    contain: size;
+  }
+
+  /* Enterprise and signing in: the settings and the outcome share top and bottom. */
+  .eb {
+    grid-template-rows: auto minmax(min-content, 1fr);
+    align-items: stretch;
+  }
+
+  .eb-settings,
+  .eb-main,
+  .eb-main > [data-guide='map'],
+  .eb-main > [data-guide='books'] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .eb-settings > .eb-in {
+    flex: 1;
+    align-content: start;
+  }
+
+  .eb-main > [data-guide='map'] > .pm,
+  .eb-main > .ab-empty {
+    flex: 1;
+  }
+
+  /* The settings end where the picture ends; what the run leaves behind gets the full width below both. */
+  .eb.has-settings:has([data-guide='map']) {
+    grid-template-rows: auto minmax(min-content, 1fr);
+  }
+
+  .eb.has-settings > .eb-main:has(> [data-guide='map']) {
+    display: contents;
+  }
+
+  .eb.has-settings .eb-main:has(> [data-guide='map']) > :is(.eb-later, .pr-summary, [data-guide='books']) {
+    grid-column: 1 / -1;
+  }
+
+  /* The lanes reach across the panel, also when the process is short. */
+  .eb .pm-in {
+    min-width: 100%;
+  }
+
+  /* The books have their place before the run, so the picture does not move when they arrive. */
+  .eb-later {
+    display: grid;
+    flex: 1;
+    place-items: center;
+    min-height: 40px;
+    margin: 0;
+    padding: 8px 16px;
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--radius-md);
+    color: var(--ink-soft);
+    text-align: center;
+  }
+
+  .eb-main > [data-guide='books'] {
+    flex: 1;
+    min-height: 320px;
+  }
+
+  .eb-main > [data-guide='books'] > .eb-in {
+    flex: 1;
+    min-height: 0;
+    align-content: start;
+    overflow: auto;
+  }
+
+  /* The line about the open step has its room before the run, so nothing moves down when it starts. */
+  .eb .pm:not(:has(> .pm-now))::after {
+    display: block;
+    height: 74px;
+    content: '';
+  }
+
+  /* Messages are of different lengths, so the open one scrolls too, and nothing below it moves. */
+  .eb-main > .ab-step {
+    display: flex;
+    flex: 1 1 168px;
+    flex-direction: column;
+    min-height: 168px;
+    contain: size;
+  }
+
+  .eb-main > .ab-step > .eb-in {
+    flex: 1;
+    align-content: start;
+    min-height: 0;
+    overflow: auto;
+  }
+
+  /* Messages scroll in their panel, so the open message below stays where it is. */
+  .eb-main > [data-guide='messages'] {
+    flex: 1 1 280px;
+    min-height: 280px;
+  }
+
+  .eb-main > [data-guide='messages'] > .sq {
+    height: 100%;
+    overflow: auto;
+    border: 0;
+  }
+}
+
+/* A narrow bench: the layers of a call keep their places beside each other. */
+@media (min-width: 1024px) {
+
+  @container bench (min-width: 1100px) {
+    /* The messages on one side, the open one beside them. */
+    .eb-main:has(> [data-guide='messages']) {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      grid-template-rows: minmax(360px, 1fr) auto;
+    }
+
+    .eb-main > [data-guide='messages'] {
+      grid-area: 1 / 1 / -1 / 2;
+    }
+
+    .eb-main > .ab-step {
+      grid-area: 1 / 2;
+    }
+
+    .eb-main:has(> [data-guide='messages']) > .pr-summary {
+      grid-area: 2 / 2;
+      align-self: end;
+      padding: 0;
+      border: 0;
+    }
+  }
+
+  /* A wide screen: larger type, not just larger boxes. */
+  @container bench (min-width: 1400px) {
+
+    .eb.has-settings {
+      grid-template-columns: 360px minmax(0, 1fr);
+    }
+  }
+}

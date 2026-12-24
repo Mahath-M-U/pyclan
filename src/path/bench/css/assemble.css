@@ -1,0 +1,443 @@
+/* Chains that are built place by place: workflows, designs and documents. */
+.as {
+  display: grid;
+  gap: 16px;
+}
+
+.as-chain {
+  display: flex;
+  gap: 14px 20px;
+  align-items: stretch;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.as-chain > li {
+  position: relative;
+}
+
+.as-chain > li + li::before {
+  position: absolute;
+  top: 50%;
+  left: -20px;
+  width: 20px;
+  height: 2px;
+  background: var(--line-strong);
+  content: '';
+}
+
+.as-chain > .is-over + li::before {
+  background: var(--coral);
+}
+
+.as-end {
+  display: grid;
+  flex: 0 1 116px;
+  align-content: center;
+  padding: 10px 12px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-md);
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.as-end.is-over {
+  border-color: var(--coral);
+  color: var(--ink);
+}
+
+.as-slot {
+  display: grid;
+  flex: 1 1 0;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 10px;
+  align-content: start;
+  align-items: center;
+  min-width: 0;
+  grid-auto-rows: min-content;
+  min-height: 112px;
+  padding: 12px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  transition: border-color 200ms, background-color 200ms, opacity 200ms;
+}
+
+.as-slot:not(.is-full) {
+  border-style: dashed;
+  background: transparent;
+}
+
+.as-slot.is-next {
+  border-color: var(--coral);
+  background: var(--coral-wash);
+}
+
+.as-slot.is-here {
+  border-color: var(--coral);
+  box-shadow: 0 0 0 1px var(--coral);
+}
+
+.as-slot.is-out {
+  border-style: dashed;
+  opacity: 0.6;
+}
+
+.as-slot.is-out strong {
+  text-decoration: line-through;
+}
+
+.as-n {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.as-slot:is(.is-here, .is-over) .as-n {
+  border-color: var(--coral);
+  background: var(--coral);
+  color: #ffffff;
+}
+
+.as .as-slot.is-full .as-n {
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.as-slot strong {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  /* Break a long word at a hyphenation point, not at any letter ("membershi-p"). */
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.as-slot > button:not(.as-drop) {
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.as-slot.is-next > button:not(.as-drop) {
+  color: var(--coral-text);
+}
+
+.as-slot > .as-open {
+  color: var(--ink);
+}
+
+.as-slot > button:not(.as-drop):hover {
+  text-decoration: underline;
+}
+
+.as-head {
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.as-head ~ :is(strong, button) {
+  grid-column: 1 / -1;
+}
+
+.as-about {
+  grid-column: 1 / -1;
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.as-about.as-what {
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.as-about.as-uses {
+  font-size: 12px;
+}
+
+.as-tray {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* The cards to choose from, with what to do and how far along it is. */
+.as-pick {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.as-pick-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 16px;
+  align-items: baseline;
+}
+
+.as-pick-title {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.as-pick-title svg {
+  color: var(--coral-text);
+}
+
+.as-pick-how {
+  grid-column: 1;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.as-pick-count {
+  grid-row: 1;
+  grid-column: 2;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.as-need {
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.as-slot.is-next .as-need {
+  color: var(--coral-text);
+}
+
+/* The place a card goes: a dashed target at the foot of the place. */
+.as-drop {
+  display: inline-flex;
+  grid-column: 1 / -1;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  align-self: end;
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 8px 12px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: border-color 150ms, background-color 150ms, color 150ms;
+}
+
+.as-drop:hover,
+.as-slot.is-next .as-drop {
+  border-color: var(--coral-text);
+  color: var(--coral-text);
+}
+
+.as-slot.is-drop {
+  border-color: var(--coral);
+  background: var(--coral-wash);
+}
+
+.as-slot.is-drop .as-drop {
+  border-style: solid;
+  background: var(--surface);
+}
+
+.as-slot.is-new {
+  animation: as-yes 420ms var(--ease-out);
+}
+
+@keyframes as-yes {
+  from {
+    background: var(--coral-wash);
+  }
+}
+
+.as-card {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 8px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.as-card:hover:not(:disabled) {
+  border-color: var(--coral-text);
+  background: var(--surface-hover);
+}
+
+.as-card:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.as-card svg {
+  flex: none;
+  color: var(--coral-text);
+}
+
+.as-tray .as-card {
+  cursor: grab;
+}
+
+.as-card.is-refused {
+  border-color: var(--coral-text);
+  animation: as-no 320ms var(--ease-out);
+}
+
+@keyframes as-no {
+  25% {
+    translate: -6px 0;
+  }
+
+  60% {
+    translate: 5px 0;
+  }
+}
+
+/* Room for the guide under the places. */
+@media (min-width: 1024px) {
+  .as.is-open {
+    min-height: 440px;
+    align-content: start;
+  }
+}
+
+/* A long chain goes on in the next row. */
+.as-chain:has(> :nth-child(8)) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+}
+
+@media (max-width: 900px) {
+  .as-chain,
+  .as-chain:has(> :nth-child(8)) {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .as-chain > li {
+    flex: none;
+    min-height: 0;
+  }
+
+  .as-chain > li + li::before {
+    top: -14px;
+    left: 24px;
+    width: 2px;
+    height: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .as-card.is-refused {
+    animation: none;
+  }
+
+  .as-slot {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+
+  .as-slot.is-next,
+  .as-slot.is-here {
+    outline: 2px solid Highlight;
+  }
+}
+
+@media (min-width: 1024px) {
+
+  /* Workflows: the chain on top, the trace takes the rest, its rows the same height. */
+  .as {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Numbers and names line up, however much stands under them. */
+  .as .as-slot,
+  .gd-stage > .as-chain .as-slot {
+    padding-top: 24px;
+  }
+
+  .as-chain:has(> :nth-child(8)) {
+    grid-auto-rows: minmax(min-content, 1fr);
+  }
+
+  /* Placing: the chain is large, and the guide has room under it. */
+  .as.is-open {
+    min-height: 440px;
+    justify-content: flex-start;
+  }
+
+  .as > .as-chain {
+    flex: none;
+    min-height: clamp(200px, 32dvh, 400px);
+  }
+
+  .as .as-card {
+    min-height: 48px;
+    padding: 12px 20px;
+  }
+
+  .gd-stage > .as-chain {
+    align-self: start;
+    min-height: clamp(200px, 40dvh, 440px);
+  }
+}
+
+/* A narrow bench: the layers of a call keep their places beside each other. */
+@media (min-width: 1024px) {
+
+  /* A wide screen: larger type, not just larger boxes. */
+  @container bench (min-width: 1400px) {
+
+    .as-slot strong,
+    .as .as-card {
+      font-size: 17px;
+    }
+
+    .as-about,
+    .as-end {
+      font-size: 15px;
+    }
+  }
+}

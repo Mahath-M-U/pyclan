@@ -18,7 +18,7 @@
   border-radius: inherit;
   background: var(--coral);
   transform-origin: 0 50%;
-  transition: transform 400ms var(--ease-out);
+  transition: transform var(--dur-enter) var(--ease-out);
 }
 
 @media (forced-colors: active) {
@@ -90,7 +90,7 @@
 
 .pyxp-gauge path {
   fill: var(--line-strong);
-  transition: fill 160ms ease;
+  transition: fill var(--dur-press) ease;
 }
 
 .pyxp-gauge path.is-lit {
@@ -606,30 +606,14 @@
   background: var(--surface);
   color: var(--ink);
   text-decoration: none;
-  animation: card-in 420ms var(--ease-out) both;
-  animation-delay: calc(var(--i, 0) * 35ms);
-  transition:
-    transform 220ms var(--ease-out),
-    box-shadow 220ms var(--ease-out),
-    border-color 220ms ease;
-}
-
-.lp-lessons .lp-card:hover,
-.lp-lessons .lp-card:focus-visible {
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-lift);
+  animation: mo-enter var(--dur-enter) var(--ease-out) backwards;
+  animation-delay: calc(min(var(--i, 0), 6) * var(--mo-step, 25ms));
+  transition: border-color var(--dur-press) ease;
 }
 
 .lp-lessons .lp-card:not(.is-next):hover,
 .lp-lessons .lp-card:not(.is-next):focus-visible {
   border-color: var(--ink-soft);
-}
-
-.lp-lessons .lp-card.is-next:hover,
-.lp-lessons .lp-card.is-next:focus-visible {
-  box-shadow:
-    0 0 0 1px var(--coral),
-    var(--shadow-lift);
 }
 
 /* The same ring as a course card on the Learn page. */
@@ -811,7 +795,8 @@
   margin-bottom: 12px;
 }
 
-.lp-player > h1 {
+.lp-player > h1,
+.gd-title > h1 {
   margin: 0 0 24px;
   font-family: var(--font-display);
   font-size: 28px;
@@ -953,8 +938,9 @@
   text-align: left;
   cursor: pointer;
   transition:
-    border-color 150ms ease,
-    background-color 150ms ease;
+    border-color var(--dur-press) ease,
+    background-color var(--dur-press) ease,
+    scale var(--dur-press) var(--ease-out);
 }
 
 .lp-option > svg {
@@ -1096,8 +1082,8 @@
   text-align: left;
   cursor: pointer;
   transition:
-    border-color 150ms ease,
-    background-color 150ms ease;
+    border-color var(--dur-press) ease,
+    background-color var(--dur-press) ease;
 }
 
 .lp-slot {
@@ -1397,9 +1383,9 @@
   border-style: dashed;
   color: color-mix(in srgb, var(--ink-soft) 78%, var(--surface));
   transition:
-    border-color 150ms ease,
-    background-color 150ms ease,
-    color 150ms ease;
+    border-color var(--dur-press) ease,
+    background-color var(--dur-press) ease,
+    color var(--dur-press) ease;
 }
 
 .path-plan li.is-on {
@@ -1426,8 +1412,7 @@
   background: var(--surface);
   color: var(--ink);
   box-shadow: 0 30px 80px rgb(0 0 0 / 40%);
-  translate: 0 16px;
-  scale: 0.98;
+  translate: 0 8px;
 }
 
 .plan-dialog::backdrop {
@@ -1438,25 +1423,22 @@
 .plan-dialog::backdrop {
   opacity: 0;
   transition:
-    opacity 180ms ease,
-    translate 260ms var(--ease-out),
-    scale 260ms var(--ease-out),
-    overlay 260ms allow-discrete,
-    display 260ms allow-discrete;
+    opacity var(--dur-change, 180ms) ease,
+    translate var(--dur-enter, 240ms) var(--ease-out),
+    overlay var(--dur-enter, 240ms) allow-discrete,
+    display var(--dur-enter, 240ms) allow-discrete;
 }
 
 .plan-dialog[open],
 .plan-dialog[open]::backdrop {
   opacity: 1;
   translate: 0 0;
-  scale: 1;
 }
 
 @starting-style {
   .plan-dialog[open] {
     opacity: 0;
-    translate: 0 16px;
-    scale: 0.98;
+    translate: 0 8px;
   }
 
   .plan-dialog[open]::backdrop {
@@ -1547,8 +1529,9 @@ html:has(.plan-dialog[open]) {
   border-radius: var(--radius-md);
   cursor: pointer;
   transition:
-    border-color 150ms ease,
-    background-color 150ms ease;
+    border-color var(--dur-press) ease,
+    background-color var(--dur-press) ease,
+    scale var(--dur-press) var(--ease-out);
 }
 
 .plan-option:hover {

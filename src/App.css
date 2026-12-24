@@ -7,8 +7,8 @@
   display: flex;
   flex-direction: column;
   transition:
-    background-color 250ms ease,
-    color 250ms ease;
+    background-color var(--dur-press) ease,
+    color var(--dur-press) ease;
 }
 
 .visually-hidden {
@@ -32,7 +32,7 @@
   font-weight: 600;
   text-decoration: none;
   transform: translateY(-160%);
-  transition: transform 160ms var(--ease-out);
+  transition: transform var(--dur-press) var(--ease-out);
 }
 
 .skip-link:focus-visible {
@@ -191,7 +191,7 @@
   background: var(--bar);
   color: var(--on-bar);
   box-shadow: 0 1px 0 var(--bar-line);
-  transition: background-color 250ms ease;
+  transition: background-color var(--dur-press) ease;
 }
 
 .brand {
@@ -211,7 +211,7 @@
 }
 
 .brand .brand-crest {
-  transition: transform 260ms var(--ease-out);
+  transition: transform var(--dur-enter) var(--ease-out);
 }
 
 .brand-crest-on-light,
@@ -247,7 +247,7 @@
   font-size: 15px;
   font-weight: 500;
   text-decoration: none;
-  transition: color 150ms ease;
+  transition: color var(--dur-press) ease;
 }
 
 .masthead-link:hover,
@@ -266,7 +266,7 @@
   border-radius: 3px 3px 0 0;
   background: var(--coral);
   transform: scaleX(0);
-  transition: transform 220ms var(--ease-out);
+  transition: transform var(--dur-change) var(--ease-out);
 }
 
 .masthead-link[aria-current='page']::after {
@@ -285,7 +285,7 @@
   font-size: 12px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  animation: pop 320ms var(--ease-out);
+  animation: mo-rise var(--dur-change) var(--ease-out);
 }
 
 .search,
@@ -306,9 +306,7 @@
   color: var(--on-bar);
   font: inherit;
   font-size: 15px;
-  transition:
-    border-color 150ms ease,
-    box-shadow 200ms var(--ease-out);
+  transition: border-color var(--dur-press) ease;
 }
 
 .search input::placeholder {
@@ -337,7 +335,7 @@
   stroke-linecap: round;
   transform: translateY(-50%);
   pointer-events: none;
-  transition: stroke 150ms ease;
+  transition: stroke var(--dur-press) ease;
 }
 
 .search:focus-within .search-icon {
@@ -359,7 +357,7 @@
   font-size: 12px;
   transform: translateY(-50%);
   pointer-events: none;
-  transition: opacity 150ms ease;
+  transition: opacity var(--dur-press) ease;
 }
 
 .search:focus-within .search-kbd {
@@ -380,16 +378,12 @@
   white-space: nowrap;
   text-decoration: none;
   transition:
-    border-color 150ms ease,
-    transform 120ms var(--ease-out);
+    border-color var(--dur-press) ease,
+    scale var(--dur-press) var(--ease-out);
 }
 
 .masthead-cta:hover {
   border-color: var(--on-bar);
-}
-
-.masthead-cta:active {
-  transform: translateY(1px);
 }
 
 /* Theme switch: the sun and moon swap with a quarter turn. */
@@ -406,16 +400,12 @@
   color: var(--on-bar);
   cursor: pointer;
   transition:
-    border-color 150ms ease,
-    transform 120ms var(--ease-out);
+    border-color var(--dur-press) ease,
+    scale var(--dur-press) var(--ease-out);
 }
 
 .theme-toggle:hover {
   border-color: var(--line-strong);
-}
-
-.theme-toggle:active {
-  transform: scale(0.94);
 }
 
 .theme-icon {
@@ -428,8 +418,8 @@
   stroke-linecap: round;
   stroke-linejoin: round;
   transition:
-    opacity 220ms ease,
-    transform 320ms var(--ease-out);
+    opacity var(--dur-change) ease,
+    transform var(--dur-enter) var(--ease-out);
 }
 
 /* Show the icon of the theme you would switch to. */
@@ -459,13 +449,9 @@
   text-decoration: none;
   cursor: pointer;
   transition:
-    background-color 150ms ease,
-    border-color 150ms ease,
-    transform 120ms var(--ease-out);
-}
-
-.button:active {
-  transform: translateY(1px);
+    background-color var(--dur-press) ease,
+    border-color var(--dur-press) ease,
+    scale var(--dur-press) var(--ease-out);
 }
 
 .button-accent {
@@ -540,8 +526,8 @@
   font-weight: 400;
   text-decoration: none;
   transition:
-    background-color 150ms ease,
-    color 150ms ease;
+    background-color var(--dur-press) ease,
+    color var(--dur-press) ease;
 }
 
 .sidenav-link:hover {
@@ -559,7 +545,7 @@
   border-radius: 3px;
   background: var(--coral);
   transform: scaleY(0);
-  transition: transform 200ms var(--ease-out);
+  transition: transform var(--dur-change) var(--ease-out);
 }
 
 .sidenav-link[aria-current='page'] {
@@ -606,7 +592,6 @@
   color: var(--ink-soft);
   font-size: 13px;
   font-variant-numeric: tabular-nums;
-  animation: pop 320ms var(--ease-out);
 }
 
 /* "On this page" list under the cheat sheet entry. */
@@ -617,7 +602,7 @@
   padding: 0 0 0 12px;
   border-left: 1px solid var(--line);
   list-style: none;
-  animation: card-in 300ms var(--ease-out) both;
+  animation: mo-enter var(--dur-enter) var(--ease-out);
 }
 
 .sidenav-toc a {
@@ -628,8 +613,8 @@
   font-size: 14px;
   text-decoration: none;
   transition:
-    color 150ms ease,
-    background-color 150ms ease;
+    color var(--dur-press) ease,
+    background-color var(--dur-press) ease;
 }
 
 .sidenav-toc a:hover {
@@ -658,7 +643,7 @@
   border-right: 2px solid var(--ink-soft);
   border-bottom: 2px solid var(--ink-soft);
   rotate: -45deg;
-  transition: rotate 150ms ease;
+  transition: rotate var(--dur-press) ease;
 }
 
 .sidenav-group details[open] > .sidenav-label::after {
@@ -785,18 +770,14 @@
   font-weight: 500;
   cursor: pointer;
   transition:
-    background-color 160ms ease,
-    border-color 160ms ease,
-    color 160ms ease,
-    transform 120ms var(--ease-out);
+    background-color var(--dur-press) ease,
+    border-color var(--dur-press) ease,
+    color var(--dur-press) ease,
+    scale var(--dur-press) var(--ease-out);
 }
 
 .chip:hover {
   border-color: var(--ink-soft);
-}
-
-.chip:active {
-  transform: scale(0.96);
 }
 
 .chip[aria-pressed='true'] {
@@ -1029,19 +1010,14 @@
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
-  animation: card-in 420ms var(--ease-out) both;
-  animation-delay: calc(var(--i, 0) * 35ms);
-  transition:
-    transform 220ms var(--ease-out),
-    box-shadow 220ms var(--ease-out),
-    border-color 220ms ease;
+  animation: mo-enter var(--dur-enter) var(--ease-out) backwards;
+  animation-delay: calc(min(var(--i, 0), 6) * var(--mo-step, 25ms));
+  transition: border-color var(--dur-press) ease;
 }
 
 .course-card:hover,
 .course-card:focus-within {
-  transform: translateY(-3px);
   border-color: var(--accent);
-  box-shadow: var(--shadow-lift);
 }
 
 .editor {
@@ -1274,9 +1250,9 @@
   color: var(--on-chrome-soft);
   cursor: pointer;
   transition:
-    background-color 150ms ease,
-    color 150ms ease,
-    transform 120ms var(--ease-out);
+    background-color var(--dur-press) ease,
+    color var(--dur-press) ease,
+    scale var(--dur-press) var(--ease-out);
 }
 
 .save-button:hover {
@@ -1289,10 +1265,6 @@
   outline-offset: 0;
 }
 
-.save-button:active {
-  transform: scale(0.88);
-}
-
 .save-button svg {
   width: 17px;
   height: 17px;
@@ -1300,7 +1272,7 @@
   stroke: currentColor;
   stroke-width: 1.7;
   stroke-linejoin: round;
-  transition: fill 160ms ease;
+  transition: fill var(--dur-press) ease;
 }
 
 .save-button.is-saved {
@@ -1309,7 +1281,7 @@
 
 .save-button.is-saved svg {
   fill: currentColor;
-  animation: pop 320ms var(--ease-out);
+  animation: mo-yes var(--dur-change) var(--ease-out);
 }
 
 /* ==================================================================
@@ -1324,7 +1296,7 @@
   border: 1px dashed var(--line-strong);
   border-radius: var(--radius);
   text-align: center;
-  animation: card-in 320ms var(--ease-out) both;
+  animation: mo-enter var(--dur-enter) var(--ease-out);
 }
 
 .empty-code {
@@ -1407,9 +1379,9 @@
   background: var(--surface);
   break-inside: avoid;
   scroll-margin-top: 92px;
-  animation: card-in 420ms var(--ease-out) both;
-  animation-delay: calc(var(--i, 0) * 30ms);
-  transition: border-color 200ms ease;
+  animation: mo-enter var(--dur-enter) var(--ease-out) backwards;
+  animation-delay: calc(min(var(--i, 0), 6) * var(--mo-step, 25ms));
+  transition: border-color var(--dur-press) ease;
 }
 
 .cheat-card:hover {
@@ -1484,9 +1456,10 @@
   font-size: 12px;
   cursor: pointer;
   transition:
-    background-color 150ms ease,
-    color 150ms ease,
-    border-color 150ms ease;
+    background-color var(--dur-press) ease,
+    color var(--dur-press) ease,
+    border-color var(--dur-press) ease,
+    scale var(--dur-press) var(--ease-out);
 }
 
 .copy-button:hover {
@@ -1496,7 +1469,7 @@
 
 .copy-button.is-copied {
   color: #b8e08c;
-  animation: pop 320ms var(--ease-out);
+  animation: mo-yes var(--dur-change) var(--ease-out);
 }
 
 .copy-button:focus-visible {
@@ -1616,7 +1589,9 @@
 }
 
 /* Dashed connector with a dot travelling along it, like a request. */
+/* Its own container, so the dot can travel the full width with a transform. */
 .flow-edge {
+  container-type: inline-size;
   position: relative;
   width: 56px;
   height: 2px;
@@ -1715,7 +1690,7 @@
   border-top: 1px solid var(--bar-line);
   background: var(--bar);
   color: var(--on-bar-soft);
-  transition: background-color 250ms ease;
+  transition: background-color var(--dur-press) ease;
 }
 
 .footer-main {
@@ -1734,7 +1709,7 @@
 .footer-crest {
   flex: none;
   border-radius: 12px;
-  transition: transform 260ms var(--ease-out);
+  transition: transform var(--dur-enter) var(--ease-out);
 }
 
 .footer-crest:hover {
@@ -1810,12 +1785,12 @@
   text-decoration: underline;
   text-decoration-color: rgb(255 138 120 / 50%);
   text-underline-offset: 4px;
-  transition: text-decoration-color 150ms ease;
+  transition: text-decoration-color var(--dur-press) ease;
 }
 
 .footer-prompt a svg {
   flex: none;
-  transition: transform 180ms var(--ease-out);
+  transition: transform var(--dur-change) var(--ease-out);
 }
 
 .footer-prompt a:hover {
@@ -1856,8 +1831,8 @@
   background-repeat: no-repeat;
   background-size: 0 1px;
   transition:
-    color 150ms ease,
-    background-size 220ms var(--ease-out);
+    color var(--dur-press) ease,
+    background-size var(--dur-change) var(--ease-out);
 }
 
 .footer-col a:hover {
@@ -1890,7 +1865,7 @@
   text-decoration: underline;
   text-decoration-color: var(--coral);
   text-underline-offset: 3px;
-  transition: color 150ms ease;
+  transition: color var(--dur-press) ease;
 }
 
 .footer-bar-link:hover {
@@ -1974,7 +1949,7 @@
   line-height: inherit;
   text-decoration: none;
   cursor: pointer;
-  transition: color 150ms ease;
+  transition: color var(--dur-press) ease;
 }
 
 .gcp-tab:hover {
@@ -2042,14 +2017,11 @@
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
-  transition:
-    border-color 150ms ease,
-    box-shadow 200ms ease;
+  transition: border-color var(--dur-press) ease;
 }
 
 .gcp-pattern:hover {
   border-color: var(--line-strong);
-  box-shadow: var(--shadow-soft);
 }
 
 .gcp-pattern h3 {
@@ -2121,7 +2093,7 @@
   font-size: 14px;
   text-align: left;
   cursor: pointer;
-  transition: background-color 150ms ease, border-color 150ms ease;
+  transition: background-color var(--dur-press) ease, border-color var(--dur-press) ease;
 }
 
 .gcp-comp:hover {
@@ -2423,7 +2395,7 @@
   fill: none;
   stroke: var(--line-strong);
   stroke-width: 2;
-  transition: stroke 200ms ease;
+  transition: stroke var(--dur-press) ease;
 }
 
 .sim-arrow-head {
@@ -2462,7 +2434,7 @@
   cursor: grab;
   user-select: none;
   touch-action: none;
-  transition: box-shadow 150ms ease, border-color 150ms ease;
+  transition: border-color var(--dur-press) ease;
 }
 
 .sim-node:hover {
@@ -2640,7 +2612,7 @@
   cursor: crosshair;
   touch-action: none;
   translate: 0 -50%;
-  transition: background-color 150ms ease, scale 150ms var(--ease-out);
+  transition: background-color var(--dur-press) ease, scale var(--dur-press) var(--ease-out);
 }
 
 .sim-handle:hover,
@@ -3380,7 +3352,7 @@
 
 .gcp-ch-result.is-pass {
   color: var(--green);
-  animation: pop 320ms var(--ease-out);
+  animation: mo-yes var(--dur-change) var(--ease-out);
 }
 
 .gcp-ch-result.is-fail {
@@ -3520,7 +3492,7 @@
   border-right: 2px solid var(--ink-soft);
   border-bottom: 2px solid var(--ink-soft);
   rotate: -45deg;
-  transition: rotate 150ms ease;
+  transition: rotate var(--dur-press) ease;
 }
 
 .sim-palette-group[open] > summary::after,
@@ -3832,7 +3804,6 @@
   border-top: 3px solid var(--coral);
   border-radius: 10px;
   background: var(--surface);
-  animation: card-in 320ms var(--ease-out) both;
 }
 
 .lesson-model li:not(:last-child)::after {
@@ -4109,31 +4080,6 @@
    Motion
    ================================================================== */
 
-/* Uses the separate translate property so it never fights the hover
-   transform on cards (a finished animation's fill would override it). */
-@keyframes card-in {
-  from {
-    opacity: 0;
-    translate: 0 10px;
-  }
-  to {
-    opacity: 1;
-    translate: 0 0;
-  }
-}
-
-@keyframes pop {
-  0% {
-    transform: scale(0.6);
-  }
-  60% {
-    transform: scale(1.15);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-
 @keyframes caret-blink {
   0%,
   100% {
@@ -4157,7 +4103,7 @@
 
 @keyframes travel {
   from {
-    left: 0;
+    translate: 0 0;
     opacity: 0;
   }
   15%,
@@ -4165,18 +4111,8 @@
     opacity: 1;
   }
   to {
-    left: calc(100% - 8px);
+    translate: calc(100cqw - 8px) 0;
     opacity: 0;
-  }
-}
-
-@keyframes node-pulse {
-  0%,
-  100% {
-    border-color: var(--line-strong);
-  }
-  50% {
-    border-color: var(--coral);
   }
 }
 
@@ -4190,8 +4126,6 @@
     transition-duration: 1ms !important;
   }
 
-  .course-card:hover,
-  .course-card:focus-within,
   .footer-crest:hover,
   .brand:hover .brand-crest {
     transform: none;
@@ -4911,7 +4845,9 @@
   border: 0;
 }
 
+/* A container, so the thumb can be placed by translate as a share of the rail. */
 .stops-rail {
+  container-type: inline-size;
   position: relative;
   top: 18px;
   height: 4px;
@@ -4922,10 +4858,12 @@
 .stops-fill {
   position: absolute;
   inset: 0 auto 0 0;
-  width: calc(var(--at) * 100%);
+  width: 100%;
   border-radius: inherit;
   background: var(--coral);
-  transition: width 240ms var(--ease-out);
+  transform: scaleX(var(--at));
+  transform-origin: 0 50%;
+  transition: transform var(--dur-change) var(--ease-out);
 }
 
 .stops-stop,
@@ -4942,7 +4880,7 @@
   height: 12px;
   border: 2px solid var(--line-strong);
   background: var(--page);
-  transition: border-color 160ms ease, background 160ms ease;
+  transition: border-color var(--dur-press) ease, background var(--dur-press) ease;
 }
 
 .stops-stop.is-passed {
@@ -4972,7 +4910,9 @@
   border: 3px solid var(--coral);
   background: var(--surface);
   box-shadow: var(--shadow-soft);
-  transition: left 240ms var(--ease-out), scale 160ms ease;
+  left: 0;
+  translate: calc(var(--at) * 100cqw - 50%) -50%;
+  transition: translate var(--dur-change) var(--ease-out), scale var(--dur-press) ease;
 }
 
 .stops-body input:hover + .stops-rail .stops-thumb {
@@ -5052,11 +4992,12 @@
 
 .cmp-bar {
   display: block;
-  width: max(2px, calc(var(--cmp-share) * 100%));
+  width: 100%;
   height: 100%;
-  border-radius: 0 4px 4px 0;
+  /* Cut to the share instead of sized to it: no layout work, and the rounded end keeps its shape. */
+  clip-path: inset(0 calc(100% - max(2px, var(--cmp-share) * 100%)) 0 0 round 0 4px 4px 0);
   background: var(--cat-data);
-  transition: width 240ms ease;
+  transition: clip-path var(--dur-change) ease;
 }
 
 @container cmp (max-width: 620px) {
@@ -5270,7 +5211,7 @@
   cursor: pointer;
   font: inherit;
   text-align: left;
-  transition: background-color 150ms ease;
+  transition: background-color var(--dur-press) ease;
 }
 
 .cmp-options button > span:not(.kind-icon) {
@@ -5442,7 +5383,7 @@
   font-weight: 500;
   line-height: 1.25;
   text-align: left;
-  transition: background-color 150ms ease, color 150ms ease;
+  transition: background-color var(--dur-press) ease, color var(--dur-press) ease, scale var(--dur-press) var(--ease-out);
 }
 
 .toggle-group button:hover {
@@ -5543,7 +5484,7 @@
   font-family: inherit;
   text-align: left;
   cursor: pointer;
-  transition: border-color 150ms ease;
+  transition: border-color var(--dur-press) ease;
 }
 .bp-part:hover {
   border-color: var(--ink-soft);
@@ -6405,7 +6346,7 @@
   margin: 0 auto;
   border-radius: 2px;
   background: transparent;
-  transition: background-color 150ms var(--ease-out);
+  transition: background-color var(--dur-press) var(--ease-out);
 }
 
 .resize-handle:hover::after,
@@ -7975,7 +7916,7 @@ select,
   cursor: pointer;
   font: inherit;
   text-align: left;
-  transition: border-color 150ms ease, background-color 150ms ease;
+  transition: border-color var(--dur-press) ease, background-color var(--dur-press) ease, scale var(--dur-press) var(--ease-out);
 }
 
 .lib-tile:hover {
@@ -9534,10 +9475,10 @@ select:focus-visible {
 .side-panel::backdrop {
   opacity: 0;
   transition:
-    opacity 180ms ease,
-    translate 240ms var(--ease-out),
-    overlay 240ms allow-discrete,
-    display 240ms allow-discrete;
+    opacity var(--dur-change, 180ms) ease,
+    translate var(--dur-enter, 240ms) var(--ease-out),
+    overlay var(--dur-enter, 240ms) allow-discrete,
+    display var(--dur-enter, 240ms) allow-discrete;
 }
 
 .side-panel[open],
@@ -9811,10 +9752,6 @@ html:has(.side-panel[open]) {
   min-width: 0;
 }
 
-.infotip-panel {
-  transform-origin: top right;
-}
-
 /* Simulator: the request on its way, and how far the run has got. */
 .sim-packet {
   position: absolute;
@@ -9845,63 +9782,14 @@ html:has(.side-panel[open]) {
 }
 
 .sim-zoom {
-  transition: transform 220ms var(--ease-out);
-}
-
-/* Tiles and cards lift a little under the pointer and give when pressed. */
-.lib-tile,
-.gcp-pattern,
-.gl-card {
-  transition:
-    translate 180ms var(--ease-out),
-    scale 120ms var(--ease-out),
-    box-shadow 180ms var(--ease-out),
-    border-color 150ms ease,
-    background-color 150ms ease;
-}
-
-.lib-tile-icon svg,
-.gcp-tab svg,
-.lesson-tab svg,
-.sidenav-icon {
-  transition: scale 180ms var(--ease-out);
-}
-
-@media (hover: hover) {
-  .lib-tile:hover,
-  .gcp-pattern:hover,
-  .gl-card:hover {
-    translate: 0 -2px;
-    box-shadow: var(--shadow-soft);
-  }
-
-  .lib-tile:hover .lib-tile-icon svg,
-  .gcp-tab:hover svg,
-  .lesson-tab:hover svg,
-  .sidenav-link:hover .sidenav-icon {
-    scale: 1.12;
-  }
-}
-
-.button {
-  transition:
-    background-color 150ms ease,
-    border-color 150ms ease,
-    scale 120ms var(--ease-out),
-    transform 120ms var(--ease-out);
-}
-
-.button:active:not(:disabled),
-.lib-tile:active,
-.lesson-option:active {
-  scale: 0.97;
+  transition: transform var(--dur-change) var(--ease-out);
 }
 
 /* Answers and results that appear after a check. */
 .lesson-why,
 .lesson-score,
 .gcp-ch-result {
-  animation: card-in 280ms var(--ease-out) both;
+  animation: mo-enter var(--dur-enter) var(--ease-out);
 }
 
 /* Groups open and close by height where the browser supports it. */
@@ -9914,9 +9802,9 @@ details::details-content {
   overflow: clip;
   opacity: 0;
   transition:
-    height 240ms var(--ease-out),
-    opacity 200ms ease,
-    content-visibility 240ms allow-discrete;
+    height var(--dur-change) var(--ease-out),
+    opacity var(--dur-change) ease,
+    content-visibility var(--dur-change) allow-discrete;
 }
 
 details[open]::details-content {
@@ -9931,18 +9819,17 @@ details[open]::details-content {
 .gcp-dialog::backdrop,
 .kbd-dialog::backdrop {
   opacity: 0;
+  /* The fallbacks are for browsers where ::backdrop does not inherit variables. */
   transition:
-    opacity 180ms ease,
-    translate 220ms var(--ease-out),
-    scale 220ms var(--ease-out),
-    overlay 220ms allow-discrete,
-    display 220ms allow-discrete;
+    opacity var(--dur-change, 180ms) ease,
+    translate var(--dur-enter, 240ms) var(--ease-out),
+    overlay var(--dur-enter, 240ms) allow-discrete,
+    display var(--dur-enter, 240ms) allow-discrete;
 }
 
 .gcp-dialog,
 .kbd-dialog {
-  translate: 0 12px;
-  scale: 0.97;
+  translate: 0 8px;
 }
 
 .gcp-dialog[open],
@@ -9951,15 +9838,13 @@ details[open]::details-content {
 .kbd-dialog[open]::backdrop {
   opacity: 1;
   translate: 0 0;
-  scale: 1;
 }
 
 @starting-style {
   .gcp-dialog[open],
   .kbd-dialog[open] {
     opacity: 0;
-    translate: 0 12px;
-    scale: 0.97;
+    translate: 0 8px;
   }
 
   .gcp-dialog[open]::backdrop,
@@ -9969,20 +9854,9 @@ details[open]::details-content {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lib-tile:hover,
-  .gcp-pattern:hover,
-  .gl-card:hover,
   .gcp-dialog,
   .kbd-dialog {
     translate: none;
-  }
-
-  .button:active:not(:disabled),
-  .lib-tile:active,
-  .lesson-option:active,
-  .gcp-dialog,
-  .kbd-dialog {
-    scale: none;
   }
 }
 
@@ -10786,7 +10660,7 @@ details[open]::details-content {
     background: none;
     font-size: 14px;
     line-height: 1.35;
-    transition: border-color 150ms ease, background-color 150ms ease;
+    transition: border-color var(--dur-press) ease, background-color var(--dur-press) ease;
   }
 
   .il-item {
@@ -10852,7 +10726,7 @@ details[open]::details-content {
     /* Before rotate: the build drops a rotate that comes first. */
     transform: none;
     rotate: -45deg;
-    transition: rotate 150ms ease;
+    transition: rotate var(--dur-press) ease;
   }
 
   .il-group[open] > summary::after,

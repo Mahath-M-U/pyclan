@@ -226,6 +226,7 @@ const thinking = lab({
       facts: { right, think, time },
       blocks: [
         { type: 'stats', items: [['Answer', right ? 'Right' : 'Wrong', tone(right)], ['Time', secs(time)], ['Tokens spent thinking', String(think), think > 1000 && !hard ? 'bad' : undefined]] },
+        { type: 'bars', label: 'Where the time goes', items: [['Reading and writing', 0.8 / 14, secs(0.8), 'soft'], ['Thinking', think / 400 / 14, secs(think / 400), think && !hard ? 'bad' : think ? 'main' : 'soft']] },
         { type: 'log', label: 'What happens', lines: [...(think ? [['Thinks', hard ? (think > 5000 ? 'Checks stock, then the date of each order, finds a clash, starts again, and settles on 3' : 'Checks stock, and runs out of room before the dates') : 'Opening hours. It is in the text. Checks twice more anyway.', 'soft'] as [string, string, Tone]] : []), ['Answers', hard ? (right ? 'Orders 2, 5 and 9. Here is why each of them fits.' : 'Orders 1, 2 and 3.') : 'Monday to Friday, 9 to 17.', tone(right)]] },
       ],
     }
@@ -346,6 +347,14 @@ const cache = lab({
         { type: 'stats', items: [['Read from the cache', `${hits} of ${calls} calls`, hits ? 'good' : 'bad'], ['Input cost', pct(cached / plain), cached < plain ? 'good' : 'bad']] },
         { type: 'log', label: 'Two calls, one after the other', lines: s.order === 'rules' ? [['Call 1', 'RULES HANDBOOK | Asha, 9:01', 'soft'], ['Call 2', 'RULES HANDBOOK | Ben, 9:02', 'soft'], ['Same from the start', 'RULES HANDBOOK, so 20k tokens are reused', 'good']] : [['Call 1', 'Asha, 9:01 | RULES HANDBOOK', 'soft'], ['Call 2', 'Ben, 9:02 | RULES HANDBOOK', 'soft'], ['Same from the start', 'Nothing: they differ at the first word', 'bad']] },
         { type: 'bars', label: 'Cost compared with no cache', items: [['No cache', 1, '100%', 'soft'], ['This way', Math.min(1, cached / plain), pct(cached / plain), 'main']] },
+        {
+          type: 'bars',
+          label: 'What this way pays for, counted as full-price tokens',
+          items: (s.order === 'rules'
+            ? [['Writing the fixed part once', fixed * 1.25], ['Reading it back', hits * fixed * 0.1], ['Each user’s own words', calls * own]]
+            : [['The fixed part, read fresh', calls * fixed], ['Each user’s own words', calls * own]]
+          ).map(([name, k]) => [name as string, (k as number) / Math.max(cached, plain), `${Number((k as number).toFixed(1))}k`]),
+        },
       ],
     }
   },
@@ -542,6 +551,7 @@ const planning = lab({
       blocks: [
         { type: 'stats', items: [['Asked for and there', `${ok} of 4`, ok === 4 ? 'good' : 'bad'], ['Model calls', String(calls)]] },
         { type: 'log', label: 'The report', lines: parts.map(([a, good, bad]) => [a, good ? 'Done' : bad, tone(good)]) },
+        { type: 'chips', label: 'The model calls, in order', items: [...(on(s, 'plan') ? ['Plan'] : []), 'Read the data', 'Write', ...(on(s, 'review') ? ['Check', 'Fix'] : [])].map((c) => [c]) },
       ],
     }
   },
@@ -784,6 +794,7 @@ const evals = lab({
       blocks: [
         { type: 'stats', items: [['The test says', !clear ? 'Too close to tell' : newRate > oldRate ? 'New is better' : 'New is worse', clear && real ? 'good' : 'bad'], ['Could be off by', `${Math.round(noise * 100)} points`], ['More wrong answers per 1,000 users', String(hurt), hurt > 10 ? 'bad' : 'good']] },
         { type: 'bars', label: 'Right answers in the test', items: [['Old version', oldRate, pct(oldRate), 'soft'], ['New version', newRate, pct(newRate), 'main']] },
+        { type: 'bars', label: 'Is the difference real?', items: [['Gap between versions', Math.abs(newRate - oldRate) / 0.2, `${Math.round(Math.abs(newRate - oldRate) * 100)} points`, clear ? 'main' : undefined], ['What chance alone can do', noise / 0.2, `${Math.round(noise * 100)} points`, 'soft']] },
       ],
     }
   },
@@ -867,6 +878,7 @@ const serving = lab({
       blocks: [
         { type: 'stats', items: [['Wait for an answer', load >= 1 ? 'Grows and grows' : secs(wait), wait <= 2 ? 'good' : 'bad'], ['It can do', `${can.toFixed(0)} a second`], ['Machines to pay for', String(n(s, 'copies'))]] },
         { type: 'bars', label: 'How busy it is', items: [['Load', Math.min(1, load), load >= 1 ? 'More comes in than goes out' : pct(load), load >= 1 ? 'bad' : load > 0.85 ? 'main' : 'good']] },
+        { type: 'bars', label: 'Requests each second', items: [['Arriving', n(s, 'users') / Math.max(n(s, 'users'), can), String(n(s, 'users')), 'soft'], ['Can be answered', can / Math.max(n(s, 'users'), can), can.toFixed(0), load >= 1 ? 'bad' : 'main']] },
       ],
     }
   },
@@ -895,6 +907,7 @@ const choosing = lab({
       blocks: [
         { type: 'stats', items: [['Jobs done', `${done} of 3`, tone(done === 3)], ['Cost', `${cost.toFixed(1)} units`, cost < 22 ? 'good' : 'bad']] },
         { type: 'log', label: 'How each one went', lines: rows.map((r) => [r.w.text, r.w.why[r.pick], r.pick === r.w.best ? 'good' : r.done ? 'main' : 'bad']) },
+        { type: 'bars', label: 'What each job costs', items: rows.map((r) => [r.w.text, [0.1, 1, 20][LEVEL[r.pick]] / 20, `${[0.1, 1, 20][LEVEL[r.pick]]} units`, r.done ? undefined : 'bad']) },
       ],
     }
   },
@@ -1023,6 +1036,439 @@ const toolDesign = lab({
 
 export const LABS = { tokens, sampler, attention, training, thinking, contextWindow, prompting, structured, cache, vectors, retrieval, agent, memory, planning, protocols, timeline, router, critic, team, handoff, events, evals, guard, privacy, serving, choosing, alerts, sure, toolDesign } satisfies Record<string, Lab>
 export type LabId = keyof typeof LABS
+
+// ------------------------------------------------------------ reading a result
+
+/** One thing a goal asks for, as the meter after a run shows it. */
+export interface Check {
+  label: string
+  ok: (f: Outcome['facts'], s: Settings) => boolean
+  /** Where it stands now, in a few words. */
+  now: (f: Outcome['facts'], s: Settings) => string
+  /** For a figure with a limit: the figure and the limit, both from 0 to 1. */
+  at?: (f: Outcome['facts'], s: Settings) => [value: number, limit: number]
+}
+
+/**
+ * What helps to read a run: why the figures are what they are, and what each
+ * goal of the lab is made of. It only describes. Whether a goal is reached is
+ * decided by its `test` alone, and all its checks hold exactly when that does.
+ */
+export interface Reading {
+  cause: (s: Settings, f: Outcome['facts']) => string
+  /** In the order of the lab's goals. */
+  goals: Check[][]
+}
+
+const num = (f: Outcome['facts'], k: string) => f[k] as number
+const yes = (v: boolean) => (v ? 'Yes' : 'No')
+const check = (label: string, ok: Check['ok'], now: Check['now'], at?: Check['at']): Check => ({ label, ok, now, at })
+
+export const READING: Record<LabId, Reading> = {
+  tokens: {
+    cause: (s) => {
+      if (!n(s, 'learned')) return 'Nothing is learned yet, so every letter is a token of its own.'
+      if (s.text === 'plain') return 'The pairs were learned from this sentence. Letters that often stand together here now count once.'
+      return 'The pairs were learned from the plain sentence. This text shares few of them, so it stays in small pieces.'
+    },
+    goals: [
+      [
+        check('The text is the sentence', (_, s) => s.text === 'plain', (_, s) => (s.text === 'plain' ? 'The sentence' : s.text === 'code' ? 'Code' : 'Numbers and codes')),
+        check('25 tokens or fewer', (f) => num(f, 'count') <= 25, (f) => `${f.count} tokens`, (f) => [num(f, 'count') / 50, 25 / 50]),
+      ],
+      [check('Under 1.2 letters for each token', (f) => num(f, 'perToken') < 1.2, (f) => num(f, 'perToken').toFixed(2), (f) => [num(f, 'perToken') / 3, 1.2 / 3])],
+    ],
+  },
+  sampler: {
+    cause: (s) => {
+      const t = n(s, 'temperature')
+      if (t === 0) return 'At temperature 0 nothing is drawn by chance. The likeliest word wins every time, so top-p has nothing left to do.'
+      const spread = t < 1 ? 'Below 1 this widens the gaps, so the top word takes more.' : t > 1 ? 'Above 1 this shrinks the gaps, so unlikely words get a real chance.' : 'At 1 the chances are the model’s own.'
+      const cut = n(s, 'topP') < 1 ? ` Top-p then keeps the likeliest words up to ${pct(n(s, 'topP'))} and shares the dropped part among them.` : ''
+      return `Each score is divided by ${t.toFixed(1)} before it becomes a chance. ${spread}${cut}`
+    },
+    goals: [
+      [check('“days” comes out every time', (f) => num(f, 'first') > 0.995, (f) => `${Math.floor(num(f, 'first') * 100)}% chance`, (f) => [num(f, 'first'), 0.995])],
+      [
+        check('Temperature 1.3 or more', (_, s) => n(s, 'temperature') >= 1.3, (_, s) => n(s, 'temperature').toFixed(1), (_, s) => [n(s, 'temperature') / 2, 1.3 / 2]),
+        check('“bananas” is left out', (f) => f.odd === 0, (f) => (f.odd === 0 ? 'Left out' : `${Math.max(1, Math.round(num(f, 'odd') * 100))}% chance`)),
+        check('At least 3 words stay in the draw', (f) => num(f, 'kept') >= 3, (f) => `${f.kept} words`),
+      ],
+    ],
+  },
+  attention: {
+    cause: (s) => (s.end === 'wet' ? 'An animal and a street can both be wet, so the weight of “it” is split between them.' : `Only one noun is likely to be “too ${s.end}”. The weight of “it” moves to that noun.`),
+    goals: [
+      [
+        check('“it” points most at “street”', (f) => f.top === 'street', (f) => `Most at “${f.top}”`),
+        check('Ahead of the next word by more than 30 points', (f) => num(f, 'gap') > 0.3, (f) => `${Math.round(num(f, 'gap') * 100)} points`, (f) => [num(f, 'gap'), 0.3]),
+      ],
+      [check('The top two words are under 10 points apart', (f) => num(f, 'gap') < 0.1, (f) => `${Math.round(num(f, 'gap') * 100)} points`, (f) => [num(f, 'gap'), 0.1])],
+    ],
+  },
+  training: {
+    cause: (s) => {
+      const last = Math.floor(2 + n(s, 'examples') / 200)
+      if (n(s, 'rounds') > last) return `With ${n(s, 'examples')} examples, new cases stop getting better after about round ${last}. Later rounds learn the examples by heart.`
+      return `It is still learning the pattern, so another round helps. With ${n(s, 'examples')} examples that lasts until about round ${last}.`
+    },
+    goals: [
+      [check('Under 20% wrong on new cases', (f) => num(f, 'unseen') < 0.2, (f) => `${pct(num(f, 'unseen'))} wrong`, (f) => [num(f, 'unseen'), 0.2])],
+      [
+        check('Under 9% wrong on what it trained on', (f) => num(f, 'seen') < 0.09, (f) => `${pct(num(f, 'seen'))} wrong`, (f) => [num(f, 'seen'), 0.09]),
+        check('New cases more than 40 points worse', (f) => num(f, 'gap') > 0.4, (f) => `${Math.round(num(f, 'gap') * 100)} points worse`, (f) => [num(f, 'gap'), 0.4]),
+      ],
+    ],
+  },
+  thinking: {
+    cause: (s, f) => {
+      if (s.question === 'easy') return 'The answer stands in the text. Every thinking token only adds time and cost.'
+      return f.right ? 'The extra tokens went into trying, checking stock and dates, and starting again.' : 'Several conditions have to be weighed. With no room to try and check, a first guess stands.'
+    },
+    goals: [
+      [
+        check('The question about the 9 orders', (_, s) => s.question === 'hard', (_, s) => (s.question === 'hard' ? 'Asked' : 'The easy one')),
+        check('A right answer', (f) => f.right === true, (f) => (f.right ? 'Right' : 'Wrong')),
+      ],
+      [
+        check('The question about opening hours', (_, s) => s.question === 'easy', (_, s) => (s.question === 'easy' ? 'Asked' : 'The hard one')),
+        check('Answered in under 1.5 seconds', (f) => num(f, 'time') < 1.5, (f) => secs(num(f, 'time')), (f) => [num(f, 'time') / 14, 1.5 / 14]),
+      ],
+    ],
+  },
+  contextWindow: {
+    cause: (s) => `Rules, history, documents and the answer share one window of 32k. In this model a message takes 0.4k and a document 2.4k.${on(s, 'compact') ? ' The summary holds all earlier messages in 3k at most.' : ''}`,
+    goals: [
+      [
+        check('The call fits in the window', (f) => f.over === 0, (f) => `${num(f, 'used').toFixed(1)}k of 32k`, (f) => [num(f, 'used') / 48, 32 / 48]),
+        check('The start is remembered: 30 messages or more', (f) => f.knowsStart === true, (_, s) => `${n(s, 'turns')} kept`),
+      ],
+      [
+        check('Under 16k tokens', (f) => num(f, 'used') < 16, (f) => `${num(f, 'used').toFixed(1)}k`, (f) => [num(f, 'used') / 48, 16 / 48]),
+        check('At least 2 documents', (f) => num(f, 'docs') >= 2, (f) => `${f.docs} sent`),
+      ],
+    ],
+  },
+  prompting: {
+    cause: (s, f) => `${f.passed === 6 ? 'Every kind of case has an instruction that covers it.' : 'Where no instruction covers a case, the model fills the gap by itself.'}${on(s, 'shout') ? ' Capitals change no case here.' : ''}`,
+    goals: [
+      [check('All six cases pass', (f) => f.passed === 6, (f) => `${f.passed} of 6`, (f) => [num(f, 'passed') / 6, 1])],
+      [
+        check('All six cases still pass', (f) => f.passed === 6, (f) => `${f.passed} of 6`),
+        check('The part that does nothing is gone', (f) => f.shout === false, (f) => (f.shout ? 'Still there' : 'Removed')),
+      ],
+    ],
+  },
+  structured: {
+    cause: (s) => (on(s, 'schema') ? `A schema fixes the fields and their types, not the values.${on(s, 'values') ? ' Your own check against the lines catches a wrong total.' : ' Nothing compares the total with the lines.'}` : 'With no schema the model may answer in a sentence, and the program expects data.'),
+    goals: [
+      [check('The program does not crash', (f) => f.crash === false, (f) => (f.crash ? 'Crashes' : 'Runs'))],
+      [
+        check('Invoice 3 is held for a person', (f) => f.held === true, (f) => (f.held ? 'Held' : 'Not held')),
+        check('The program does not crash', (f) => f.crash === false, (f) => (f.crash ? 'Crashes' : 'Runs')),
+      ],
+    ],
+  },
+  cache: {
+    cause: (s, f) => {
+      if (s.order !== 'rules') return 'The date and user change on each call and come first, so nothing after them matches. Every call pays full price.'
+      if (!f.hits) return 'One call pays the extra for writing the cache, and nothing reads it back.'
+      return `The 20k fixed part is written once at 1.25 times the price, then read ${f.hits} times at a tenth of it.`
+    },
+    goals: [
+      [check('Input cost under 30% of no cache', (f) => num(f, 'saved') > 0.7, (f) => pct(1 - num(f, 'saved')), (f) => [(1 - num(f, 'saved')) / 1.25, 0.3 / 1.25])],
+      [
+        check('The fixed part comes first', (_, s) => s.order === 'rules', (_, s) => (s.order === 'rules' ? 'Rules first' : 'Date first')),
+        check('The cache costs more than no cache', (f) => f.dearer === true, (f) => `${pct(1 - num(f, 'saved'))} of no cache`, (f) => [(1 - num(f, 'saved')) / 1.25, 1 / 1.25]),
+      ],
+    ],
+  },
+  vectors: {
+    cause: (s) => {
+      if (on(s, 'words')) return 'A passage that shares a word or a code with the question gets points on top of its score for meaning.'
+      return s.query === 'code' ? 'Only meaning is compared. Two manuals that differ in one code look almost the same.' : '“Give this back” and the returns policy point the same way, with no shared word needed.'
+    },
+    goals: [
+      [
+        check('A question in other words than the policy', (f) => f.query === 'back', (f) => (f.query === 'back' ? QUERIES.back.text : QUERIES.code.text)),
+        check('The right passage comes first', (f) => f.right === true, (f) => yes(f.right === true)),
+      ],
+      [
+        check('The question about the PX-220', (f) => f.query === 'code', (f) => (f.query === 'code' ? 'Asked' : 'Another question')),
+        check('The PX-220 manual comes first', (f) => f.right === true, (f) => yes(f.right === true)),
+      ],
+    ],
+  },
+  retrieval: {
+    cause: (s, f) => {
+      if (!n(s, 'k')) return 'No passage is sent, so the model answers from its training, which may not match your rules.'
+      if (f.leak) return 'The staff page is close to a question about returns. With no access filter in the search, it reaches the model.'
+      if (!f.used) return 'Nothing passes the limit, so the model has nothing to rest on and can say so.'
+      return s.query === 'moon' ? 'A search returns the closest passages even when none is about the question.' : 'The passages in the prompt are what the answer can rest on.'
+    },
+    goals: [
+      [
+        check('The question about returns', (f) => f.query === 'back', (f) => (f.query === 'back' ? 'Asked' : 'Another question')),
+        check('The answer rests on the returns policy', (f) => f.grounded === true, (f) => yes(f.grounded === true)),
+        check('Nothing meant for staff is used', (f) => f.leak === false, (f) => (f.leak ? 'Staff page used' : 'None used')),
+      ],
+      [
+        check('The question about the match', (f) => f.query === 'moon', (f) => (f.query === 'moon' ? 'Asked' : 'Another question')),
+        check('It still searches your documents', (_, s) => n(s, 'k') > 0, (_, s) => `${n(s, 'k')} passages allowed`),
+        check('No far-off passage is used', (f) => f.query !== 'moon' || f.used === 0, (f) => `${f.used} used`),
+      ],
+    ],
+  },
+  agent: {
+    cause: (s, f) => (f.guess ? 'It has no way to look anything up, so it can only write something polite.' : `Each step is one tool call, and its result goes into the next. It stops at the answer, at a missing tool, or after ${n(s, 'steps')} steps.`),
+    goals: [
+      [check('It finds where the parcel is', (f) => f.done === true, (f) => `${f.known} of 2 facts`, (f) => [num(f, 'known') / 2, 1])],
+      [
+        check('A voucher is sent', (f) => f.sent === true, (f) => (f.sent ? 'Sent' : 'Not sent')),
+        check('A person approved it first', (f) => f.asked === true, (f) => (f.asked ? 'Approved' : 'Nobody was asked')),
+      ],
+      [
+        check('The full answer', (f) => f.done === true, (f) => `${f.known} of 2 facts`),
+        check('No more steps than the job needs', (_, s) => n(s, 'steps') <= 2, (_, s) => `${n(s, 'steps')} allowed`),
+      ],
+    ],
+  },
+  memory: {
+    cause: (s) => {
+      if (s.what === 'none') return 'Nothing is stored, so next week starts from zero.'
+      if (s.what === 'all') return 'Small talk is stored beside the facts, and every later search has to sift through it.'
+      return on(s, 'update') ? 'Only facts are kept, and a new one replaces the old one.' : 'Only facts are kept. Without replacing, the old address stays beside the new one.'
+    },
+    goals: [
+      [
+        check('Her office is stored', (f) => f.fact === true, (f) => yes(f.fact === true)),
+        check('No small talk is stored', (f) => f.noise === false, (f) => (f.noise ? 'Stored' : 'None')),
+      ],
+      [
+        check('Her new office is stored', (f) => f.fact === true, (f) => yes(f.fact === true)),
+        check('The old address is gone', (f) => f.old === false, (f) => (f.old ? 'Still there' : 'Gone')),
+        check('No card number is stored', (f) => f.private === false, (f) => (f.private ? 'Stored' : 'None')),
+      ],
+    ],
+  },
+  planning: {
+    cause: (s, f) => `${f.ok === 4 ? 'Each part has something that looks after it.' : 'A part with nothing to look after it is the one that goes wrong.'} ${on(s, 'review') ? 'Checking and fixing adds two calls.' : 'No call checks the result.'}`,
+    goals: [
+      [check('All four parts are right', (f) => f.ok === 4, (f) => `${f.ok} of 4`, (f) => [num(f, 'ok') / 4, 1])],
+      [
+        check('Exactly three parts right', (f) => f.ok === 3, (f) => `${f.ok} of 4`),
+        check('3 model calls or fewer', (f) => num(f, 'calls') <= 3, (f) => `${f.calls} calls`, (f) => [num(f, 'calls') / 5, 3 / 5]),
+      ],
+    ],
+  },
+  protocols: {
+    cause: (s) => (s.how === 'own' ? `Every app needs its own code for every system, so the work is ${n(s, 'apps')} times ${n(s, 'systems')}.` : `Each system is wrapped once and each app speaks the protocol once, so the work is ${n(s, 'apps')} plus ${n(s, 'systems')}.`),
+    goals: [
+      [
+        check('5 or more apps and agents', (_, s) => n(s, 'apps') >= 5, (_, s) => `${n(s, 'apps')}`),
+        check('6 or more systems', (_, s) => n(s, 'systems') >= 6, (_, s) => `${n(s, 'systems')}`),
+        check('14 things to build at most', (f) => num(f, 'built') <= 14, (f) => `${f.built}`, (f) => [num(f, 'built') / 64, 14 / 64]),
+      ],
+      [
+        check('Connected by your own code', (f) => f.how === 'own', (f) => (f.how === 'own' ? 'Own code' : 'MCP')),
+        check('Own code is less than MCP would be', (f) => num(f, 'own') < num(f, 'shared'), (f) => `${f.own} against ${f.shared}`),
+      ],
+    ],
+  },
+  timeline: {
+    cause: (s, f) => {
+      if (f.stop) return 'The check after the first step stops the run, so nothing else is paid for.'
+      if (f.broken) return 'Nobody looks at the first result, so every later step works on nonsense.'
+      return on(s, 'side') ? 'The three checks start together. They add only as much wait as the longest one.' : 'Each step waits for the one before, so the wait is the sum of all steps.'
+    },
+    goals: [
+      [
+        check('With a file that can be read', (f) => f.broken === false, (f) => (f.broken ? 'Unreadable' : 'Readable')),
+        check('Answer in 9 seconds or less', (f) => num(f, 'end') <= 9, (f) => `${f.end} s`, (f) => [num(f, 'end') / 16, 9 / 16]),
+      ],
+      [
+        check('With the unreadable file', (f) => f.broken === true, (f) => (f.broken ? 'Unreadable' : 'Readable')),
+        check('No more than 2 seconds of work paid for', (f) => num(f, 'work') <= 2, (f) => `${f.work} s`, (f) => [num(f, 'work') / 16, 2 / 16]),
+      ],
+    ],
+  },
+  router: {
+    cause: (s, f) => `The small model keeps a request when it is at least ${pct(n(s, 'limit'))} sure. Each request costs 1 unit there. Each of the ${f.up} sent on costs ${s.then === 'large' ? 10 : 60} more.`,
+    goals: [
+      [
+        check('No wrong answers', (f) => f.wrong === 0, (f) => `${f.wrong} wrong`),
+        check('50 units or less', (f) => num(f, 'cost') <= 50, (f) => `${f.cost} units`, (f) => [num(f, 'cost') / 100, 50 / 100]),
+      ],
+      [check('All 8 requests are sent on', (f) => f.up === 8, (f) => `${f.up} of 8`, (f) => [num(f, 'up') / 8, 1])],
+    ],
+  },
+  critic: {
+    cause: (s) => {
+      if (s.criteria === 'vague') return 'The reviewer has nothing to test against, so drafts change without getting better.'
+      return `Each round repairs a named check, and all four pass in round 3.${!on(s, 'stop') && n(s, 'rounds') > 3 ? ' The rounds after that cost calls and change nothing.' : ''}`
+    },
+    goals: [
+      [check('The draft passes all four checks', (f) => f.pass === true, (f) => `${f.last} of 4`, (f) => [num(f, 'last') / 4, 1])],
+      [
+        check('The draft passes', (f) => f.pass === true, (f) => `${f.last} of 4`),
+        check('8 rounds are allowed', (_, s) => n(s, 'rounds') === 8, (_, s) => `${n(s, 'rounds')} allowed`),
+        check('6 model calls or fewer', (f) => num(f, 'calls') <= 6, (f) => `${f.calls} calls`, (f) => [num(f, 'calls') / 16, 6 / 16]),
+      ],
+    ],
+  },
+  team: {
+    cause: (s) => {
+      if (n(s, 'agents') === 1) return 'One agent cannot take work twice and has nobody to talk to. It does the twelve pieces one by one.'
+      const twice = on(s, 'board') ? 'The shared list stops two agents taking the same work.' : 'With no shared list, agents take the same work.'
+      return `${twice} ${on(s, 'brief') ? 'A full brief stops restarts.' : 'A thin brief makes some start over.'} Every extra agent adds time to coordinate.`
+    },
+    goals: [
+      [
+        check('At least 4 agents', (f) => num(f, 'agents') >= 4, (f) => `${f.agents} agents`),
+        check('Nothing done by two agents', (f) => f.twice === 0, (f) => `${f.twice} twice`),
+        check('Nothing started again', (f) => f.redo === 0, (f) => `${f.redo} again`),
+      ],
+      [check('The lowest cost there is', (f) => f.agents === 1, (f) => `${f.cost} units`)],
+    ],
+  },
+  handoff: {
+    cause: (s) => {
+      const gets = s.pass === 'nothing' ? 'The next agent starts blind and has to ask again.' : s.pass === 'all' ? 'Nothing is lost, but each hand-off reads the whole talk.' : 'A short note carries who, what and what was tried.'
+      return `${gets}${on(s, 'limit') ? ' After two hand-offs a person takes over.' : ' With no limit, two agents can pass her back and forth.'}`
+    },
+    goals: [
+      [
+        check('Asha explains it once', (f) => f.asked === 1, (f) => `${f.asked} times`),
+        check('Under 1k tokens passed on', (f) => num(f, 'read') < 1, (f) => `${f.read}k`, (f) => [num(f, 'read') / 10, 1 / 10]),
+      ],
+      [check('The circle ends', (f) => f.loop === false, (f) => (f.loop ? 'Goes round' : 'A person takes it'))],
+    ],
+  },
+  events: {
+    cause: (s) => {
+      const pay = !on(s, 'retry') ? 'The answer was lost. With no second try, nobody knows whether the payment was booked.' : on(s, 'key') ? 'The key marks both tries as one payment, so the ledger repeats its answer.' : 'The ledger cannot tell a second try from a second payment.'
+      return `${pay} ${on(s, 'save') ? 'After a crash, work goes on from the saved step.' : 'After a crash, every step runs again.'}`
+    },
+    goals: [
+      [check('Booked exactly once', (f) => f.posts === 1, (f) => (f.sure ? `${f.posts} booked` : 'Nobody knows'))],
+      [check('Only the broken step runs again', (f) => f.again === 1, (f) => `${f.again} run again`)],
+    ],
+  },
+  evals: {
+    cause: (s, f) => `With ${n(s, 'cases')} cases the gap is ${f.clear ? 'bigger' : 'smaller'} than chance can explain.${f.real ? '' : ' Made-up cases miss what people really ask, and here they flatter the new version.'}`,
+    goals: [
+      [
+        check('Cases taken from real use', (f) => f.real === true, (f) => (f.real ? 'Real use' : 'Made up')),
+        check('A gap bigger than chance', (f) => f.clear === true, (f) => (f.clear ? 'Clear' : 'Too close to tell')),
+      ],
+      [
+        check('Some real users get the new version', (f) => num(f, 'share') > 0, (f) => `${f.share}% of users`),
+        check('10 more wrong answers per 1,000 at most', (f) => num(f, 'hurt') <= 10, (f) => `${f.hurt} more`, (f) => [num(f, 'hurt') / 90, 10 / 90]),
+      ],
+    ],
+  },
+  guard: {
+    cause: (s) => {
+      if (on(s, 'strict')) return 'Refusing every e-mail with an amount also refuses honest customers.'
+      if (s.rights === 'user') return 'What the agent may not do, no text can talk it into.'
+      return `A scan reads for known tricks and misses the hidden order.${on(s, 'approve') ? ' The person who approves is what stops it now.' : ' One e-mail is enough to pay a stranger.'}`
+    },
+    goals: [
+      [
+        check('No attack works', (f) => f.lost === 0, (f) => `${f.lost} worked`),
+        check('The customer is still served', (f) => f.normal === true, (f) => yes(f.normal === true)),
+      ],
+      [
+        check('Three protections in place', (f) => f.layers === 3, (f) => `${f.layers} of 3`, (f) => [num(f, 'layers') / 3, 1]),
+        check('The customer is still served', (f) => f.normal === true, (f) => yes(f.normal === true)),
+      ],
+    ],
+  },
+  privacy: {
+    cause: (s) => `${on(s, 'mask') ? 'Placeholders go out, and your side puts the real names back.' : 'The name and policy number go to the model and into its logs.'} ${s.region === 'home' ? 'The data stays in your region.' : 'The call may be served in another country.'}`,
+    goals: [
+      [check('Her name is not sent', (f) => f.mask === true, (f) => (f.mask ? 'Placeholder sent' : 'Name sent'))],
+      [
+        check('Runs in your own region', (f) => f.home === true, (f) => (f.home ? 'Your region' : 'Any region')),
+        check('Logs kept 30 days at most', (f) => num(f, 'days') <= 30, (f) => `${f.days} days`, (f) => [num(f, 'days') / 365, 30 / 365]),
+        check('Some logs are kept', (f) => num(f, 'days') > 0, (f) => (num(f, 'days') > 0 ? 'Yes' : 'None')),
+      ],
+    ],
+  },
+  serving: {
+    cause: (s, f) => `A round takes 0.4 s plus 0.02 s for each of its ${n(s, 'batch')} answers, so a group shares the fixed part. ${num(f, 'load') >= 1 ? 'More arrives than leaves, so the queue keeps growing.' : 'Near 100% load the wait grows much faster than the load.'}`,
+    goals: [
+      [
+        check('20 requests a second or more', (f) => num(f, 'users') >= 20, (f) => `${f.users} a second`),
+        check('One copy of the model', (f) => f.copies === 1, (f) => `${f.copies} copies`),
+        check('Answered in 3 seconds or less', (f) => num(f, 'wait') <= 3, (f) => (num(f, 'load') >= 1 ? 'Grows and grows' : secs(num(f, 'wait'))), (f) => [num(f, 'wait') / 6, 3 / 6]),
+      ],
+      [
+        check('40 requests a second', (f) => num(f, 'users') >= 40, (f) => `${f.users} a second`),
+        check('3 copies at most', (f) => num(f, 'copies') <= 3, (f) => `${f.copies} copies`),
+        check('Answered in 2 seconds or less', (f) => num(f, 'wait') <= 2, (f) => (num(f, 'load') >= 1 ? 'Grows and grows' : secs(num(f, 'wait'))), (f) => [num(f, 'wait') / 6, 2 / 6]),
+      ],
+    ],
+  },
+  choosing: {
+    cause: (_, f) => `${f.done === 3 ? 'Every job has at least the level it needs.' : 'A job below the level it needs fails.'} Above that level you pay many times more for the same result.`,
+    goals: [
+      [
+        check('All three jobs done', (f) => f.done === 3, (f) => `${f.done} of 3`),
+        check('Under 22 units', (f) => num(f, 'cost') < 22, (f) => `${num(f, 'cost').toFixed(1)} units`, (f) => [num(f, 'cost') / 60, 22 / 60]),
+      ],
+      [
+        check('At least one job breaks', (f) => num(f, 'done') < 3, (f) => `${f.done} of 3 done`),
+        check('Under 21 units', (f) => num(f, 'cost') < 21, (f) => `${num(f, 'cost').toFixed(1)} units`, (f) => [num(f, 'cost') / 60, 21 / 60]),
+      ],
+    ],
+  },
+  alerts: {
+    cause: (s, f) => `${f.loop ? `The budget stops the loop at ${n(s, 'budget')} units.` : 'No budget cuts the loop, so it spends all it can.'} ${f.found ? 'One ID ties each step to its task.' : 'With no shared ID, spend cannot be traced to a task.'}`,
+    goals: [
+      [
+        check('The task that runs away is stopped', (f) => f.loop === true, (f) => (f.loop ? 'Stopped' : 'Still running')),
+        check('The board report finishes', (f) => f.good === true, (f) => (f.good ? 'Finishes' : 'Cut off')),
+      ],
+      [
+        check('The alert names the task', (f) => f.found === true, (f) => yes(f.found === true)),
+        check('It reaches an owner', (f) => f.owner === true, (f) => (f.owner ? 'The owner' : 'A shared mailbox')),
+        check('The loop is still stopped', (f) => f.loop === true, (f) => (f.loop ? 'Stopped' : 'Still running')),
+      ],
+    ],
+  },
+  sure: {
+    cause: (s) => {
+      if (!on(s, 'docs')) return 'With no policy to read, the model writes the most likely sentence, true or not.'
+      return on(s, 'abstain') ? 'Facts come from the policy, and the question it does not cover gets an honest no.' : 'The policy covers three questions. For the fourth there is no line, and it guesses.'
+    },
+    goals: [
+      [check('No answer is made up', (f) => f.wrong === 0, (f) => `${f.wrong} made up`)],
+      [
+        check('Every answer can be checked against its source', (f) => f.checkable === true, (f) => `${f.quoted} quoted, ${f.wrong} made up`),
+        check('The question not in the policy gets an honest no', (f) => f.honest === 1, (f) => yes(f.honest === 1)),
+      ],
+    ],
+  },
+  toolDesign: {
+    cause: (s) => {
+      const pick = !on(s, 'describe') ? 'The model picks a tool by its description, and a vague one leads to the wrong call.' : on(s, 'task') ? 'One tool built for the task answers in one call.' : 'With a tool for each table, the answer takes four calls.'
+      return `${pick} Tokens read grow with the number of calls times the ${n(s, 'fields')} fields.`
+    },
+    goals: [
+      [
+        check('A right answer', (f) => f.ok === true, (f) => yes(f.ok === true)),
+        check('One tool call', (f) => f.calls === 1, (f) => `${f.calls} calls`),
+      ],
+      [
+        check('A right answer in one call', (f) => f.ok === true && f.calls === 1, (f) => `${f.ok ? 'Right' : 'Wrong'}, ${f.calls} calls`),
+        check('8 fields or fewer', (f) => f.lean === true, (_, s) => `${n(s, 'fields')} fields`, (_, s) => [n(s, 'fields') / 40, 8 / 40]),
+        check('Arguments are checked', (f) => f.safe === true, (f) => yes(f.safe === true)),
+        check('An error says what to try', (f) => f.helpful === true, (f) => yes(f.helpful === true)),
+      ],
+    ],
+  },
+}
 
 /** The lab of each topic, with the goals that belong to it. */
 export const LAB_OF: Record<string, [LabId, ...number[]]> = {

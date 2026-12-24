@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { FileCode2, Play, Square } from 'lucide-react'
 import { CodeLine } from '../../components/CodeLine'
+import { PythonLoading } from '../../components/PythonLoading'
 import { LIMITS, cleanText } from '../../lib/input'
 import { pythonReady } from '../../lib/pythonRunner'
 import type { BenchProps } from '../guide/Lesson'
@@ -45,6 +46,8 @@ function Program({ work, choice }: { work: Work; choice: BenchProps['choice'] })
   const [code, setCode] = useState(() => opening(work, before))
   const [traced, setTraced] = useState<Traced>()
   const [state, setState] = useState<RunState>('idle')
+  const [reason, setReason] = useState<string>()
+  const [share, setShare] = useState(0)
   const [ran, setRan] = useState('')
   const [guess, setGuess] = useState('')
   const stop = useRef<(() => void) | null>(null)
@@ -65,7 +68,11 @@ function Program({ work, choice }: { work: Work; choice: BenchProps['choice'] })
       stop.current = trace({
         code: text + tail,
         input,
-        onState: setState,
+        onProgress: setShare,
+        onState: (now, why) => {
+          setState(now)
+          setReason(why)
+        },
         onDone: (t) => {
           stop.current = null
           setTraced(t)
@@ -215,7 +222,7 @@ function Program({ work, choice }: { work: Work; choice: BenchProps['choice'] })
           <header className="bn-head is-code">
             <h3>Terminal</h3>
             <span role="status" className={state === 'failed' || state === 'timeout' ? 'is-bad' : undefined}>
-              {STATE[state] || (traced && !player.playing ? (traced.error ? 'Stopped by an error' : 'Ran') : '')}
+              {(state === 'loading' && !pythonReady() ? 'Loading' : state === 'failed' || state === 'timeout' ? 'Did not run' : STATE[state]) || (traced && !player.playing ? (traced.error ? 'Stopped by an error' : 'Ran') : '')}
             </span>
           </header>
           {guessing ? (
@@ -256,7 +263,11 @@ function Program({ work, choice }: { work: Work; choice: BenchProps['choice'] })
             </form>
           ) : (
             <div className="pb-out" data-guide="predict" tabIndex={0} role="group" aria-label="What the program printed">
-              {traced ? <pre className={traced.error && !player.playing ? 'is-bad' : undefined}>{shown || (player.playing ? '' : at >= 0 && at < count - 1 ? '(Nothing printed yet.)' : '(It printed nothing.)')}</pre> : <p className="pb-empty">{pythonReady() ? 'Press Run to see what it prints.' : 'Press Run. It runs on your device, and the first run downloads Python (up to 14 MB).'}</p>}
+              {state === 'loading' && !pythonReady() ? (
+                <PythonLoading share={share} />
+              ) : state === 'failed' || state === 'timeout' ? (
+                <p className="pb-empty" role="alert">{reason ?? STATE[state]}</p>
+              ) : traced ? <pre className={traced.error && !player.playing ? 'is-bad' : undefined}>{shown || (player.playing ? '' : at >= 0 && at < count - 1 ? '(Nothing printed yet.)' : '(It printed nothing.)')}</pre> : <p className="pb-empty">{pythonReady() ? 'Press Run to see what it prints.' : 'Press Run. It runs on your device, and the first run downloads Python (up to 14 MB).'}</p>}
             </div>
           )}
           {work.kind === 'write' && expect && (

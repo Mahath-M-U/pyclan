@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import type { CSSProperties } from 'react'
+import type { ComponentProps, CSSProperties } from 'react'
 import { FlowGraph } from '../components/FlowGraph'
 import { PARTS, flowOf } from './flowSpec'
 import type { FlowSpec } from './flowSpec'
@@ -20,10 +20,12 @@ interface FlowProps {
   diagramOnly?: boolean
   /** Picks out one stage, counted from 0. */
   stage?: number
+  /** Lets the page drive the diagram, see FlowGraph. */
+  drive?: ComponentProps<typeof FlowGraph>['drive']
 }
 
 /** A flow as a moving diagram, with its stages in words below and the services it needs. */
-export function Flow({ spec, title, platform, topic, diagramOnly = false, stage }: FlowProps) {
+export function Flow({ spec, title, platform, topic, diagramOnly = false, stage, drive }: FlowProps) {
   const { flow, parts } = useMemo(() => flowOf(spec), [spec])
   const named = platform !== 'general' && [...parts].some(([id, p]) => serviceFor(platform, p, !id.includes('.')))
   const stack = platform !== 'general' ? stackOf(platform, spec, topic) : undefined
@@ -39,6 +41,7 @@ export function Flow({ spec, title, platform, topic, diagramOnly = false, stage 
         flow={flow}
         stages={spec.stages}
         stage={stage}
+        drive={drive}
         label={`Diagram: ${title}${platform === 'general' ? '' : ` on ${on}`}.`}
         tileHeight={named ? 142 : undefined}
         look={(id) => {

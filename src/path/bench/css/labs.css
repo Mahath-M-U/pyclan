@@ -1,0 +1,870 @@
+/* Labs: settings on the left, what a run of them leads to on the right. */
+.lb-body {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.72fr) minmax(0, 1fr);
+}
+
+.lb-controls {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+  padding: 20px;
+  border-right: 1px solid var(--line);
+}
+
+.lb-field {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.lb-label {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+fieldset > .lb-label {
+  margin-bottom: 8px;
+}
+
+.lb-label output {
+  flex: none;
+  color: var(--coral-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.lb-field input[type='range'] {
+  width: 100%;
+  height: 32px;
+  margin: 0;
+  accent-color: var(--coral);
+}
+
+.lb-field.is-switch {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 32px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.lb-field.is-switch input {
+  position: relative;
+  flex: none;
+  width: 42px;
+  height: 24px;
+  margin: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--page);
+  appearance: none;
+  cursor: pointer;
+  transition: background-color var(--dur-press) ease;
+}
+
+.lb-field.is-switch input::before {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--ink-soft);
+  content: '';
+  transition: translate var(--dur-press) var(--ease-out);
+}
+
+.lb-field.is-switch input:checked {
+  border-color: var(--coral);
+  background: var(--coral);
+}
+
+.lb-field.is-switch input:checked::before {
+  background: #ffffff;
+  translate: 18px 0;
+}
+
+.lb-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lb-options label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 6px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.lb-options label:hover {
+  background: var(--surface-hover);
+}
+
+.lb-options label.is-on {
+  border-color: var(--coral);
+  background: var(--coral-wash);
+}
+
+.lb-options input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.lb-options label:has(input:focus-visible) {
+  outline: 2px solid var(--coral);
+  outline-offset: 2px;
+}
+
+.lb-result {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+  min-width: 0;
+  padding: 20px;
+}
+
+.lb-result h4 {
+  margin: 0 0 8px;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.lb-result ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lb-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  margin: 0;
+}
+
+.lb-stats dt {
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.lb-stats dd {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.lb-stats .is-good dd {
+  color: var(--green);
+}
+
+.lb-stats :is(.is-bad, .is-main) dd {
+  color: var(--coral-text);
+}
+
+.lb-bars {
+  display: grid;
+  gap: 8px;
+}
+
+.lb-bars li {
+  display: grid;
+  grid-template-columns: minmax(96px, 0.5fr) minmax(0, 1fr) minmax(56px, auto);
+  gap: 12px;
+  align-items: center;
+  font-size: 14px;
+}
+
+.lb-bar {
+  position: relative;
+  height: 12px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--line);
+}
+
+.lb-bar::before {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--share);
+  border-radius: 6px;
+  background: var(--ink-soft);
+  content: '';
+}
+
+.lb-bars .is-main .lb-bar::before {
+  background: var(--coral);
+}
+
+.lb-bars .is-good .lb-bar::before {
+  background: var(--green);
+}
+
+.lb-bars .is-bad .lb-bar::before {
+  background: repeating-linear-gradient(135deg, var(--coral-text) 0 5px, transparent 5px 8px);
+}
+
+.lb-bars .is-soft .lb-bar::before {
+  background: var(--line-strong);
+}
+
+.lb-value {
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.lb-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.lb-chips li {
+  display: inline-grid;
+  justify-items: center;
+  padding: 4px 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.lb-chips small {
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.lb-chips .is-good {
+  border-color: var(--green);
+}
+
+.lb-chips .is-main {
+  border-color: var(--coral);
+  background: var(--coral-wash);
+}
+
+.lb-chips .is-bad {
+  border-color: var(--coral-text);
+  border-style: dashed;
+}
+
+.lb-log li {
+  display: grid;
+  grid-template-columns: minmax(96px, 0.42fr) minmax(0, 1fr);
+  gap: 4px 14px;
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.lb-log li + li {
+  margin-top: 4px;
+}
+
+.lb-log strong {
+  font-weight: 600;
+}
+
+.lb-log li > span {
+  overflow-wrap: anywhere;
+}
+
+.lb-log .is-good {
+  border-color: var(--green);
+  background: color-mix(in srgb, var(--green) 10%, transparent);
+}
+
+.lb-log :is(.is-main, .is-bad) {
+  border-color: var(--coral);
+  background: var(--coral-wash);
+}
+
+.lb-log .is-bad {
+  border-style: dashed;
+}
+
+.lb-log .is-bad > span {
+  color: var(--coral-text);
+}
+
+.lb-lanes {
+  display: grid;
+  gap: 6px;
+}
+
+.lb-lanes li {
+  display: grid;
+  grid-template-columns: minmax(96px, 0.36fr) minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  font-size: 14px;
+}
+
+.lb-lane {
+  position: relative;
+  height: 28px;
+  border-radius: 6px;
+  background: var(--page);
+}
+
+.lb-lane > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  overflow: hidden;
+  padding: 0 8px;
+  border: 1px solid var(--ink-soft);
+  border-radius: 6px;
+  background: var(--line);
+  font-size: 12px;
+  line-height: 26px;
+  white-space: nowrap;
+}
+
+.lb-lane > .is-good {
+  border-color: var(--green);
+  background: color-mix(in srgb, var(--green) 18%, var(--surface));
+}
+
+.lb-lane > .is-main {
+  border-color: var(--coral);
+  background: var(--coral-wash);
+}
+
+.lb-lane > .is-bad {
+  border-color: var(--coral-text);
+  border-style: dashed;
+  background: var(--coral-wash);
+  color: var(--coral-text);
+}
+
+.lb-lane > em {
+  padding: 0 8px;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-style: normal;
+  line-height: 28px;
+}
+
+.lb-go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+}
+
+.lb-go > span {
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+@media (pointer: coarse) {
+  .lb-go > span {
+    display: none;
+  }
+}
+
+.lb-out {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-content: start;
+  min-width: 0;
+}
+
+.lb-block {
+  min-width: 0;
+}
+
+.lb-block:empty {
+  display: none;
+}
+
+.lb-stale {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px dashed var(--coral);
+  border-radius: var(--radius-sm);
+  background: var(--coral-wash);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.lb-stale svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--coral-text);
+}
+
+/* How far the goal is. */
+.lb-goal {
+  display: grid;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+}
+
+.lb-goal.is-met {
+  border-color: var(--green);
+  background: color-mix(in srgb, var(--green) 10%, transparent);
+}
+
+.lb-result .lb-goal h4 {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  color: var(--ink);
+  font-size: 15px;
+}
+
+.lb-goal h4 svg {
+  flex: none;
+  color: var(--coral-text);
+}
+
+.lb-goal.is-met h4 svg {
+  color: var(--green);
+}
+
+.lb-goal ul {
+  display: grid;
+  gap: 10px;
+}
+
+.lb-goal li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  column-gap: 10px;
+  align-items: start;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.lb-goal li > svg {
+  margin-top: 3px;
+}
+
+.lb-goal li.is-ok > svg {
+  color: var(--green);
+}
+
+.lb-goal li.is-miss > svg,
+.lb-goal li.is-miss > b {
+  color: var(--coral-text);
+}
+
+.lb-goal b {
+  max-width: 24ch;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* The figure as a fill, and the limit as a mark across it. */
+.lb-gauge {
+  position: relative;
+  grid-column: 2 / -1;
+  height: 8px;
+  margin-top: 7px;
+  border-radius: 4px;
+  background: var(--line);
+}
+
+.lb-gauge i {
+  position: absolute;
+  inset: 0;
+  border-radius: 4px;
+  background: var(--coral);
+  transform-origin: left;
+  scale: var(--at) 1;
+}
+
+.lb-goal .is-ok .lb-gauge i {
+  background: var(--green);
+}
+
+.lb-gauge::after {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  left: clamp(0px, calc(var(--limit) - 1px), calc(100% - 2px));
+  width: 2px;
+  background: var(--ink);
+  content: '';
+}
+
+.lb-goal > p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+/* What moved since the run before, and why the figures are what they are. */
+.lb-read {
+  display: grid;
+  gap: 12px;
+}
+
+.lb-read p {
+  max-width: 76ch;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.lb-read strong {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.lb-change {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.lb-change s {
+  color: var(--ink-soft);
+}
+
+.lb-result h4 small {
+  margin-left: 8px;
+  font-weight: 400;
+}
+
+.lb-stats dd small,
+.lb-value small {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.lb-mark {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 0 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  color: var(--ink-soft);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1.6;
+  vertical-align: 1px;
+  white-space: nowrap;
+}
+
+.lb-chips .is-new {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--coral) 40%, transparent);
+}
+
+/* A run coming in: bars grow from their start, spans with words in them only fade. */
+.lb-out.is-new .lb-bar::before {
+  transform-origin: left;
+  animation: lb-grow var(--dur-enter) var(--ease-out) backwards;
+  animation-delay: calc(min(var(--i, 0), 6) * var(--mo-step));
+}
+
+.lb-out.is-new .lb-lane > span {
+  animation: mo-swap var(--dur-enter) ease;
+}
+
+@keyframes lb-grow {
+  from {
+    scale: 0 1;
+  }
+}
+
+/* The outline of a result, before a run and while one is under way. */
+.ph.lb-ghost {
+  gap: 20px;
+  padding: 0;
+}
+
+.ph.lb-ghost.is-loading,
+.lb-ghost-blocks {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-content: start;
+}
+
+.lb-g {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  min-width: 0;
+}
+
+.lb-g-goal > i {
+  height: 76px;
+}
+
+.lb-g-label > i {
+  width: 40%;
+  height: 14px;
+}
+
+.lb-g-stats {
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+}
+
+.lb-g-stats > i {
+  height: 48px;
+}
+
+.lb-g-bars {
+  gap: 8px;
+}
+
+.lb-g-bars > i {
+  height: 21px;
+}
+
+.ph-ghost.lb-g-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.lb-g-chips > i {
+  width: 56px;
+  height: 32px;
+}
+
+.lb-g-chips > i:nth-child(3n) {
+  width: 84px;
+}
+
+.lb-g-chips > i:nth-child(2n) {
+  width: 40px;
+}
+
+.lb-g-log {
+  gap: 4px;
+}
+
+.lb-g-log > i {
+  height: 39px;
+}
+
+.lb-g-lanes {
+  gap: 6px;
+}
+
+.lb-g-lanes > i {
+  height: 28px;
+}
+
+.ph.lb-ghost.is-paused .ph-ghost > i {
+  animation-play-state: paused;
+}
+
+/*
+ * On a phone the guide would float over the result of a run. It stands in the page
+ * instead, and only floats once the goal is reached and there is a button to press.
+ */
+.gd-frame:has(.lb) .gd-card.is-docked:not(.is-done) {
+  position: relative;
+  bottom: auto;
+  order: 0;
+}
+
+@media (max-width: 760px) {
+
+  .lb-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lb-controls {
+    padding: 16px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .lb-result {
+    padding: 16px;
+  }
+
+  .lb-log li,
+  .lb-lanes li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .lb-field.is-switch input,
+  .lb-field.is-switch input::before {
+    transition: none;
+  }
+
+  .lb-out.is-new .lb-bar::before,
+  .lb-out.is-new .lb-lane > span {
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  /* The knob of a switch is only a fill, which would vanish. */
+  .lb-field.is-switch input,
+  .lb-field.is-switch input::before {
+    forced-color-adjust: none;
+  }
+
+  .lb-field.is-switch input {
+    border-color: CanvasText;
+    background: Canvas;
+  }
+
+  .lb-field.is-switch input::before {
+    background: CanvasText;
+  }
+
+  .lb-field.is-switch input:checked {
+    background: Highlight;
+  }
+
+  .lb-field.is-switch input:checked::before {
+    background: HighlightText;
+  }
+
+  .lb-bar {
+    border: 1px solid CanvasText;
+  }
+
+  .lb-bar::before {
+    background: Highlight !important;
+    forced-color-adjust: none;
+  }
+
+  .lb-gauge {
+    border: 1px solid CanvasText;
+  }
+
+  .lb-gauge i,
+  .lb-gauge::after {
+    forced-color-adjust: none;
+  }
+
+  .lb-gauge i {
+    background: Highlight !important;
+  }
+
+  .lb-gauge::after {
+    background: CanvasText;
+  }
+}
+
+@media (min-width: 1024px) {
+
+  /* Workflows: the chain on top, the trace takes the rest, its rows the same height. */
+  .lb {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Labs fill their panel, which stops growing before it is mostly empty. */
+  .gd-stage > .lb {
+    align-self: start;
+    min-height: min(100%, 640px);
+  }
+
+  .lb-body {
+    flex: 1;
+  }
+
+  .lb-log li {
+    padding-block: 12px;
+  }
+
+  .lb-g-log > i {
+    height: 47px;
+  }
+
+  .lb-result {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* A narrow bench: the layers of a call keep their places beside each other. */
+@media (min-width: 1024px) {
+
+  @container bench (min-width: 1100px) {
+
+    .lb-body {
+      grid-template-columns: 360px minmax(0, 1fr);
+    }
+
+    /* Two blocks side by side where there is room. The goal and the figures keep the whole width. */
+    .lb-out,
+    .ph.lb-ghost.is-loading,
+    .lb-ghost-blocks {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
+      column-gap: 32px;
+      align-items: start;
+    }
+
+    .lb-wide,
+    .lb-block:has(> .lb-stats),
+    .lb-ghost > .ph-say,
+    .lb-g-goal,
+    .lb-g-stats {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* A wide screen: larger type, not just larger boxes. */
+  @container bench (min-width: 1400px) {
+
+    .lb-body {
+      grid-template-columns: 420px minmax(0, 1fr);
+    }
+
+    .lb-stats dd {
+      font-size: 24px;
+    }
+
+    .lb-goal li,
+    .lb-read p,
+    .lb-stale {
+      font-size: 16px;
+    }
+
+    .lb-log li,
+    .lb-bars li,
+    .lb-lanes li {
+      font-size: 16px;
+    }
+  }
+}

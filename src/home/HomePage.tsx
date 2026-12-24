@@ -7,7 +7,7 @@ import { CodeLine } from '../components/CodeLine'
 import { REPO_URL } from '../data/legal'
 import { useTracePlayer } from '../lib/useTracePlayer'
 import { ActiveMark, Reveal } from '../motion/Motion'
-import { from } from '../motion/ready'
+import { DUR, from } from '../motion/ready'
 import '@fontsource/newsreader/latin-500-italic.css'
 import './home.css'
 
@@ -44,10 +44,10 @@ function LessonPreview() {
         <span className="home-demo-filename">example.py</span>
         <div className="home-demo-filter" role="group" aria-label="Choose which numbers to keep">
           {FILTERS.map((option) => (
-            <m.button key={option} type="button" aria-pressed={option === filter} whileTap={{ scale: 0.96 }} onClick={() => setFilter(option)}>
+            <button key={option} type="button" aria-pressed={option === filter} onClick={() => setFilter(option)}>
               <ActiveMark on={filter === option} group={`${mark}-filter`} className="home-filter-mark" />
               <span>{option === 'even' ? 'Keep even' : 'Keep odd'}</span>
-            </m.button>
+            </button>
           ))}
         </div>
       </div>
@@ -65,26 +65,26 @@ function LessonPreview() {
         <div className="home-demo-step-label"><span>Walk through the code</span><span>Step {step + 1} of {steps.length}</span></div>
         <div className="home-demo-flow" role="group" aria-label="Data flow steps">
           {steps.map((item, index) => (
-            <m.button key={item.label} type="button" aria-label={`Step ${index + 1}, ${item.label}: ${item.values.join(', ')}`} aria-current={index === step ? 'step' : undefined} onClick={() => player.open(index)} whileTap={{ scale: 0.97 }}>
+            <button key={item.label} type="button" aria-label={`Step ${index + 1}, ${item.label}: ${item.values.join(', ')}`} aria-current={index === step ? 'step' : undefined} onClick={() => player.open(index)}>
               <ActiveMark on={index === step} group={`${mark}-flow`} className="home-flow-mark" />
               <span className="home-flow-label">{item.label}</span>
-              <m.code key={`${filter}-${item.label}`} initial={from({ opacity: 0 })} animate={{ opacity: 1 }}>[{item.values.join(', ')}]</m.code>
+              <m.code key={`${filter}-${item.label}`} initial={from({ opacity: 0 })} animate={{ opacity: 1 }} transition={{ duration: DUR.change }}>[{item.values.join(', ')}]</m.code>
               {index < steps.length - 1 && <ArrowRight className="home-flow-connector" size={22} aria-hidden="true" />}
-            </m.button>
+            </button>
           ))}
         </div>
         <div className="home-demo-explanation" aria-live="polite" aria-atomic="true">
-          <m.div className="home-demo-step-content" key={`${filter}-${step}`} initial={from({ opacity: 0, y: 5 })} animate={{ opacity: 1, y: 0 }}>
+          <m.div className="home-demo-step-content" key={`${filter}-${step}`} initial={from({ opacity: 0, y: 5 })} animate={{ opacity: 1, y: 0 }} transition={{ duration: DUR.change }}>
             <h2>{current.title}</h2>
             <p>{current.description}</p>
           </m.div>
         </div>
       </div>
       <div className="home-demo-controls">
-        <m.button type="button" className="home-demo-play" aria-label={player.playing ? 'Pause walkthrough' : 'Play walkthrough'} onClick={player.playing ? player.pause : player.play} whileTap={{ scale: 0.96 }}>{player.playing ? <Pause size={17} aria-hidden="true" /> : <Play size={17} aria-hidden="true" />} {player.playing ? 'Pause' : 'Play'}</m.button>
+        <button type="button" className="home-demo-play" aria-label={player.playing ? 'Pause walkthrough' : 'Play walkthrough'} onClick={player.playing ? player.pause : player.play}>{player.playing ? <Pause size={17} aria-hidden="true" /> : <Play size={17} aria-hidden="true" />} {player.playing ? 'Pause' : 'Play'}</button>
         <div className="home-demo-actions">
-          <m.button type="button" className="home-demo-back" disabled={step === 0} aria-label="Previous step" onClick={() => player.open(step - 1)} whileTap={{ scale: 0.94 }}><ArrowLeft size={18} aria-hidden="true" /></m.button>
-          <m.button type="button" className="home-demo-next" whileTap={{ scale: 0.96 }} onClick={() => player.open(last ? 0 : step + 1)}>{last ? 'Start again' : 'Next step'} <ArrowRight size={17} aria-hidden="true" /></m.button>
+          <button type="button" className="home-demo-back" disabled={step === 0} aria-label="Previous step" onClick={() => player.open(step - 1)}><ArrowLeft size={18} aria-hidden="true" /></button>
+          <button type="button" className="home-demo-next" onClick={() => player.open(last ? 0 : step + 1)}>{last ? 'Start again' : 'Next step'} <ArrowRight size={17} aria-hidden="true" /></button>
         </div>
       </div>
     </figure>
@@ -176,16 +176,16 @@ function LearningPath() {
         <p className="home-kicker"><Route size={18} aria-hidden="true" /> Guided learning path</p>
         <h2 id="home-path-title">Learn at your own pace.</h2>
         <p>Choose what you want to learn, practise with hands-on lessons and track your progress on your device.</p>
-        <m.a className="home-primary" href="/learning-path" whileTap={{ scale: 0.97 }}>Choose your path <ArrowRight size={18} aria-hidden="true" /></m.a>
+        <a className="home-primary" href="/learning-path">Choose your path <ArrowRight size={18} aria-hidden="true" /></a>
       </div>
       <div className="home-path-picker">
         <div className="home-path-levels" role="group" aria-label="Choose your experience level">
           {PATH_LEVELS.map(({ title, icon: Icon, description }, index) => (
-            <m.button type="button" key={title} aria-pressed={index === level} onClick={() => setLevel(index)} whileTap={{ scale: 0.98 }}>
+            <button type="button" key={title} aria-pressed={index === level} onClick={() => setLevel(index)}>
               <ActiveMark on={index === level} group={`${mark}-level`} className="home-level-mark" />
               <span className="home-path-marker"><Icon size={20} aria-hidden="true" /></span>
               <span className="home-path-level-text"><strong>{title}</strong><span>{description}</span></span>
-            </m.button>
+            </button>
           ))}
         </div>
         <div className="home-path-lesson" aria-live="polite">
@@ -217,8 +217,8 @@ export function HomePage() {
             </div>
             <p className="home-lede">Learn by doing. Run Python in your browser, practise Git, and explore cloud, AI and business systems step by step.</p>
             <div className="home-hero-actions">
-              <m.a className="home-primary" href="/learning-path" whileTap={{ scale: 0.97 }}>Start learning <ArrowRight size={18} aria-hidden="true" /></m.a>
-              <m.a className="home-secondary" href="/learn" whileTap={{ scale: 0.97 }}>Browse all topics <ArrowUpRight size={17} aria-hidden="true" /></m.a>
+              <a className="home-primary" href="/learning-path">Start learning <ArrowRight size={18} aria-hidden="true" /></a>
+              <a className="home-secondary" href="/learn">Browse all topics <ArrowUpRight size={17} aria-hidden="true" /></a>
             </div>
             <p className="home-note">No account. No ads. No tracking.</p>
           </div>
@@ -239,7 +239,7 @@ export function HomePage() {
                 <h3>{title}</h3>
                 <p>{description}</p>
                 <ul>
-                  {links.map(([label, href]) => <li key={href}><m.a href={href} whileHover={{ x: 3 }} whileFocus={{ x: 3 }}>{label}<ArrowRight size={15} aria-hidden="true" /></m.a></li>)}
+                  {links.map(([label, href]) => <li key={href}><a href={href}>{label}<ArrowRight size={15} aria-hidden="true" /></a></li>)}
                 </ul>
               </article>
             ))}

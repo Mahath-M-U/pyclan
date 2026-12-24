@@ -7,7 +7,7 @@ import type { LayoutGroup } from './items'
 import * as m from 'motion/react-m'
 import { useAnimate } from 'motion/react-mini'
 import { ActiveMark } from '../motion/Motion'
-import { EASE_OUT } from '../motion/ready'
+import { DUR, EASE_OUT } from '../motion/ready'
 
 interface ItemLayoutProps {
   /** What the list holds, for screen readers and the phone menu: "Topics". */
@@ -116,7 +116,7 @@ export function ItemLayout({ listLabel, groups, selected, onSelect, hrefFor, chi
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const parts = [...el.children].filter((c) => !c.classList.contains('il-pager'))
     if (!parts.length) return
-    animate(parts, still ? { opacity: [0, 1] } : { opacity: [0, 1], transform: ['translateY(12px)', 'none'] }, { duration: 0.28, ease: EASE_OUT })
+    animate(parts, still ? { opacity: [0, 1] } : { opacity: [0, 1], transform: ['translateY(8px)', 'none'] }, { duration: DUR.enter, ease: EASE_OUT })
   }, [selected, animateItem, animate, mainRef])
 
   // "[" and "]" step through the items, unless focus is in a field.

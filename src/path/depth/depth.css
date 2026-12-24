@@ -1,0 +1,1019 @@
+/*
+ * The depth of a lesson. It may stand in a column of 420px or across a wide
+ * screen, so its widths ask about the panel and never about the window.
+ */
+.dv {
+  width: 100%;
+  container: dv / inline-size;
+}
+
+/* The bench in the Picture tab keeps its own spacing and bullets. */
+.dv h3:where(:not(.dv-picture *)),
+.dv h4:where(:not(.dv-picture *)),
+.dv p:where(:not(.dv-picture *)),
+.dv ol:where(:not(.dv-picture *)),
+.dv ul:where(:not(.dv-picture *)),
+.dv dl:where(:not(.dv-picture *)),
+.dv table:where(:not(.dv-picture *)),
+.dv dd:where(:not(.dv-picture *)) {
+  margin: 0;
+  padding: 0;
+}
+
+.dv ol:where(:not(.dv-picture *)),
+.dv ul:where(:not(.dv-picture *)) {
+  list-style: none;
+}
+
+/* Every tab stays in sight: a second row is better than a row to scroll. */
+.dv .dv-tabs {
+  flex-wrap: wrap;
+  gap: 0;
+  margin: 0;
+  padding: 0 8px;
+  overflow: visible;
+  border-bottom: 1px solid var(--line);
+}
+
+.dv .dv-tabs > .sim-tab {
+  min-height: 44px;
+  transition: color var(--dur-press) ease;
+}
+
+.dv .dv-tabs > .sim-tab:hover {
+  color: var(--ink);
+}
+
+.dv-tabs > .sim-tab:focus-visible {
+  outline-offset: -3px;
+}
+
+.dv-body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+  padding: 16px;
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.dv-body[hidden],
+.dv-body > div[hidden] {
+  display: none;
+}
+
+.dv-body section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  align-content: start;
+  min-width: 0;
+}
+
+.dv h3 {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.dv h4 {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.dv p {
+  max-width: 72ch;
+}
+
+/* ---- Buttons of its own */
+.dv-views,
+.dv-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.dv-views button,
+.dv-controls button {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  min-height: 34px;
+  padding: 4px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--pill);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dv-views button:hover,
+.dv-controls button:hover:not(:disabled) {
+  background: var(--surface-hover);
+}
+
+.dv-controls button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.dv-views button[aria-pressed='true'] {
+  border-color: var(--coral);
+  background: var(--coral-wash);
+}
+
+.dv-controls > span {
+  margin-right: auto;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.dv-controls .dv-play {
+  min-width: 92px;
+}
+
+/* ---- How it works: numbered nodes on a line */
+.dv-steps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+/* Every node has an equal share of the width, so the line and the marker need no measuring. */
+.dv-line {
+  position: relative;
+}
+
+.dv-line > ol {
+  display: grid;
+  grid-template-columns: repeat(var(--dv-n), minmax(0, 1fr));
+}
+
+.dv-line button {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  min-height: 44px;
+  padding: 4px 2px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--ink-soft);
+  font: inherit;
+  cursor: pointer;
+}
+
+.dv-num {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--pill);
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition: background-color var(--dur-change) ease, border-color var(--dur-change) ease, color var(--dur-change) ease;
+}
+
+.dv-line button:hover .dv-num {
+  border-color: var(--coral-text);
+  color: var(--ink);
+}
+
+.dv-line button.is-past .dv-num {
+  border-color: var(--coral);
+  color: var(--ink);
+}
+
+.dv-line button.is-on {
+  color: var(--ink);
+}
+
+.dv-line button.is-on .dv-num {
+  border-color: var(--coral);
+  background: var(--coral);
+  color: #ffffff;
+}
+
+.dv-rail,
+.dv-next {
+  position: absolute;
+  top: 18px;
+  height: 2px;
+}
+
+.dv-rail {
+  right: calc(50% / var(--dv-n));
+  left: calc(50% / var(--dv-n));
+  background: var(--line-strong);
+}
+
+.dv-rail > i {
+  display: block;
+  height: 100%;
+  background: var(--coral);
+  transform: scaleX(var(--dv-done));
+  transform-origin: left;
+  transition: transform var(--dur-enter) var(--ease-out);
+}
+
+.dv-next {
+  left: calc((var(--dv-at) + 0.5) * 100% / var(--dv-n));
+  width: calc(100% / var(--dv-n));
+  background: var(--coral-text);
+  transform-origin: left;
+  /* A running scene, not a micro-animation: it lasts as long as the beat does. */
+  animation: dv-next var(--dv-dwell) linear forwards;
+}
+
+@keyframes dv-next {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.dv-marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  justify-content: center;
+  width: calc(100% / var(--dv-n));
+  pointer-events: none;
+  transform: translateX(calc(var(--dv-at) * 100%));
+  transition: transform var(--dur-enter) var(--ease-out);
+}
+
+.dv-marker > i {
+  width: 38px;
+  height: 38px;
+  border: 2px solid var(--coral-text);
+  border-radius: var(--pill);
+  background: var(--coral-wash);
+}
+
+/* Narrow: the names are read out but not drawn. The card below names the beat. */
+.dv-name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.dv-cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.dv-card {
+  display: grid;
+  grid-area: 1 / 1;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px 24px;
+  align-content: start;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--page);
+  visibility: hidden;
+}
+
+.dv-card.is-on {
+  visibility: visible;
+}
+
+.dv-card h4 {
+  margin-bottom: 4px;
+}
+
+.dv-shows {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-content: start;
+  min-width: 0;
+}
+
+.dv-shows > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  align-items: baseline;
+  max-width: 100%;
+  padding: 5px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.dv-shows dt {
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.dv-shows dd {
+  min-width: 0;
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+
+/* With less motion: every beat at once, down one line. */
+.dv-all li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  gap: 12px;
+  padding-bottom: 18px;
+}
+
+.dv-all li:last-child {
+  padding-bottom: 0;
+}
+
+.dv-all li:not(:last-child)::before {
+  position: absolute;
+  top: 30px;
+  bottom: 0;
+  left: 14px;
+  width: 2px;
+  background: var(--line-strong);
+  content: '';
+}
+
+.dv-all li > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  padding-top: 4px;
+}
+
+/* ---- The idea: words, a comparison, then one case followed through */
+.dv-idea {
+  gap: 32px;
+  padding-top: 20px;
+}
+
+.dv .dv-plain {
+  max-width: 68ch;
+  font-size: 17px;
+  line-height: 1.65;
+}
+
+.dv-like {
+  width: 100%;
+  max-width: 760px;
+  table-layout: fixed;
+  border-spacing: 0 6px;
+}
+
+.dv-like th {
+  padding: 0 12px;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.dv-like td {
+  padding: 10px 12px;
+  border-block: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.dv-like td:first-child {
+  border-left: 1px solid var(--line);
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+  background: var(--page);
+}
+
+.dv-like td:last-child {
+  border-right: 1px solid var(--line);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: linear-gradient(var(--coral-wash), var(--coral-wash)) var(--page);
+  font-weight: 600;
+}
+
+.dv-like td svg {
+  margin-right: 8px;
+  color: var(--coral-text);
+  vertical-align: -2px;
+}
+
+.dv .dv-stops {
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.dv-example > h3 {
+  flex-wrap: wrap;
+  font-size: 16px;
+}
+
+/* ---- The worked example */
+.dv-walk {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.dv-walk > ol > li {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding-bottom: 12px;
+}
+
+.dv-walk > ol > li:last-child {
+  padding-bottom: 0;
+}
+
+/* The line from one number to the next, filled as far as the walk has come. */
+.dv-walk > ol > li:not(:last-child)::before {
+  position: absolute;
+  top: 36px;
+  bottom: -6px;
+  left: 14px;
+  width: 2px;
+  background: var(--line-strong);
+  content: '';
+  transition: background-color var(--dur-change) ease;
+}
+
+.dv-walk > ol > li.is-shown:has(+ li.is-shown)::before {
+  background: var(--coral);
+}
+
+.dv-walk-head {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--ink-soft);
+  font: inherit;
+  text-align: left;
+}
+
+button.dv-walk-head {
+  cursor: pointer;
+}
+
+button.dv-walk-head:hover {
+  color: var(--ink);
+}
+
+.dv-walk-head .dv-num {
+  border-style: dashed;
+}
+
+li.is-shown .dv-walk-head {
+  color: var(--ink);
+}
+
+li.is-shown .dv-num {
+  border-color: var(--coral);
+  border-style: solid;
+}
+
+li.is-on .dv-num {
+  background: var(--coral);
+  color: #ffffff;
+}
+
+.dv-walk-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px 24px;
+  align-content: start;
+  margin-left: 42px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--page);
+  visibility: hidden;
+}
+
+li.is-shown > .dv-walk-body {
+  visibility: visible;
+  animation: mo-enter var(--dur-enter) var(--ease-out);
+}
+
+li.is-on > .dv-walk-body {
+  border-color: color-mix(in srgb, var(--coral) 60%, transparent);
+  background: linear-gradient(var(--coral-wash), var(--coral-wash)) var(--page);
+}
+
+.dv-walk-body > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  align-content: start;
+  min-width: 0;
+}
+
+.dv-walk-body > div:empty {
+  display: none;
+}
+
+.dv-pieces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.dv-pieces li {
+  min-width: 28px;
+  max-width: 100%;
+  padding: 3px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-family: var(--mono);
+  font-size: 13px;
+  text-align: center;
+  white-space: pre-wrap;
+}
+
+li.is-shown .dv-pieces li,
+li.is-shown .dv-shows > div {
+  animation: mo-enter var(--dur-enter) var(--ease-out) backwards;
+  animation-delay: calc(var(--dur-press) * var(--i, 1));
+}
+
+.dv-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.dv-bar > div {
+  display: flex;
+  gap: 2px;
+  height: 22px;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.dv-bar > div > i {
+  min-width: 3px;
+  transform-origin: left;
+}
+
+/* One part after the other, so the reader sees the room get smaller. */
+li.is-shown .dv-bar > div > i {
+  animation: dv-fill var(--dur-enter) var(--ease-out) backwards;
+  animation-delay: calc(var(--dur-enter) * var(--i));
+}
+
+li.is-shown .dv-bar li {
+  animation: mo-swap var(--dur-change) ease backwards;
+  animation-delay: calc(var(--dur-enter) * var(--i));
+}
+
+@keyframes dv-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.dv-bar [data-tone='0'] {
+  background: var(--coral);
+}
+
+.dv-bar [data-tone='1'] {
+  background: var(--cat-data);
+}
+
+.dv-bar [data-tone='2'] {
+  background: var(--cat-functions);
+}
+
+.dv-bar [data-tone='3'] {
+  background: var(--cat-oop);
+}
+
+.dv-bar [data-tone='4'] {
+  background: var(--cat-projects);
+}
+
+.dv-bar [data-tone='5'] {
+  background: var(--cat-basics);
+}
+
+.dv-bar [data-tone='free'] {
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+}
+
+.dv-bar ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: 13px;
+}
+
+.dv-bar li {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.dv-bar li > i {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.dv-bar li > span,
+.dv .dv-bar p {
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.dv .dv-bar p {
+  font-size: 12.5px;
+}
+
+/* ---- Myths, and the line to keep */
+.dv-myths {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.dv-myths li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  align-content: start;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--page);
+}
+
+.dv-remember {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 18px 20px;
+  border: 1px solid color-mix(in srgb, var(--coral) 60%, transparent);
+  border-radius: var(--radius-md);
+  background: var(--coral-wash);
+}
+
+.dv-remember > svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--coral-text);
+}
+
+.dv .dv-remember p {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.dv-remember span {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* ---- Tags */
+.dv-tag {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  justify-self: start;
+  margin-right: 8px;
+  padding: 1px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--pill);
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.dv-tag.is-good {
+  border-color: color-mix(in srgb, var(--green) 45%, transparent);
+  background: color-mix(in srgb, var(--green) 12%, transparent);
+  color: var(--ink);
+}
+
+.dv-tag.is-bad {
+  border-color: color-mix(in srgb, var(--coral) 50%, transparent);
+  background: var(--coral-wash);
+  color: var(--ink);
+}
+
+a.dv-tag:hover {
+  text-decoration: underline;
+}
+
+/* ---- Numbers */
+.dv-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 12px;
+}
+
+.dv-tiles li {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--page);
+}
+
+.dv-label {
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.dv-tiles strong {
+  font-size: 22px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+}
+
+.dv-tiles p {
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+/* The tags of a row line up at the foot of their tiles. */
+.dv-tiles .dv-tag {
+  margin: auto 0 0;
+}
+
+/* ---- When it breaks */
+.dv-breaks,
+.dv-trades,
+.dv-lists {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.dv-breaks dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--line);
+}
+
+.dv-breaks dl > div {
+  padding: 10px 14px;
+  background: var(--page);
+}
+
+.dv-breaks dl > .is-sign {
+  background: linear-gradient(var(--coral-wash), var(--coral-wash)) var(--page);
+}
+
+.dv-breaks dt {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 3px;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* ---- Choose well */
+.dv-trades li,
+.dv-lists section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  align-content: start;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--page);
+}
+
+.dv-lists ul {
+  display: grid;
+  gap: 8px;
+  padding-left: 18px;
+  list-style: disc;
+}
+
+/* ---- Exam and senior level */
+.dv-asks {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+.dv .dv-hint {
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.dv details {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--page);
+}
+
+.dv details[open] {
+  border-color: var(--line-strong);
+}
+
+.dv summary {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+  min-height: 44px;
+  padding: 11px 14px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  list-style: none;
+  transition: background-color var(--dur-press) ease;
+}
+
+.dv summary::-webkit-details-marker {
+  display: none;
+}
+
+.dv summary:hover {
+  background: var(--surface-hover);
+}
+
+.dv summary:focus-visible {
+  outline: 3px solid var(--coral-text);
+  outline-offset: -3px;
+}
+
+.dv summary > svg {
+  margin-top: 3px;
+  transition: rotate var(--dur-press) var(--ease-out);
+}
+
+.dv details[open] > summary > svg {
+  rotate: 90deg;
+}
+
+.dv details > p {
+  padding: 0 14px 12px 38px;
+}
+
+.dv-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dv-links a {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 34px;
+  padding: 5px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--pill);
+  color: var(--ink);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.dv-links a:hover {
+  background: var(--surface-hover);
+}
+
+.dv-links svg {
+  flex: none;
+}
+
+/* On a phone the cards of the walk use the room under the numbers too. */
+@container dv (max-width: 479px) {
+  .dv-walk-body {
+    margin-left: 0;
+    padding: 10px 12px;
+  }
+
+  .dv-walk > ol > li::before {
+    display: none;
+  }
+}
+
+/* ---- Wider */
+@container dv (min-width: 640px) {
+  .dv-name {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+    white-space: normal;
+    hyphens: auto;
+  }
+
+  .dv-breaks dl {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .dv-trades {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* An odd one out takes the whole row, so no hole is left beside it. */
+  .dv-trades > li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .dv-lists {
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  }
+
+  .dv-myths {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dv-myths > li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+@container dv (min-width: 900px) {
+  .dv-card.has-shows {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+
+  .dv-asks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Words on the left, the thing itself on the right. */
+  .dv-walk-body.has-thing {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dv-num,
+  .dv-rail > i,
+  .dv-marker,
+  .dv summary,
+  .dv summary > svg,
+  .dv-walk > ol > li::before {
+    transition: none;
+  }
+
+  .dv li.is-shown > .dv-walk-body,
+  .dv li.is-shown .dv-pieces li,
+  .dv li.is-shown .dv-shows > div,
+  .dv li.is-shown .dv-bar > div > i,
+  .dv li.is-shown .dv-bar li {
+    animation: none;
+  }
+}

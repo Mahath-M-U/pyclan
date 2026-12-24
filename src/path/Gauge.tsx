@@ -21,9 +21,9 @@ const PATHS = Array.from({ length: NOTCHES }, (_, i) => {
   return `M${at(OUTER, a)}A${OUTER} ${OUTER} 0 0 1 ${at(OUTER, b)}L${at(INNER, b)}A${INNER} ${INNER} 0 0 0 ${at(INNER, a)}Z`
 })
 
-const SPRING = { visualDuration: 0.9, bounce: 0 }
+const SPRING = { visualDuration: 0.4, bounce: 0 }
 
-/** The number on screen as it sweeps to `value`, from 0 the first time. */
+/** How far the notches have swept towards `value`, from 0 the first time. */
 function useSweep(value: number): number {
   const still = useReducedMotion()
   const spring = useSpring(0, SPRING)
@@ -42,9 +42,9 @@ function useSweep(value: number): number {
  * needs Tailwind, and the Content-Security-Policy here blocks style tags.
  */
 export function PyxpGauge({ value }: { value: number }) {
-  const shown = useSweep(value)
+  const swept = useSweep(value)
   // Any progress lights the first notch, and only a full score lights the last.
-  const lit = shown > 0 ? Math.max(1, Math.floor((shown / 100) * NOTCHES)) : 0
+  const lit = swept > 0 ? Math.max(1, Math.floor((swept / 100) * NOTCHES)) : 0
   return (
     <div className="pyxp-gauge" role="meter" aria-label="PyXP score" aria-valuemin={0} aria-valuemax={100} aria-valuenow={value} aria-valuetext={`${value} out of 100`}>
       <svg viewBox="0 0 200 172" aria-hidden="true">
@@ -53,7 +53,7 @@ export function PyxpGauge({ value }: { value: number }) {
         ))}
       </svg>
       <p className="pyxp-gauge-value" aria-hidden="true">
-        <strong>{shown}</strong>
+        <strong>{value}</strong>
         <span>PyXP</span>
       </p>
     </div>

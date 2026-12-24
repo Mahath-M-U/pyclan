@@ -1,8 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Info } from 'lucide-react'
-import { AnimatePresence } from 'motion/react'
-import * as m from 'motion/react-m'
 
 /**
  * A small info button that shows a page's notes on hover, focus or click,
@@ -52,22 +50,11 @@ export function InfoTip({ label = 'About this page', children }: { label?: strin
         <Info aria-hidden="true" />
         <span>{label}</span>
       </button>
-      <AnimatePresence>
-        {open && (
-          <m.span
-            key="panel"
-            id={id}
-            role="note"
-            className="infotip-panel"
-            initial={{ opacity: 0, y: -6, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -6, scale: 0.97 }}
-            transition={{ duration: 0.16 }}
-          >
-            {children}
-          </m.span>
-        )}
-      </AnimatePresence>
+      {open && (
+        <span id={id} role="note" className="infotip-panel mo-enter">
+          {children}
+        </span>
+      )}
     </span>
   )
 }

@@ -1,0 +1,60 @@
+import { useEffect, useMemo, useState } from 'react'
+import type { CloudId, ErpId, PathLesson } from '../tasks/types'
+import type { Depth } from './types'
+
+export type Area = 'agentic' | 'cloud' | 'cert' | 'erp' | 'systems' | 'python' | 'git' | 'start'
+
+type DepthOf = (lesson: PathLesson) => Depth | undefined
+
+/** One download per area, so opening a lesson does not fetch the depth of all the others. */
+export const AREAS: Record<Area, () => Promise<{ depthOf: DepthOf }>> = {
+  agentic: () => import('./areas/agentic'),
+  cloud: () => import('./areas/cloud'),
+  cert: () => import('./areas/cert'),
+  erp: () => import('./areas/erp'),
+  systems: () => import('./areas/systems'),
+  python: () => import('./areas/python'),
+  git: () => import('./areas/git'),
+  start: () => import('./areas/start'),
+}
+
+/** The area of a lesson, from the first part of its id. Whole designs, sign-in and integration share one. */
+export function areaOf(id: string): Area {
+  const first = id.slice(0, id.indexOf('/'))
+  if (first.endsWith('-cert')) return 'cert'
+  if (first === 'gcp' || first === 'aws' || first === 'azure') return 'cloud'
+  if (first === 'sap' || first === 'infor') return 'erp'
+  if (first === 'agentic' || first === 'python' || first === 'git' || first === 'start') return first
+  return 'systems'
+}
+
+const loaded = new Map<Area, DepthOf>()
+
+/**
+ * The depth of a lesson. Each area loads on its own, with the first lesson that
+ * needs it. The cloud and the ERP are already part of the lesson handed in.
+ */
+export function useDepth(lesson: PathLesson, _cloud: CloudId, _erp: ErpId): { depth?: Depth; loading: boolean } {
+  const area = areaOf(lesson.id)
+  const [, refresh] = useState(0)
+  const [failed, setFailed] = useState<Area>()
+  const depthOf = loaded.get(area)
+
+  useEffect(() => {
+    if (depthOf) return
+    let open = true
+    AREAS[area]()
+      .then((m) => {
+        loaded.set(area, m.depthOf)
+        if (open) refresh((n) => n + 1)
+      })
+      // The lesson works without it, so a failed download only leaves the extra reading out.
+      .catch(() => open && setFailed(area))
+    return () => {
+      open = false
+    }
+  }, [area, depthOf])
+
+  const depth = useMemo(() => depthOf?.(lesson), [depthOf, lesson])
+  return { depth, loading: !depthOf && failed !== area }
+}

@@ -74,10 +74,6 @@
   border-color: var(--line-strong);
 }
 
-.cat-chips .chip:disabled:active {
-  transform: none;
-}
-
 .cat-bar {
   display: flex;
   flex-wrap: wrap;
