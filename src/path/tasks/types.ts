@@ -20,7 +20,7 @@ export type ErpId = 'sap' | 'infor'
 /** Something to look at beside or before a task. */
 export type Picture =
   /** How to picture an idea, as a few boxes. They follow one another when `chain` is set. */
-  | { type: 'boxes'; boxes: { label: string; detail: string }[]; chain?: boolean }
+  | { type: 'boxes'; boxes: { label: string; detail: string }[]; chain?: boolean; /** What the reader will be able to do, as a short checklist. */ goals?: boolean }
   /** The moving diagram of an agentic topic or a blueprint, walked through stage by stage. */
   | { type: 'agentic'; id: string }
   | { type: 'blueprint'; id: string; cloud: CloudId }
@@ -47,7 +47,16 @@ export interface FlowDef {
   title: string
   start: string
   end: string
-  stages: { name: string; what: string; /** What stands in the stage, such as the services it uses. */ parts?: string }[]
+  stages: {
+    name: string
+    what: string
+    /** What stands in the stage, such as the services it uses. */
+    parts?: string
+    /** What the one example looks like in this stage. Pieces split by " | " show as chips, such as tokens. */
+    example?: string
+  }[]
+  /** The one example that goes through, such as the customer's message. */
+  sample?: string
   /** Its moving diagram, when it has one. */
   picture?: Extract<Picture, { type: 'agentic' | 'blueprint' }>
 }

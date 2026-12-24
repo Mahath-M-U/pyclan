@@ -5,6 +5,7 @@ import { useCue, useGuide, usePlayer, useReplay } from '../guide/guide'
 import { lower } from '../tasks/kit'
 import type { FlowDef, Task } from '../tasks/types'
 import { Assemble } from './Assemble'
+import { FlowStory } from './FlowStory'
 import { LabView } from './LabView'
 
 const Diagram = lazy(() => import('./FlowPicture').then((m) => ({ default: m.FlowPicture })))
@@ -96,9 +97,9 @@ function Run({ flow, work }: { flow: FlowDef; work: Extract<Work, { kind: 'look'
           </Suspense>
         </div>
       ) : (
-        <Board flow={flow} at={player.at} onOpen={player.open} />
+        <FlowStory flow={flow} at={player.at} onOpen={player.open} />
       )}
-      <Trace flow={flow} at={player.at} />
+      {flow.picture && <Trace flow={flow} at={player.at} />}
     </div>
   )
 }
@@ -118,8 +119,7 @@ function Build({ flow, work }: { flow: FlowDef; work: Extract<Work, { kind: 'flo
   if (built || !on) {
     return (
       <div className="fb">
-        <Board flow={flow} at={player.at} onOpen={player.open} />
-        <Trace flow={flow} at={player.playing || player.at >= 0 ? player.at : names.length - 1} />
+        <FlowStory flow={flow} at={player.playing || player.at >= 0 ? player.at : names.length - 1} onOpen={player.open} />
       </div>
     )
   }

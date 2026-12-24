@@ -1,4 +1,5 @@
 import { Suspense, lazy } from 'react'
+import { CircleCheck } from 'lucide-react'
 import type { Picture } from '../tasks/types'
 
 // Each kind of picture brings its own engine or catalogue, so it loads with the lesson that shows it.
@@ -12,6 +13,20 @@ const TopicDemo = lazy(() => import('../../agentic/demos').then((m) => ({ defaul
 function draw(of: Picture, whole: boolean) {
   switch (of.type) {
     case 'boxes': {
+      if (of.goals)
+        return (
+          <div className="lp-goals">
+            <p className="lp-goals-head">By the end you can</p>
+            <ul>
+              {of.boxes.map((b) => (
+                <li key={b.label}>
+                  <CircleCheck size={16} strokeWidth={1.75} aria-hidden="true" />
+                  <span>{b.detail}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
       const List = of.chain ? 'ol' : 'ul'
       return (
         <List className={of.chain ? 'lp-boxes is-chain' : 'lp-boxes'}>
