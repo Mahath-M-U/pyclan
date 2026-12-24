@@ -63,6 +63,7 @@ const styleOf = (id: StyleId) => STYLES.find((s) => s.id === id)!
 /** Two systems, what stands between them, and one change that has to get across. */
 function Journey({ work, choice }: { work: Work; choice: BenchProps['choice'] }) {
   const { task, before, done, solve, say } = useGuide()
+  const reading = task.kind === 'look' || task !== work
   const on = task === work
   const picked = work.kind === 'stylepick' && choice ? work.options[choice.i] : undefined
   const answer = work.kind === 'stylepick' ? work.options[work.answer] : work.style
@@ -116,13 +117,27 @@ function Journey({ work, choice }: { work: Work; choice: BenchProps['choice'] })
           <h3>What happens when</h3>
           <span>{now ? now[0] : 'Not started'}</span>
         </div>
-        {!moments.length && <p className="sb-wait">Choose a style, and its way from the shop to the ERP shows here, moment by moment.</p>}
+        {!moments.length && (
+          <div className="sb-wait">
+            <p>Choose a style, and its way from the shop to the ERP shows here, moment by moment.</p>
+            {work.kind === 'stylepick' && (
+              <ul className="sb-options" aria-label="The styles to choose from">
+                {work.options.map((x) => (
+                  <li key={x}>
+                    <strong>{styleOf(x).name}</strong>
+                    <span>{styleOf(x).oneLine}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
         {moments.length > 0 && (
           <ol>
             {moments.map(([clock, , text, bad], i) => (
               <li key={clock + text} className={`sb-row${i <= player.at ? ' is-over' : ''}${i === player.at ? ' is-here' : ''}${i <= player.at && bad ? ' is-bad' : ''}`}>
                 <span className="fb-n">{clock}</span>
-                <span>{i <= player.at || task.kind === 'look' ? text : '…'}</span>
+                <span className={i <= player.at || reading ? undefined : 'sb-later'}>{i <= player.at || reading ? text : 'Shows when you send the change'}</span>
               </li>
             ))}
           </ol>

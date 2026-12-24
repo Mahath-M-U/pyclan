@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { Check } from 'lucide-react'
+import { Check, GripVertical, MousePointerClick, Plus } from 'lucide-react'
 import { useCue, useGuide } from '../guide/guide'
 import { mix } from '../tasks/kit'
 
@@ -36,9 +36,13 @@ export interface AssembleProps {
  */
 export function Assemble({ items, given, heads, about, on, noun, mixKey, start, end, ask, wrong, onDone, children }: AssembleProps) {
   const { before, done, say } = useGuide()
-  const [full, setFull] = useState<boolean[]>(() => items.map((_, i) => before || !!given?.[i]))
+  const [filled, setFull] = useState<boolean[]>(() => items.map((_, i) => before || !!given?.[i]))
+  // Once the reader has moved on to a question, the places show what belongs in them.
+  const full = on ? filled : items.map(() => true)
   const [chosen, setChosen] = useState<number>()
   const [refused, setRefused] = useState<{ item: string; n: number }>()
+  const [hover, setHover] = useState<number>()
+  const [last, setLast] = useState<number>()
   const [pool] = useState(() => mix(items.filter((_, i) => !given?.[i]), mixKey))
   const place = chosen !== undefined && !full[chosen] ? chosen : full.indexOf(false)
   const left = pool.filter((x) => !full[items.indexOf(x)])
@@ -55,21 +59,37 @@ export function Assemble({ items, given, heads, about, on, noun, mixKey, start, 
       return
     }
     setRefused(undefined)
+    setLast(to)
     say(undefined)
     const next = full.map((x, i) => x || i === to)
     setFull(next)
     if (next.every(Boolean)) onDone()
   }
 
+  const placed = full.filter(Boolean).length
+  const open = full.filter((x, i) => !x && !given?.[i]).length
   return (
     <div className={over ? 'as' : 'as is-open'}>
       {!over && (
-        <div className="as-tray" role="group" aria-label={`Choose a ${noun} for place ${place + 1}`} data-guide="tray" data-guide-clear="" data-guide-keep="">
-          {left.map((x) => (
-            <button key={x === refused?.item ? `${x}${refused.n}` : x} type="button" className={`as-card${x === refused?.item ? ' is-refused' : ''}`} draggable onDragStart={(e) => e.dataTransfer.setData('text/plain', x)} onClick={() => put(x, place)}>
-              {x}
-            </button>
-          ))}
+        <div className="as-pick" data-guide="tray" data-guide-clear="" data-guide-keep="">
+          <div className="as-pick-head">
+            <p className="as-pick-title">
+              <MousePointerClick size={16} strokeWidth={1.75} aria-hidden="true" />
+              Choose the {noun} for place {place + 1}
+            </p>
+            <p className="as-pick-how">Click a card to put it in the marked place, or drag it onto any empty place.</p>
+            <span className="as-pick-count">
+              {placed} of {items.length} placed
+            </span>
+          </div>
+          <div className="as-tray" role="group" aria-label={`Choose a ${noun} for place ${place + 1}`}>
+            {left.map((x) => (
+              <button key={x === refused?.item ? `${x}${refused.n}` : x} type="button" className={`as-card${x === refused?.item ? ' is-refused' : ''}`} draggable onDragStart={(e) => e.dataTransfer.setData('text/plain', x)} onClick={() => put(x, place)}>
+                <GripVertical size={16} strokeWidth={1.5} aria-hidden="true" />
+                {x}
+              </button>
+            ))}
+          </div>
         </div>
       )}
       <ol className="as-chain" data-guide-clear="">
@@ -78,10 +98,16 @@ export function Assemble({ items, given, heads, about, on, noun, mixKey, start, 
           <li
             key={item}
             data-guide={`slot-${i}`}
-            className={`as-slot${full[i] ? ' is-full' : ''}${place === i ? ' is-next' : ''}`}
-            onDragOver={(e) => !full[i] && e.preventDefault()}
+            className={`as-slot${full[i] ? ' is-full' : ''}${place === i ? ' is-next' : ''}${hover === i ? ' is-drop' : ''}${last === i ? ' is-new' : ''}`}
+            onDragOver={(e) => {
+              if (full[i]) return
+              e.preventDefault()
+              setHover(i)
+            }}
+            onDragLeave={() => setHover(undefined)}
             onDrop={(e) => {
               e.preventDefault()
+              setHover(undefined)
               const x = e.dataTransfer.getData('text/plain')
               if (items.includes(x)) put(x, i)
             }}
@@ -90,19 +116,20 @@ export function Assemble({ items, given, heads, about, on, noun, mixKey, start, 
               {full[i] ? <Check size={14} strokeWidth={3} /> : i + 1}
             </span>
             {heads && <span className="as-head">{heads[i]}</span>}
-            {full[i] ? (
-              <strong>{item}</strong>
-            ) : (
-              <button type="button" aria-pressed={place === i} onClick={() => setChosen(i)}>
+            {full[i] ? <strong>{item}</strong> : <span className="as-need">{place === i ? `Which ${noun} goes here?` : `${noun[0].toUpperCase()}${noun.slice(1)} ${i + 1}`}</span>}
+            {about && <span className="as-about">{about[i]}</span>}
+            {!full[i] && (
+              <button type="button" className="as-drop" aria-pressed={place === i} onClick={() => setChosen(i)}>
+                <Plus size={16} strokeWidth={1.75} aria-hidden="true" />
                 <span className="visually-hidden">{`Place ${i + 1} of ${items.length}, empty. `}</span>
-                {place === i ? `Which ${noun}?` : 'Empty'}
+                {place === i ? 'Your pick goes here' : `Fill this place`}
               </button>
             )}
-            {about && <span className="as-about">{about[i]}</span>}
           </li>
         ))}
         {end && <li className="as-end">{end}</li>}
       </ol>
+      {!over && open > 0 && <p className="visually-hidden" aria-live="polite">{`${placed} of ${items.length} placed`}</p>}
       {over && children}
     </div>
   )

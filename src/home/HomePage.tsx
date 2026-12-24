@@ -102,7 +102,7 @@ const SUBJECTS = [
     title: 'Cloud platforms',
     icon: Cloud,
     description: 'Design and compare cloud systems.',
-    links: [['Google Cloud', '/gcp'], ['Amazon Web Services', '/aws'], ['Microsoft Azure', '/azure'], ['Compare platforms', '/compare']],
+    links: [['Google Cloud', '/gcp'], ['Amazon Web Services', '/aws'], ['Microsoft Azure', '/azure'], ['Compare platforms', '/compare'], ['Glossary', '/glossary']],
   },
   {
     title: 'AI engineering',

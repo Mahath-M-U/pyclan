@@ -107,10 +107,10 @@ export const catalogue: CatalogueGroup[] = [
   {
     id: 'certification',
     title: 'Certification prep labs',
-    href: '/learning-path',
+    // Each lab opens on its platform's explorer, in the list of labs for its exam, and the lab is one click from there.
     items: CERT_LESSONS.map((d) => {
       const exams = certExams(d.exams)
-      return item(d.area === 'sap' || d.area === 'infor' ? 'erp' : 'cloud', 'practice', `/learning-path/${d.module}/${d.area}-cert-${d.id}`, d.title, d.summary, {
+      return item(d.area === 'sap' || d.area === 'infor' ? 'erp' : 'cloud', 'practice', `/${d.area}#cert-${d.area}-${d.id}`, d.title, d.summary, {
         level: exams.some((e) => e.level === 'Professional' || e.level === 'Expert') ? 'Advanced' : 'Intermediate',
         words: words('certification exam', d.group, ...exams.flatMap((e) => [e.code, e.name])),
       })
