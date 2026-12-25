@@ -73,7 +73,6 @@ export function TopicView({ t, platform, view }: { t: Topic; platform: PlatformC
           <h2 className="skill-title">{t.title}</h2>
         </div>
       </div>
-      <p className="ag-summary">{t.summary}</p>
       <LessonLink href={t.lesson ?? `/learn/agentic/${t.id}`} />
 
       <PartTabs

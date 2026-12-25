@@ -20,8 +20,11 @@ runs the linter.
 
 The build also writes every page as its own HTML file, with its title,
 description, structured data and content, so search engines can read it without
-running JavaScript (`scripts/prerender.mjs`). It makes `sitemap.xml` from the
-same list. Titles and descriptions are in `src/seo/pageSeo.ts`. A new page needs
+running JavaScript (`scripts/prerender.mjs`). It makes `sitemap.xml`,
+`llms.txt` (the main pages) and `llms-topics.txt` (every topic) from the same
+list. The build stops if a page has no single h1, no 40 to 60 word lead under it
+(`src/seo/leads.ts`), or if a topic has no level (`src/catalogue/levels.ts`).
+The text uses British spelling. Titles and descriptions are in `src/seo/pageSeo.ts`. A new page needs
 an entry there and in `src/entry-prerender.tsx`; a new section whose items have
 their own addresses also needs a rewrite in `vercel.json`.
 

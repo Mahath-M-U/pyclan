@@ -63,7 +63,7 @@ export const DEPTH: Record<string, Partial<Depth>> = {
     ],
     senior: [
       q('One region serving a global app starts failing. What happens, and what do you have to set up first?', 'With backends in several regions under one backend service, health checks remove the bad endpoints and new requests go to the next region with capacity. You need spare capacity there, data that is readable from that region, and health checks that fail when the app is truly broken, not only when the port is closed.'),
-      q('How do you release a new version to one percent of traffic?', 'Use weighted backend services in the URL map, or header rules for testers. Watch error rate and latency per backend, then raise the weight. Keep the old backend warm so rollback is one change.'),
+      q('How do you release a new version to one per cent of traffic?', 'Use weighted backend services in the URL map, or header rules for testers. Watch error rate and latency per backend, then raise the weight. Keep the old backend warm so rollback is one change.'),
       q('What adds up on the bill at scale?', 'Data processed per GB and data sent to the internet dominate, not the forwarding rules. Cloud CDN for cacheable responses and compression reduce both. Sharing one balancer by host and path avoids paying for more rules.'),
     ],
     security: ['Set an SSL policy with a minimum TLS version of 1.2, and redirect port 80 to 443.', 'Use Cloud Armor rate limiting rules, so one caller cannot use all backend capacity.'],
@@ -590,7 +590,7 @@ export const DEPTH: Record<string, Partial<Depth>> = {
       b('Text is sent with a task type', 'The request carries one or many texts and says what they are for, such as a stored document or a search question. The task type changes the vector.', ['Field', 'task_type: RETRIEVAL_DOCUMENT'], ['Model', 'gemini-embedding-001']),
       b('The text is tokenized', 'Each input has a token limit. Longer text is cut or refused, which is why documents are split into chunks first.', ['Parameter', 'autoTruncate']),
       b('One vector comes back per input', 'The model returns a list of numbers. Texts with close meaning point in close directions. The numbers themselves have no readable meaning.', ['Response', 'embeddings.values: [0.012, -0.043, ...]']),
-      b('A smaller size can be asked for', 'Fewer dimensions save storage and search time. A shortened vector may need to be normalized before comparing.', ['Parameter', 'outputDimensionality: 768']),
+      b('A smaller size can be asked for', 'Fewer dimensions save storage and search time. A shortened vector may need to be normalised before comparing.', ['Parameter', 'outputDimensionality: 768']),
       b('Vectors are stored with their source', 'You keep the vector, the chunk id, its text and metadata such as owner and date. Questions must be embedded by the same model and size.', ['Row', 'id, vector, text, source, acl']),
     ],
     numbers: [

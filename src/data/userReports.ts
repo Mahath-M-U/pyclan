@@ -56,7 +56,7 @@ export const USER_REPORTS: UserReport[] = [
     about: ['gcp:gke', 'aws:gke', 'azure:gke'],
     title: 'Kubernetes in production (2025)',
     summary:
-      'The CNCF Annual Cloud Native Survey: 82% of container users run Kubernetes in production, up from 66% in 2023, and 66% of organizations that host generative AI models use Kubernetes for some or all of their inference. It covers Kubernetes in general, not one provider’s managed service.',
+      'The CNCF Annual Cloud Native Survey: 82% of container users run Kubernetes in production, up from 66% in 2023, and 66% of organisations that host generative AI models use Kubernetes for some or all of their inference. It covers Kubernetes in general, not one provider’s managed service.',
     source: 'CNCF announcement of its Annual Cloud Native Survey',
     url: 'https://www.cncf.io/announcements/2026/01/20/kubernetes-established-as-the-de-facto-operating-system-for-ai-as-production-use-hits-82-in-2025-cncf-annual-cloud-native-survey/',
     date: '2026-01-20',

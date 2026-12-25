@@ -21,7 +21,9 @@ import { PageSkeleton } from './PageSkeleton'
 import { sectionsOf } from '../lesson/types'
 import type { Area, LessonDoc, LessonId, SectionId } from '../lesson/types'
 import { clip, withBrand } from '../seo/text'
+import { courseLead } from '../seo/leads'
 import { useItemSeo } from '../seo/useItemSeo'
+import { PageLead } from './PageLead'
 import './lesson-page.css'
 
 type Tab = 'model' | 'walkthrough' | 'mistakes' | 'practice' | 'check'
@@ -240,11 +242,11 @@ function PythonCourse() {
             <a href="/learn">Learn</a> · {course.level}
           </p>
           <h1 id="lesson-title">{course.title}</h1>
-          <p className="page-lede">{course.summary}</p>
+          <PageLead className="page-lede">{courseLead(course, lesson)}</PageLead>
           <MetaBar title={`${course.title} (course)`} path={courseHref(course.slug)} meta={lesson} />
         </div>
         <div className="page-side">
-          <PageMeta topic="This course" report={false} />
+          <PageMeta report={false} />
         </div>
       </header>
       <nav className="lesson-tabs" aria-label="Course parts">
@@ -307,7 +309,7 @@ function ComponentCourse({ doc }: { doc: LessonDoc }) {
           <p className="page-lede">{doc.summary}</p>
         </div>
         <div className="page-side">
-          <PageMeta topic="This course" />
+          <PageMeta />
         </div>
       </header>
       <nav className="lesson-tabs" aria-label="Course parts">

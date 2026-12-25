@@ -239,7 +239,7 @@ export const APPROACHES: Approach[] = [
     between: ['infor', 'any'],
     style: 'api',
     direction: 'Other systems call Infor',
-    what: 'A gateway between API consumers (web and mobile apps, other systems) and API providers (Infor and third-party services). It sits as a reverse proxy and gives one common way to authenticate and authorize clients.',
+    what: 'A gateway between API consumers (web and mobile apps, other systems) and API providers (Infor and third-party services). It sits as a reverse proxy and gives one common way to authenticate and authorise clients.',
     points: ['It also handles routing, traffic control, auditing and monitoring.', 'Call Infor LN APIs through the gateway, not by reaching into LN’s database.'],
     cost: 'Part of Infor OS; this page did not check licence terms.',
     source: { label: 'Infor OS: Overview of API Gateway', url: 'https://docs.infor.com/inforos/2026.x/en-us/useradminlib_cloud/apigatewayag_cloud/ufb1489186824252.html' },
@@ -368,7 +368,7 @@ export const APPROACHES: Approach[] = [
     points: [
       'Consumption workflows use the managed connector through an on-premises data gateway; Standard workflows can use the built-in connector over a virtual network without a gateway.',
       'Needs the SAP .NET Connector (NCo) library uploaded to the app or the gateway host.',
-      'The SAP user needs the RFC authorizations Microsoft lists.',
+      'The SAP user needs the RFC authorisations Microsoft lists.',
     ],
     cost: 'Logic Apps is billed per action run (Consumption) or per hosting plan (Standard). The page does not price the connector separately.',
     source: { label: 'Microsoft Learn: Access SAP from workflows in Azure Logic Apps', url: 'https://learn.microsoft.com/en-us/azure/logic-apps/connectors/sap' },

@@ -158,11 +158,11 @@ export const GUIDE: Record<JobKind, Guide> = {
     },
   },
   sql: {
-    difference: 'The engines differ: RDS offers six, Cloud SQL three, and the Azure service here is PostgreSQL only.',
+    difference: 'The engines differ: RDS offers six and Cloud SQL three, each in one service, while Azure has a separate service for SQL Server, PostgreSQL and MySQL.',
     choose: {
       gcp: 'You need MySQL, PostgreSQL or SQL Server. For writes across regions, look at Spanner.',
       aws: 'You need Oracle, Db2 or MariaDB, or want one service for several engines.',
-      azure: 'You use PostgreSQL and want failover with no data loss, using zone-redundant high availability.',
+      azure: 'Your app is built for SQL Server, which Azure SQL Database runs, or you use PostgreSQL or MySQL and want a standby in another zone.',
     },
   },
   firestore: {
@@ -182,10 +182,10 @@ export const GUIDE: Record<JobKind, Guide> = {
     },
   },
   bigquery: {
-    difference: 'Where data lives and what you pay for differ: BigQuery and Athena can charge by data scanned, while Fabric charges for a capacity whose size you choose.',
+    difference: 'What you pay for differs: BigQuery can charge by data scanned, Redshift charges for compute while it runs, and Fabric charges for a capacity whose size you choose.',
     choose: {
       gcp: 'You want a full warehouse with no servers, paying for what each query scans or for reserved capacity.',
-      aws: 'Your data is already files in S3 and you query it now and then.',
+      aws: 'You want a warehouse beside your other AWS data, serverless or on a cluster you size. For SQL now and then over files in S3, use Athena instead.',
       azure: 'You use Microsoft Fabric and T-SQL, and run enough queries to fill a fixed capacity.',
     },
   },
@@ -314,7 +314,7 @@ export const COST_NOTES: Partial<Record<JobKind, string>> = {
   scheduler: 'Google bills each job, AWS each run, and Azure the seconds that your container works. What the schedule starts is billed on its own.',
   spark: 'These figures are for one job each night and do not change with traffic. Fabric is billed for the capacity you set up, so it has no figure to set beside the other two.',
   bi: 'Dashboards are billed by reader or capacity, not by request, so there are no figures to compare here.',
-  bigquery: 'Fabric is billed for the capacity you set up, not by query, so it has no figure to set beside the other two.',
+  bigquery: 'The AWS figure is for Amazon Athena, which bills by data scanned as BigQuery does. Redshift bills for compute time and is not priced here. Fabric is billed for the capacity you set up, not by query, so it has no figure either.',
   gemini: 'Each figure uses that provider’s small, fast model. Models differ in quality, so test them on your own task before comparing price alone.',
   embeddings: 'The models differ in quality and vector size, so test them on your own documents before comparing price alone.',
 }
@@ -331,10 +331,10 @@ export const ALSO: Partial<Record<JobKind, string>> = {
   gce: 'vm server instance',
   storage: 'bucket file blob s3 gcs',
   files: 'efs elastic file system nfs smb share network drive nas fsx',
-  sql: 'postgres postgresql mysql sql server rds',
+  sql: 'postgres postgresql mysql sql server mssql rds azure database',
   firestore: 'nosql mongodb',
   memorystore: 'redis valkey memcached',
-  bigquery: 'analytics reporting',
+  bigquery: 'analytics reporting athena s3 olap',
   pubsub: 'messaging topic pub/sub',
   tasks: 'messaging jobs',
   workflows: 'pipeline state machine',
@@ -360,7 +360,8 @@ const BRIEF: Partial<Record<`${PlatformKey}:${JobKind}`, string>> = {
   'aws:storage': 'Object storage for files, in buckets, where most classes return data in milliseconds.',
   'azure:tasks': 'Enterprise message queues and topics, where a receiver locks a message while working on it.',
   'azure:gke': 'Managed Kubernetes: Microsoft runs the control plane, and you choose how node pools use zones.',
-  'azure:sql': 'Managed PostgreSQL that can keep a standby in another zone.',
+  'aws:bigquery': 'Managed data warehouse, serverless or on clusters. Amazon Athena is the serverless option for SQL over files in S3.',
+  'azure:sql': 'Azure SQL Database runs the SQL Server engine; Azure Database covers PostgreSQL and MySQL.',
 }
 
 /** The first sentence of a catalogue summary, or the one written for it above. */
@@ -481,11 +482,11 @@ export const NOT_YET: NotYet[] = [
     cat: 'Storage and databases',
     also: 'aurora alloydb spanner sql server',
     icon: DatabaseZap,
-    names: { gcp: 'AlloyDB for PostgreSQL', aws: 'Amazon Aurora', azure: 'Azure SQL Database' },
+    names: { gcp: 'AlloyDB for PostgreSQL', aws: 'Amazon Aurora', azure: 'Azure SQL Database Hyperscale' },
     about: {
       gcp: 'A PostgreSQL-compatible database with an engine built by Google.',
       aws: 'A relational database that works with MySQL and PostgreSQL and is built for higher throughput.',
-      azure: 'A managed SQL Server engine that patches, backs up and monitors itself.',
+      azure: 'The tier of Azure SQL Database that keeps compute and storage apart and grows to 128 TB.',
     },
   },
   {

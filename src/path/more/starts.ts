@@ -349,7 +349,7 @@ print("waited", waited, "seconds")
       ['Pipeline', 'Builds and tests every change, without anyone clicking.', 'The tests run on a fresh machine', 'A change with a red test is not merged'],
       ['Registry', 'Keeps every built image under a name that does not change.', 'The image of today’s build is stored', 'Yesterday’s image is still there'],
       ['Infrastructure as code', 'Compares the files with the cloud, and creates what is missing.', 'A second database is created from a file', 'A plan shows that a disk would be deleted'],
-      ['Release', 'Gives the new version to a few customers first, then to all.', 'Five percent of visitors see the new page', 'Errors go up, and the old version takes over again'],
+      ['Release', 'Gives the new version to a few customers first, then to all.', 'Five per cent of visitors see the new page', 'Errors go up, and the old version takes over again'],
     ],
     deep: {
       plain: 'You can build something in the cloud by clicking, once. The second time you will forget a click. A team that changes its shop every day therefore writes everything down in files, and lets machines do the steps between a file and the customer.',
@@ -357,7 +357,7 @@ print("waited", waited, "seconds")
       example: ['A price page, from idea to customer', [
         ['09:00', 'The pull request is open.', [['Tests', 'green']]],
         ['09:40', 'Merged. The pipeline builds one image.', [['Image', 'shop@sha256:9c…']]],
-        ['09:50', 'Five percent of visitors.', [['Errors', '0.1 %']]],
+        ['09:50', 'Five per cent of visitors.', [['Errors', '0.1 %']]],
         ['10:10', 'All visitors. Nobody has typed a command on a server.'],
       ]],
       myths: [['This is only for big companies', 'One person profits as well: nothing depends on their memory.'], ['Automation makes mistakes impossible', 'It makes them repeatable, and so they can be found and repaired once.']],
@@ -419,8 +419,8 @@ for time, requests, errors in minutes:
     bad_in_a_row = bad_in_a_row + 1 if share > 2 else 0
     print(time, share, "%", "WAKE SOMEBODY" if bad_in_a_row == 2 else "")
 `, why: 'One bad minute can be chance. Two in a row are a problem, so the alarm waited for the second.' },
-    make: { ask: 'Print the availability of the evening in percent, rounded to 2 digits', starter: ['requests, errors = 240_000, 480', ''], answer: ['print(round((requests - errors) / requests * 100, 2))'], expect: ['99.8'], hint: 'Good requests are all requests minus errors. Divide by all, times 100.', why: '99.8 sounds good. With a goal of 99.9 it is twice as many errors as allowed.' },
-    turn: { ask: 'The alarm goes off at 2 percent. Somebody finds it annoying. Change limit to 10', code: py`
+    make: { ask: 'Print the availability of the evening in per cent, rounded to 2 digits', starter: ['requests, errors = 240_000, 480', ''], answer: ['print(round((requests - errors) / requests * 100, 2))'], expect: ['99.8'], hint: 'Good requests are all requests minus errors. Divide by all, times 100.', why: '99.8 sounds good. With a goal of 99.9 it is twice as many errors as allowed.' },
+    turn: { ask: 'The alarm goes off at 2 per cent. Somebody finds it annoying. Change limit to 10', code: py`
 limit = 2
 share_of_errors = 7.6
 alarm = share_of_errors > limit
@@ -430,7 +430,7 @@ print("alarm:", alarm)
       plain: 'A program that is finished has its life still ahead of it. It has to run every day, also when nobody is looking. Running it means: know how it is, hear early when something goes wrong, be able to help it, and get better each time.',
       like: ['Looking after a patient', [['Pulse and temperature', 'Measurements'], ['The bell at the bed', 'The alarm'], ['First aid before the diagnosis', 'Stopping the damage']], 'A patient can say where it hurts. A system says only what you taught it to measure.'],
       example: ['19:00 to 19:25', [
-        ['19:02', 'Errors jump to 7.6 percent.', [['Orders/min', '41 → 9']]],
+        ['19:02', 'Errors jump to 7.6 per cent.', [['Orders/min', '41 → 9']]],
         ['19:04', 'The alarm calls the person on duty.'],
         ['19:09', 'The dashboard shows that the release of 18:58 is to blame. It is taken back.', [['Orders/min', '43']]],
         ['Monday', 'The team adds a test, and no more releases go out on Friday evenings without a canary.'],
@@ -513,7 +513,7 @@ for days, used, right in cases:
 print(f"{good}/{len(cases)}")
 `, why: 'Four of five is not the interesting part. The wrong one tells you what to build next: it does not know about used goods.' },
     make: { ask: 'Print the share of good answers as a percentage without decimals', starter: ['results = [True, True, False, True, True, True, False, True]', ''], answer: ['print(f"{sum(results) / len(results):.0%}")'], expect: ['75%'], hint: 'sum(results) counts the True ones. Divide by len(results), and format with :.0%.', why: 'With eight cases, one more or less is already 12 points. For small differences you need more cases.' },
-    turn: { ask: 'The team wants to go live from 90 percent. Change good to 28', code: py`
+    turn: { ask: 'The team wants to go live from 90 per cent. Change good to 28', code: py`
 good, cases = 26, 30
 good = 26
 ready = good / cases >= 0.9

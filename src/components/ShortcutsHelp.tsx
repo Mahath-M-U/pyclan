@@ -79,6 +79,9 @@ function Group({ group }: { group: ShortcutGroup }) {
  */
 export function ShortcutsHelp({ onToggleTheme }: { onToggleTheme: () => void }) {
   const [open, setOpen] = useState(false)
+  // Built on first use: before that, its headings would come before the h1 of every page.
+  const [used, setUsed] = useState(false)
+  if (open && !used) setUsed(true)
   const dialog = useRef<HTMLDialogElement>(null)
   const title = useRef<HTMLHeadingElement>(null)
   const pendingGo = useRef(0)
@@ -135,43 +138,47 @@ export function ShortcutsHelp({ onToggleTheme }: { onToggleTheme: () => void }) 
         </svg>
       </button>
       <dialog ref={dialog} className="kbd-dialog" aria-labelledby="kbd-title" aria-describedby="kbd-note" onClose={() => setOpen(false)} onClick={(e) => e.target === e.currentTarget && setOpen(false)}>
-        <header className="kbd-head">
-          <div>
-            <h2 id="kbd-title" ref={title} tabIndex={-1}>
-              Keyboard shortcuts
-            </h2>
-            <p id="kbd-note">Single keys pause while you type in a box.</p>
-          </div>
-          <button type="button" className="side-panel-close" onClick={() => setOpen(false)} aria-label="Close keyboard shortcuts">
-            <X size={18} aria-hidden="true" />
-          </button>
-        </header>
-        <div className="kbd-body">
-          <div className="kbd-col">
-            {SITE_SHORTCUTS.map((g) => (
-              <Group key={g.title} group={g} />
-            ))}
-            <section className="kbd-group">
-              <h3>Go to a page</h3>
-              <p>
-                Press <Key name="G" />, then the letter.
-              </p>
-              <ul className="kbd-go">
-                {GO_KEYS.map((g) => (
-                  <li key={g.key}>
-                    <a href={routeHref(g.route)} onClick={() => setOpen(false)}>
-                      <Key name={g.key.toUpperCase()} />
-                      {g.label}
-                    </a>
-                  </li>
+        {used && (
+          <>
+            <header className="kbd-head">
+              <div>
+                <h2 id="kbd-title" ref={title} tabIndex={-1}>
+                  Keyboard shortcuts
+                </h2>
+                <p id="kbd-note">Single keys pause while you type in a box.</p>
+              </div>
+              <button type="button" className="side-panel-close" onClick={() => setOpen(false)} aria-label="Close keyboard shortcuts">
+                <X size={18} aria-hidden="true" />
+              </button>
+            </header>
+            <div className="kbd-body">
+              <div className="kbd-col">
+                {SITE_SHORTCUTS.map((g) => (
+                  <Group key={g.title} group={g} />
                 ))}
-              </ul>
-            </section>
-          </div>
-          {TOOL_SHORTCUTS.map((g) => (
-            <Group key={g.title} group={g} />
-          ))}
-        </div>
+                <section className="kbd-group">
+                  <h3>Go to a page</h3>
+                  <p>
+                    Press <Key name="G" />, then the letter.
+                  </p>
+                  <ul className="kbd-go">
+                    {GO_KEYS.map((g) => (
+                      <li key={g.key}>
+                        <a href={routeHref(g.route)} onClick={() => setOpen(false)}>
+                          <Key name={g.key.toUpperCase()} />
+                          {g.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              </div>
+              {TOOL_SHORTCUTS.map((g) => (
+                <Group key={g.title} group={g} />
+              ))}
+            </div>
+          </>
+        )}
       </dialog>
     </>
   )

@@ -5,9 +5,11 @@ import { CodeBlock } from '../../components/CodeBlock'
 import { CodeText } from '../../components/CodeText'
 import { FlowSpeed } from '../../components/FlowSpeed'
 import { InfoTip } from '../../components/InfoTip'
+import { PageLead } from '../../components/PageLead'
 import { LessonWorkSkeleton } from '../../components/PathSkeletons'
 import { CLOUD_SPEED, COMPOSITE_SPEED, useFlowSpeed } from '../../lib/flowSpeed'
 import { useSessionState } from '../../lib/storage/session'
+import { lessonLead } from '../../seo/leads'
 import { trackOf } from '../course'
 import type { PathModule } from '../modules'
 import { journeyOf, openLesson, solve as save, useProgress } from '../progress'
@@ -608,6 +610,7 @@ export function Lesson({ entry, module, cloud, erp, score }: { entry: PathEntry;
         <h1 id="lp-title">{entry.title}</h1>
         {lesson && <Goals lesson={lesson} />}
       </div>
+      {entry.own && lesson && <PageLead className="gd-lede">{lessonLead(lesson)}</PageLead>}
       {lesson ? (
         <Run key={seen.round} lesson={lesson} entry={entry} module={module} cloud={cloud} erp={erp} />
       ) : failed ? (

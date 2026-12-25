@@ -262,7 +262,7 @@ export const TEAM_TOPICS: TopicText[] = [
     body: [
       'The common mistake is one powerful technical account behind the agent, so any user can reach anything through it. Instead, pass the user’s identity through, so the ERP or document store applies the same rules as if that person had signed in.',
       'For agents that work alone, create a separate identity for each, with narrow rights, short-lived tokens and an owner. Then a log line says which agent acted, and you can switch off one without stopping the rest.',
-      'MCP’s authorization specification builds on OAuth 2.1 for servers reached over HTTP. Authorization is optional in MCP, so check that the server you use really has it.',
+      'MCP’s authorisation specification builds on OAuth 2.1 for servers reached over HTTP. Authorisation is optional in MCP, so check that the server you use really has it.',
     ],
     terms: [
       ['On-behalf-of access', 'An agent acting with the rights of the signed-in user.'],

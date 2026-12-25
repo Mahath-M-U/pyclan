@@ -54,7 +54,7 @@ const GCP: Record<string, Partial<Depth>> = {
     ],
     senior: [
       q('The monthly bill doubled. How do you find the cause in an hour?', 'Query the billing export grouped by service, SKU and project for this month against last, then by label. Look at network egress, BigQuery bytes, logging and idle disks. Check the audit logs for new resources around the day the daily line turned up.'),
-      q('How much should you commit?', 'Commit only the steady floor seen over several months, not the peak. Cover the rest with on-demand and Spot. Review utilization and coverage reports each quarter and add commitments in small steps, so one wrong forecast is not locked in.'),
+      q('How much should you commit?', 'Commit only the steady floor seen over several months, not the peak. Cover the rest with on-demand and Spot. Review utilisation and coverage reports each quarter and add commitments in small steps, so one wrong forecast is not locked in.'),
     ],
   },
   'gcp-cert/cli': {
@@ -321,7 +321,7 @@ const GCP: Record<string, Partial<Depth>> = {
       c('Warm standby', 'Recovery in minutes to hours at a moderate price.', 'The small copy must be kept current and able to grow fast.'),
       c('Hot, several regions', 'Very short recovery and little data loss.', 'Double cost and the problems of writing in two places.'),
     ],
-    notFor: ['Do not chase 100% availability. The last part of a percent costs more than users can notice.'],
+    notFor: ['Do not chase 100% availability. The last part of a per cent costs more than users can notice.'],
     security: ['Backups need their own protection. Keep a copy that the production account cannot delete.'],
     cost: ['Each step from cold to warm to hot buys recovery time with standing resources. Price it against what an hour of outage costs.'],
     traps: [
@@ -560,7 +560,7 @@ const AWS: Record<string, Partial<Depth>> = {
       c('Managed WAF rules', 'Coverage of common attacks with little work.', 'You do not control when they change or what they match.'),
       c('Your own rules', 'Fit your application exactly.', 'You have to keep up with new attacks.'),
     ],
-    notFor: ['A web application firewall does not fix broken authorization inside your code.'],
+    notFor: ['A web application firewall does not fix broken authorisation inside your code.'],
     security: ['Make sure the origin cannot be reached around the firewall, or attackers will simply go around it.'],
     cost: ['WAF bills per rule and request. Shield Advanced has a large monthly fee and a yearly commitment.'],
     traps: [
@@ -679,7 +679,7 @@ const AWS: Record<string, Partial<Depth>> = {
       d('Savings Plan term', 'One or three years', 'https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html'),
     ],
     failures: [
-      f('A commitment sits half used.', 'The workload shrank or moved after buying.', 'Commit to the steady floor only and review utilization monthly.'),
+      f('A commitment sits half used.', 'The workload shrank or moved after buying.', 'Commit to the steady floor only and review utilisation monthly.'),
       f('A surprise charge for data transfer appears.', 'Services talk across zones or regions, or go through a NAT gateway.', 'Find it in the cost report by usage type, then add endpoints or keep chatty parts together.'),
     ],
     tradeoffs: [
@@ -844,7 +844,7 @@ const AZURE: Record<string, Partial<Depth>> = {
       c('Dynamic groups', 'Membership follows user attributes by itself.', 'Wrong or missing attributes give wrong access, and a licence tier is needed.'),
       c('Assigned groups', 'Exactly the people an owner chose.', 'Someone has to remove them when they move.'),
     ],
-    notFor: ['Do not invite partners as members with copied passwords. Invite them as guests so their own organization signs them in.'],
+    notFor: ['Do not invite partners as members with copied passwords. Invite them as guests so their own organisation signs them in.'],
     security: ['Require multi factor authentication for every admin role and give the roles only for a limited time.'],
     cost: ['Some controls need Entra ID P1 or P2, licensed per user. Check which users really need them.'],
     traps: [
@@ -1072,7 +1072,7 @@ const AZURE: Record<string, Partial<Depth>> = {
       c('Site Recovery', 'Recovery in minutes with little loss.', 'Replicated disks and compute planning cost more and keep little history.'),
     ],
     notFor: ['Replication is not a backup. It copies damage as fast as good data.'],
-    security: ['Require multi user authorization for destructive vault actions and keep soft delete and immutability on.'],
+    security: ['Require multi user authorisation for destructive vault actions and keep soft delete and immutability on.'],
     cost: ['Vaults bill per protected instance and by stored data. Long retention grows quietly.'],
     traps: [
       t('A geo redundant vault restores in any region at any time.', 'Restore in the paired region needs the cross region restore setting.'),

@@ -437,7 +437,7 @@ export const SAP_MODULES: PlatformModule[] = [
     name: 'SAP BW/4HANA',
     group: 'Data and analytics',
     icon: Server,
-    summary: 'SAP’s data warehouse for systems that run on premise. Many companies still report from BW while they move to the cloud.',
+    summary: 'SAP’s data warehouse on SAP HANA. It runs on premise and in a private cloud, for example with RISE with SAP; SAP Datasphere is the public cloud service for analytics.',
     covers: ['Data models and loads from SAP sources', 'Historical reporting', 'Queries for analytics tools'],
     meetIt: 'In existing reporting landscapes.',
     connects: 'Loads from S/4HANA and ECC, feeds Analytics Cloud.',

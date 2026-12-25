@@ -7,6 +7,7 @@ import { PlatformIcon } from '../components/PlatformIcon'
 import { DesignLibrary } from '../components/DesignLibrary'
 import type { PlatformModule } from '../components/moduleData'
 import { PageActions } from '../components/PageActions'
+import { PageLead } from '../components/PageLead'
 import { PageMeta } from '../components/PageMeta'
 import { ToggleGroup } from '../components/ToggleGroup'
 import { DESIGN_SPECS } from '../explorer/designSpecs'
@@ -23,6 +24,9 @@ import { CATALOG as AWS } from '../platforms/aws/catalog'
 import { CATALOG as AZURE } from '../platforms/azure/catalog'
 import { CATALOG as GCP } from '../platforms/gcp/catalog'
 import { SAP_MODULES } from '../sap/modules'
+import { blueprintSeo } from '../seo/itemSeo'
+import { blueprintLead } from '../seo/leads'
+import { useItemSeo } from '../seo/useItemSeo'
 import { BLUEPRINTS, INDUSTRIES } from './data'
 import type { Blueprint, Industry } from './data'
 import { FlowDiagram } from './FlowDiagram'
@@ -120,6 +124,7 @@ export function BlueprintsPage() {
   const [cloud, setCloud] = useState<Cloud>('gcp')
   const chosen = BLUEPRINTS.find((b) => b.id === wanted)
   const platform = CLOUDS.find((c) => c.id === cloud)!
+  useItemSeo(chosen && blueprintSeo(chosen))
 
   return (
     <article className="gcp sap" aria-labelledby="bp-title">
@@ -131,10 +136,19 @@ export function BlueprintsPage() {
         <div>
           <p className="eyebrow">Design across systems</p>
           <h1 id="bp-title">
-            Blueprints <CountChip count={BLUEPRINTS.length} noun="reference designs" />
+            {chosen?.title ?? (
+              <>
+                Enterprise architecture blueprints <CountChip count={BLUEPRINTS.length} noun="reference designs" />
+              </>
+            )}
           </h1>
         </div>
-        <PageMeta topic="This section">
+        <PageLead>
+          {chosen
+            ? blueprintLead(chosen)
+            : 'A blueprint is a reference design for one business problem, such as reading invoices or forecasting demand. Each one shows the problem, the outcome and every stage, with the matching services on Google Cloud, AWS and Azure and the link to SAP or Infor LN. Use it as a starting point for your own design.'}
+        </PageLead>
+        <PageMeta>
           Each blueprint is a starting point written by pyclan for learning, built from the services and vendor-documented integration routes linked on the cloud and Integration pages. Before using one at work, have your architects, security team and, where money or personal data is involved, compliance and legal review it. The idea of task-focused reference designs comes from{' '}
         <a href="https://build.nvidia.com/blueprints" target="_blank" rel="noreferrer">
           NVIDIA’s AI Blueprints
@@ -231,9 +245,11 @@ function BlueprintDetail({ b, cloud, onCloud }: { b: Blueprint; cloud: Cloud; on
         <p>
           <strong>Problem</strong> {b.problem}
         </p>
-        <p>
-          <strong>Outcome</strong> {b.outcome}
-        </p>
+        {!blueprintLead(b).includes(b.outcome) && (
+          <p>
+            <strong>Outcome</strong> {b.outcome}
+          </p>
+        )}
       </div>
 
       <div className="bp-diagram-head">

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { PageLead } from '../components/PageLead'
 import { PageMeta } from '../components/PageMeta'
 import { CountChip, ItemLayout } from '../layout/ItemLayout'
 import { ItemIcon } from '../layout/ItemIcon'
@@ -6,6 +7,7 @@ import { STORY_ICONS } from './icons'
 import { GitCommitHorizontal } from 'lucide-react'
 import { useSubRoute } from '../lib/useSubRoute'
 import { storySeo } from '../seo/itemSeo'
+import { storyLead } from '../seo/leads'
 import { useItemSeo } from '../seo/useItemSeo'
 import { GitLab } from './GitLab'
 import type { StoryState } from './GitLab'
@@ -15,7 +17,8 @@ import { STORIES, TOPIC_ORDER } from './stories'
 export function GitPage() {
   const [wanted, select] = useSubRoute('git')
   const story = STORIES.find((s) => s.id === wanted) ?? STORIES[0]
-  useItemSeo(story.id === wanted ? storySeo(story) : undefined)
+  const open = story.id === wanted
+  useItemSeo(open ? storySeo(story) : undefined)
   const [states, setStates] = useState<Record<string, StoryState>>({})
   const keep = (state: StoryState | undefined) =>
     setStates((all) => {
@@ -39,10 +42,21 @@ export function GitPage() {
         <div>
           <p className="eyebrow">Git practice</p>
           <h1 id="gitp-title">
-            Git practice: ship real work <CountChip count={STORIES.length} noun="stories" />
+            {open ? (
+              story.title
+            ) : (
+              <>
+                Git practice: ship real work <CountChip count={STORIES.length} noun="stories" />
+              </>
+            )}
           </h1>
         </div>
-        <PageMeta topic="This practice area">
+        <PageLead>
+          {open
+            ? storyLead(story)
+            : 'Git is a version control system: it records every change to your files, so a team can work side by side and undo mistakes. These stories give you real tasks, from a first commit to a broken release. Type the commands in a terminal in your browser and watch the repository graph change.'}
+        </PageLead>
+        <PageMeta>
           <ul>
           {SIMPLIFICATIONS.map((s) => (
             <li key={s}>{s}</li>

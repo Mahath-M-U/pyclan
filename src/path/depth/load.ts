@@ -7,7 +7,7 @@ export type Area = 'agentic' | 'cloud' | 'cloudwork' | 'aiwork' | 'erpwork' | 'c
 type DepthOf = (lesson: PathLesson) => Depth | undefined
 
 /** One download per area, so opening a lesson does not fetch the depth of all the others. */
-export const AREAS: Record<Area, () => Promise<{ depthOf: DepthOf }>> = {
+const AREAS: Record<Area, () => Promise<{ depthOf: DepthOf }>> = {
   agentic: () => import('./areas/agentic'),
   cloud: () => import('./areas/cloud'),
   cloudwork: () => import('./areas/cloudwork'),
@@ -22,7 +22,7 @@ export const AREAS: Record<Area, () => Promise<{ depthOf: DepthOf }>> = {
 }
 
 /** The area of a lesson, from the first part of its id. Whole designs, sign-in and integration share one. */
-export function areaOf(id: string): Area {
+function areaOf(id: string): Area {
   const first = id.slice(0, id.indexOf('/'))
   if (first.endsWith('-cert')) return 'cert'
   if (first === 'gcp' || first === 'aws' || first === 'azure') return 'cloud'
@@ -37,6 +37,12 @@ export function areaOf(id: string): Area {
 
 const loaded = new Map<Area, DepthOf>()
 
+/** Fetches the depth of a lesson, and of the others in its area. */
+export async function loadDepth(id: string) {
+  const area = areaOf(id)
+  if (!loaded.has(area)) loaded.set(area, (await AREAS[area]()).depthOf)
+}
+
 /**
  * The depth of a lesson. Each area loads on its own, with the first lesson that
  * needs it. The cloud and the ERP are already part of the lesson handed in.
@@ -50,17 +56,14 @@ export function useDepth(lesson: PathLesson, _cloud: CloudId, _erp: ErpId): { de
   useEffect(() => {
     if (depthOf) return
     let open = true
-    AREAS[area]()
-      .then((m) => {
-        loaded.set(area, m.depthOf)
-        if (open) refresh((n) => n + 1)
-      })
+    loadDepth(lesson.id)
+      .then(() => open && refresh((n) => n + 1))
       // The lesson works without it, so a failed download only leaves the extra reading out.
       .catch(() => open && setFailed(area))
     return () => {
       open = false
     }
-  }, [area, depthOf])
+  }, [area, depthOf, lesson.id])
 
   const depth = useMemo(() => depthOf?.(lesson), [depthOf, lesson])
   return { depth, loading: !depthOf && failed !== area }

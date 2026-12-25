@@ -2166,7 +2166,7 @@ const SAP_BASICS: Record<string, Basics> = {
     steps: [
       ['Load actuals', 'April revenue was 55,000.', [['Actual April', '55,000']]],
       ['Enter a plan', 'The manager typed a budget of 60,000 before the month.', [['Plan April', '60,000']]],
-      ['Compare', 'The story shows a gap of 5,000, or 8.3% below plan.', [['Gap', '-5,000'], ['Percent', '-8.3%']]],
+      ['Compare', 'The story shows a gap of 5,000, or 8.3% below plan.', [['Gap', '-5,000'], ['Per cent', '-8.3%']]],
       ['Drill down', 'By shop, one store explains 4,000 of it.'],
     ],
     myths: [

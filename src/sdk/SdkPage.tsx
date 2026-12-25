@@ -77,7 +77,6 @@ function Guide({ host, guide }: { host: SdkHost; guide: SdkGuide }) {
           <h3 id="sdk-guide-title">{name}</h3>
         </div>
       </div>
-      <p className="gcp-section-lede">{guide.summary}</p>
       <ul className="sdk-packages" aria-label="Libraries">
         {guide.packages.map((p) => (
           <li key={p.label}>

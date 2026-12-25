@@ -42,7 +42,7 @@ export function pageData(path: string, seo: PageSeo, main: Node = {}, trail?: Tr
   const breadcrumb = trail && {
     '@type': 'BreadcrumbList',
     '@id': `${url}#breadcrumb`,
-    itemListElement: trail.map(([name, to], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + to })),
+    itemListElement: [['Home', '/'], ...trail].map(([name, to], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + to })),
   }
   return { '@context': 'https://schema.org', '@graph': [page, ...(breadcrumb ? [breadcrumb] : []), ...others] }
 }

@@ -50,7 +50,7 @@ export const AGENT_PATTERNS: AgentPattern[] = [
   },
   {
     id: 'write-with-approval',
-    title: 'Agent proposes, a person approves, the integration layer posts',
+    title: 'Agent proposes, person approves, integration posts',
     summary: 'The agent prepares a change, such as a journal entry or a purchase order, but a person approves it and the integration layer posts it through the ERP’s API with an idempotency key.',
     example: 'An accounts payable agent prepares invoice postings; a clerk approves them in a queue; the integration flow posts each one to SAP once.',
     stages: [

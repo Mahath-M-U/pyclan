@@ -40,7 +40,7 @@ import {
   SapPage,
   SkillsPage,
 } from './pages'
-import { SITE, setCanonical, setPageHead } from './seo/head'
+import { setCanonical, setPageHead } from './seo/head'
 import { pageSeo } from './seo/pageSeo'
 
 const SAVED_KEY = 'pyclan:saved'
@@ -113,7 +113,7 @@ function App() {
   // Each page gets its own title and description.
   useEffect(() => {
     const item = pathParts()[1]
-    setCanonical(SITE + canonicalPath())
+    setCanonical(canonicalPath())
     setPageHead(pageSeo(route, item))
   }, [route, path])
 

@@ -7,7 +7,7 @@ export const LESSONS: CertLessonDef[] = [
     area: 'gcp',
     module: 'cloud-basics',
     group: 'Projects and organization',
-    title: 'Organizations, folders, projects and organization policies',
+    title: 'Organizations, folders, projects and policies',
     summary: 'Set up the resource hierarchy, create projects and enable their APIs, and limit what anyone can do with organization policy constraints and quotas.',
     exams: ['ACE 1.1', 'PCA 3.1', 'PCA 1.1'],
     docs: 'https://cloud.google.com/resource-manager/docs/cloud-platform-resource-hierarchy',
@@ -134,14 +134,14 @@ export const LESSONS: CertLessonDef[] = [
         ['Label', 'Tag resources with team and purpose', 'labels'],
         ['Budget', 'Alert at 50%, 90% and on forecast 100%', 'Cloud Billing budget'],
         ['React', 'A function reads the alert and stops spending in the sandbox', 'Pub/Sub, Cloud Run functions'],
-        ['Analyze', 'Query costs by label and service', 'BigQuery billing export'],
+        ['Analyse', 'Query costs by label and service', 'BigQuery billing export'],
       ],
     },
     parts: [
       ['Billing Account User role', 'Link'],
       ['Labels', 'Label'],
       ['Pub/Sub notification', 'React'],
-      ['BigQuery export', 'Analyze'],
+      ['BigQuery export', 'Analyse'],
     ],
     fit: {
       ask: 'Which are true of budgets?',
@@ -749,7 +749,7 @@ export const LESSONS: CertLessonDef[] = [
         ask: 'A data scientist with valid credentials copied a sensitive BigQuery table to a personal project. What prevents it next time?',
         options: ['A VPC Service Controls perimeter around the data projects', 'CMEK on the table', 'A firewall rule', 'A budget alert'],
         answer: 0,
-        why: 'Perimeters block data movement across the boundary even for authorized identities.',
+        why: 'Perimeters block data movement across the boundary even for authorised identities.',
       },
       {
         ask: 'Compliance requires that the company can make data unreadable at any time by destroying its key. What do you use?',
@@ -841,7 +841,7 @@ export const LESSONS: CertLessonDef[] = [
         why: 'An organization-level sink collects all projects; a locked bucket in a central project keeps them long and safe.',
       },
       {
-        ask: 'You need memory utilization alerts for Compute Engine VMs. What must be in place?',
+        ask: 'You need memory utilisation alerts for Compute Engine VMs. What must be in place?',
         options: ['The Ops Agent on the VMs, then an alerting policy on its memory metric', 'Nothing: memory is collected by default', 'A log sink', 'An uptime check'],
         answer: 0,
         why: 'Memory is measured inside the guest OS, which needs the agent.',
@@ -1121,9 +1121,9 @@ export const LESSONS: CertLessonDef[] = [
     exams: ['PCA 1.4', 'PCA 5.1', 'PCA 1.1'],
     docs: 'https://cloud.google.com/architecture/migration-to-gcp-getting-started',
     idea: [
-      'Google’s migration path has four phases: assess (inventory, dependencies, costs and fit), plan (landing zone, identity, network, waves), deploy (move workloads) and optimize (rightsize and modernize). Migration Center discovers assets and estimates costs; it also produces a total cost of ownership view for the business case.',
+      'Google’s migration path has four phases: assess (inventory, dependencies, costs and fit), plan (landing zone, identity, network, waves), deploy (move workloads) and optimize (rightsize and modernise). Migration Center discovers assets and estimates costs; it also produces a total cost of ownership view for the business case.',
       'Migrate to Virtual Machines replicates VMs from VMware, AWS or Azure into Compute Engine and lets you test clones before cutover. Database Migration Service moves MySQL, PostgreSQL and SQL Server to Cloud SQL, and PostgreSQL and Oracle sources to AlloyDB or Cloud SQL for PostgreSQL, with continuous replication for a short cutover. Storage Transfer Service copies data from other clouds, URLs or on-premises file systems with agents; Transfer Appliance ships hundreds of terabytes offline; the BigQuery Data Transfer Service loads data from SaaS and other warehouses.',
-      'Choose per workload: rehost (lift and shift), replatform (move to managed services), refactor (re-architect), replace with SaaS, or retire. Licensing matters: bring-your-own-license rules may require sole-tenant nodes.',
+      'Choose per workload: rehost (lift and shift), replatform (move to managed services), refactor (re-architect), replace with SaaS, or retire. Licensing matters: bring-your-own-licence rules may require sole-tenant nodes.',
     ],
     terms: [
       ['Migration Center', 'Discovers assets and estimates costs for a migration plan.'],
@@ -1142,7 +1142,7 @@ export const LESSONS: CertLessonDef[] = [
         ['Plan', 'Build the landing zone and group workloads into waves', 'Fabric FAST, wave plan'],
         ['Move servers', 'Replicate VMs and test clones before cutover', 'Migrate to Virtual Machines'],
         ['Move data', 'Replicate databases and copy files', 'Database Migration Service, Storage Transfer Service'],
-        ['Optimize', 'Rightsize and modernize after the move', 'recommenders'],
+        ['Optimize', 'Rightsize and modernise after the move', 'recommenders'],
       ],
     },
     parts: [
@@ -1280,7 +1280,7 @@ export const LESSONS: CertLessonDef[] = [
       'The real exam shows its case studies (Altostrat Media, Cymbal Retail, EHR Healthcare and KnightMotives Automotive in the current guide) on a split screen. Read the business requirements, technical requirements and the executive statement first; each question usually turns on one of them.',
     ],
     terms: [
-      ['Business requirement', 'What the organization needs, such as cost, time to market or compliance.'],
+      ['Business requirement', 'What the organisation needs, such as cost, time to market or compliance.'],
       ['Technical requirement', 'What the system must do, such as availability or encryption.'],
       ['Executive statement', 'The leader’s priorities in the case; it decides close calls.'],
     ],
@@ -1292,7 +1292,7 @@ export const LESSONS: CertLessonDef[] = [
         ['Govern', 'Restrict locations to Indian Regions and use CMEK', 'organization policy, Cloud KMS'],
         ['Booking app', 'Run without Kubernetes skills and survive a zone failure', 'Cloud Run, Cloud SQL HA'],
         ['Records', 'Move SQL Server with a short cutover', 'Database Migration Service'],
-        ['AI summaries', 'Summarize notes with a managed model in India', 'Gemini on Vertex AI in asia-south1'],
+        ['AI summaries', 'Summarise notes with a managed model in India', 'Gemini on Vertex AI in asia-south1'],
         ['Audit', 'Log every read of patient data', 'Data Access audit logs'],
       ],
     },

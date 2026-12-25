@@ -16,7 +16,6 @@ import 'lenis/dist/lenis.css'
 import App from './App.tsx'
 import { fetchPage, isGuessing, startPrefetch } from './lib/prefetch'
 import { currentRoute, startRouter } from './lib/router'
-import { tabContentForPath } from './tabContents'
 import { MotionRoot } from './motion/Motion'
 import { LAZY_PAGES } from './pages'
 
@@ -35,7 +34,7 @@ window.addEventListener('vite:preloadError', (event) => {
 startRouter()
 startPrefetch()
 // Everything this address needs, side by side. A failure shows where the page uses it.
-fetchPage(window.location.pathname).catch(() => {})
+const ready = fetchPage(window.location.pathname).catch(() => {})
 
 // Nothing animates while a page first loads. The first key or pointer press turns
 // entrances on for everything that appears from then on (see motion.css).
@@ -54,9 +53,8 @@ const render = () =>
   )
 
 // Prerendered pages arrive with their content. Keep it on screen until this
-// page's code is here, so it is not replaced by a skeleton. React draws
+// page's code and content are here, so it is not replaced by a skeleton. React draws
 // the page again rather than hydrating it: the Content-Security-Policy blocks
 // style attributes in HTML, and hydration would not put them back.
-const page = root.hasChildNodes() ? LAZY_PAGES[currentRoute()] : undefined
-if (page) Promise.all([page.preload(), tabContentForPath(window.location.pathname)?.preload()]).then(render, render)
+if (root.hasChildNodes() && LAZY_PAGES[currentRoute()]) ready.then(render)
 else render()

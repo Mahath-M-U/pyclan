@@ -290,7 +290,7 @@ const CORE_TOPICS: TopicText[] = [
   },
   {
     id: 'parallelization',
-    title: 'Parallelization',
+    title: 'Parallelisation',
     summary: 'Run several model calls at the same time, either on separate parts of the task or as several opinions on the same thing, then combine the results.',
     body: [
       'The guide names two forms. Sectioning splits a task into independent parts that run at once, such as checking a code change for security, performance and readability in parallel. Voting runs the same task several times and compares answers, which helps when one wrong answer is costly.',
@@ -305,7 +305,7 @@ const CORE_TOPICS: TopicText[] = [
     title: 'Orchestrator and workers',
     summary: 'A lead model breaks the task into sub-tasks it decides at run time, hands each to a worker, and combines their results.',
     body: [
-      'Unlike parallelization, the sub-tasks are not known in advance: the orchestrator decides them after reading the request. A code change that touches an unknown number of files, or research across sources nobody listed beforehand, fits this pattern.',
+      'Unlike parallelisation, the sub-tasks are not known in advance: the orchestrator decides them after reading the request. A code change that touches an unknown number of files, or research across sources nobody listed beforehand, fits this pattern.',
       'Workers start with a clean, focused context, which keeps each call small. The orchestrator must give each worker a complete brief, because the worker sees nothing else.',
     ],
     useWhen: ['You cannot predict the sub-tasks until you see the input.', 'Sub-tasks are large enough that one context would overflow.'],
@@ -314,7 +314,7 @@ const CORE_TOPICS: TopicText[] = [
   },
   {
     id: 'evaluator-optimizer',
-    title: 'Evaluator and optimizer',
+    title: 'Evaluator and optimiser',
     summary: 'One call writes a draft, another checks it against clear criteria and gives feedback, and the loop repeats until the draft passes.',
     body: [
       'This works when you can state what “good” means and the feedback really improves the next draft: translation with style rules, code that must pass tests, a reply that must mention required facts. Cap the rounds and send whatever still fails to a person.',

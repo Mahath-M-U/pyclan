@@ -70,7 +70,7 @@ designs({
       ['Change data capture means real time', 'It means changes are read as they happen. They still wait in the replication tool and in the loading job.'],
       ['The warehouse inherits SAP authorisations', 'It does not. Row and column access has to be set up again in the warehouse.'],
     ],
-    ask: ['Finance says the warehouse total differs from the ledger by 0.3 percent. What do you do?', 'Narrow it by company code, period and document type until single documents differ. Typical causes are late postings, reversals, currency rounding and a filter in the view. Then add that comparison as a daily check so the next difference is found by you.'],
+    ask: ['Finance says the warehouse total differs from the ledger by 0.3 per cent. What do you do?', 'Narrow it by company code, period and document type until single documents differ. Typical causes are late postings, reversals, currency rounding and a filter in the view. Then add that comparison as a daily check so the next difference is found by you.'],
     read: ['medallion', 'materializedView'],
   },
   'finance-assistant': {

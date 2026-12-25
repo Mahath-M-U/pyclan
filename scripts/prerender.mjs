@@ -1,8 +1,8 @@
 // Writes one HTML file per page into dist/, with the page's own title,
 // description, canonical address, structured data and content, so search
 // engines, link previews and AI crawlers can read it without running
-// JavaScript. Also writes sitemap.xml, llms.txt (a plain list of the pages for
-// AI tools), Markdown copies of the Python content, the shell for addresses
+// JavaScript. Also writes sitemap.xml, llms.txt (what the site is and its main
+// pages, for AI tools), llms-topics.txt (every page), Markdown copies of the Python content, the shell for addresses
 // that are not prerendered (app.html) and the not-found page (404.html). Runs after
 // `vite build`; vercel.json decides which addresses use the shell.
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -74,8 +74,10 @@ for (const page of pages) {
   const { path, seo, markdown } = page
   const url = urlOf(path)
   const { html: content, jsonLd, files } = render(page)
-  if (!/<h1[\s>]/.test(content)) throw new Error(`prerender: ${path} has no <h1>`)
+  const headings = content.match(/<h1[\s>]/g)?.length ?? 0
+  if (headings !== 1) throw new Error(`prerender: ${path} has ${headings} <h1> headings, not one`)
   if (content.includes('class="page-skeleton')) throw new Error(`prerender: ${path} rendered its skeleton instead of the page`)
+  if (content.includes('aria-label="Loading the lesson"')) throw new Error(`prerender: ${path} rendered a skeleton instead of its lesson`)
   if (content.includes('aria-label="Loading tab content"')) throw new Error(`prerender: ${path} rendered a tab skeleton instead of its content`)
 
   for (const key of ['title', 'description']) {
@@ -112,27 +114,74 @@ for (const [path, text] of files) write(path.slice(1), text)
 // Pages without HTML of their own start with the menus and a skeleton, not an empty screen.
 if (!waiting.includes('page-skeleton')) throw new Error('prerender: the shell has no skeleton')
 write('app.html', swap(template, /<div id="root"><\/div>/, `<div id="root">${unstyled(waiting)}</div>`))
-write('404.html', swap(template, /<\/head>/, '  <meta name="robots" content="noindex" />\n  </head>'))
+write('404.html', setMeta(template, 'name', 'robots', 'noindex'))
 write(
   'sitemap.xml',
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages
     .map(({ path, lastmod }) => `  <url><loc>${escape(SITE + path)}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}</url>`)
     .join('\n')}\n</urlset>\n`,
 )
-const groups = Map.groupBy(pages, (page) => page.group)
+const about = [
+  '> PyClan Learn is a free, open-source site to learn Python, Git, cloud platforms, AI and ERP systems by doing. It has courses, cheat sheets, simulators and exercises that run in the browser. No account, no ads and no tracking.',
+  '',
+  'Most of the content was written with AI and may contain mistakes, so check it against the official documentation that the pages link to. The Python examples are run to check what they print. The source is open at https://github.com/Mahath-M-U/pyclan, where anyone can review it or report a mistake. Lessons and content are dedicated to the public domain under CC0 1.0.',
+  '',
+]
+const bare = (title) => title.replace(/ · PyClan$/, '')
+const pageAt = new Map(pages.map((page) => [page.path, page]))
+const link = (name, path) => {
+  const page = pageAt.get(path)
+  if (!page) throw new Error(`prerender: llms.txt links to ${path}, which is not a page`)
+  return `- [${name}](${urlOf(path)}): ${page.seo.description}`
+}
 write(
   'llms.txt',
   [
     '# PyClan Learn',
     '',
-    '> A free, interactive place to learn Python, with a cheat sheet, short tutorials and code that runs in the browser, plus practice for Git, cloud, AI and ERP systems. No account, no ads and no tracking.',
+    ...about,
+    '## Core pages',
     '',
-    'Most of the content was generated with AI and may contain mistakes. The Python examples are run to check what they print. Lessons and content are dedicated to the public domain under CC0 1.0.',
+    link('Python courses', '/learn'),
+    link('Python cheat sheet', '/cheatsheet'),
+    link('Git practice', '/git'),
+    link('Compare cloud platforms', '/compare'),
+    link('Agentic AI', '/agentic'),
+    link('AI agents', '/agents'),
+    link('SAP S/4HANA', '/sap'),
+    link('Infor LN', '/infor'),
+    link('Glossary', '/glossary'),
     '',
+    '## More to learn',
+    '',
+    link('Learning path', '/learning-path'),
+    link('Idiomatic Python', '/idioms'),
+    link('AWS explorer', '/aws'),
+    link('Azure explorer', '/azure'),
+    link('Google Cloud explorer', '/gcp'),
+    link('Integration patterns', '/integration'),
+    link('Enterprise blueprints', '/blueprints'),
+    link('Sign-in and access', '/auth'),
+    link('Agent skills', '/skills'),
+    '',
+    '## Optional',
+    '',
+    `- [Every topic](${SITE}/llms-topics.txt): all ${pages.length} pages by section, with a one-line description of each.`,
+    `- [Python cheat sheet as Markdown](${urlOf(markdownPath('/cheatsheet'))}): the whole cheat sheet in one file.`,
+    '',
+  ].join('\n'),
+)
+const groups = Map.groupBy(pages, (page) => page.group)
+write(
+  'llms-topics.txt',
+  [
+    '# PyClan Learn: every topic',
+    '',
+    ...about,
     ...[...groups].flatMap(([group, list]) => [
       `## ${group}`,
       '',
-      ...list.map(({ path, seo, markdown }) => `- [${seo.title.replace(/ · PyClan$/, '')}](${urlOf(markdown ? markdownPath(path) : path)}): ${seo.description}`),
+      ...list.map(({ path, seo, markdown }) => `- [${bare(seo.title)}](${urlOf(markdown ? markdownPath(path) : path)}): ${seo.description}`),
       '',
     ]),
   ].join('\n'),
@@ -140,4 +189,4 @@ write(
 rmSync(temp, { recursive: true, force: true })
 rmSync(join(dist, '.vite'), { recursive: true, force: true })
 for (const warning of warnings) console.warn(`prerender: ${warning}`)
-console.log(`prerender: ${pages.length} pages, sitemap.xml and llms.txt written`)
+console.log(`prerender: ${pages.length} pages, sitemap.xml, llms.txt and llms-topics.txt written`)

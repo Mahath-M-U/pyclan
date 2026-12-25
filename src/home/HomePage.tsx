@@ -293,7 +293,7 @@ export function HomePage() {
             <p className="home-tagline">Free &amp; open-source learning</p>
             <div className="home-title-row">
               <BrandCrest size={144} />
-              <h1 id="home-title">Learn <em>Python</em>, Git and cloud by doing</h1>
+              <h1 id="home-title">Learn <em>Python</em>, Git, cloud and AI by doing</h1>
             </div>
             <p className="home-lede">See how software works, step by step. Run Python in your browser, practise Git, and explore Google Cloud, AWS, Azure, AI agents and SAP.</p>
             <div className="home-hero-actions">

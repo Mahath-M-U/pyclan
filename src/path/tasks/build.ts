@@ -21,7 +21,7 @@ import { LESSONS as SAP_CERT } from './certs/sap'
 import { LESSONS as INFOR_CERT } from './certs/infor'
 import * as python from './python'
 import * as sap from './sap'
-import { all as more } from '../more/all'
+import { DEFS, all as more } from '../more/all'
 import { inPhases, weightOf } from './types'
 import type { PathEntry, PathLesson } from './types'
 import { clip } from '../../seo/text'
@@ -39,6 +39,7 @@ const short = (text: string) => {
 }
 
 const lessons = allLessons()
+const own = new Set(DEFS.map((d) => d.id))
 const ids = lessons.map((l) => l.id)
 const twice = ids.filter((id, i) => ids.indexOf(id) !== i)
 if (twice.length) throw new Error(`Two lessons of the path share an id: ${twice.join(', ')}`)
@@ -49,7 +50,7 @@ export const pathIndex: PathEntry[] = lessons.map(({ tasks: written, bench: _b, 
   if (new Set(names).size < names.length) throw new Error(`Two tasks share an id in ${l.id}: ${names.join(', ')}`)
   if (!MODULES.some((m) => m.id === l.module)) throw new Error(`${l.id} is in a module that does not exist: ${l.module}`)
   if (!tasks.some((t) => weightOf(t))) throw new Error(`${l.id} has nothing to solve`)
-  return { ...l, summary: short(l.summary), tasks: tasks.map((t) => [t.id, weightOf(t)]) }
+  return { ...l, summary: short(l.summary), ...((own.has(l.id) || l.id.includes('-cert/')) && { own: true }), tasks: tasks.map((t) => [t.id, weightOf(t)]) }
 })
 const empty = MODULES.filter((m) => !lessons.some((l) => l.module === m.id && !l.id.startsWith('start/')) && m.id !== 'erp-compare')
 if (empty.length) throw new Error(`Modules of the path without lessons: ${empty.map((m) => m.id).join(', ')}`)

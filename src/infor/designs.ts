@@ -239,7 +239,7 @@ export const LN_DESIGNS: LnDesign[] = [
     title: 'Price difference, approved',
     category: 'Price differences',
     size: 'group',
-    summary: 'An authorized employee approves the difference, and the invoice can then be approved and paid.',
+    summary: 'An authorised employee approves the difference, and the invoice can then be approved and paid.',
     tryThis: 'Turn on payment approval and see the second decision that follows.',
     practices: ['Let someone who knows the purchase approve the difference, not the person who registers the invoice.', 'Correct the price in the contract, so it does not happen every month.'],
     start: buy({ invoicePrice: 'over', priceApproved: true }),
@@ -248,12 +248,12 @@ export const LN_DESIGNS: LnDesign[] = [
   // Payment approval
   {
     id: 'not-authorized',
-    title: 'Approved, not authorized for payment',
+    title: 'Approved, not authorised for payment',
     category: 'Payment approval',
     size: 'single',
     summary: 'The company requires payment approval and nobody has given it, so the approved invoice cannot be selected.',
-    tryThis: 'Authorize it, then compare with a company that does not require this step.',
-    practices: ['Remember that approving an invoice and authorizing its payment are two decisions.', 'Show authorizers what is waiting, and when it is due.'],
+    tryThis: 'Authorise it, then compare with a company that does not require this step.',
+    practices: ['Remember that approving an invoice and authorising its payment are two decisions.', 'Show authorisers what is waiting, and when it is due.'],
     start: buy({ paymentApproval: 'required' }),
   },
   {
@@ -271,9 +271,9 @@ export const LN_DESIGNS: LnDesign[] = [
     title: 'Payment approval, given',
     category: 'Payment approval',
     size: 'group',
-    summary: 'An authorized user approves the payment, and the invoice is selected for the next one.',
-    tryThis: 'Take the authorization away and see which step stops.',
-    practices: ['Do not let the person who registers an invoice authorize its payment.', 'Consider limits by amount, so large payments get more attention.'],
+    summary: 'An authorised user approves the payment, and the invoice is selected for the next one.',
+    tryThis: 'Take the authorisation away and see which step stops.',
+    practices: ['Do not let the person who registers an invoice authorise its payment.', 'Consider limits by amount, so large payments get more attention.'],
     start: buy({ paymentApproval: 'required', authorized: true }),
   },
   {
@@ -291,7 +291,7 @@ export const LN_DESIGNS: LnDesign[] = [
     title: 'Routine purchase with payment approval',
     category: 'Payment approval',
     size: 'full',
-    summary: 'A small price difference passes within tolerance, so people spend their time on one decision: authorizing the payment.',
+    summary: 'A small price difference passes within tolerance, so people spend their time on one decision: authorising the payment.',
     tryThis: 'Raise the price above tolerance and count the decisions now.',
     practices: ['Let the tolerance handle the routine cases and people the exceptions.', 'Review the tolerance and the approval rule together: a loose tolerance makes payment approval more important.'],
     uses: ['authorized'],
@@ -452,12 +452,12 @@ export const LN_DESIGNS: LnDesign[] = [
   // Closing a period
   {
     id: 'wrong-journal',
-    title: 'Reverse a finalized entry',
+    title: 'Reverse a finalised entry',
     category: 'Closing a period',
     size: 'single',
-    summary: 'Rent is on the wrong account. The finalized entry is reversed once and entered again.',
-    tryThis: 'Read the reason: an entry that is not finalized cannot be reversed, only changed.',
-    practices: ['Finalize batches every day, so that errors show early.', 'Give a reason with each reversal.'],
+    summary: 'Rent is on the wrong account. The finalised entry is reversed once and entered again.',
+    tryThis: 'Read the reason: an entry that is not finalised cannot be reversed, only changed.',
+    practices: ['Finalise batches every day, so that errors show early.', 'Give a reason with each reversal.'],
     start: report({ entry: 'reversed' }),
   },
   {

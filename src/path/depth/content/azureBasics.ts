@@ -232,7 +232,7 @@ export const BASICS: Record<string, Basics> = {
       s('Load the history', 'Data from the shop and the finance system is copied into tables.', { pieces: ['orders', 'payments', 'regions'] }),
       s('Stored as files', 'Each table is kept as columns in files, so a query reads only what it needs.', { shows: [['Format', 'Delta Parquet in OneLake']] }),
       s('Ask in SQL', 'The analyst writes an ordinary grouping query.', { shows: [['SQL', 'SELECT region, SUM(total) FROM orders GROUP BY region']] }),
-      s('Pay from capacity', 'The work draws on the compute capacity your organization bought.', { bar: { total: 64, unit: 'capacity units (Illustrative)', parts: [{ label: 'this report', value: 12 }, { label: 'other work', value: 30 }] } }),
+      s('Pay from capacity', 'The work draws on the compute capacity your organisation bought.', { bar: { total: 64, unit: 'capacity units (Illustrative)', parts: [{ label: 'this report', value: 12 }, { label: 'other work', value: 30 }] } }),
     ],
     [
       m('A warehouse should also serve the web app.', 'It is made for large analysis. A transactional database serves single clicks.'),

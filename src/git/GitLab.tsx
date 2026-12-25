@@ -573,7 +573,11 @@ function StoryPanel({ story, repo, index, notes, lesson, onAction, onSave, onRes
         </button>
       )}
       {done && <p className="gcp-ch-result is-pass">Ticket done. Every step is complete.</p>}
-      <p className="sim-note">Commands in this story: {story.skills.join(', ')}.</p>
+      <p className="sim-note">
+        Git commands in this story: {story.commands.map((c) => `git ${c}`).join(', ')}.
+        {story.hosting && ` Done with a button, not with Git (simulated): ${story.hosting.join(', ')}.`}
+        {story.ideas && ` Also practises: ${story.ideas.join(', ')}.`}
+      </p>
       {started &&
         (confirming ? (
           <div className="git-confirm" role="group" aria-label="Start the story over">

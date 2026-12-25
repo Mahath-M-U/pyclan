@@ -18,7 +18,7 @@ export const PURCHASE_ROWS = [
   ['Receive', 'Warehouse', 'tdpur4106m000', 'Inbound and inspection in Warehousing'],
   ['Register the invoice', 'Accounts payable', 'tfacp2600m000', ''],
   ['Match and approve', 'Accounts payable', 'tfacp2280m000, tfacp2107m000', 'Approved invoices create General Ledger entries'],
-  ['Authorize for payment', 'Authorized user', 'tfacp1142m000', 'Only if ACP Parameters require it'],
+  ['Authorise for payment', 'Authorised user', 'tfacp1142m000', 'Only if ACP Parameters require it'],
   ['Select for payment', 'Cash management', 'tfcmg1220m000', ''],
   ['Process delivered orders', 'Buyer', 'tdpur4223m000', 'Required for every purchase order'],
 ]
@@ -49,8 +49,8 @@ export const MAKE_ROWS = [
 ]
 
 export const LEDGER_ROWS = [
-  ['Enter journals', 'Accountant', 'tfgld1140m000', 'In batches, which are finalized later'],
-  ['Reverse an entry', 'Accountant', 'tfgld1295m000', 'Only finalized entries, and only once'],
+  ['Enter journals', 'Accountant', 'tfgld1140m000', 'In batches, which are finalised later'],
+  ['Reverse an entry', 'Accountant', 'tfgld1295m000', 'Only finalised entries, and only once'],
   ['Check integration transactions', 'Controller', 'tfgld4582m000', 'Mapping errors and posting errors'],
   ['Bank statement', 'Cash management', 'tfcmg5202m000, tfcmg5210m000', 'Convert, match, then post'],
   ['Depreciation', 'Asset accountant', 'tffam8230m000', 'For a range of assets, in each asset book'],

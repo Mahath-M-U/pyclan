@@ -18,8 +18,8 @@ export const CLOUD_RUN: Def[] = [
     title: 'Set a goal for reliability',
     summary: 'Say how good is good enough, count how much failure is left, and wake people only when it matters.',
     idea: [
-      'An SLI is a measurement from the customer’s side, such as “share of requests answered well within 300 ms”. An SLO is the goal for it, such as 99.9 percent over 30 days. An SLA is a promise in a contract, with money attached, and is set lower than the SLO.',
-      'What is missing to 100 percent is the error budget. At 99.9 percent, 43 minutes in 30 days may go wrong. While some is left, you release. When it is used up, you repair first.',
+      'An SLI is a measurement from the customer’s side, such as “share of requests answered well within 300 ms”. An SLO is the goal for it, such as 99.9 per cent over 30 days. An SLA is a promise in a contract, with money attached, and is set lower than the SLO.',
+      'What is missing to 100 per cent is the error budget. At 99.9 per cent, 43 minutes in 30 days may go wrong. While some is left, you release. When it is used up, you repair first.',
       'An alarm looks at how fast the budget is used up. Fast burning wakes somebody, slow burning becomes a ticket.',
     ],
     run: { ask: 'Run it, and see how much failure a month allows', code: py`
@@ -28,8 +28,8 @@ for goal in (99, 99.9, 99.99):
     budget = minutes * (100 - goal) / 100
     print(goal, "percent leaves", round(budget, 1), "minutes")
 `, why: 'Each nine more leaves a tenth of the time, and costs far more than the one before.' },
-    write: [{ ask: 'Work out the SLI in percent, rounded to 2 digits, and print whether it reaches the goal', starter: ['good = 998_700', 'total = 1_000_000', 'goal = 99.9', ''], answer: ['sli = round(good / total * 100, 2)', 'print(sli, sli >= goal)'], expect: ['99.87 False'], hint: 'Good divided by total, times 100. Then compare with goal.', why: '99.87 looks good and misses the goal. 1 300 requests failed where 1 000 were allowed.' }],
-    turn: { ask: 'The burn rate says how many times too fast the budget is used. Today 1.44 percent of requests fail. Change failing to 1.44', code: py`
+    write: [{ ask: 'Work out the SLI in per cent, rounded to 2 digits, and print whether it reaches the goal', starter: ['good = 998_700', 'total = 1_000_000', 'goal = 99.9', ''], answer: ['sli = round(good / total * 100, 2)', 'print(sli, sli >= goal)'], expect: ['99.87 False'], hint: 'Good divided by total, times 100. Then compare with goal.', why: '99.87 looks good and misses the goal. 1 300 requests failed where 1 000 were allowed.' }],
+    turn: { ask: 'The burn rate says how many times too fast the budget is used. Today 1.44 per cent of requests fail. Change failing to 1.44', code: py`
 allowed = 0.1
 failing = 0.1
 burn = round(failing / allowed, 1)
@@ -37,8 +37,8 @@ days_left = round(30 / burn, 1)
 print("burn rate", burn, "budget lasts", days_left, "days")
 `, sets: 'failing', to: '1.44', watch: 'days_left', why: 'At a rate of 14.4 the budget of a month is gone in about two days. In Google’s workbook this is the value that wakes somebody.' },
     qs: [
-      ['Why not aim for 100 percent?', 'Every change is a risk, so nothing could change any more', 'It is not a round number', 'The cloud forbids it', 'And customers would not notice: their own network fails more often.'],
-      ['The processor is at 95 percent and customers are happy. Does somebody have to get up at night?', 'No, alarm on what customers feel', 'Yes, always', 'Only on Sundays', 'High load is a reason to look tomorrow. An alarm at night has to mean that customers are suffering.'],
+      ['Why not aim for 100 per cent?', 'Every change is a risk, so nothing could change any more', 'It is not a round number', 'The cloud forbids it', 'And customers would not notice: their own network fails more often.'],
+      ['The processor is at 95 per cent and customers are happy. Does somebody have to get up at night?', 'No, alarm on what customers feel', 'Yes, always', 'Only on Sundays', 'High load is a reason to look tomorrow. An alarm at night has to mean that customers are suffering.'],
       ['The budget is used up on the 12th. What does the team do?', 'It puts reliability before new features', 'It raises the budget', 'It switches the alarms off', 'That was agreed before, so nobody has to fight about it now.'],
     ],
     terms: [['SLI', 'A measurement of how customers experience the service.'], ['SLO', 'The goal for that measurement.'], ['SLA', 'A promise in a contract, with a penalty.'], ['Error budget', 'How much may go wrong before the goal is missed.'], ['Burn rate', 'How many times too fast the budget is used up.']],
@@ -46,7 +46,7 @@ print("burn rate", burn, "budget lasts", days_left, "days")
       plain: 'Nothing works all the time. The question is how much failure customers accept, and who decides that. With a number that all have agreed on, the talk between “release faster” and “be more careful” gets easy: look at what is left of the budget.',
       like: ['Pocket money', [['The amount for a month', 'The error budget'], ['Buying something on the first day', 'A risky release'], ['Nothing left on the 20th', 'Only repairs until the month is over']], 'Pocket money left over can be saved. Error budget cannot, so use it for trying things.'],
       example: ['One month of the shop', [
-        ['The goal', '99.9 percent of requests answered well.', [['Budget', '43.2 minutes']]],
+        ['The goal', '99.9 per cent of requests answered well.', [['Budget', '43.2 minutes']]],
         ['Day 4', 'A bad release, taken back quickly.', [['Used', '12 minutes'], ['Left', '31.2 minutes']]],
         ['Day 15', 'The database moves to its standby.', [['Used', '20 minutes'], ['Left', '11.2 minutes']]],
         ['Day 16', 'The team agrees to ship only small changes until the end of the month.'],
@@ -61,7 +61,7 @@ print("burn rate", burn, "budget lasts", days_left, "days")
       ],
       fails: [['The SLO is green, and customers complain', 'It measures the wrong thing, such as the home page and not the payment', 'Pick the two or three journeys customers care about, and measure those.']],
       traps: [['The average time is a good SLI', 'An average hides the slow ones. Use the share of requests that were faster than a limit.']],
-      senior: [['A service depends on three others with 99.9 percent each. What can it promise?', 'If all have to work, about 99.7 at best. To promise more, it needs a way to go on without them: a cache, a queue, a simpler answer.']],
+      senior: [['A service depends on three others with 99.9 per cent each. What can it promise?', 'If all have to work, about 99.7 at best. To promise more, it needs a way to go on without them: a cache, a queue, a simpler answer.']],
       cost: ['From 99.9 to 99.99 often means a second Region and people on call. Ask first what an hour of downtime costs.'],
       links: [['Google SRE workbook: implementing SLOs', 'https://sre.google/workbook/implementing-slos/'], ['Google SRE workbook: alerting on SLOs', 'https://sre.google/workbook/alerting-on-slos/'], ['CloudWatch: SLOs', `${AW}/AmazonCloudWatch/latest/monitoring/CloudWatch-ServiceLevelObjectives.html`], ['Azure: reliability targets', `${MS}/well-architected/reliability/metrics`]],
     },
@@ -78,7 +78,7 @@ print("burn rate", burn, "budget lasts", days_left, "days")
     ],
     start: 'Customers cannot pay since 14:02',
     steps: [
-      ['Detect', 'Notices that customers suffer, before they have to call.', 'An alarm says that 8 percent of payments fail', 'A dashboard shows when it began'],
+      ['Detect', 'Notices that customers suffer, before they have to call.', 'An alarm says that 8 per cent of payments fail', 'A dashboard shows when it began'],
       ['Organise', 'Names a leader, sets how serious it is, and opens one place to talk.', 'Asha leads, and this is severity 1', 'A chat channel and a call are opened'],
       ['Stop the damage', 'Brings customers back to work with the fastest safe step.', 'The release of 14:00 is taken back', 'A flag switches the new payment method off'],
       ['Inform', 'Tells customers and colleagues what is known, at fixed times.', 'The status page says “We are working on it, next update at 14:45”', 'The support team gets a text for callers'],
@@ -236,7 +236,7 @@ export default () => http.get('https://staging.shop.test/products')
       remember: 'Know it, reduce it, protect it, and answer in time.',
       first: ['cloud/incidents'],
       inside: [
-        ['GDPR', 'It applies since 25 May 2018. A leak that is a risk for people goes to the authority within 72 hours after you know of it. Fines go up to 20 million euros or 4 percent of worldwide turnover.'],
+        ['GDPR', 'It applies since 25 May 2018. A leak that is a risk for people goes to the authority within 72 hours after you know of it. Fines go up to 20 million euros or 4 per cent of worldwide turnover.'],
         ['HIPAA', 'The Security Rule asks for access control, audit logs and a risk analysis. People must be told of a breach within 60 days at the latest. A stricter version has been proposed, and was not final in December 2026.'],
         ['PCI DSS', 'Version 4.0.1 counts. The requirements that had a later date are mandatory since 31 March 2025, among them multi-factor sign-in for all access to card data.'],
         ['Tools', 'Sensitive Data Protection, Amazon Macie and Microsoft Purview look for such data. Audit reports of the providers are in their compliance pages, such as AWS Artifact.'],
@@ -295,11 +295,11 @@ $ az advisor recommendation list --category Cost -o table
     terms: [['Budget', 'A limit that warns. It does not stop anything.'], ['Reservation', 'A promise for one kind of resource for one or three years.'], ['Savings plan', 'A promise to spend an amount per hour on compute.'], ['Spot', 'Spare machines at a low price that can be taken back.'], ['Deallocate', 'Give the hardware of a machine back.']],
     deep: {
       plain: 'In the cloud everybody can order something in a minute, and the bill comes at the end of the month. Nobody means to waste money. It happens with machines somebody forgot. So first you make visible who uses what, then you clean up, and only then you ask for discounts.',
-      like: ['The electricity in a shared house', [['A meter for each room', 'Tags'], ['A message at 80 percent', 'A budget'], ['A yearly contract', 'A reservation']], 'A house has a few devices. A company has thousands of resources, so rules have to do the looking.'],
+      like: ['The electricity in a shared house', [['A meter for each room', 'Tags'], ['A message at 80 per cent', 'A budget'], ['A yearly contract', 'A reservation']], 'A house has a few devices. A company has thousands of resources, so rules have to do the looking.'],
       example: ['From 5 000 to 2 900 a month', [
         ['Look', 'A fifth has no tag, and 14 disks belong to no machine.', [['Bill', '5 000']]],
         ['Clean up', 'Old disks and two forgotten machines are deleted.', [['Bill', '4 300']]],
-        ['Right size', 'Six machines never use more than 10 percent. They get smaller.', [['Bill', '3 700']]],
+        ['Right size', 'Six machines never use more than 10 per cent. They get smaller.', [['Bill', '3 700']]],
         ['Commit', 'What always runs gets a reservation.', [['Bill', '2 900']]],
       ]],
       myths: [['Reservations first, they save the most', 'Then you have reserved waste for three years. Clean up before you commit.'], ['A budget protects from a surprise', 'It warns some hours late, and the machines go on. If they must stop, let the budget start an automation.']],
@@ -343,7 +343,7 @@ SigninLogs
 ` },
     qs: [
       ['Port 22 of a machine has to be open for repairs now and then. What does Azure offer?', 'Just-in-time access, for some hours and one address', 'Leave it open', 'Another port', 'It is part of Defender for Servers Plan 2. Azure Bastion is another way, without any public port.'],
-      ['The secure score is 100 percent. Are you safe?', 'No, it only says that the known settings are right', 'Yes', 'Only for a year', 'It does not see mistakes in your code, or a stolen password.'],
+      ['The secure score is 100 per cent. Are you safe?', 'No, it only says that the known settings are right', 'Yes', 'Only for a year', 'It does not see mistakes in your code, or a stolen password.'],
       ['What is the difference between Defender for Cloud and Sentinel?', 'Defender protects resources, Sentinel joins events from everywhere', 'They are the same', 'Sentinel is the older name', 'Alarms from Defender are one of the sources of Sentinel.'],
     ],
     terms: [['DDoS', 'Many computers flood a service until it gives up.'], ['WAF', 'A firewall that reads web requests.'], ['CSPM', 'Checking all settings for weak points.'], ['SIEM', 'Collects events from all systems and finds attacks in them.'], ['Playbook', 'Steps that run by themselves when an alarm comes.']],
@@ -527,7 +527,7 @@ net = sum(r["amount"] for r in rows if r["status"] != "returned")
 print("gross sales", gross)
 print("net sales", net)
 `, why: 'Neither is wrong. A dashboard that only says “Sales” is.' },
-    write: [{ ask: 'Print the growth against last month in percent, rounded to 1 digit, with a % sign', starter: ['last, now = 2300, 2530', ''], answer: ['print(f"{round((now - last) / last * 100, 1)}%")'], expect: ['10.0%'], hint: 'The difference divided by last month, times 100.', why: 'A number alone says little. Beside last month, or a goal, it becomes a message.' }],
+    write: [{ ask: 'Print the growth against last month in per cent, rounded to 1 digit, with a % sign', starter: ['last, now = 2300, 2530', ''], answer: ['print(f"{round((now - last) / last * 100, 1)}%")'], expect: ['10.0%'], hint: 'The difference divided by last month, times 100.', why: 'A number alone says little. Beside last month, or a goal, it becomes a message.' }],
     turn: { ask: 'Two shops have 10 and 1 000 visitors. What is the true share of buyers?', code: py`
 shops = [(5, 10), (100, 1000)]
 average = sum(b / v for b, v in shops) / len(shops)
@@ -806,7 +806,7 @@ print("always busy  ", cost(730, 4))
 print("office hours ", cost(180, 4))
 print("test database", cost(40, 2))
 `, why: 'Serverless costs more for each busy hour and nothing while it is paused. So it wins when there are long breaks.' },
-    write: [{ ask: 'A cache answers 80 percent of 5 000 reads a second. Print how many are left for the database', starter: ['reads = 5000', 'hit_rate = 80', ''], answer: ['print(reads * (100 - hit_rate) // 100)'], expect: ['1000'], hint: 'What the cache does not answer is 100 minus hit_rate percent.', why: 'A fifth of the reads can be done by a much smaller instance. The cache costs too, so compare both.' }],
+    write: [{ ask: 'A cache answers 80 per cent of 5 000 reads a second. Print how many are left for the database', starter: ['reads = 5000', 'hit_rate = 80', ''], answer: ['print(reads * (100 - hit_rate) // 100)'], expect: ['1000'], hint: 'What the cache does not answer is 100 minus hit_rate per cent.', why: 'A fifth of the reads can be done by a much smaller instance. The cache costs too, so compare both.' }],
     turn: { ask: 'Nobody works at the weekend. Change busy_hours to 180', code: py`
 busy_hours = 730
 provisioned = 212
@@ -835,7 +835,7 @@ print(choice, min(serverless, provisioned))
       first: ['aws/sql', 'aws/firestore', 'aws-cert/cost'],
       inside: [
         ['Pausing', 'Aurora Serverless v2 can go down to 0 ACUs when no connection is open. The next connection wakes it, and waits for some seconds.'],
-        ['Commitments', 'Reserved instances are for one engine and family in one Region. Database Savings Plans save up to 35 percent, for one year, and also hold when you change engine, size or Region.'],
+        ['Commitments', 'Reserved instances are for one engine and family in one Region. Database Savings Plans save up to 35 per cent, for one year, and also hold when you change engine, size or Region.'],
         ['Engines', 'The free engines, PostgreSQL and MySQL, have no licence in the price. Leaving Oracle or SQL Server often saves more than any discount.'],
         ['Backups', 'Backup storage up to the size of your database is free for RDS. Longer retention and manual snapshots come on top.'],
       ],

@@ -384,7 +384,7 @@ export const ACTIONS: Record<string, ActionInfo> = {
   'textract.analyze': {
     id: 'textract.analyze',
     kind: 'docai',
-    title: 'Analyze a document',
+    title: 'Analyse a document',
     roles: [['textract:AnalyzeDocument']],
     mode: 'op',
     done: 'Extracted text, forms and tables from a 12-page PDF',

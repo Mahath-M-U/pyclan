@@ -4,6 +4,7 @@ import { navigate, onNavigate, pathParts } from '../lib/router'
 import { SALES_ROWS, PURCHASE_ROWS, SOURCING_ROWS, MAKE_ROWS, LEDGER_ROWS } from './rows'
 import { useEffect, useState } from 'react'
 import { CodeTip } from '../components/CodeTip'
+import { PageLead } from '../components/PageLead'
 import { PageMeta } from '../components/PageMeta'
 import { codeNote } from './codeNotes'
 import { CountChip, ItemLayout } from '../layout/ItemLayout'
@@ -114,7 +115,7 @@ const TOPICS: Topic[] = [
     group: 'Start here',
     title: 'What Infor LN is',
     body: [
-      'Infor LN is an ERP system (enterprise resource planning: one system for sales, purchasing, warehouses, production and finance) aimed at manufacturers; Infor offers it for industries such as aerospace and defense, automotive and industrial manufacturing.',
+      'Infor LN is an ERP system (enterprise resource planning: one system for sales, purchasing, warehouses, production and finance) aimed at manufacturers; Infor offers it for industries such as aerospace and defence, automotive and industrial manufacturing.',
       'Infor’s product page says LN was first developed by the Dutch firm Baan Corporation and acquired by Infor in 2006, and that it now runs as a multi-tenant cloud service on AWS.',
       'People who used it earlier still call older releases Baan IV and Baan 5. Wikipedia records a 2005 release named SSA ERP LN 6.1, under SSA Global, which Infor later acquired.',
     ],
@@ -147,7 +148,7 @@ const TOPICS: Topic[] = [
     title: 'Blocking and hold reasons',
     body: [
       'LN puts a sales order on hold with a hold reason, for example when the open order balance exceeds the customer’s credit limit, invoices are overdue, a margin is too low, or an export compliance check fails.',
-      'An authorized user releases it in Blocked Sales Order (Lines) (tdsls4520m000). Whether a user may release credit holds is set in their Sales User Profile. A soft release blocks the order again at the next phase if the credit criteria still apply; a firm release does not block again for the same credit reason.',
+      'An authorised user releases it in Blocked Sales Order (Lines) (tdsls4520m000). Whether a user may release credit holds is set in their Sales User Profile. A soft release blocks the order again at the next phase if the credit criteria still apply; a firm release does not block again for the same credit reason.',
     ],
     doc: [LN_DOCS.blocking],
   },
@@ -167,7 +168,7 @@ const TOPICS: Topic[] = [
     title: 'Matching and approving purchase invoices',
     body: [
       'A purchase invoice is matched to receipts or orders before it is approved. Matching compares quantity, unit price and amount; a price difference within tolerance still matches.',
-      'If a difference exceeds tolerance, an authorized employee must approve the price difference before the invoice can be approved. Approval gives the invoice the status Approved and creates General Ledger entries. If the company requires payment approval, only payment-approved invoices can be selected for payment.',
+      'If a difference exceeds tolerance, an authorised employee must approve the price difference before the invoice can be approved. Approval gives the invoice the status Approved and creates General Ledger entries. If the company requires payment approval, only payment-approved invoices can be selected for payment.',
     ],
     doc: [LN_DOCS.matchApprove],
   },
@@ -236,7 +237,7 @@ const TOPICS: Topic[] = [
     title: 'If you build agents on LN processes',
     body: [
       'Start with agents that read and explain: why a sales order is on hold, which purchase invoices cannot be matched and why, which orders are delivered but not released to Invoicing.',
-      'Let agents propose, and leave releases, price-difference approvals and payment authorization to authorized people, as LN’s own user profiles already do.',
+      'Let agents propose, and leave releases, price-difference approvals and payment authorisation to authorised people, as LN’s own user profiles already do.',
       'Give the agent’s technical user only the sessions its tools need, and test on practice data. Never paste real company, customer or supplier data into an outside AI tool without approval.',
     ],
     note: 'pyclan’s suggestions, not Infor guidance.',
@@ -399,7 +400,10 @@ export function InforPage() {
           <p className="eyebrow">Infor LN explorer</p>
           <h1 id="ln-title">Infor LN: follow business processes</h1>
         </div>
-        <PageMeta topic="This explorer">
+        <PageLead>
+          Infor LN is an ERP system for manufacturers, with finance, sales, purchasing, production, service and warehousing in one set of records. Here you follow its main processes step by step, see what each step does and which records it creates, and run cases in a simulator, including the ones that go wrong.
+        </PageLead>
+        <PageMeta>
           A teaching simulation, not Infor LN itself. It follows Infor’s LN documentation and links each step to its source, but configuration that varies by company is simplified, and each simplification is labelled. Infor and Infor LN are trademarks or registered trademarks of Infor; pyclan is not affiliated with or endorsed by Infor.
         </PageMeta>
       </header>

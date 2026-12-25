@@ -1,3 +1,5 @@
+import { PageLead } from '../components/PageLead'
+import { moduleLead } from '../seo/leads'
 import { useState } from 'react'
 import type { CSSProperties } from 'react'
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react'
@@ -85,7 +87,7 @@ export function Unit({ module, journey }: { module: PathModule; journey: Journey
             {track.label} · {module.level}
           </p>
           <h1 id="lp-title">{module.title}</h1>
-          <p className="page-lede">{module.goal}</p>
+          <PageLead className="page-lede">{moduleLead(module, lessons.length)}</PageLead>
         </div>
         <div className={`lp-unit-now${lessons.every((l) => finished(l, progress)) ? ' is-over' : ''}`}>
           <p>

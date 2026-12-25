@@ -353,7 +353,7 @@ const base: Omit<Platform, 'challenges'> = withSharedDesigns({
   name: 'Azure',
   route: 'azure',
   title: 'Design and run Azure systems',
-  lede: 'Learn what each Azure service does, wire them into a system, assign roles, and send a request through it to see every step, log line, delay and cost. Heavy on agentic AI: RAG, agents and tools, with Microsoft Foundry.',
+  lede: 'Azure is Microsoft’s platform of services for running apps, storing data and building AI. This explorer explains each service in plain words: what it does, when to choose it and how it is billed. Then you connect services in a simulator, assign roles, send a request and see every step, delay and cost.',
   disclaimer:
     'A teaching simulation, not Azure itself. It follows Microsoft Learn and links every step to its source, but times and costs are illustrative and some behaviour is simplified (each simplification is labelled). Microsoft, Azure and their service names are trademarks of the Microsoft group of companies; pyclan is not affiliated with or endorsed by Microsoft.',
   catalog: CATALOG,

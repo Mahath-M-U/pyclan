@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { pathParts, usePath } from '../lib/router'
-import { moduleSeo } from '../seo/itemSeo'
+import { lessonSeo, moduleSeo } from '../seo/itemSeo'
 import { useItemSeo } from '../seo/useItemSeo'
-import { lessonBySlug, trackOf } from './course'
+import { hrefOf, kindOf, lessonBySlug, trackOf } from './course'
 import { moduleById } from './modules'
 import { Overview } from './Overview'
 import { PlanDialog } from './PlanDialog'
@@ -26,7 +26,9 @@ export function PathPage() {
   const journey = journeyOf(progress)
   const { cloud, erp } = platformsFor(entry, journey.topics)
 
-  useItemSeo(module && moduleSeo(module, trackOf(module).label), slug)
+  // The other lessons are steps through a topic that has a page elsewhere, so they count as part of their module.
+  const own = entry?.own ? entry : undefined
+  useItemSeo(own ? lessonSeo(own, kindOf(own)) : module && moduleSeo(module, trackOf(module).label), slug, own && hrefOf(own))
   useEffect(dropOldKey, [])
 
   return (

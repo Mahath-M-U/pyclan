@@ -599,6 +599,15 @@
   margin-bottom: 24px;
 }
 
+/* The short answer stands close to its title. */
+.gd-title:has(+ .gd-lede) {
+  margin-bottom: 8px;
+}
+
+.lp-player > .gd-lede {
+  margin-bottom: 20px;
+}
+
 /* The space under the row belongs to the row, so the button is centred on the words. */
 .lp-player > .gd-title > h1 {
   margin: 0;

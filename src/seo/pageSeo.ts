@@ -16,7 +16,7 @@ import type { PageSeo } from './text'
 
 const PAGES: Record<Exclude<Route, 'lesson' | 'saved'>, PageSeo> = {
   home: {
-    title: 'Learn Python, Git and cloud by doing, for free',
+    title: 'Learn Python, Git, cloud and AI by doing, for free',
     description: SITE_DESCRIPTION,
   },
   cheatsheet: {

@@ -87,10 +87,10 @@ export function runP2P(s: P2PSettings): ProcessResult {
 
   if (s.paymentApproval === 'required') {
     if (!s.authorized) {
-      b.step({ at: 'authorize', title: 'Authorize for payment', role: 'Authorized user', session: 'Authorize Purchase Invoices (tfacp1142m000)', status: 'blocked', why: 'This company requires payment approval (a company policy, kept in ACP Parameters), and nobody has authorized the invoice. Only payment-approved invoices can be selected for payment.', doc: D.matchApprove })
-      return stop('blocked', 'Approved, but not authorized for payment, so it cannot be paid.')
+      b.step({ at: 'authorize', title: 'Authorise for payment', role: 'Authorised user', session: 'Authorize Purchase Invoices (tfacp1142m000)', status: 'blocked', why: 'This company requires payment approval (a company policy, kept in ACP Parameters), and nobody has authorised the invoice. Only payment-approved invoices can be selected for payment.', doc: D.matchApprove })
+      return stop('blocked', 'Approved, but not authorised for payment, so it cannot be paid.')
     }
-    b.step({ at: 'authorize', title: 'Authorize for payment', role: 'Authorized user', session: 'Authorize Purchase Invoices (tfacp1142m000)', status: 'done', why: 'The invoice is approved for payment.', doc: D.matchApprove })
+    b.step({ at: 'authorize', title: 'Authorise for payment', role: 'Authorised user', session: 'Authorize Purchase Invoices (tfacp1142m000)', status: 'done', why: 'The invoice is approved for payment.', doc: D.matchApprove })
   }
 
   if (!s.selected) {
@@ -146,7 +146,7 @@ export function runP2P(s: P2PSettings): ProcessResult {
       if (s.rest === 'arrives') {
         b.step({ at: 'backorder', title: 'The remaining 2 units arrive', role: 'Warehouse', session: 'Purchase Receipts (tdpur4106m000)', status: 'done', why: 'LN had listed the 2 missing units as a potential backorder, and the buyer confirmed it. The second receipt completes the order line.', doc: D.purchaseProcedure, finance: sent('Receipt of the backorder'), io: io('Warehousing', [`Purchase order:    ${PO}, backorder`, 'Received:          2 pcs'], 'Received', { check: ['open on this line: 2 pcs'], change: ['Stock TG11:        2 pcs more'], sends: { to: 'Purchase', tag: 'Receipt', lines: [`Order ${PO}: 10 of 10 pcs received`] }, reply: 'Receipt confirmed.' }) })
         qty += 2
-      } else b.step({ at: 'backorder', title: 'The backorder of 2 units is canceled', role: 'Buyer', session: 'Potential Purchase Backorders (tdpur4101m700)', status: 'stopped', why: 'The supplier cannot deliver the rest. The buyer sets the backorder to zero and asks for a credit note, because the invoice is for all 10 units.', doc: D.purchaseProcedure, io: io('Purchase', [`Purchase order:    ${PO}`, 'Backorder:         0 pcs'], 'Canceled', { check: ['ordered 10, received 8 → 2 short'], reply: 'No backorder is created.', facts: [NOTHING] }) })
+      } else b.step({ at: 'backorder', title: 'The backorder of 2 units is cancelled', role: 'Buyer', session: 'Potential Purchase Backorders (tdpur4101m700)', status: 'stopped', why: 'The supplier cannot deliver the rest. The buyer sets the backorder to zero and asks for a credit note, because the invoice is for all 10 units.', doc: D.purchaseProcedure, io: io('Purchase', [`Purchase order:    ${PO}`, 'Backorder:         0 pcs'], 'Cancelled', { check: ['ordered 10, received 8 → 2 short'], reply: 'No backorder is created.', facts: [NOTHING] }) })
     }
     return undefined
   }
@@ -166,10 +166,10 @@ export function runP2P(s: P2PSettings): ProcessResult {
     } else b.step({ ...base, title: 'Match the invoice to receipts', session: range, status: 'done', why: over ? 'Quantities match the receipt, but the price is higher than the order price by more than the tolerance.' : s.invoicePrice === 'same' ? 'Quantity, unit price and amount agree with the receipt.' : 'There is a price difference, but within tolerance, so the lines still match.', simplified: over ? 'Tolerances are set in Automatic Matching Settings by Invoice-from BP (tfacp0107m000) or ACP Parameters (tfacp0100m000).' : undefined })
     if (!over) return undefined
     if (!s.priceApproved) {
-      b.step({ ...base, at: 'price', title: 'Approve the price difference', role: 'Authorized employee', status: 'blocked', why: 'Because the difference exceeds tolerance, an authorized employee must approve the price difference before the invoice can be approved.' })
-      return stop('blocked', 'The invoice waits for an authorized employee to approve the price difference.')
+      b.step({ ...base, at: 'price', title: 'Approve the price difference', role: 'Authorised employee', status: 'blocked', why: 'Because the difference exceeds tolerance, an authorised employee must approve the price difference before the invoice can be approved.' })
+      return stop('blocked', 'The invoice waits for an authorised employee to approve the price difference.')
     }
-    b.step({ ...base, at: 'price', title: 'Approve the price difference', role: 'Authorized employee', status: 'done', why: 'The difference is approved, so the invoice can now be approved.' })
+    b.step({ ...base, at: 'price', title: 'Approve the price difference', role: 'Authorised employee', status: 'done', why: 'The difference is approved, so the invoice can now be approved.' })
     return undefined
   }
 }
@@ -189,13 +189,13 @@ export const P2P_DEF: ProcessDef = {
     { key: 'receipt', group: 'Receipt', label: 'Received before the invoice', options: [['full', 'All 10 units'], ['partial', '8 of 10 units'], ['none', 'Nothing yet'], ['over', '12 units']], when: goods },
     { key: 'hardStop', group: 'Receipt', label: 'Hard Stop on Quantity', options: [['no', 'No'], ['warn', 'Warn'], ['block', 'Block']], when: (s) => goods(s) && v(s).receipt === 'over' },
     { key: 'inspection', group: 'Receipt', label: 'Inspection', options: [['none', 'Not needed'], ['passed', 'All units accepted'], ['returned', '2 rejected and sent back'], ['destroyed', '2 rejected and destroyed']], when: came },
-    { key: 'rest', group: 'Receipt', label: 'The 2 missing units', options: [['open', 'Still open'], ['arrives', 'Arrive later'], ['cancelled', 'Canceled and credited']], when: (s) => goods(s) && v(s).receipt === 'partial' },
+    { key: 'rest', group: 'Receipt', label: 'The 2 missing units', options: [['open', 'Still open'], ['arrives', 'Arrive later'], ['cancelled', 'Cancelled and credited']], when: (s) => goods(s) && v(s).receipt === 'partial' },
     { key: 'duplicate', group: 'Invoice', label: 'Invoice sent twice', options: [['false', 'No'], ['true', 'Yes']], when: (s) => v(s).start !== 'rejected' },
     { key: 'invoicePrice', group: 'Invoice', label: 'Invoice price', options: [['same', 'Same as the order'], ['within', 'Higher, within tolerance'], ['over', 'Higher, above tolerance']], when: (s) => came(s) && billed(s) },
-    { key: 'priceApproved', group: 'Invoice', label: 'Price difference', options: [['false', 'Not approved'], ['true', 'Approved by an authorized employee']], when: (s) => came(s) && billed(s) && v(s).invoicePrice === 'over' },
+    { key: 'priceApproved', group: 'Invoice', label: 'Price difference', options: [['false', 'Not approved'], ['true', 'Approved by an authorised employee']], when: (s) => came(s) && billed(s) && v(s).invoicePrice === 'over' },
     { key: 'hold', group: 'Invoice', label: 'Hold reason on the invoice', options: [['false', 'None'], ['true', 'Document missing']], when: billed },
     { key: 'paymentApproval', group: 'Payment', label: 'Payment approval in ACP Parameters', options: [['notRequired', 'Not required'], ['required', 'Required']], when: billed },
-    { key: 'authorized', group: 'Payment', label: 'Authorized for payment', options: [['false', 'No'], ['true', 'Yes']], when: (s) => billed(s) && v(s).paymentApproval === 'required' },
+    { key: 'authorized', group: 'Payment', label: 'Authorised for payment', options: [['false', 'No'], ['true', 'Yes']], when: (s) => billed(s) && v(s).paymentApproval === 'required' },
     { key: 'selected', group: 'Payment', label: 'Selected for payment', options: [['true', 'Yes'], ['false', 'Not yet']], when: billed },
     { key: 'payment', group: 'Payment', label: 'Payment batch', options: [['paid', 'Processed'], ['auditError', 'Error in the audit'], ['auditFixed', 'Error, then corrected']], when: (s) => billed(s) && v(s).selected },
     { key: 'processDelivered', group: 'Payment', label: 'Process delivered purchase orders', options: [['true', 'Run'], ['false', 'Not run yet']], when: (s) => came(s) && billed(s) },
@@ -220,7 +220,7 @@ export const P2P_DEF: ProcessDef = {
       { id: 'price', label: 'Price difference', icon: KeyRound, lane: 1, col: 8 },
       { id: 'hold', label: 'Invoice on hold', icon: Ban, lane: 4, col: 9 },
       { id: 'approveInvoice', label: 'Approve the invoice', icon: FileCheck2, lane: 4, col: 9, main: true },
-      { id: 'authorize', label: 'Authorize payment', icon: KeyRound, lane: 1, col: 9 },
+      { id: 'authorize', label: 'Authorise payment', icon: KeyRound, lane: 1, col: 9 },
       { id: 'select', label: 'Select for payment', icon: ListChecks, lane: 5, col: 9, main: true },
       { id: 'audit', label: 'Audit finds errors', icon: Ban, lane: 5, col: 10 },
       { id: 'pay', label: 'Payment', icon: Banknote, lane: 5, col: 11, main: true },
@@ -234,7 +234,7 @@ export const P2P_DEF: ProcessDef = {
     { id: 'partial', group: 'Receipt', title: 'Billed for more than received', what: 'Part of the invoice stays unassigned.', set: { receipt: 'partial' } },
     { id: 'none', group: 'Receipt', title: 'Invoice before the goods', what: 'There is no receipt to match it to.', set: { receipt: 'none' } },
     { id: 'later', group: 'Receipt', title: 'Backorder arrives', what: 'The second receipt completes the line.', set: { receipt: 'partial', rest: 'arrives' } },
-    { id: 'cancelled', group: 'Receipt', title: 'Backorder canceled', what: 'A credit note covers the missing units.', set: { receipt: 'partial', rest: 'cancelled' } },
+    { id: 'cancelled', group: 'Receipt', title: 'Backorder cancelled', what: 'A credit note covers the missing units.', set: { receipt: 'partial', rest: 'cancelled' } },
     { id: 'overWarn', group: 'Receipt', title: 'Too much delivered: a warning', what: 'The clerk decides.', set: { receipt: 'over' } },
     { id: 'overBlock', group: 'Receipt', title: 'Too much delivered: blocked', what: 'LN refuses the extra units.', set: { receipt: 'over', hardStop: 'block' } },
     { id: 'overNo', group: 'Receipt', title: 'Too much delivered: no message', what: 'Only an attentive clerk notices.', set: { receipt: 'over', hardStop: 'no' } },
@@ -243,11 +243,11 @@ export const P2P_DEF: ProcessDef = {
     { id: 'inspectGone', group: 'Receipt', title: 'Rejected goods destroyed', what: 'Sending them back costs too much.', set: { inspection: 'destroyed' } },
     { id: 'duplicate', group: 'Invoice', title: 'Duplicate invoice', what: 'LN finds the same number twice.', set: { duplicate: true } },
     { id: 'within', group: 'Invoice', title: 'Price within tolerance', what: 'The invoice still matches.', set: { invoicePrice: 'within' } },
-    { id: 'over', group: 'Invoice', title: 'Price above tolerance', what: 'Somebody authorized has to approve it.', set: { invoicePrice: 'over' } },
+    { id: 'over', group: 'Invoice', title: 'Price above tolerance', what: 'Somebody authorised has to approve it.', set: { invoicePrice: 'over' } },
     { id: 'overOk', group: 'Invoice', title: 'Price difference approved', what: 'The invoice goes on.', set: { invoicePrice: 'over', priceApproved: true } },
     { id: 'hold', group: 'Invoice', title: 'Invoice on hold', what: 'A document is missing.', set: { hold: true } },
-    { id: 'unauthorized', group: 'Payment', title: 'Not authorized for payment', what: 'Approved, but it cannot be selected.', set: { paymentApproval: 'required' } },
-    { id: 'authorized', group: 'Payment', title: 'Authorized for payment', what: 'A second approval before the money leaves.', set: { paymentApproval: 'required', authorized: true } },
+    { id: 'unauthorized', group: 'Payment', title: 'Not authorised for payment', what: 'Approved, but it cannot be selected.', set: { paymentApproval: 'required' } },
+    { id: 'authorized', group: 'Payment', title: 'Authorised for payment', what: 'A second approval before the money leaves.', set: { paymentApproval: 'required', authorized: true } },
     { id: 'notSelected', group: 'Payment', title: 'Not selected yet', what: 'The invoice waits for the next batch.', set: { selected: false } },
     { id: 'audit', group: 'Payment', title: 'Error in the payment batch', what: 'The bank account is missing.', set: { payment: 'auditError' } },
     { id: 'auditFixed', group: 'Payment', title: 'Payment batch corrected', what: 'Bank details are confirmed by phone.', set: { payment: 'auditFixed' } },

@@ -1,5 +1,6 @@
 import { BadgeCheck, Bot, Download, FileInput, FileOutput, FlaskConical, ShieldCheck, TriangleAlert, Wrench } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
+import { PageLead } from '../components/PageLead'
 import { PageMeta } from '../components/PageMeta'
 import { CodeBlock } from '../components/CodeBlock'
 import { OfficialView } from '../components/OfficialView'
@@ -15,6 +16,7 @@ import { groupBy, pickSelected } from '../layout/items'
 import { downloadText } from '../lib/markdown'
 import { useSubRoute } from '../lib/useSubRoute'
 import { agentSeo, officialSeo } from '../seo/itemSeo'
+import { agentLead, officialLead } from '../seo/leads'
 import { useItemSeo } from '../seo/useItemSeo'
 import { TOPICS } from '../agentic/topics'
 import { ACCESS_LABEL, AGENTS, AGENT_GROUPS, agentFile } from './data'
@@ -35,7 +37,7 @@ function Panel({ title, icon: Icon, items }: { title: string; icon: LucideIcon; 
   )
 }
 
-function AgentView({ a }: { a: Agent }) {
+function AgentView({ a, intro }: { a: Agent; /** The page heading does not say what it does yet. */ intro: boolean }) {
   const file = agentFile(a)
   const instructions = a.prompt.join('\n')
   return (
@@ -57,7 +59,7 @@ function AgentView({ a }: { a: Agent }) {
           </button>
         )}
       </div>
-      <p className="ag-summary">{a.summary}</p>
+      {intro && <p className="ag-summary">{a.summary}</p>}
       <dl className="skill-facts">
         <div>
           <dt>Hand work to it when</dt>
@@ -150,7 +152,9 @@ export function AgentsPage({ query }: { query: string }) {
   const selected = pickSelected(groups, wanted)
   const a = shown.find((x) => x.id === selected)
   const o = official.find((x) => x.id === selected)
-  useItemSeo(a && a.id === wanted ? agentSeo(a) : o && o.id === wanted ? officialSeo(o) : undefined)
+  const openAgent = a?.id === wanted ? a : undefined
+  const openOfficial = o?.id === wanted ? o : undefined
+  useItemSeo(openAgent ? agentSeo(openAgent) : openOfficial && officialSeo(openOfficial))
 
   return (
     <article className="skills agents" aria-labelledby="agents-title">
@@ -158,11 +162,22 @@ export function AgentsPage({ query }: { query: string }) {
         <div>
           <p className="eyebrow">Agents</p>
           <h1 id="agents-title">
-            Common agents, ready to adapt <CountChip count={AGENTS.length + OFFICIAL_AGENTS.length} noun="agents" />
+            {(openAgent ?? openOfficial)?.title ?? (
+              <>
+                Common agents, ready to adapt <CountChip count={AGENTS.length + OFFICIAL_AGENTS.length} noun="agents" />
+              </>
+            )}
           </h1>
         </div>
+        <PageLead>
+          {openAgent
+            ? agentLead(openAgent)
+            : openOfficial
+              ? officialLead(openOfficial)
+              : 'An AI agent is a language model with instructions, a few tools and limits on what it may do. These ready-made agents review code, write tests, investigate incidents and more. Each page lists the tools and access it needs, its guardrails, how to test it, and the instructions to copy or download.'}
+        </PageLead>
         <div className="page-side">
-        <PageMeta topic="This page">
+        <PageMeta>
           Each agent lists what it needs, the tools it uses and how much access each one gets, its guardrails, how to test it and its instructions. They are starting points: test each one on your own work before you rely on it, and keep a person in charge of anything that changes records, spends money or reaches other people. The agents listed under a company’s name are its own Claude Code subagents: we credit and link to them, and each page shows the licence, the security check and the company’s own install guide.
         </PageMeta>
         </div>
@@ -172,8 +187,8 @@ export function AgentsPage({ query }: { query: string }) {
         <p className="empty-state">No agents match “{query}”.</p>
       ) : (
         <ItemLayout listLabel="Agents" groups={groups} selected={selected} onSelect={select} hrefFor={(id) => `/agents/${id}`}>
-          {o && <OfficialView item={o} />}
-          {a && <AgentView a={a} />}
+          {o && <OfficialView item={o} intro={!openOfficial} />}
+          {a && <AgentView a={a} intro={!openAgent} />}
         </ItemLayout>
       )}
     </article>

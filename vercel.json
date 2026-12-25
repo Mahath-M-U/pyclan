@@ -21,6 +21,11 @@
       "source": "/start/:module",
       "destination": "/learning-path/:module",
       "permanent": true
+    },
+    {
+      "source": "/brand/og-image.png",
+      "destination": "/og-image.png",
+      "permanent": true
     }
   ],
   "rewrites": [
@@ -70,7 +75,7 @@
       ]
     },
     {
-      "source": "/(favicon.*|apple-touch-icon.png)",
+      "source": "/(favicon.*|apple-touch-icon.png|og-image.png)",
       "headers": [
         {
           "key": "Cache-Control",

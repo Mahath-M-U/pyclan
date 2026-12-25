@@ -5,6 +5,7 @@ import { Binary, BookOpenCheck, Bot, Boxes, Building2, CircleCheck, CircleX, Cir
 import type { LucideIcon } from 'lucide-react'
 import { DesignLibrary } from '../components/DesignLibrary'
 import type { LibraryItem } from '../components/DesignLibrary'
+import { PageLead } from '../components/PageLead'
 import { PageMeta } from '../components/PageMeta'
 import { CountChip } from '../layout/ItemLayout'
 import { TabIcon } from '../layout/TabIcon'
@@ -24,6 +25,7 @@ import { SCENARIOS } from './scenarios'
 import { AREAS, SHAPES } from './scenarioTypes'
 import type { Area, Scenario } from './scenarioTypes'
 import { topicSeo } from '../seo/itemSeo'
+import { topicLead } from '../seo/leads'
 import { useItemSeo } from '../seo/useItemSeo'
 import { PATH, TOPICS } from './topics'
 import { TopicView } from './TopicView'
@@ -440,15 +442,26 @@ export function AgenticPage() {
         <div>
           <p className="eyebrow">Agentic AI</p>
           <h1 id="ag-title">
-            From tokens to agent swarms <CountChip count={TOPICS.length} noun="topics" />
+            {topic ? (
+              topic.title
+            ) : (
+              <>
+                Agentic AI: from tokens to agent swarms <CountChip count={TOPICS.length} noun="topics" />
+              </>
+            )}
           </h1>
         </div>
+        <PageLead>
+          {topic
+            ? topicLead(topic)
+            : 'Agentic AI is software in which a language model decides the next step: it plans, calls tools, reads the results and goes on until the goal is met. These topics build up to that one idea at a time, from tokens and prompts to retrieval, tools, teams of agents, security and cost.'}
+        </PageLead>
         <div className="page-side">
         <a className="button button-outline ag-agents" href="/agents">
           <Bot aria-hidden="true" />
           Common agents
         </a>
-        <PageMeta topic="This section">
+        <PageMeta>
           Every topic lists the pages it draws on, with the day each was read. The examples at work and the use cases are invented for learning, and so are their figures. Before you use a design at work, have your architects, security team and, where money or personal data is involved, compliance and legal review it. The names of cloud, SAP and Infor services and ready-made agents come from each vendor’s own pages, and vendors rename and release products often, so check the linked page before you plan with one. The Python examples run offline: a fake model stands in for the real API so you can see the control flow.
         </PageMeta>
         </div>

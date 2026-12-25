@@ -41,9 +41,9 @@ export const AWS_REFERENCE: RefTopic[] = [
     rows: ['Billing basis', 'Response', 'Capacity', 'Commitment'],
     options: [
       { name: 'Standard', icon: 'balanced', what: 'Default inference service tier.', choose: 'Everyday real-time requests with variable load.', watch: 'Shares on-demand quota with other request tiers.', facts: ['Standard token rates', 'Interactive', 'Shared on-demand quota', 'None'] },
-      { name: 'Priority', icon: 'fast', what: 'Requests receive higher scheduling priority.', choose: 'Customer-facing workflows need faster responses.', watch: 'Higher token rates than Standard.', facts: ['Premium token rates', 'Interactive, prioritized', 'Shared on-demand quota', 'None'] },
+      { name: 'Priority', icon: 'fast', what: 'Requests receive higher scheduling priority.', choose: 'Customer-facing workflows need faster responses.', watch: 'Higher token rates than Standard.', facts: ['Premium token rates', 'Interactive, prioritised', 'Shared on-demand quota', 'None'] },
       { name: 'Flex', icon: 'discount', what: 'Discounted request tier for work that can wait.', choose: 'Summaries or evaluations tolerate longer processing.', watch: 'Lower scheduling priority.', facts: ['Discounted token rates', 'Longer processing', 'Shared on-demand quota', 'None'] },
-      { name: 'Reserved', icon: 'secure', what: 'Reserve input and output token throughput for important applications.', choose: 'Demand is critical and predictable.', watch: 'Requires an eligible model and capacity arrangement.', facts: ['Reserved tokens per minute', 'Interactive, prioritized', 'Reserved with Standard overflow', '1 or 3 months'] },
+      { name: 'Reserved', icon: 'secure', what: 'Reserve input and output token throughput for important applications.', choose: 'Demand is critical and predictable.', watch: 'Requires an eligible model and capacity arrangement.', facts: ['Reserved tokens per minute', 'Interactive, prioritised', 'Reserved with Standard overflow', '1 or 3 months'] },
       { name: 'Provisioned Throughput', icon: 'dedicated', what: 'Purchase model units for a supported model.', choose: 'Steady usage or a custom model requires allocated throughput.', watch: 'Charges continue until the allocation is deleted.', facts: ['Model units per hour', 'Interactive', 'Allocated model units', 'Depends on model and term'] },
       { name: 'Batch', icon: 'batch', what: 'Submit prompt files and retrieve completed results from S3.', choose: 'Large offline datasets need inference.', watch: 'Completion is asynchronous and model support varies.', facts: ['Batch inference pricing', 'Asynchronous', 'Batch job quota', 'None'] },
     ],
@@ -55,7 +55,7 @@ export const AWS_REFERENCE: RefTopic[] = [
     rows: ['Infrastructure', 'Scaling', 'Hardware selection', 'Billed capacity'],
     options: [
       { name: 'Fargate', icon: 'serverless', what: 'Runs containers on AWS-managed compute.', choose: 'You want to deploy tasks without maintaining hosts.', watch: 'Supported CPU and memory combinations constrain task sizes.', facts: ['AWS-managed', 'Tasks scale independently', 'Task CPU and memory', 'Allocated task resources'] },
-      { name: 'ECS Managed Instances', icon: 'managed', what: 'AWS manages EC2-based container infrastructure.', choose: 'You need specialized instance capabilities with managed operations.', watch: 'Plan for instance and management charges.', facts: ['AWS-managed EC2', 'Managed capacity', 'Instance requirements including specialized hardware', 'EC2 plus management'] },
+      { name: 'ECS Managed Instances', icon: 'managed', what: 'AWS manages EC2-based container infrastructure.', choose: 'You need specialised instance capabilities with managed operations.', watch: 'Plan for instance and management charges.', facts: ['AWS-managed EC2', 'Managed capacity', 'Instance requirements including specialised hardware', 'EC2 plus management'] },
       { name: 'Self-managed EC2', icon: 'custom', what: 'Places tasks on instances in your own capacity provider.', choose: 'You need host-level settings, custom AMIs or instance control.', watch: 'You own the host maintenance and capacity plan.', facts: ['Your EC2 fleet', 'Auto Scaling group or manual', 'Instance type and AMI', 'Running EC2 instances'] },
       { name: 'Fargate Spot', icon: 'discount', what: 'Discounted spare capacity for eligible Fargate tasks.', choose: 'Batch workers can tolerate interruptions.', watch: 'Tasks may be interrupted as capacity is reclaimed.', facts: ['AWS-managed spare capacity', 'Subject to capacity availability', 'Supported Fargate task sizes', 'Discounted task resources'] },
     ],
@@ -64,20 +64,20 @@ export const AWS_REFERENCE: RefTopic[] = [
   {
     id: 'lambda-concurrency', kind: 'functions', title: 'Lambda concurrency controls',
     lede: 'Concurrency controls request capacity and startup latency. Reserved and provisioned concurrency can be used together.',
-    rows: ['Capacity behavior', 'Prewarmed environments', 'Extra capacity charge', 'Effect on other functions'],
+    rows: ['Capacity behaviour', 'Prewarmed environments', 'Extra capacity charge', 'Effect on other functions'],
     options: [
       { name: 'Default on-demand', icon: 'serverless', what: 'Scales invocations using shared account capacity.', choose: 'Work is sporadic or tolerant of startup delays.', watch: 'Cold starts and shared capacity throttling are possible.', facts: ['Shared regional pool', 'No guarantee', 'None', 'Shares capacity'] },
       { name: 'Reserved concurrency', icon: 'secure', what: 'Guarantees a share of account concurrency and caps the function at that amount.', choose: 'A critical function needs capacity or a database needs a traffic cap.', watch: 'Unused reserved capacity cannot be borrowed by other functions.', facts: ['Fixed allocation and ceiling', 'No guarantee', 'None', 'Reduces shared pool'] },
-      { name: 'Provisioned concurrency', icon: 'fast', what: 'Keeps execution environments initialized for a version or alias.', choose: 'Interactive APIs have tight latency goals.', watch: 'Requests beyond the provisioned allocation can experience cold starts.', facts: ['Configured warm allocation', 'Yes', 'Yes', 'Consumes regional concurrency'] },
+      { name: 'Provisioned concurrency', icon: 'fast', what: 'Keeps execution environments initialised for a version or alias.', choose: 'Interactive APIs have tight latency goals.', watch: 'Requests beyond the provisioned allocation can experience cold starts.', facts: ['Configured warm allocation', 'Yes', 'Yes', 'Consumes regional concurrency'] },
     ],
     docs: [DOCS.lambdaProvisioned, { label: 'Reserved concurrency', url: `${D}/lambda/latest/dg/configuration-concurrency.html` }],
   },
   {
     id: 'eks-compute', kind: 'gke', title: 'EKS node management',
     lede: 'Kubernetes control plane management is shared across EKS compute choices. Node operations vary.',
-    rows: ['Node provisioning', 'OS updates', 'Customization', 'Scaling'],
+    rows: ['Node provisioning', 'OS updates', 'Customisation', 'Scaling'],
     options: [
-      { name: 'EKS Auto Mode', icon: 'managed', what: 'AWS operates the node lifecycle and integrated infrastructure capabilities.', choose: 'You want less cluster administration.', watch: 'Validate specialized node and workload requirements.', facts: ['Automatic EC2 selection', 'AWS-managed', 'Managed node configuration', 'Pod-driven'] },
+      { name: 'EKS Auto Mode', icon: 'managed', what: 'AWS operates the node lifecycle and integrated infrastructure capabilities.', choose: 'You want less cluster administration.', watch: 'Validate specialised node and workload requirements.', facts: ['Automatic EC2 selection', 'AWS-managed', 'Managed node configuration', 'Pod-driven'] },
       { name: 'Managed node groups', icon: 'balanced', what: 'EKS manages node group provisioning and replacement workflows.', choose: 'You want to select instance types and control node groups.', watch: 'You must plan updates and scaling configuration.', facts: ['EKS-managed Auto Scaling groups', 'Operator initiates updates', 'Node group settings and supported AMIs', 'Configure scaling'] },
       { name: 'Self-managed nodes', icon: 'custom', what: 'Register EC2 workers that you manage yourself.', choose: 'You need full control of node deployment and lifecycle.', watch: 'Maintenance and security patching require more operational effort.', facts: ['Your automation', 'Your responsibility', 'High', 'Your automation'] },
     ],
@@ -92,8 +92,8 @@ export const AWS_REFERENCE: RefTopic[] = [
       { name: 'Compute optimized', icon: 'compute', what: 'High CPU performance for compute-heavy applications.', choose: 'Processing time is dominated by CPU work.', watch: 'Memory-heavy programs may need a different ratio.', facts: ['C', 'CPU throughput', 'Batch processing and encoding'] },
       { name: 'Memory optimized', icon: 'memory', what: 'Provides larger memory capacity for data kept in RAM.', choose: 'Large databases or caches need bigger working sets.', watch: 'Unused memory increases cost.', facts: ['R, X, U', 'Memory capacity', 'In-memory databases and SAP HANA'] },
       { name: 'Storage optimized', icon: 'storage', what: 'Designed for high local storage performance or capacity.', choose: 'Disk access is the bottleneck.', watch: 'Instance-store data needs independent durable protection.', facts: ['I, D', 'Local storage I/O or capacity', 'Search indexes and analytics'] },
-      { name: 'Accelerated computing', icon: 'gpu', what: 'Uses GPU or other hardware accelerators.', choose: 'ML, graphics or encoding can use the hardware.', watch: 'Accelerator compatibility and utilization matter.', facts: ['P, G, Inf, Trn', 'Parallel acceleration', 'Model training or serving'] },
-      { name: 'High-performance computing', icon: 'network', what: 'Specialized resources for distributed compute.', choose: 'Workers exchange data frequently during intensive computation.', watch: 'Requires software suited to distributed parallel execution.', facts: ['Hpc', 'Compute and interconnect', 'Engineering simulations'] },
+      { name: 'Accelerated computing', icon: 'gpu', what: 'Uses GPU or other hardware accelerators.', choose: 'ML, graphics or encoding can use the hardware.', watch: 'Accelerator compatibility and utilisation matter.', facts: ['P, G, Inf, Trn', 'Parallel acceleration', 'Model training or serving'] },
+      { name: 'High-performance computing', icon: 'network', what: 'Specialised resources for distributed compute.', choose: 'Workers exchange data frequently during intensive computation.', watch: 'Requires software suited to distributed parallel execution.', facts: ['Hpc', 'Compute and interconnect', 'Engineering simulations'] },
     ],
     docs: [{ label: 'EC2 instance types', url: `${D}/ec2/latest/instancetypes/instance-types.html` }],
   },
@@ -141,14 +141,14 @@ export const AWS_REFERENCE: RefTopic[] = [
     rows: ['Billing basis', 'Capacity planning', 'Scaling', 'Typical traffic'],
     options: [
       { name: 'On-demand', icon: 'serverless', what: 'Automatically adjusts capacity according to requests.', choose: 'Usage is new, irregular or difficult to forecast.', watch: 'Sudden jumps and configured quotas can still throttle.', facts: ['Read/write request units', 'No preallocation', 'Automatic', 'Unpredictable'] },
-      { name: 'Provisioned', icon: 'steady', what: 'Specify read and write capacity ahead of time.', choose: 'Throughput is sustained and predictable.', watch: 'Pay for allocated capacity and monitor utilization.', facts: ['Hourly capacity units', 'Set read/write capacity', 'Manual or auto scaling', 'Consistent'] },
+      { name: 'Provisioned', icon: 'steady', what: 'Specify read and write capacity ahead of time.', choose: 'Throughput is sustained and predictable.', watch: 'Pay for allocated capacity and monitor utilisation.', facts: ['Hourly capacity units', 'Set read/write capacity', 'Manual or auto scaling', 'Consistent'] },
     ],
     docs: [{ label: 'DynamoDB capacity modes', url: `${D}/amazondynamodb/latest/developerguide/capacity-mode.html` }],
   },
   {
     id: 'sqs-types', kind: 'tasks', title: 'SQS queue types',
     lede: 'Select a queue based on ordering requirements and processing throughput.',
-    rows: ['Ordering', 'Delivery behavior', 'Parallel processing', 'Best workload'],
+    rows: ['Ordering', 'Delivery behaviour', 'Parallel processing', 'Best workload'],
     options: [
       { name: 'Standard', icon: 'fast', what: 'High-throughput queue with best-effort ordering.', choose: 'Jobs are independent, such as image processing.', watch: 'Messages may arrive more than once or out of order.', facts: ['Best effort', 'At least once', 'Independent workers', 'Large independent task volumes'] },
       { name: 'FIFO', icon: 'ordered', what: 'Preserves ordering within message groups and deduplicates sends.', choose: 'Events for one order or account must be processed sequentially.', watch: 'Throughput depends on group distribution, batching and quotas. Handlers still need safe retries.', facts: ['Within a message group', 'Send deduplication', 'Across message groups', 'Sequence-sensitive events'] },

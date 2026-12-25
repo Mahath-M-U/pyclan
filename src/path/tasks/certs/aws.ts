@@ -873,7 +873,7 @@ export const LESSONS: CertLessonDef[] = [
     area: 'aws',
     module: 'cloud-choose',
     group: 'Cost',
-    title: 'Cost optimization: purchase options, tools and hidden costs',
+    title: 'Cost optimisation: purchase options, tools and hidden costs',
     summary: 'Choose On-Demand, Savings Plans, Reserved Instances or Spot, find waste with Cost Explorer and Compute Optimizer, and watch data transfer and NAT costs.',
     exams: ['SAA-C03 4.2', 'SAA-C03 4.4', 'SAP-C02 1.5', 'SAP-C02 3.5'],
     docs: 'https://docs.aws.amazon.com/cost-management/latest/userguide/what-is-costmanagement.html',
@@ -913,7 +913,7 @@ export const LESSONS: CertLessonDef[] = [
       ask: 'Spot Instances: good fit or poor fit?',
       sides: ['Good fit', 'Poor fit'],
       left: ['Nightly image rendering that can restart', 'CI build runners', 'Extra stateless web nodes beside On-Demand ones'],
-      right: ['A single primary database', 'A license server that must never stop', 'A stateful job with no checkpoints and a hard deadline'],
+      right: ['A single primary database', 'A licence server that must never stop', 'A stateful job with no checkpoints and a hard deadline'],
     },
     qs: [
       {
@@ -1037,7 +1037,7 @@ export const LESSONS: CertLessonDef[] = [
     exams: ['SAP-C02 2.1', 'SAP-C02 3.1', 'SAA-C03 2.2'],
     docs: 'https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html',
     idea: [
-      'CloudFormation turns a template into a stack of resources and keeps track of them. A change set shows what an update will add, change or replace before you run it. StackSets deploy one template to many accounts and Regions. Drift detection shows resources changed by hand. The AWS CDK lets you write the same in TypeScript or Python and synthesizes CloudFormation.',
+      'CloudFormation turns a template into a stack of resources and keeps track of them. A change set shows what an update will add, change or replace before you run it. StackSets deploy one template to many accounts and Regions. Drift detection shows resources changed by hand. The AWS CDK lets you write the same in TypeScript or Python and synthesises CloudFormation.',
       'Release strategies: all-at-once (fast, downtime risk), rolling (batch by batch), blue/green (a full new environment, traffic switched at once and switched back if needed) and canary (a small share first, then the rest). CodeDeploy supports in-place and blue/green deployments for EC2, ECS and Lambda, with automatic rollback on alarms.',
       'AWS Systems Manager manages fleets: Session Manager gives shell access without SSH keys or open ports, Patch Manager patches by schedule, Parameter Store keeps configuration, and Automation runs runbooks. Immutable infrastructure means you replace servers from a new image instead of changing them in place.',
     ],
@@ -1121,12 +1121,12 @@ export const LESSONS: CertLessonDef[] = [
     area: 'aws',
     module: 'cloud-systems',
     group: 'Migration',
-    title: 'Migration and modernization: the 7 Rs and the tools',
+    title: 'Migration and modernisation: the 7 Rs and the tools',
     summary: 'Assess a portfolio, plan waves, pick a strategy per workload, and move servers, databases and files with the right AWS service.',
     exams: ['SAP-C02 4.1', 'SAP-C02 4.2', 'SAP-C02 4.3', 'SAP-C02 4.4', 'SAA-C03 3.3'],
     docs: 'https://docs.aws.amazon.com/mgn/latest/ug/what-is-application-migration-service.html',
     idea: [
-      'The 7 Rs: retire (switch it off), retain (leave it for now), rehost (lift and shift), relocate (move a VMware platform as is), replatform (small changes such as moving to managed RDS), repurchase (move to SaaS) and refactor (re-architect, for example to containers or serverless). Most large migrations rehost first and modernize later.',
+      'The 7 Rs: retire (switch it off), retain (leave it for now), rehost (lift and shift), relocate (move a VMware platform as is), replatform (small changes such as moving to managed RDS), repurchase (move to SaaS) and refactor (re-architect, for example to containers or serverless). Most large migrations rehost first and modernise later.',
       'Discovery and planning: AWS Application Discovery Service and Migration Evaluator collect server data and dependencies; AWS Migration Hub tracks progress. Waves group applications that depend on each other, so each wave moves together and can be tested.',
       'Tools: AWS Application Migration Service (MGN) replicates servers block by block and launches them in AWS at cutover. AWS DMS migrates databases with ongoing change data capture so the source stays live; the AWS Schema Conversion Tool (or DMS Schema Conversion) converts schemas for heterogeneous moves such as Oracle to Aurora PostgreSQL. DataSync, the Transfer Family and the Snow Family move files.',
       'Identity and governance come first: a landing zone, IAM Identity Center or AWS Directory Service for the users, and connectivity by VPN or Direct Connect.',
@@ -1172,12 +1172,12 @@ export const LESSONS: CertLessonDef[] = [
       },
       {
         ask: 'The company must leave its data centre in four months with 600 servers and little time to change applications. What strategy fits most of them?',
-        options: ['Rehost with AWS Application Migration Service, then modernize later', 'Refactor every application to serverless first', 'Retain them all', 'Repurchase every application'],
+        options: ['Rehost with AWS Application Migration Service, then modernise later', 'Refactor every application to serverless first', 'Retain them all', 'Repurchase every application'],
         answer: 0,
-        why: 'Rehosting is fastest at scale; modernization can follow once out of the data centre.',
+        why: 'Rehosting is fastest at scale; modernisation can follow once out of the data centre.',
       },
       {
-        ask: 'Before planning waves, you need utilization data and the network dependencies of on-premises servers. What do you use?',
+        ask: 'Before planning waves, you need utilisation data and the network dependencies of on-premises servers. What do you use?',
         options: ['AWS Application Discovery Service with the agent, reporting to Migration Hub', 'AWS Config', 'CloudTrail', 'Trusted Advisor'],
         answer: 0,
         why: 'Discovery agents collect performance and network connection data used to group servers into waves.',
@@ -1189,7 +1189,7 @@ export const LESSONS: CertLessonDef[] = [
         why: 'Replatforming changes the platform under the app a little, such as to a managed database, without re-architecting.',
       },
       {
-        ask: 'After rehosting, a nightly job on a large EC2 instance runs for 20 minutes and the server is idle otherwise. What modernization cuts cost most?',
+        ask: 'After rehosting, a nightly job on a large EC2 instance runs for 20 minutes and the server is idle otherwise. What modernisation cuts cost most?',
         options: ['Run the job as a scheduled container on Fargate or as Lambda steps, paying only while it runs', 'Buy a 3-year Reserved Instance for it', 'Move to a larger instance to finish faster', 'Keep it as it is'],
         answer: 0,
         why: 'Paying per run instead of per hour removes 23 idle hours a day.',
@@ -1308,7 +1308,7 @@ export const LESSONS: CertLessonDef[] = [
         ['Connect', 'Replaces peering with a hub, and links the data centre privately', 'Transit Gateway, Direct Connect + VPN'],
         ['Migrate', 'Moves VMs and the ERP database in waves', 'MGN, DMS'],
         ['Protect', 'Keeps a warm standby of the dealer portal in a second Region', 'Aurora Global Database, Route 53'],
-        ['Optimize', 'Rightsizes after migration and commits to the baseline', 'Compute Optimizer, Savings Plans'],
+        ['Optimise', 'Rightsizes after migration and commits to the baseline', 'Compute Optimizer, Savings Plans'],
       ],
     },
     parts: [

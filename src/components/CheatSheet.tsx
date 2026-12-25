@@ -1,12 +1,14 @@
 import { cheatSections } from '../data/cheatsheet'
 import type { CheatSection } from '../data/cheatsheet'
 import { MetaBar } from './MetaBar'
+import { PageLead } from './PageLead'
 import { PageMeta } from './PageMeta'
 import { CodeBlock } from './CodeBlock'
 import { PageActions } from './PageActions'
 import { cheatSheetMarkdown } from '../lib/markdown'
 import { useSubRoute } from '../lib/useSubRoute'
 import { cheatHeading, cheatSeo } from '../seo/pythonSeo'
+import { cheatLead } from '../seo/leads'
 import { useItemSeo } from '../seo/useItemSeo'
 import { CountChip, ItemLayout } from '../layout/ItemLayout'
 import { ItemIcon } from '../layout/ItemIcon'
@@ -49,7 +51,8 @@ export function CheatSheet({ query, onClearQuery }: CheatSheetProps) {
   }))
   const selectedId = pickSelected(groups, wanted)
   const section = visible.find((s) => s.id === selectedId)
-  useItemSeo(section && section.id === wanted ? cheatSeo(section) : undefined)
+  const open = section?.id === wanted ? section : undefined
+  useItemSeo(open && cheatSeo(open))
 
   return (
     <article className="cheatsheet" aria-labelledby="cheatsheet-title">
@@ -60,8 +63,8 @@ export function CheatSheet({ query, onClearQuery }: CheatSheetProps) {
           <h1 id="cheatsheet-title">
             <img className="page-title-logo" src="/brand/platforms/python.svg" width={28} height={28} alt="" />
             {/* A topic's own address gets its own heading, such as "Python strings cheat sheet". */}
-            {section && section.id === wanted ? (
-              cheatHeading(section)
+            {open ? (
+              cheatHeading(open)
             ) : (
               <>
                 Python cheat sheet <CountChip count={cheatSections.length} noun="topics" />
@@ -69,8 +72,13 @@ export function CheatSheet({ query, onClearQuery }: CheatSheetProps) {
             )}
           </h1>
         </div>
+        <PageLead>
+          {open
+            ? cheatLead(open)
+            : 'Python is a programming language known for code that reads almost like English. This cheat sheet covers its syntax and standard library in short topics, from variables and loops to async code and testing. Every topic has examples to copy, with comments that show what they print, and explains the terms it uses.'}
+        </PageLead>
         <div className="page-side">
-          <PageMeta topic="This cheat sheet" report={false} />
+          <PageMeta report={false} />
         </div>
       </header>
 {needle && (
@@ -90,7 +98,7 @@ export function CheatSheet({ query, onClearQuery }: CheatSheetProps) {
             <p className="cheat-group">{section.group}</p>
             <h2 id={`cs-${section.id}-title`}>{section.title}</h2>
             <MetaBar title={`${section.title} (Python cheat sheet)`} path={`/cheatsheet/${section.id}`} meta={section} />
-            <p className="cheat-intro">{section.intro}</p>
+            {!(open && cheatLead(open).includes(open.intro)) && <p className="cheat-intro">{section.intro}</p>}
 
             {section.blocks.map((block, blockIndex) => (
               <CodeBlock key={blockIndex} code={block.code} label={block.label} shell={block.shell} plain={block.lang !== undefined} />

@@ -38,7 +38,12 @@ export interface Story {
   preset: string[]
   setup: () => Repo
   steps: StoryStep[]
-  skills: string[]
+  /** The Git commands its steps need, without the word "git". The build checks them against the steps (src/entry-prerender.tsx). */
+  commands: string[]
+  /** What happens on GitHub or another service. The simulator does it with a button: it is not a Git command. */
+  hosting?: string[]
+  /** Other things it practises that are not commands. */
+  ideas?: string[]
   /** Where the story sits in the story list. */
   topic?: StoryTopic
   /** The lesson in the learning path that this story practises, when it has one of its own. */

@@ -8,7 +8,7 @@ import type { PageSeo } from './text'
 const CHEAT: Record<string, [heading: string, covers?: string]> = {
   'getting-started': ['Python basics', 'run code, print, input'],
   'variables-types': ['Python variables and data types'],
-  operators: ['Python operators and math'],
+  operators: ['Python operators and maths'],
   strings: ['Python strings', 'methods, slicing, f-strings'],
   conditionals: ['Python if, elif and match'],
   loops: ['Python loops', 'for, while, range, zip'],

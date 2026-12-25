@@ -1,6 +1,6 @@
 import { BENCH } from './bench/load'
 import { lessonBySlug, platformOf } from './course'
-import { AREAS, areaOf } from './depth/load'
+import { loadDepth } from './depth/load'
 import type { Topic } from './modules'
 import { plannedTopics } from './progress'
 import { loadTasks } from './tasks/load'
@@ -19,7 +19,7 @@ export function platformsFor(entry: PathEntry | undefined, topics: Topic[]): { c
 
 /** Fetches everything one lesson needs. Only the bench has to wait, because the tasks say which one it is. */
 export async function preloadLesson(id: string, cloud: CloudId, erp: ErpId) {
-  await Promise.all([AREAS[areaOf(id)](), loadTasks(id, cloud, erp).then((lesson) => lesson && BENCH[lesson.bench]())])
+  await Promise.all([loadDepth(id), loadTasks(id, cloud, erp).then((lesson) => lesson && BENCH[lesson.bench]())])
 }
 
 /** The same for the address of a lesson. */

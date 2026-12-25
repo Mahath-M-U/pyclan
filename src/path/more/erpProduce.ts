@@ -136,7 +136,7 @@ print("material", material)
 print("labour", labour)
 print("overhead", overhead)
 print("standard cost", material + labour + overhead)
-`, why: 'Most of it is material. An hour saved in assembly helps less than a screen that costs 5 percent less.' },
+`, why: 'Most of it is material. An hour saved in assembly helps less than a screen that costs 5 per cent less.' },
     write: [{ ask: 'Print the margin in dollars, and as a percentage of the price with 1 digit', starter: ['price, cost = 799, 520', ''], answer: ['margin = price - cost', 'print(margin, f"{margin / price * 100:.1f}%")'], expect: ['279 34.9%'], hint: 'The margin is price minus cost. Divide it by the price, not by the cost.', why: 'Freight, discounts and service still come off this. Margin analysis shows them for each customer and product.' }],
     turn: { ask: 'The supplier raises the price of the screen. Change screen to 175', code: py`
 screen = 140
@@ -262,7 +262,7 @@ yield_share = 0.98
 factor = order / base / yield_share
 for name, q in formula.items():
     print(f"{name:<8}{q * factor:>8.1f}")
-`, why: 'Two percent are lost in pipes and tanks. So you have to put in a bit more than you want to take out.' },
+`, why: 'Two per cent are lost in pipes and tanks. So you have to put in a bit more than you want to take out.' },
     write: [{ ask: 'Find the customers who got something from batch B7', starter: ['made = {"P1": ["B7", "B8"], "P2": ["B9"], "P3": ["B7"]}', 'sold = {"P1": ["Asha", "Omar"], "P2": ["Li"], "P3": ["Rosa"]}', ''], answer: ['hit = [p for p, used in made.items() if "B7" in used]', 'print([c for p in hit for c in sold[p]])'], expect: ["['Asha', 'Omar', 'Rosa']"], hint: 'First find the products made with B7, then collect their customers.', why: 'This is a trace forwards. In a recall, the law gives you hours, not weeks.' }],
     turn: { ask: 'One process gives cream and skimmed milk. Costs are shared by value. Change cream_value to 900', code: py`
 cost = 1000
@@ -414,7 +414,7 @@ print("can be built:", valid)
         ['Classes', 'Characteristics are collected in a class, and this is assigned to the material. A profile says how it is configured.'],
         ['Dependencies', 'Selection conditions pick parts, procedures set values, and constraints watch over combinations.'],
         ['Tables', 'Long rules, such as which engine fits which frame, belong into a variant table. An engineer can look after it without code.'],
-        ['Planning', 'Nobody can forecast 360 variants. You plan the common parts, and shares such as “40 percent take size 16”.'],
+        ['Planning', 'Nobody can forecast 360 variants. You plan the common parts, and shares such as “40 per cent take size 16”.'],
       ],
       fails: [['An order arrives in the factory without a screen', 'No condition was true for the chosen value', 'Test each value at least once, and let a report list the parts that are never or always chosen.']],
       traps: [['Put every rule into code', 'After two years nobody dares to change it. Use tables and constraints that an engineer can read.']],
