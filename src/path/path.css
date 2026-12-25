@@ -533,6 +533,17 @@
   stroke-width: 2;
 }
 
+/* The arrow stays at the edge of its card while the card grows under the pointer. */
+.lp-wires .lp-head {
+  transition: translate var(--dur-grow) var(--ease-out);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .lp-track .lp-wires .is-hovered .lp-head {
+    translate: calc(var(--card-grow) * var(--push-x, 0px)) calc(var(--card-grow) * var(--push-y, 0px));
+  }
+}
+
 .lp-track .lp-wires g {
   stroke-width: 2.5;
   stroke-linecap: round;
