@@ -3,8 +3,10 @@
 ## The marks
 
 - **The full crest** is for the website header, footer, and home page hero.
-  A blue and a yellow snake guard a shield, with a wreath and a green PYCLAN ribbon. The shield carries the Sett, and each of its threads runs out to a
-  network node: a clan of contributors, connected like a neural network.
+  A blue and a yellow snake lean out on either side of a shield, above a green
+  PyClan ribbon with leaves. The shield carries the Sett, and each of its threads runs out to
+  a network node: a clan of contributors, connected like a neural network. The ring around
+  the crest and the ribbon's small dots repeat those nodes.
 - **The compact crest** is for other small spots, 40 to 95px high, beside the name. It keeps
   the snakes and the Sett shield, and drops the ribbon, ring and network.
 - **The Sett** is for icons and anything smaller. A sett is the thread pattern that identifies a
@@ -18,7 +20,7 @@ The Sett weave and coral thread appear in the full crest, compact crest, and Set
 |---|---|
 | Crest | `svg/pyclan-crest-on-dark.svg`, `-on-light.svg` |
 | Compact crest | `svg/pyclan-crest-compact-on-dark.svg`, `-on-light.svg` |
-| Website header and footer | `../public/brand/pyclan-crest-on-dark-240.webp` in both themes |
+| Website header, footer and home page | `../public/brand/pyclan-crest-on-dark.svg`, `-on-light.svg` |
 | Sett with the name | `svg/pyclan-logo-on-dark.svg`, `-on-light.svg` |
 | Sett alone, 24px and up | `svg/pyclan-sett-on-dark.svg`, `-on-light.svg` |
 | Sett alone, 16 to 23px | `svg/pyclan-sett-small-*.svg` |
@@ -57,8 +59,8 @@ The crest also uses these shades:
 | Right snake | `#FFEB99` | `#B88400` | `#6B4C00` |
 | Leaves | `#C1DD7D` | `#396323` | `#223A18` |
 
-The ribbon folds are `#396323`, its lettering is `#223A18`, and the network nodes are
-`#6B7280`.
+The ribbon folds are `#396323`, its lettering is `#223A18` with a `#D9EDA6` edge, and
+the network nodes in the shield are `#6B7280`. The ring is Paper on dark and Charcoal on light.
 
 ## Typography
 
@@ -77,7 +79,7 @@ outlines, so the logo files need no font. Don't retype it.
   height), and one tenth of the crest's width around the crest.
 - **Minimum size:** 96px for the full crest outside the website header and footer, 40px for
   the compact crest, 24px for the Sett and the logo, and 16px for the small Sett.
-- **Name:** write "PyClan" in text. "PYCLAN" in capitals is only for the ribbon.
+- **Name:** always write "PyClan", in text and on the ribbon.
 
 ## Don't
 
@@ -95,7 +97,7 @@ outlines, so the logo files need no font. Don't retype it.
   lands, then the network lights up.
 - **Logo:** the threads weave together, coral last, then the name appears.
 
-The videos still show the earlier crest, with green snakes and a paper ribbon.
+The crest videos still show the earliest crest, with green snakes and a paper ribbon.
 
 Each lasts 2.8 seconds and plays once. The files ending in `-sound` include the sound
 logo. The transparent versions use VP9 with alpha, which Safari doesn't support, so give

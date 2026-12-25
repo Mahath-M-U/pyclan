@@ -1,21 +1,19 @@
-interface ThemedImageProps {
-  /** File name without the "on-dark" or "on-light" part. */
-  name: string
-  suffix: string
+interface ThemedCrestProps {
   width: number
   height: number
+  className?: string
 }
 
-/** Both theme versions; CSS shows the one that suits the theme, and lazy
-    loading means the hidden one is not downloaded. */
-function ThemedImage({ name, suffix, width, height }: ThemedImageProps) {
+/** The crest in both theme versions; CSS shows the one that suits the theme, and
+    lazy loading means the hidden one is not downloaded. */
+function ThemedCrest({ width, height, className = '' }: ThemedCrestProps) {
   return (
     <>
       {(['dark', 'light'] as const).map((theme) => (
         <img
           key={theme}
-          className={`brand-crest brand-crest-on-${theme}`}
-          src={`/brand/${name}-on-${theme}-${suffix}.webp`}
+          className={`${className} brand-crest brand-crest-on-${theme}`.trim()}
+          src={`/brand/pyclan-crest-on-${theme}.svg`}
           width={width}
           height={height}
           // Decorative: the link around it carries the accessible name.
@@ -30,23 +28,12 @@ function ThemedImage({ name, suffix, width, height }: ThemedImageProps) {
 
 /** The shared crest beside the site wordmark. */
 export function BrandMark({ placement = 'header' }: { placement?: 'header' | 'footer' }) {
-  const inFooter = placement === 'footer'
-  const size = inFooter ? 120 : 60
-
-  return (
-    <img
-      className={inFooter ? 'brand-crest' : 'brand-header-mark'}
-      src="/brand/pyclan-crest-on-dark-240.webp"
-      width={size}
-      height={size}
-      alt=""
-      loading={inFooter ? 'lazy' : undefined}
-      decoding="async"
-    />
-  )
+  return placement === 'footer'
+    ? <ThemedCrest width={129} height={92} />
+    : <ThemedCrest className="brand-header-mark" width={85} height={61} />
 }
 
-/** The full crest: snakes, shield and name ribbon. */
-export function BrandCrest({ size = 112 }: { size?: number }) {
-  return <ThemedImage name="pyclan-crest" suffix="240" width={size} height={size} />
+/** The crest beside the home page headline. */
+export function BrandCrest() {
+  return <ThemedCrest width={144} height={103} />
 }

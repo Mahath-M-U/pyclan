@@ -94,14 +94,14 @@
 .home-title-row {
   display: flex;
   align-items: center;
-  gap: 0.3em;
+  gap: 0.2em;
   /* The headline fits on two lines beside the crest. */
   font-size: clamp(36px, 3.85vw, 74px);
 }
 
 .home-title-row .brand-crest {
-  width: 1.9em;
-  height: 1.9em;
+  width: 2.2em;
+  height: auto;
 }
 
 .home-intro h1 {
@@ -897,7 +897,7 @@
     margin-bottom: 16px;
     font-size: 14px;
   }
-  /* The crest and headline are about 11.5em wide together, so they fill the row and never pass it. */
+  /* The crest and headline are about 11.7em wide together, so they fill the row and never pass it. */
   .home-title-row {
     font-size: clamp(24px, calc((100vw - 2 * var(--home-gutter)) / 12.1), 50px);
   }

@@ -4305,6 +4305,13 @@
   }
 }
 
+/* A smaller crest leaves the menu its room. */
+@media (max-width: 1039px) {
+  .brand-header-mark {
+    width: 66px;
+  }
+}
+
 @media (min-width: 721px) and (max-width: 959px) {
   .masthead {
     gap: 8px;
@@ -4331,10 +4338,6 @@
     height: auto;
     gap: 10px 12px;
     padding: 10px 16px;
-  }
-
-  .brand-header-mark {
-    width: 52px;
   }
 
   .masthead-nav {
