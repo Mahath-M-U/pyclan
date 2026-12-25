@@ -62,7 +62,6 @@ export const cheatTopic = (s: CheatSection, heading: string): Node =>
   article(heading, s.intro, {
     about: PYTHON,
     learningResourceType: 'Cheat sheet',
-    dateModified: s.last_reviewed,
     teaches: s.blocks.flatMap((b) => b.label ?? []),
     mentions: definedTerms(s.terms),
     ...(s.docs && { citation: s.docs.url }),
@@ -79,7 +78,6 @@ export const courseData = (course: Course, lesson: Lesson): Node => ({
   educationalLevel: course.level,
   teaches: lesson.sections.map((s) => s.title),
   timeRequired: `PT${course.minutes}M`,
-  dateModified: lesson.last_reviewed,
   citation: lesson.doc.url,
   offers: { '@type': 'Offer', category: 'Free', price: 0, priceCurrency: 'USD' },
   hasCourseInstance: { '@type': 'CourseInstance', courseMode: 'Online', courseWorkload: `PT${course.minutes}M` },

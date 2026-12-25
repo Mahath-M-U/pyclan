@@ -46,6 +46,7 @@ import { AWS } from './platforms/aws'
 import { AZURE } from './platforms/azure'
 import { GCP } from './platforms/gcp'
 import { SDK_BY_PLATFORM } from './sdk'
+import dates from './seo/dates.json'
 import { SITE } from './seo/head'
 import { agentSeo, blueprintSeo, caseSeo, compareSeo, componentSeo, costSeo, designSeo, lessonSeo, moduleSeo, officialSeo, patternSeo, referenceSeo, sdkSeo, skillSeo, storySeo, styleSeo, topicSeo } from './seo/itemSeo'
 import { LEAD_WORDS } from './seo/leads'
@@ -90,7 +91,7 @@ const FILES: Record<LazyRoute, string> = {
 export interface PrerenderPage {
   path: string
   seo: PageSeo
-  /** When the content was last checked. Left out where the site doesn't record it, rather than guessed. */
+  /** The day the content last changed (scripts/content-dates.mjs). Left out where that is not known, rather than guessed. */
   lastmod?: string
   /** What the page is, beyond a plain web page. */
   main?: Node
@@ -125,6 +126,8 @@ const HUBS: Partial<Record<Route, string>> = {
   compare: 'Compare cloud services', integration: 'Integration', blueprints: 'Blueprints', agentic: 'Agentic AI', agents: 'Agents', skills: 'Agent skills', glossary: 'Glossary',
 }
 const hub = (route: Route): Trail => (HUBS[route] ? [[HUBS[route], routeHref(route)]] : [])
+
+const changed = (key: string) => (dates as Record<string, string>)[key]
 
 const SHEET: Trail[number] = ['Python cheat sheet', '/cheatsheet']
 
@@ -173,7 +176,7 @@ const ownLessons = index.filter((l) => l.own)
 const lessonPages = ownLessons.map((l): PrerenderPage => {
   const m = MODULES.find((x) => x.id === l.module)!
   const parts = { path: hrefOf(l), seo: lessonSeo(l, kindOf(l)), group: 'Learning path lessons' }
-  return { ...item(parts, l.title, l.summary, [...hub('learning-path'), [m.title, `/learning-path/${m.id}`]], { learningResourceType: 'Interactive lesson', citation: l.page.startsWith('http') ? l.page : undefined }), own: true }
+  return { ...item(parts, l.title, l.summary, [...hub('learning-path'), [m.title, `/learning-path/${m.id}`]], { learningResourceType: 'Interactive lesson', citation: l.page.startsWith('http') ? l.page : undefined }), own: true, lastmod: changed(`lesson/${l.id}`) }
 })
 
 /** Every page search engines should list. The sitemap and the lists for AI tools are made from this. */
@@ -182,12 +185,12 @@ const written: PrerenderPage[] = [
   ...courses.map((c): PrerenderPage => {
     const lesson = lessons.find((l) => l.slug === c.slug)!
     const path = courseHref(c.slug)
-    return { path, group: 'Python tutorials', seo: pageSeo('lesson', c.slug), lastmod: lesson.last_reviewed, main: courseData(c, lesson), trail: [['Learn', '/learn'], [c.title, path]], markdown: lessonMarkdown(c, lesson) }
+    return { path, group: 'Python tutorials', seo: pageSeo('lesson', c.slug), main: courseData(c, lesson), trail: [['Learn', '/learn'], [c.title, path]], markdown: lessonMarkdown(c, lesson) }
   }),
   ...cheatSections.map((s): PrerenderPage => {
     const path = `/cheatsheet/${s.id}`
     const heading = cheatHeading(s)
-    return { path, group: 'Python cheat sheet topics', seo: cheatSeo(s), lastmod: s.last_reviewed, main: cheatTopic(s, heading), trail: [SHEET, [s.title, path]], markdown: cheatTopicMarkdown(s, heading) }
+    return { path, group: 'Python cheat sheet topics', seo: cheatSeo(s), main: cheatTopic(s, heading), trail: [SHEET, [s.title, path]], markdown: cheatTopicMarkdown(s, heading) }
   }),
   ...idioms.map((i): PrerenderPage => {
     const path = `/idioms/${i.id}`
@@ -195,8 +198,7 @@ const written: PrerenderPage[] = [
       path,
       group: 'Idiomatic Python',
       seo: idiomSeo(i),
-      lastmod: i.last_reviewed,
-      main: article(i.title, i.why, { about: { '@type': 'ComputerLanguage', name: 'Python' }, learningResourceType: 'Guide', dateModified: i.last_reviewed, citation: i.source.url }),
+      main: article(i.title, i.why, { about: { '@type': 'ComputerLanguage', name: 'Python' }, learningResourceType: 'Guide', citation: i.source.url }),
       trail: [['Idiomatic Python', '/idioms'], [i.title, path]],
     }
   }),
@@ -230,7 +232,7 @@ const written: PrerenderPage[] = [
   ...AGENT_SKILLS.map((s): PrerenderPage => ({ path: `/skills/${s.id}`, group: AI, seo: skillSeo(s), main: article(s.title, s.summary), trail: [['Agent skills', '/skills'], [s.title, `/skills/${s.id}`]] })),
   ...[...OFFICIAL_AGENTS, ...OFFICIAL_SKILLS].map((o): PrerenderPage => {
     const [root, label] = o.kind === 'agent' ? ['/agents', 'Agents'] : ['/skills', 'Agent skills']
-    return { path: `${root}/${o.id}`, group: AI, seo: officialSeo(o), main: article(o.title, `${o.summary} Published by ${o.publisher}.`), trail: [[label, root], [o.title, `${root}/${o.id}`]] }
+    return { path: `${root}/${o.id}`, group: AI, seo: officialSeo(o), main: article(o.title, `${o.summary} Published by ${o.publisher}.`), trail: [[label, root], [o.title, `${root}/${o.id}`]], lastmod: changed(`official/${o.path}`) }
   }),
   ...(Object.keys(GCP.catalog) as Kind[]).filter((k) => k !== 'client').map((k): PrerenderPage => {
     const names = comparedNames(k)
@@ -255,10 +257,11 @@ const written: PrerenderPage[] = [
 ]
 
 const levelOf = new Map(catalogue.flatMap((g) => g.items.map((i) => [i.path, i.level])))
-/** Each with the level /learn lists it under, unless it says its own. */
+/** Each with the level /learn lists it under, unless it says its own, and the day its content last changed. */
 export const pages = written.map((p): PrerenderPage => {
   const level = levelOf.get(p.path)
-  return level && p.main ? { ...p, main: { educationalLevel: level, ...p.main } } : p
+  const lastmod = p.lastmod ?? changed(p.path)
+  return { ...p, lastmod, main: { ...(level && { educationalLevel: level }), ...p.main, ...(lastmod && { dateModified: lastmod }) } }
 })
 
 // And every topic there has a page of its own, so it is in the sitemap.
