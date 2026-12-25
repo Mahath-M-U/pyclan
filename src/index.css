@@ -92,6 +92,8 @@
   --dur-press: 120ms;   /* press, hover, colour */
   --dur-change: 180ms;  /* tab, number, feedback, swap */
   --dur-enter: 240ms;   /* panel, card, dialog */
+  --dur-grow: 200ms;    /* the card under the pointer */
+  --card-grow: 0.05;    /* how much it grows */
   --shadow-lift: 0 18px 36px -20px rgb(0 0 0 / 80%), 0 2px 8px rgb(0 0 0 / 35%);
 }
 

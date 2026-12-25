@@ -1124,7 +1124,13 @@
   background: var(--surface);
   animation: mo-enter var(--dur-enter) var(--ease-out) backwards;
   animation-delay: calc(min(var(--i, 0), 6) * var(--mo-step, 25ms));
-  transition: border-color var(--dur-press) ease;
+  transition: border-color var(--dur-press) ease, scale var(--dur-grow) var(--ease-out);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .course-card:hover {
+    scale: calc(1 + var(--card-grow));
+  }
 }
 
 .course-card:hover,
