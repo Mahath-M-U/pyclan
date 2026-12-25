@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { CalendarCheck, Scale } from 'lucide-react'
 import { navigate } from '../lib/router'
 import { ISSUES_URL } from '../config/site'
@@ -12,6 +13,11 @@ const ORDER: LegalPageId[] = ['privacy', 'cookies', 'terms', 'copyright', 'trade
 
 export function LegalPage({ id }: { id: LegalPageId }) {
   const page = legalPages[id]
+  // A link such as "/terms#how-content-is-checked" from another page. A new page starts at its top first (lib/router.ts).
+  useEffect(() => {
+    const section = window.location.hash.slice(1)
+    if (section) requestAnimationFrame(() => document.getElementById(section)?.scrollIntoView())
+  }, [id])
 
   return (
     <article className="legal" aria-labelledby="legal-item-title">
@@ -47,7 +53,7 @@ export function LegalPage({ id }: { id: LegalPageId }) {
 
           <div className="legal-sections">
             {page.sections.map((section) => (
-              <section key={section.heading} className="cheat-panel legal-section">
+              <section key={section.heading} id={section.id} className="cheat-panel legal-section">
                 <h2>{section.heading}</h2>
                 <div className="legal-text">
                   {section.paragraphs?.map((paragraph) => (

@@ -1785,6 +1785,11 @@
   gap: 8px 32px;
 }
 
+/* Clear of the site header when a link leads to it. */
+.legal-section[id] {
+  scroll-margin-top: 96px;
+}
+
 .cheat-panel.legal-section h2 {
   align-self: start;
   margin: 0;
