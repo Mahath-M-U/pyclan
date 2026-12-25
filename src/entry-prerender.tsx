@@ -12,12 +12,16 @@ import { AGENTS, agentFile } from './agents/data'
 import { OFFICIAL_AGENTS, OFFICIAL_SKILLS } from './data/official'
 import { agentFilePath, skillFilePath } from './data/agentLinks'
 import { AGENT_SKILLS, skillFile } from './data/agentSkills'
-import { comparedNames } from './compare/services'
+import { comparedNames, hasPrice, pricedNames } from './compare/services'
+import { JOB, JOB_KINDS } from './compare/guide'
 import { BLUEPRINTS } from './blueprints/data'
 import { cheatSections } from './data/cheatsheet'
 import { courseHref, courses } from './data/courses'
 import { idioms } from './data/idioms'
 import { lessons } from './data/lessons'
+import { loadLessons } from './lesson/areas'
+import { lessonHref } from './lesson/load'
+import { AREAS } from './lesson/types'
 import { SERVICE_TOPICS } from './explorer/reference'
 import type { Kind } from './explorer/types'
 import { STORIES } from './git/stories'
@@ -43,11 +47,11 @@ import { AZURE } from './platforms/azure'
 import { GCP } from './platforms/gcp'
 import { SDK_BY_PLATFORM } from './sdk'
 import { SITE } from './seo/head'
-import { agentSeo, blueprintSeo, caseSeo, compareSeo, componentSeo, designSeo, lessonSeo, moduleSeo, officialSeo, patternSeo, referenceSeo, sdkSeo, skillSeo, storySeo, styleSeo, topicSeo } from './seo/itemSeo'
+import { agentSeo, blueprintSeo, caseSeo, compareSeo, componentSeo, costSeo, designSeo, lessonSeo, moduleSeo, officialSeo, patternSeo, referenceSeo, sdkSeo, skillSeo, storySeo, styleSeo, topicSeo } from './seo/itemSeo'
 import { LEAD_WORDS } from './seo/leads'
 import { pageSeo } from './seo/pageSeo'
 import { cheatHeading, cheatSeo, idiomSeo } from './seo/pythonSeo'
-import { TABS } from './seo/text'
+import { TABS, clip, withBrand } from './seo/text'
 import type { PageSeo } from './seo/text'
 import { article, cheatTopic, courseData, courseList, definedTerms, pageData, topicList } from './seo/structuredData'
 import type { Node, Trail } from './seo/structuredData'
@@ -102,6 +106,7 @@ export interface PrerenderPage {
 
 const PYTHON = 'Python'
 const AI = 'Agentic AI'
+const COSTS = 'Cloud costs'
 
 const SECTIONS: Partial<Record<Route, Pick<PrerenderPage, 'main' | 'others' | 'markdown'> & { group?: string }>> = {
   home: { group: 'About' },
@@ -233,6 +238,11 @@ const written: PrerenderPage[] = [
     const heading = `${names.aws}, ${names.azure} and ${names.gcp} compared`
     return { path, group: 'Cloud comparisons', seo: compareSeo(names), main: article(heading, compareSeo(names).description, { about: Object.values(names).map((name) => ({ '@type': 'Service', name })) }), trail: [['Compare cloud services', '/compare'], [heading, path]] }
   }),
+  ...JOB_KINDS.filter(hasPrice).map((k) => {
+    const names = pricedNames(k)
+    const seo = costSeo(names, JOB[k])
+    return item({ path: `/compare/cost/${k}`, seo, group: COSTS }, `${JOB[k]}: monthly cost on AWS, Azure and Google Cloud`, seo.description, [...hub('compare'), ['Monthly cost', '/compare/cost']], { about: Object.values(names).map((name) => ({ '@type': 'Service', name })) })
+  }),
   ...platformPages,
   ...Object.keys(TABS).map((key): PrerenderPage => {
     const [route, tab] = key.split('/')
@@ -265,10 +275,35 @@ for (const s of STORIES) {
   if (wrong.length) throw new Error(`Git story ${s.id} ${wrong.join('; ')} (src/git/stories.ts)`)
 }
 
-// The /learn page promises every topic, so a new page has to be in its list (src/catalogue/build.ts).
+// The /learn page promises every topic (the cost pages are parts of a comparison it lists), so a new page has to be in its list (src/catalogue/build.ts).
 const listed = new Set(catalogue.flatMap((g) => [g.href, ...g.items.map((i) => i.path)]))
-const missing = pages.filter((p) => p.group !== 'About' && p.path !== '/learn' && !listed.has(p.path))
+const missing = pages.filter((p) => p.group !== 'About' && p.group !== COSTS && p.path !== '/learn' && !listed.has(p.path))
 if (missing.length) throw new Error(`Not on the /learn page: ${missing.map((p) => p.path).join(', ')}`)
+
+export interface View {
+  path: string
+  /** The page that explains the subject in full, which search engines should list instead. */
+  canonical: string
+  seo: PageSeo
+}
+
+/**
+ * Addresses that open one view of a page listed above. They have HTML of their
+ * own because pages link to them, but are not in the sitemap. The views that
+ * hold nothing their page does not (the tabs of an AI topic, the stages of a
+ * module) are served that page's HTML instead, by the rewrites in vercel.json.
+ */
+export async function views(): Promise<View[]> {
+  const docs = (await Promise.all(AREAS.filter((a) => a !== 'python').map(loadLessons))).flat()
+  return [
+    ...docs.map((d) => {
+      const path = lessonHref(d.id)
+      return { path, canonical: canonicalPath(path), seo: { title: withBrand(`${d.title}: step by step`), description: clip(d.summary) } }
+    }),
+    ...JOB_KINDS.filter((k) => !hasPrice(k)).map((k) => ({ path: `/compare/cost/${k}`, canonical: `/compare/jobs/${k}`, seo: costSeo(pricedNames(k), JOB[k]) })),
+    ...['match', 'compare'].map((id) => ({ path: `/integration/styles/${id}`, canonical: '/integration/styles', seo: pageSeo('integration', 'styles') })),
+  ]
+}
 
 /** The skill and agent files themselves, which the install steps of /skills and /agents download. */
 export const files: [string, string][] = [
@@ -329,12 +364,18 @@ function checkLead(path: string, html: string) {
   if (words < LEAD_WORDS.least || words > LEAD_WORDS.most) throw new Error(`${path}: the short answer has ${words} words, not ${LEAD_WORDS.least} to ${LEAD_WORDS.most}: ${text}`)
 }
 
+const filesOf = (path: string) => [FILES[currentRoute(path) as LazyRoute], tabContentForPath(path)?.file].filter((file) => file !== undefined)
+
 export function render({ path, seo, main, trail, others, own }: PrerenderPage) {
   Object.assign(window, { location: new URL(path, SITE) })
-  const route = currentRoute()
   if (!own && canonicalPath() !== path) throw new Error(`${path} is not its own canonical address (${canonicalPath()})`)
   const html = app()
   if (!noLead(path)) checkLead(path, html)
-  const files = [route in FILES ? FILES[route as LazyRoute] : undefined, tabContentForPath(path)?.file].filter((file) => file !== undefined)
-  return { html, jsonLd: pageData(path, seo, main, trail, others), files }
+  return { html, jsonLd: pageData(path, seo, main, trail, others), files: filesOf(path) }
+}
+
+export function renderView({ path, canonical, seo }: View) {
+  Object.assign(window, { location: new URL(path, SITE) })
+  if (!paths.has(canonical)) throw new Error(`${path} is a view of ${canonical}, which is not a page`)
+  return { html: app(), jsonLd: pageData(path, seo, { mainEntityOfPage: SITE + canonical }), files: filesOf(path) }
 }

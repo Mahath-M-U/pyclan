@@ -64,6 +64,15 @@ export const storyLead = (s: { ticket: { body: string }; commands: string[]; ste
 export const compareLead = (names: Record<'aws' | 'azure' | 'gcp', string>, job: string, guide: { difference: string; choose: Record<'aws' | 'azure' | 'gcp', string> }) =>
   lead(`${job}: ${names.aws} on AWS, ${names.azure} on Azure, and ${names.gcp} on Google Cloud.`, guide.difference, `Choose AWS when ${lower(guide.choose.aws)}`, `Choose Azure when ${lower(guide.choose.azure)}`, `Choose Google Cloud when ${lower(guide.choose.gcp)}`)
 
+export const costLead = (names: Record<'aws' | 'azure' | 'gcp', string>, note?: string) =>
+  lead(
+    `This page estimates what one month costs with ${names.aws} on AWS, ${names.azure} on Azure and ${names.gcp} on Google Cloud.`,
+    'Pick a traffic level to compare the totals.',
+    'Each price shows its region, its source and the date it was read.',
+    note,
+    'Data sent out to the internet is left out, so use the figures to compare, not to budget.',
+  )
+
 export const agentLead = (a: { summary: string; description: string; outputs: string[] }) =>
   lead(a.summary, a.description, a.outputs.length ? `It gives back ${end(lower(a.outputs[0]))}` : undefined, 'The page lists its tools, guardrails and tests.')
 

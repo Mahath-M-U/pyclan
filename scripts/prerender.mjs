@@ -20,7 +20,7 @@ await build({
   logLevel: 'warn',
   build: { ssr: 'src/entry-prerender.tsx', outDir: temp, emptyOutDir: true, copyPublicDir: false, manifest: false },
 })
-const { files, pages, prepare, render, shell, SITE } = await import(pathToFileURL(join(temp, 'entry-prerender.js')).href)
+const { files, pages, prepare, render, renderView, shell, views, SITE } = await import(pathToFileURL(join(temp, 'entry-prerender.js')).href)
 // Before prepare(), so the page inside the shell is still its skeleton.
 const waiting = shell()
 await prepare()
@@ -70,23 +70,15 @@ const markdownPath = (path) => (path === '/cheatsheet' ? '/python-cheat-sheet.md
 const seen = { title: new Map(), description: new Map() }
 const warnings = []
 
-for (const page of pages) {
-  const { path, seo, markdown } = page
-  const url = urlOf(path)
-  const { html: content, jsonLd, files } = render(page)
+/** A page's HTML: the template with the page's own head and content. */
+function fill({ path, seo, canonical = path, markdown }, { html: content, jsonLd, files }) {
   const headings = content.match(/<h1[\s>]/g)?.length ?? 0
   if (headings !== 1) throw new Error(`prerender: ${path} has ${headings} <h1> headings, not one`)
   if (content.includes('class="page-skeleton')) throw new Error(`prerender: ${path} rendered its skeleton instead of the page`)
   if (content.includes('aria-label="Loading the lesson"')) throw new Error(`prerender: ${path} rendered a skeleton instead of its lesson`)
   if (content.includes('aria-label="Loading tab content"')) throw new Error(`prerender: ${path} rendered a tab skeleton instead of its content`)
 
-  for (const key of ['title', 'description']) {
-    if (seen[key].has(seo[key])) throw new Error(`prerender: ${path} and ${seen[key].get(seo[key])} have the same ${key}`)
-    seen[key].set(seo[key], path)
-  }
-  if (seo.title.length > 65) warnings.push(`${path}: title has ${seo.title.length} characters`)
-  if (seo.description.length > 160) warnings.push(`${path}: description has ${seo.description.length} characters`)
-
+  const url = urlOf(canonical)
   let html = swap(template, /<title>[^<]*<\/title>/, `<title>${escape(seo.title)}</title>`)
   html = setMeta(html, 'name', 'description', seo.description)
   html = setMeta(html, 'property', 'og:title', seo.title)
@@ -102,12 +94,24 @@ for (const page of pages) {
     `  <link rel="canonical" href="${escape(url)}" />\n    <meta property="og:url" content="${escape(url)}" />\n    <script type="application/ld+json">${data}</script>\n${alternate}${assetLinks(files).map((tag) => `    ${tag}\n`).join('')}  </head>`,
   )
   // The Content-Security-Policy blocks style attributes in HTML. The app sets them when it starts.
-  const body = unstyled(content)
-  html = swap(html, /<div id="root"><\/div>/, `<div id="root">${body}</div>`)
-  html = swap(html, /<noscript>[\s\S]*?<\/noscript>/, '<noscript><p>The simulators, consoles and search on this page need JavaScript.</p></noscript>')
-  write(path === '/' ? 'index.html' : `${path.slice(1)}/index.html`, html)
+  html = swap(html, /<div id="root"><\/div>/, `<div id="root">${unstyled(content)}</div>`)
+  return swap(html, /<noscript>[\s\S]*?<\/noscript>/, '<noscript><p>The simulators, consoles and search on this page need JavaScript.</p></noscript>')
+}
+
+for (const page of pages) {
+  const { path, seo, markdown } = page
+  for (const key of ['title', 'description']) {
+    if (seen[key].has(seo[key])) throw new Error(`prerender: ${path} and ${seen[key].get(seo[key])} have the same ${key}`)
+    seen[key].set(seo[key], path)
+  }
+  if (seo.title.length > 65) warnings.push(`${path}: title has ${seo.title.length} characters`)
+  if (seo.description.length > 160) warnings.push(`${path}: description has ${seo.description.length} characters`)
+  write(path === '/' ? 'index.html' : `${path.slice(1)}/index.html`, fill(page, render(page)))
   if (markdown) write(markdownPath(path).slice(1), markdown)
 }
+
+const parts = await views()
+for (const view of parts) write(`${view.path.slice(1)}/index.html`, fill(view, renderView(view)))
 
 for (const [path, text] of files) write(path.slice(1), text)
 
@@ -146,6 +150,7 @@ write(
     link('Python cheat sheet', '/cheatsheet'),
     link('Git practice', '/git'),
     link('Compare cloud platforms', '/compare'),
+    link('Compare cloud costs', '/compare/cost'),
     link('Agentic AI', '/agentic'),
     link('AI agents', '/agents'),
     link('SAP S/4HANA', '/sap'),
@@ -189,4 +194,4 @@ write(
 rmSync(temp, { recursive: true, force: true })
 rmSync(join(dist, '.vite'), { recursive: true, force: true })
 for (const warning of warnings) console.warn(`prerender: ${warning}`)
-console.log(`prerender: ${pages.length} pages, sitemap.xml, llms.txt and llms-topics.txt written`)
+console.log(`prerender: ${pages.length} pages and ${parts.length} views of them, sitemap.xml, llms.txt and llms-topics.txt written`)

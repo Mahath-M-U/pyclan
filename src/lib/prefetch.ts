@@ -1,4 +1,4 @@
-import { LOADERS, isArea } from '../lesson/areas'
+import { isArea, loadLessons } from '../lesson/areas'
 import { LAZY_PAGES } from '../pages'
 import { tabContentForPath } from '../tabContents'
 import { currentRoute, onNavigate, pathParts } from './router'
@@ -23,7 +23,7 @@ export async function fetchPage(path: string) {
   await Promise.all([
     LAZY_PAGES[route]?.preload(),
     tabContentForPath(path)?.preload(),
-    area && LOADERS[area](),
+    area && loadLessons(area),
     route === 'learning-path' && lesson ? import('../path/preload').then((m) => m.preloadPath(module, lesson)) : undefined,
   ])
 }

@@ -167,6 +167,8 @@ const listed: CatalogueGroup[] = [
       ...(Object.keys(GCP.catalog) as Kind[])
         .filter((k) => k !== 'client')
         .map((k) => item('cloud', 'reference', `/compare/jobs/${k}`, `${comparedNames(k).aws}, ${comparedNames(k).azure} and ${comparedNames(k).gcp}`, `The same job on each cloud: ${GCP.catalog[k].category.toLowerCase()}.`)),
+      tab('cloud', 'reference', 'compare/cost', 'Cloud costs side by side', 'price pricing monthly'),
+      tab('cloud', 'reference', 'compare/within', 'Services of one cloud side by side'),
       item('cloud', 'reference', '/glossary', 'Glossary', `${GLOSSARY.length} technology terms in plain words, plus business and delivery terms.`, { words: 'definitions meaning business workplace' }),
     ],
   },
@@ -213,6 +215,11 @@ const listed: CatalogueGroup[] = [
     href: '/integration',
     items: [
       item('design', 'practice', '/integration', 'Connect two services', 'Pick two services and see every layer a call between them needs, then run it.', { words: 'simulator SAP Infor SaaS' }),
+      tab('design', 'reference', 'integration/explore', 'Platform map', 'SAP Infor SaaS'),
+      tab('design', 'design', 'integration/designs', 'Integration starter designs'),
+      tab('design', 'explainer', 'integration/styles', 'Integration styles compared', 'API events batch CDC'),
+      tab('design', 'explainer', 'integration/agents', 'AI agents and ERP systems', 'pattern'),
+      tab('design', 'practice', 'integration/challenges', 'Integration stories and fixes'),
       ...STYLES.map((s) => item('design', 'explainer', `/integration/styles/${s.id}`, s.name, s.oneLine, { words: 'integration style' })),
       ...AGENT_PATTERNS.map((p) => item('design', 'explainer', `/integration/agents/${p.id}`, p.title, p.summary, { words: 'agents ERP pattern' })),
       ...CONNECT_DESIGNS.map((d) => item('design', 'design', `/integration/designs/${d.id}`, d.title, d.summary, { words: d.category })),

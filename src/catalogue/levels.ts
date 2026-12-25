@@ -65,6 +65,8 @@ const LEVELS: Record<string, Ids> = {
     Advanced: 'aks-modes',
   },
   '/compare/jobs': COMPARED,
+  '/compare': { Beginner: '', Intermediate: 'cost within', Advanced: '' },
+  '/integration': { Beginner: '', Intermediate: 'explore designs styles', Advanced: 'agents challenges' },
   '/': { Beginner: 'compare glossary sap infor auth', Intermediate: 'integration', Advanced: '' },
   '/agentic/learn': {
     Beginner: 'big-picture ai-family generative-vs-predictive generative-vs-agentic chatbot-vs-agent agent-vs-automation tokenizer next-token hallucination context-and-tokens prompting what-is-an-agent',

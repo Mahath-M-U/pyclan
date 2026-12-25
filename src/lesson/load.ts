@@ -1,16 +1,16 @@
 import { useEffect, useState } from 'react'
 import { courses } from '../data/courses'
 import { pythonLesson } from './python'
-import { LOADERS } from './areas'
+import { loadLessons, loadedLessons } from './areas'
 import type { Area, LessonDoc, LessonId } from './types'
 
-const loaded = new Map<Area, LessonDoc[]>()
+let python: LessonDoc[] | undefined
 const areaOf = (id: LessonId) => id.slice(0, id.indexOf('/')) as Area
 
 /** The lessons of an area, or undefined while they still have to load. */
 export function lessonsOf(area: Area): LessonDoc[] | undefined {
-  if (area === 'python' && !loaded.has(area)) loaded.set(area, courses.map(pythonLesson))
-  return loaded.get(area)
+  if (area === 'python') return (python ??= courses.map(pythonLesson))
+  return loadedLessons(area)
 }
 
 export type LessonState = { doc: LessonDoc } | 'loading' | 'missing' | 'failed'
@@ -25,11 +25,8 @@ export function useLesson(id: LessonId): { state: LessonState; retry: () => void
   useEffect(() => {
     if (docs || area === 'python' || failed === area) return
     let open = true
-    LOADERS[area]()
-      .then((m) => {
-        if (!loaded.has(area)) loaded.set(area, m.all())
-        if (open) refresh((n) => n + 1)
-      })
+    loadLessons(area)
+      .then(() => open && refresh((n) => n + 1))
       .catch(() => open && setFailed(area))
     return () => {
       open = false

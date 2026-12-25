@@ -55,6 +55,11 @@ export const compareSeo = ({ aws, azure, gcp }: Record<'aws' | 'azure' | 'gcp', 
   description: clip(`Compare ${aws}, ${azure} and ${gcp} side by side: when to choose each, how they are billed, limits and trade-offs.`),
 })
 
+export const costSeo = ({ aws, azure, gcp }: Record<'aws' | 'azure' | 'gcp', string>, job: string): PageSeo => ({
+  title: title(`${aws} vs ${azure} vs ${gcp} cost`, `${job}: monthly cloud cost`),
+  description: clip(`${job}: estimated monthly cost of ${aws}, ${azure} and ${gcp} at the same traffic, from sourced prices.`),
+})
+
 export const agentSeo = (a: { title: string; summary: string }): PageSeo => ({
   title: title(`${a.title}: AI agent prompt, tools and guardrails`, `${a.title}: AI agent prompt and tools`, `${a.title} agent`),
   description: clip(a.summary),

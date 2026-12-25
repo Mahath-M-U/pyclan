@@ -34,8 +34,20 @@
       "destination": "/learning-path/:module/index.html"
     },
     {
-      "source": "/learn/:area(git|gcp|aws|azure|agentic|sap|infor)/:item",
-      "destination": "/app.html"
+      "source": "/agentic/learn/:topic/:view",
+      "destination": "/agentic/learn/:topic/index.html"
+    },
+    {
+      "source": "/compare/all",
+      "destination": "/compare/index.html"
+    },
+    {
+      "source": "/compare/within/:picked*",
+      "destination": "/compare/within/index.html"
+    },
+    {
+      "source": "/integration/:tab(connect|simulator)/:rest*",
+      "destination": "/integration/index.html"
     },
     {
       "source": "/:section(gcp|aws|azure|sap|infor|auth|agentic)/learn",

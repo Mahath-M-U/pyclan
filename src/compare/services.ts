@@ -1,3 +1,4 @@
+import { TRAFFIC_LEVELS, monthlyCost } from '../explorer/pricing'
 import type { PlatformKey } from '../explorer/pricing'
 import type { ComponentInfo } from '../explorer/platform'
 import type { Kind } from '../explorer/types'
@@ -70,3 +71,9 @@ export const explorerPage = (p: PlatformKey, k: Kind) => ({
 
 /** False when the explorers do not cover the service, so its name must not link to another one. */
 export const isExplored = (p: PlatformKey, k: Kind) => !(p === 'aws' && k === 'bigquery')
+
+/** The services the prices are for: the explorers' own. */
+export const pricedNames = (k: Kind) => ({ aws: AWS[k].name, azure: AZURE[k].name, gcp: GCP[k].name })
+
+/** True when at least one cloud has a recorded price for the job. */
+export const hasPrice = (k: Kind) => (['gcp', 'aws', 'azure'] as const).some((p) => monthlyCost(p, k, TRAFFIC_LEVELS[0]).status !== 'none')

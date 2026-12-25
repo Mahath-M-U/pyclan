@@ -151,9 +151,9 @@ export function currentRoute(path?: string): Route {
 }
 
 /** The one address search engines should list for the current page. */
-export function canonicalPath(): string {
-  const parts = pathParts()
-  const route = currentRoute()
+export function canonicalPath(path?: string): string {
+  const parts = pathParts(path)
+  const route = currentRoute(path)
   if (route === 'home') return '/'
   if (route === 'learn') return '/learn'
   // Unknown addresses still show the cheat sheet.
@@ -168,6 +168,15 @@ export function canonicalPath(): string {
   }
   // The parts of a topic or use case are tabs of one page, which already holds them all.
   if (route === 'agentic') parts.splice(3)
+  // Its first tab is the page itself, and what is picked inside a tab is not a page.
+  if (route === 'compare') {
+    if (parts[1] === 'all') parts.splice(1)
+    if (parts[1] === 'within') parts.splice(2)
+  }
+  if (route === 'integration') {
+    if (parts[1] === 'connect' || parts[1] === 'simulator') parts.splice(1)
+    if (parts[1] === 'styles' && (parts[2] === 'match' || parts[2] === 'compare')) parts.splice(2)
+  }
   // The stages of a module are steps through one page, which already holds them all.
   if (route === 'learning-path') parts.splice(2)
   return `/${parts.map(encodeURIComponent).join('/')}`

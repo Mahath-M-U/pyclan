@@ -14,14 +14,15 @@ import { ToggleGroup } from './ToggleGroup'
 import { TabIcon } from '../layout/TabIcon'
 import { navigate, onNavigate, pathParts } from '../lib/router'
 import { ActiveMark, TabPanel } from '../motion/Motion'
-import { COMPARED, comparedNames, explorerPage, isExplored } from '../compare/services'
+import { COMPARED, comparedNames, explorerPage, hasPrice, isExplored, pricedNames } from '../compare/services'
 import { CATALOG as AWS } from '../platforms/aws/catalog'
 import { CATALOG as AZURE } from '../platforms/azure/catalog'
 import { CATALOG as GCP, CATEGORY_ORDER } from '../platforms/gcp/catalog'
 import { PageLead } from './PageLead'
 import { PageMeta } from './PageMeta'
-import { compareSeo } from '../seo/itemSeo'
-import { compareLead } from '../seo/leads'
+import { compareSeo, costSeo } from '../seo/itemSeo'
+import { compareLead, costLead } from '../seo/leads'
+import { tabTitle } from '../seo/text'
 import { useItemSeo } from '../seo/useItemSeo'
 import { SidePanel } from './SidePanel'
 import { StopSlider } from './StopSlider'
@@ -96,7 +97,6 @@ const pathTo = (v: View): string => {
 /** Where a service's name leads: its explorer page, or nowhere when the explorers do not have it. */
 const explorerPath = (p: PlatformKey, k: Kind) => (isExplored(p, k) ? explorerPage(p, k).href : undefined)
 const isFree = (k: JobKind) => PLATFORMS.every((p) => p.catalog[k].pricingModel === 'No charge')
-const hasPrice = (k: JobKind) => PLATFORMS.some((p) => monthlyCost(p.id, k, TRAFFIC_LEVELS[0]).status !== 'none')
 
 function OutLink({ href, children }: { href: string; children: ReactNode }) {
   return (
@@ -765,7 +765,9 @@ export function ComparePage() {
   const platforms = PLATFORMS.filter((p) => shown.includes(p.id))
   const [, , item] = pathParts()
   const open = tab === 'jobs' && item === kind
-  useItemSeo(open ? compareSeo(comparedNames(kind)) : undefined)
+  const openCost = tab === 'cost' && item === kind
+  // A job without prices has nothing here that its comparison does not have, so that page is the one to list.
+  useItemSeo(open ? compareSeo(comparedNames(kind)) : openCost ? costSeo(pricedNames(kind), JOB[kind]) : undefined, undefined, openCost && !hasPrice(kind) ? `/compare/jobs/${kind}` : undefined)
   const toggle = (id: PlatformKey) => setShown((list) => (list.includes(id) ? (list.length > 1 ? list.filter((x) => x !== id) : list) : [...list, id]))
 
   return (
@@ -773,12 +775,14 @@ export function ComparePage() {
       <header className="page-head">
         <div>
           <p className="eyebrow">Compare</p>
-          <h1 id="compare-title">{open ? `${JOB[kind]}: ${comparedNames(kind).aws}, ${comparedNames(kind).azure} and ${comparedNames(kind).gcp}` : 'Compare AWS, Azure and Google Cloud'}</h1>
+          <h1 id="compare-title">{open ? `${JOB[kind]}: ${comparedNames(kind).aws}, ${comparedNames(kind).azure} and ${comparedNames(kind).gcp}` : openCost ? `${JOB[kind]}: monthly cost on AWS, Azure and Google Cloud` : (tabTitle('compare', tab) ?? 'Compare AWS, Azure and Google Cloud')}</h1>
         </div>
         <PageLead>
           {open
             ? compareLead(comparedNames(kind), JOB[kind], GUIDE[kind])
-            : 'AWS, Azure and Google Cloud offer the same kinds of service under different names. This page matches them by job, such as Amazon Redshift, Fabric Warehouse and BigQuery for a data warehouse. Compare what each one does, when to choose it and what it costs, with a source and a date for every price.'}
+            : openCost
+              ? costLead(pricedNames(kind), COST_NOTES[kind])
+              : 'AWS, Azure and Google Cloud offer the same kinds of service under different names. This page matches them by job, such as Amazon Redshift, Fabric Warehouse and BigQuery for a data warehouse. Compare what each one does, when to choose it and what it costs, with a source and a date for every price.'}
         </PageLead>
         <PageMeta>
           Facts come from the cloud explorers, which follow each provider’s documentation and link to it. Prices change and depend on region and usage. The Monthly cost tab shows only prices read from each provider’s own pages and price lists, with the date they were read; check the provider’s pricing page before deciding. Google Cloud, AWS and Azure are trademarks of their owners; pyclan is not affiliated with them.
