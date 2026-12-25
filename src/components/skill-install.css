@@ -1,0 +1,225 @@
+/* The install panel (SkillInstall.tsx) and the credits (Credits.tsx) of a skill or agent. */
+.skill-install,
+.credits {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+/* First in its column, the panel needs no line above it. */
+.skill-install:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.skill-install h3,
+.credits h3 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.skill-install p,
+.credits p {
+  max-width: 75ch;
+  margin: 0 0 8px;
+  color: var(--ink-soft);
+}
+
+.skill-install a,
+.credits a {
+  color: var(--coral-text);
+  text-underline-offset: 3px;
+}
+
+.skill-install-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-bottom: 12px;
+}
+
+.skill-install-head a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Tool and place share a row when there is room. */
+.skill-install-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.skill-install .toggle-group button {
+  min-height: 32px;
+  padding: 3px 12px;
+  font-size: 13px;
+}
+
+.skill-install code {
+  font-family: var(--mono);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.skill-install-code {
+  position: relative;
+}
+
+.skill-install-code .codeblock {
+  margin: 0;
+}
+
+.skill-install-code .codeblock-bar {
+  gap: 8px;
+  padding: 8px 10px;
+  font-family: var(--font-sans);
+}
+
+/* The bar is dark in both themes, so its toggle takes the bar's colours. */
+.skill-install-code .toggle-group {
+  --surface: transparent;
+  --surface-hover: rgb(255 255 255 / 0.12);
+  --line-strong: var(--chrome-line);
+  --ink: var(--on-chrome);
+  --coral-text: #ff8a78;
+}
+
+.skill-install-code .copy-button {
+  min-height: 34px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: var(--pill);
+  background: var(--coral);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.skill-install-code .copy-button:hover {
+  background: var(--coral-hover);
+}
+
+.skill-install-code .copy-button.is-copied {
+  color: #ffffff;
+}
+
+/* The start of the text shows what is copied; the rest opens on request. */
+.skill-install-code.can-fold .codeblock-code {
+  max-height: 168px;
+  padding-bottom: 44px;
+  overflow: hidden;
+}
+
+.skill-install-code.is-open.can-fold .codeblock-code {
+  max-height: none;
+}
+
+.skill-install .codeblock-code code {
+  flex: none;
+  white-space: pre-wrap;
+}
+
+.skill-install-more {
+  position: absolute;
+  inset: auto 1px 1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  border: 0;
+  border-top: 1px solid var(--chrome-line);
+  border-radius: 0 0 calc(var(--radius-md) - 1px) calc(var(--radius-md) - 1px);
+  background: var(--chrome-raised);
+  color: var(--on-chrome-soft);
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+}
+
+.skill-install-more:hover {
+  color: var(--on-chrome);
+}
+
+.skill-install-more[aria-expanded='true'] svg {
+  rotate: 180deg;
+}
+
+.skill-install-steps {
+  display: grid;
+  gap: 6px;
+  max-width: 75ch;
+  margin: 14px 0 0;
+  padding-left: 20px;
+  color: var(--ink-soft);
+}
+
+.skill-install-steps li::marker {
+  color: var(--ink-soft);
+}
+
+.skill-install-steps code {
+  color: var(--ink);
+}
+
+.credits h3 {
+  margin-bottom: 8px;
+}
+
+.credits ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.credits li a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+}
+
+.credits li svg {
+  flex: none;
+  color: var(--ink-soft);
+}
+
+.skill-install + .official-after {
+  margin-top: 14px;
+}
+
+@media (max-width: 480px) {
+  .skill-install-choices .toggle-group button {
+    padding-inline: 8px;
+  }
+}
+
+/* An official item: credits sit under the facts, beside the install panel. On a
+   narrow screen they come last, so the install panel is reached first. */
+@media (min-width: 1280px) {
+  .official-item.skill-detail {
+    grid-template-rows: auto auto 1fr;
+  }
+
+  .official-item.skill-detail > .skill-info {
+    position: static;
+  }
+
+  .official-item.skill-detail > .skill-info + div {
+    grid-row: 2 / span 2;
+    grid-column: 2;
+  }
+}

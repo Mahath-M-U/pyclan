@@ -8,8 +8,10 @@ import { renderToString } from 'react-dom/server'
 import App from './App'
 import catalogue from 'virtual:catalogue'
 import { PATH, TOPICS } from './agentic/topics'
-import { AGENTS } from './agents/data'
-import { AGENT_SKILLS } from './data/agentSkills'
+import { AGENTS, agentFile } from './agents/data'
+import { OFFICIAL_AGENTS, OFFICIAL_SKILLS } from './data/official'
+import { agentFilePath, skillFilePath } from './data/agentLinks'
+import { AGENT_SKILLS, skillFile } from './data/agentSkills'
 import { cheatSections } from './data/cheatsheet'
 import { courseHref, courses } from './data/courses'
 import { idioms } from './data/idioms'
@@ -31,7 +33,7 @@ import { AZURE } from './platforms/azure'
 import { GCP } from './platforms/gcp'
 import { SDK_BY_PLATFORM } from './sdk'
 import { SITE } from './seo/head'
-import { agentSeo, compareSeo, componentSeo, moduleSeo, referenceSeo, sdkSeo, skillSeo, storySeo, topicSeo } from './seo/itemSeo'
+import { agentSeo, compareSeo, componentSeo, moduleSeo, referenceSeo, sdkSeo, officialSeo, skillSeo, storySeo, topicSeo } from './seo/itemSeo'
 import { TABS, cheatHeading, pageSeo } from './seo/pageSeo'
 import type { PageSeo } from './seo/pageSeo'
 import { article, cheatTopic, courseData, courseList, definedTerms, pageData, topicList } from './seo/structuredData'
@@ -170,6 +172,10 @@ export const pages: PrerenderPage[] = [
   }),
   ...AGENTS.map((a): PrerenderPage => ({ path: `/agents/${a.id}`, group: AI, seo: agentSeo(a), main: article(a.title, a.summary), trail: [['Agents', '/agents'], [a.title, `/agents/${a.id}`]] })),
   ...AGENT_SKILLS.map((s): PrerenderPage => ({ path: `/skills/${s.id}`, group: AI, seo: skillSeo(s), main: article(s.title, s.summary), trail: [['Agent skills', '/skills'], [s.title, `/skills/${s.id}`]] })),
+  ...[...OFFICIAL_AGENTS, ...OFFICIAL_SKILLS].map((o): PrerenderPage => {
+    const [root, label] = o.kind === 'agent' ? ['/agents', 'Agents'] : ['/skills', 'Agent skills']
+    return { path: `${root}/${o.id}`, group: AI, seo: officialSeo(o), main: article(o.title, `${o.summary} Published by ${o.publisher}.`), trail: [[label, root], [o.title, `${root}/${o.id}`]] }
+  }),
   ...(Object.keys(GCP.catalog) as Kind[]).filter((k) => k !== 'client').map((k): PrerenderPage => {
     const names = { aws: AWS.catalog[k].name, azure: AZURE.catalog[k].name, gcp: GCP.catalog[k].name }
     const path = `/compare/jobs/${k}`
@@ -187,6 +193,12 @@ export const pages: PrerenderPage[] = [
 const listed = new Set(catalogue.flatMap((g) => [g.href, ...g.items.map((i) => i.path)]))
 const missing = pages.filter((p) => p.group !== 'About' && p.path !== '/learn' && !listed.has(p.path))
 if (missing.length) throw new Error(`Not on the /learn page: ${missing.map((p) => p.path).join(', ')}`)
+
+/** The skill and agent files themselves, which the install steps of /skills and /agents download. */
+export const files: [string, string][] = [
+  ...AGENT_SKILLS.map((s): [string, string] => [skillFilePath(s.id), skillFile(s)]),
+  ...AGENTS.filter((a) => a.claudeTools).map((a): [string, string] => [agentFilePath(a.id), agentFile(a)]),
+]
 
 export { SITE }
 

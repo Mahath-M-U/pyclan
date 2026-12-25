@@ -23,8 +23,10 @@ function placeBand(band: HTMLElement | null, animate: boolean) {
   if (!band?.parentElement || !button) return
   const was = parseFloat(band.style.left)
   const left = button.offsetLeft
-  band.dataset.to = !animate || Number.isNaN(was) || was === left ? '' : left > was ? 'right' : 'left'
-  band.style.top = `${button.offsetTop}px`
+  const top = `${button.offsetTop}px`
+  // Stretch only when the buttons share a row.
+  band.dataset.to = animate && band.style.top === top && was !== left ? (left > was ? 'right' : 'left') : ''
+  band.style.top = top
   band.style.height = `${button.offsetHeight}px`
   band.style.left = `${left}px`
   band.style.right = `${band.parentElement.clientWidth - left - button.offsetWidth}px`

@@ -64,6 +64,11 @@ export const skillSeo = (s: { title: string; summary: string }): PageSeo => ({
   description: clip(s.summary),
 })
 
+export const officialSeo = (o: { title: string; summary: string; publisher: string; kind: 'skill' | 'agent' }): PageSeo => {
+  const from = o.title.includes(o.publisher) ? o.title : `${o.title} by ${o.publisher}`
+  return { title: title(`${from}: official agent${o.kind === 'skill' ? ' skill' : ''}`, from, o.title), description: clip(`${o.summary} Licence, security check and how to install it.`) }
+}
+
 export const storySeo = (s: { title: string; skills: string[] }): PageSeo => ({
   title: title(`Git practice: ${s.title}`),
   description: clip(`Practise Git in your browser: ${s.title.charAt(0).toLowerCase()}${s.title.slice(1)}. Commands you use: ${s.skills.join(', ')}.`),

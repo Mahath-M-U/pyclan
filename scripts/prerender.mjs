@@ -20,7 +20,7 @@ await build({
   logLevel: 'warn',
   build: { ssr: 'src/entry-prerender.tsx', outDir: temp, emptyOutDir: true, copyPublicDir: false, manifest: false },
 })
-const { pages, prepare, render, SITE } = await import(pathToFileURL(join(temp, 'entry-prerender.js')).href)
+const { files, pages, prepare, render, SITE } = await import(pathToFileURL(join(temp, 'entry-prerender.js')).href)
 await prepare()
 
 const escape = (text) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
@@ -106,6 +106,8 @@ for (const page of pages) {
   write(path === '/' ? 'index.html' : `${path.slice(1)}/index.html`, html)
   if (markdown) write(markdownPath(path).slice(1), markdown)
 }
+
+for (const [path, text] of files) write(path.slice(1), text)
 
 write('app.html', template)
 write('404.html', swap(template, /<\/head>/, '  <meta name="robots" content="noindex" />\n  </head>'))

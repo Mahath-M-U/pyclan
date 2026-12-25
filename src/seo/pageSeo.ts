@@ -56,7 +56,7 @@ const PAGES: Record<Exclude<Route, 'lesson' | 'saved'>, PageSeo> = {
   compare: { title: 'Compare AWS, Azure and Google Cloud services', description: 'Compare equivalent Google Cloud, AWS and Azure services side by side, with sourced prices and dates.' },
   git: { title: 'Git practice: interactive Git tutorial', description: 'Practise Git in the browser: real stories, a terminal and a live view of the repository graph.' },
   auth: { title: 'OAuth 2.0 and OpenID Connect explained: Auth explorer', description: 'Learn sign-in and authorisation: OAuth 2.0, OpenID Connect, sessions, tokens and API keys, with a simulator.' },
-  skills: { title: 'Agent skills: SKILL.md files to download', description: 'Agent skill files (SKILL.md) for coding agents, ready to download: Python, FastAPI, testing and more.' },
+  skills: { title: 'Agent skills: SKILL.md files to download', description: 'Agent skill files (SKILL.md) for coding agents, ready to download, and official skills from NVIDIA, Google, AWS and others, checked for safety.' },
   gcp: { title: 'Google Cloud explorer: services and simulator', description: 'Explore Google Cloud: component library, starter designs, a design simulator with traffic and cost, and challenges.' },
   aws: { title: 'AWS explorer: services and design simulator', description: 'Explore AWS: component library, starter designs, a design simulator with traffic and cost, and challenges.' },
   azure: { title: 'Azure explorer: services and design simulator', description: 'Explore Azure: component library, starter designs, a design simulator with traffic and cost, and challenges.' },
