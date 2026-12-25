@@ -763,7 +763,7 @@ export function ComparePage() {
       <header className="page-head">
         <div>
           <p className="eyebrow">Compare</p>
-          <h1 id="compare-title">Compare cloud services</h1>
+          <h1 id="compare-title">Compare AWS, Azure and Google Cloud</h1>
         </div>
         <PageMeta topic="This comparison">
           Facts come from the cloud explorers, which follow each provider’s documentation and link to it. Prices change and depend on region and usage. The Monthly cost tab shows only prices read from each provider’s own pages and price lists, with the date they were read; check the provider’s pricing page before deciding. Google Cloud, AWS and Azure are trademarks of their owners; pyclan is not affiliated with them.

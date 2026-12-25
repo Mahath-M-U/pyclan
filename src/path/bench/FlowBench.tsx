@@ -238,7 +238,7 @@ function Parts({ flow, script, work }: Chain & { work: Extract<Work, { kind: 'fl
   )
 }
 
-const TAG: Record<Status, string> = { ok: 'OK', degraded: 'Degraded', error: 'Error', skipped: 'Skipped', removed: 'Taken out' }
+const TAG: Record<Status, string> = { ok: 'OK', degraded: 'Degraded', error: 'Error', skipped: 'Not run', removed: 'Taken out' }
 const WORST: Status[] = ['removed', 'error', 'skipped', 'degraded', 'ok']
 
 const changed = (now: Span, was: Span | undefined) => !was || now.status !== was.status || now.output.join('\n') !== was.output.join('\n')

@@ -6,7 +6,8 @@ import { CodeBlock } from './CodeBlock'
 import { PageActions } from './PageActions'
 import { cheatSheetMarkdown } from '../lib/markdown'
 import { useSubRoute } from '../lib/useSubRoute'
-import { cheatHeading } from '../seo/pageSeo'
+import { cheatHeading, cheatSeo } from '../seo/pythonSeo'
+import { useItemSeo } from '../seo/useItemSeo'
 import { CountChip, ItemLayout } from '../layout/ItemLayout'
 import { ItemIcon } from '../layout/ItemIcon'
 import { CHEAT_ICONS } from './topicIcons'
@@ -48,6 +49,7 @@ export function CheatSheet({ query, onClearQuery }: CheatSheetProps) {
   }))
   const selectedId = pickSelected(groups, wanted)
   const section = visible.find((s) => s.id === selectedId)
+  useItemSeo(section && section.id === wanted ? cheatSeo(section) : undefined)
 
   return (
     <article className="cheatsheet" aria-labelledby="cheatsheet-title">
@@ -59,7 +61,7 @@ export function CheatSheet({ query, onClearQuery }: CheatSheetProps) {
             <img className="page-title-logo" src="/brand/platforms/python.svg" width={28} height={28} alt="" />
             {/* A topic's own address gets its own heading, such as "Python strings cheat sheet". */}
             {section && section.id === wanted ? (
-              cheatHeading(section.id)
+              cheatHeading(section)
             ) : (
               <>
                 Python cheat sheet <CountChip count={cheatSections.length} noun="topics" />

@@ -41,7 +41,7 @@ import { GCP } from '../platforms/gcp'
 import { SAP_PROCESSES } from '../sap/engine'
 import { SAP_MODULES } from '../sap/modules'
 import { SDK_BY_PLATFORM } from '../sdk'
-import { TABS, clip } from '../seo/pageSeo'
+import { TABS, clip } from '../seo/text'
 import type { CatalogueGroup, CatalogueItem, SubjectId, TypeId } from './types'
 
 const PATH_LEVELS: Record<PathLevel, Level> = { Foundation: 'Beginner', Practitioner: 'Intermediate', Advanced: 'Advanced' }
@@ -240,6 +240,8 @@ export const catalogue: CatalogueGroup[] = [
 export const counts = {
   topics: catalogue.reduce((n, g) => n + g.items.length, 0),
   pythonCourses: courses.length,
+  cheatTopics: cheatSections.length,
+  idioms: idioms.length,
   modules: MODULES.length,
   gitExercises: STORIES.length,
 }

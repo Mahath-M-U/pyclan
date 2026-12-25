@@ -6,6 +6,8 @@ import { CodeBlock } from './CodeBlock'
 import { PageActions } from './PageActions'
 import { idiomsMarkdown } from '../lib/markdown'
 import { useSubRoute } from '../lib/useSubRoute'
+import { idiomSeo } from '../seo/pythonSeo'
+import { useItemSeo } from '../seo/useItemSeo'
 import { CountChip, ItemLayout } from '../layout/ItemLayout'
 import { ItemIcon } from '../layout/ItemIcon'
 import { IDIOM_ICONS } from './topicIcons'
@@ -32,6 +34,7 @@ export function IdiomsPage({ query, onClearQuery }: IdiomsPageProps) {
   const groups = groupBy(visible, (i) => i.group, (i) => ({ id: i.id, label: i.title, icon: <ItemIcon icon={IDIOM_ICONS[i.id] ?? Lightbulb} /> }))
   const selectedId = pickSelected(groups, wanted)
   const idiom = visible.find((i) => i.id === selectedId)
+  useItemSeo(idiom && idiom.id === wanted ? idiomSeo(idiom) : undefined)
 
   return (
     <article className="cheatsheet" aria-labelledby="idioms-title">

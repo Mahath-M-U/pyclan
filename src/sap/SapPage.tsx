@@ -426,7 +426,7 @@ export function SapPage() {
       <header className="page-head">
         <div>
           <p className="eyebrow">SAP explorer</p>
-          <h1 id="sap-title">Follow SAP business processes</h1>
+          <h1 id="sap-title">SAP S/4HANA: follow business processes</h1>
         </div>
         <PageMeta topic="This explorer">
           A teaching simulation, not SAP itself. It follows SAP Learning and links each step to its source, but amounts are invented, taxes are left out, and configuration that varies by company is simplified (each simplification is labelled). SAP and SAP S/4HANA are trademarks or registered trademarks of SAP SE in Germany and other countries; pyclan is not affiliated with or endorsed by SAP.

@@ -15,10 +15,12 @@ import { RunExample } from './RunExample'
 import { PageActions } from './PageActions'
 import { TabIcon } from '../layout/TabIcon'
 import { LessonPart } from '../lesson/LessonPart'
-import { isArea, lessonHref, lessonsOf, useLesson } from '../lesson/load'
+import { isArea } from '../lesson/areas'
+import { lessonHref, lessonsOf, useLesson } from '../lesson/load'
+import { PageSkeleton } from './PageSkeleton'
 import { sectionsOf } from '../lesson/types'
 import type { Area, LessonDoc, LessonId, SectionId } from '../lesson/types'
-import { clip, withBrand } from '../seo/pageSeo'
+import { clip, withBrand } from '../seo/text'
 import { useItemSeo } from '../seo/useItemSeo'
 import './lesson-page.css'
 
@@ -348,13 +350,7 @@ function AreaCourse({ id }: { id: LessonId }) {
     window.scrollTo({ top: 0 })
   }, [id])
 
-  if (state === 'loading') {
-    return (
-      <p className="gcp-loading" role="status">
-        Loading the course…
-      </p>
-    )
-  }
+  if (state === 'loading') return <PageSkeleton route="lesson" />
   if (typeof state === 'object') return <ComponentCourse key={id} doc={state.doc} />
   return (
     <div className="empty-state">

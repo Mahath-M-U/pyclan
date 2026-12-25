@@ -34,13 +34,26 @@ import { GCP } from './platforms/gcp'
 import { SDK_BY_PLATFORM } from './sdk'
 import { SITE } from './seo/head'
 import { agentSeo, compareSeo, componentSeo, moduleSeo, referenceSeo, sdkSeo, officialSeo, skillSeo, storySeo, topicSeo } from './seo/itemSeo'
-import { TABS, cheatHeading, pageSeo } from './seo/pageSeo'
-import type { PageSeo } from './seo/pageSeo'
+import { pageSeo } from './seo/pageSeo'
+import { cheatHeading, cheatSeo, idiomSeo } from './seo/pythonSeo'
+import { TABS } from './seo/text'
+import type { PageSeo } from './seo/text'
 import { article, cheatTopic, courseData, courseList, definedTerms, pageData, topicList } from './seo/structuredData'
 import type { Node, Trail } from './seo/structuredData'
 
 /** The file behind each page that loads on demand, so its HTML can link the styles and code it needs. */
+const LEGAL = 'src/components/LegalPage.tsx'
 const FILES: Record<LazyRoute, string> = {
+  cheatsheet: 'src/components/CheatSheet.tsx',
+  idioms: 'src/components/IdiomsPage.tsx',
+  lesson: 'src/components/LessonPage.tsx',
+  skills: 'src/components/SkillsPage.tsx',
+  privacy: LEGAL,
+  cookies: LEGAL,
+  terms: LEGAL,
+  copyright: LEGAL,
+  trademarks: LEGAL,
+  accessibility: LEGAL,
   'learning-path': 'src/path/PathPage.tsx',
   learn: 'src/catalogue/CoursesPage.tsx',
   saved: 'src/catalogue/CoursesPage.tsx',
@@ -130,15 +143,15 @@ export const pages: PrerenderPage[] = [
   }),
   ...cheatSections.map((s): PrerenderPage => {
     const path = `/cheatsheet/${s.id}`
-    const heading = cheatHeading(s.id)
-    return { path, group: 'Python cheat sheet topics', seo: pageSeo('cheatsheet', s.id), lastmod: s.last_reviewed, main: cheatTopic(s, heading), trail: [SHEET, [s.title, path]], markdown: cheatTopicMarkdown(s, heading) }
+    const heading = cheatHeading(s)
+    return { path, group: 'Python cheat sheet topics', seo: cheatSeo(s), lastmod: s.last_reviewed, main: cheatTopic(s, heading), trail: [SHEET, [s.title, path]], markdown: cheatTopicMarkdown(s, heading) }
   }),
   ...idioms.map((i): PrerenderPage => {
     const path = `/idioms/${i.id}`
     return {
       path,
       group: 'Idiomatic Python',
-      seo: pageSeo('idioms', i.id),
+      seo: idiomSeo(i),
       lastmod: i.last_reviewed,
       main: article(i.title, i.why, { about: { '@type': 'ComputerLanguage', name: 'Python' }, learningResourceType: 'Guide', dateModified: i.last_reviewed, citation: i.source.url }),
       trail: [['Idiomatic Python', '/idioms'], [i.title, path]],
@@ -202,11 +215,8 @@ export const files: [string, string][] = [
 
 export { SITE }
 
-/**
- * Pages read the address and the screen while they render. Call this after the
- * imports above, so libraries still see that they are not in a browser.
- */
-export async function prepare() {
+/** Pages read the address and the screen while they render. */
+function pretendBrowser() {
   const nothing = () => undefined
   Object.assign(globalThis, {
     window: {
@@ -218,6 +228,30 @@ export async function prepare() {
       sessionStorage: { getItem: () => null, setItem: nothing, removeItem: nothing },
     },
   })
+}
+
+const app = () =>
+  renderToString(
+    <StrictMode>
+      <MotionRoot>
+        <App />
+      </MotionRoot>
+    </StrictMode>,
+  )
+
+/** The site around a page that is still loading, for the addresses without HTML of their own. Call it before prepare(). */
+export function shell() {
+  pretendBrowser()
+  Object.assign(window, { location: new URL('/learn/git/lesson', SITE) })
+  return app()
+}
+
+/**
+ * Loads the code of every page. Call this after the imports above, so
+ * libraries still see that they are not in a browser.
+ */
+export async function prepare() {
+  pretendBrowser()
   await Promise.all([preloadTabContents(), ...Object.values(LAZY_PAGES).map((page) => page.preload())])
 }
 
@@ -225,13 +259,7 @@ export function render({ path, seo, main, trail, others }: PrerenderPage) {
   Object.assign(window, { location: new URL(path, SITE) })
   const route = currentRoute()
   if (canonicalPath() !== path) throw new Error(`${path} is not its own canonical address (${canonicalPath()})`)
-  const html = renderToString(
-    <StrictMode>
-      <MotionRoot>
-        <App />
-      </MotionRoot>
-    </StrictMode>,
-  )
+  const html = app()
   const files = [route in FILES ? FILES[route as LazyRoute] : undefined, tabContentForPath(path)?.file].filter((file) => file !== undefined)
   return { html, jsonLd: pageData(path, seo, main, trail, others), files }
 }

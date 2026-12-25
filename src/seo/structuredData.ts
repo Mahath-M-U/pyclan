@@ -11,7 +11,7 @@ import { courseHref, courses } from '../data/courses'
 import type { Course } from '../data/courses'
 import type { Lesson } from '../data/lessons'
 import { SITE } from './head'
-import type { PageSeo } from './pageSeo'
+import type { PageSeo } from './text'
 
 export type Node = Record<string, unknown>
 export type Trail = [name: string, path: string][]

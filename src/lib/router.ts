@@ -43,9 +43,9 @@ export const pageOf = (route: Route): string => (LEGAL_ROUTES.includes(route) ? 
 
 const NAVIGATE = 'pyclan:navigate'
 
-/** The decoded parts of the current path: "/gcp/simulator" gives ["gcp", "simulator"]. */
-export function pathParts(): string[] {
-  return window.location.pathname
+/** The decoded parts of a path, the current one by default: "/gcp/simulator" gives ["gcp", "simulator"]. */
+export function pathParts(path = window.location.pathname): string[] {
+  return path
     .split('/')
     .filter(Boolean)
     .map((part) => {
@@ -140,8 +140,8 @@ export function startRouter() {
   document.addEventListener('click', onLinkClick)
 }
 
-export function currentRoute(): Route {
-  const [first, second] = pathParts()
+export function currentRoute(path?: string): Route {
+  const [first, second] = pathParts(path)
   if (!first) return 'home'
   // /learn/<slug> is a course and /learn/<area>/<item> a lesson; /learn alone lists every course and topic.
   if (first === 'learn') return second ? 'lesson' : 'learn'

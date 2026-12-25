@@ -6,6 +6,7 @@ import { PageMeta } from '../components/PageMeta'
 import { CountChip } from '../layout/ItemLayout'
 import { hrefOf, lessonsFor, modulesFor, trackOf } from './course'
 import { PyxpOrb } from './PyxpOrb'
+import { PyxpTip } from './PyxpTip'
 import { ModuleCard } from './ModuleCard'
 import { TOPICS, TRACKS, moduleById } from './modules'
 import type { PathModule, Topic } from './modules'
@@ -91,6 +92,7 @@ function Hero({ journey, onPlan }: { journey: Journey; onPlan: () => void }) {
       </div>
       <div className="path-hero-score">
         <PyxpOrb value={score} />
+        <PyxpTip />
       </div>
       <HeroAmbient />
     </section>

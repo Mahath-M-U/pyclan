@@ -1,6 +1,7 @@
 import { CalendarCheck, Scale } from 'lucide-react'
 import { navigate } from '../lib/router'
-import { ISSUES_URL, LAST_UPDATED, legalPages } from '../data/legal'
+import { ISSUES_URL } from '../config/site'
+import { LAST_UPDATED, legalPages } from '../data/legal'
 import type { LegalPageId } from '../data/legal'
 import { CountChip, ItemLayout } from '../layout/ItemLayout'
 import { ItemIcon } from '../layout/ItemIcon'

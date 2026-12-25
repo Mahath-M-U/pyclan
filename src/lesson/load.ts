@@ -1,19 +1,8 @@
 import { useEffect, useState } from 'react'
 import { courses } from '../data/courses'
 import { pythonLesson } from './python'
-import { AREAS } from './types'
+import { LOADERS } from './areas'
 import type { Area, LessonDoc, LessonId } from './types'
-
-/** Python lessons come with the site. The others load with the content of their own area, when one is opened. */
-const LOADERS: Record<Exclude<Area, 'python'>, () => Promise<{ all: () => LessonDoc[] }>> = {
-  git: () => import('./git'),
-  gcp: () => import('./gcp'),
-  aws: () => import('./aws'),
-  azure: () => import('./azure'),
-  agentic: () => import('./agentic'),
-  sap: () => import('./sap'),
-  infor: () => import('./infor'),
-}
 
 const loaded = new Map<Area, LessonDoc[]>()
 const areaOf = (id: LessonId) => id.slice(0, id.indexOf('/')) as Area
@@ -23,8 +12,6 @@ export function lessonsOf(area: Area): LessonDoc[] | undefined {
   if (area === 'python' && !loaded.has(area)) loaded.set(area, courses.map(pythonLesson))
   return loaded.get(area)
 }
-
-export const isArea = (text: string | undefined): text is Area => (AREAS as readonly string[]).includes(text ?? '')
 
 export type LessonState = { doc: LessonDoc } | 'loading' | 'missing' | 'failed'
 

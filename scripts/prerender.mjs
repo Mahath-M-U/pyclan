@@ -20,32 +20,31 @@ await build({
   logLevel: 'warn',
   build: { ssr: 'src/entry-prerender.tsx', outDir: temp, emptyOutDir: true, copyPublicDir: false, manifest: false },
 })
-const { files, pages, prepare, render, SITE } = await import(pathToFileURL(join(temp, 'entry-prerender.js')).href)
+const { files, pages, prepare, render, shell, SITE } = await import(pathToFileURL(join(temp, 'entry-prerender.js')).href)
+// Before prepare(), so the page inside the shell is still its skeleton.
+const waiting = shell()
 await prepare()
 
 const escape = (text) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
 
-const template = readFileSync(join(dist, 'index.html'), 'utf8')
-
 const manifest = JSON.parse(readFileSync(join(dist, '.vite/manifest.json'), 'utf8'))
 
-/** Link tags for a page that loads on demand. Without its styles, the page would move when they arrive. */
+const template = readFileSync(join(dist, 'index.html'), 'utf8')
+
+/** The styles of a page that loads on demand. Without them, the page would move when they arrive. Its code is not linked: it would hold up the styles. */
 function assetLinks(files) {
   const styles = new Set()
-  const scripts = new Set()
+  const seen = new Set()
   const visit = (key) => {
     const chunk = manifest[key]
     if (!chunk) throw new Error(`prerender: ${key} is not in the build manifest`)
-    if (scripts.has(chunk.file)) return
-    scripts.add(chunk.file)
+    if (seen.has(key)) return
+    seen.add(key)
     chunk.css?.forEach((css) => styles.add(css))
     chunk.imports?.forEach(visit)
   }
   files.forEach(visit)
-  return [
-    ...[...styles].map((href) => `<link rel="stylesheet" crossorigin href="/${href}">`),
-    ...[...scripts].map((href) => `<link rel="modulepreload" crossorigin href="/${href}">`),
-  ].filter((tag) => !template.includes(tag.match(/href="([^"]+)"/)[1]))
+  return [...styles].filter((href) => !template.includes(href)).map((href) => `<link rel="stylesheet" crossorigin href="/${href}">`)
 }
 
 /** Replaces exactly one match, so a change to index.html can't silently drop a tag. */
@@ -64,6 +63,7 @@ function write(file, html) {
   writeFileSync(target, html)
 }
 
+const unstyled = (html) => html.replace(/ style="[^"]*"/g, '')
 const urlOf = (path) => SITE + path
 const markdownPath = (path) => (path === '/cheatsheet' ? '/python-cheat-sheet.md' : `${path}.md`)
 
@@ -75,7 +75,7 @@ for (const page of pages) {
   const url = urlOf(path)
   const { html: content, jsonLd, files } = render(page)
   if (!/<h1[\s>]/.test(content)) throw new Error(`prerender: ${path} has no <h1>`)
-  if (content.includes('gcp-loading')) throw new Error(`prerender: ${path} rendered its loading line instead of the page`)
+  if (content.includes('class="page-skeleton')) throw new Error(`prerender: ${path} rendered its skeleton instead of the page`)
   if (content.includes('aria-label="Loading tab content"')) throw new Error(`prerender: ${path} rendered a tab skeleton instead of its content`)
 
   for (const key of ['title', 'description']) {
@@ -100,7 +100,7 @@ for (const page of pages) {
     `  <link rel="canonical" href="${escape(url)}" />\n    <meta property="og:url" content="${escape(url)}" />\n    <script type="application/ld+json">${data}</script>\n${alternate}${assetLinks(files).map((tag) => `    ${tag}\n`).join('')}  </head>`,
   )
   // The Content-Security-Policy blocks style attributes in HTML. The app sets them when it starts.
-  const body = content.replace(/ style="[^"]*"/g, '')
+  const body = unstyled(content)
   html = swap(html, /<div id="root"><\/div>/, `<div id="root">${body}</div>`)
   html = swap(html, /<noscript>[\s\S]*?<\/noscript>/, '<noscript><p>The simulators, consoles and search on this page need JavaScript.</p></noscript>')
   write(path === '/' ? 'index.html' : `${path.slice(1)}/index.html`, html)
@@ -109,7 +109,9 @@ for (const page of pages) {
 
 for (const [path, text] of files) write(path.slice(1), text)
 
-write('app.html', template)
+// Pages without HTML of their own start with the menus and a skeleton, not an empty screen.
+if (!waiting.includes('page-skeleton')) throw new Error('prerender: the shell has no skeleton')
+write('app.html', swap(template, /<div id="root"><\/div>/, `<div id="root">${unstyled(waiting)}</div>`))
 write('404.html', swap(template, /<\/head>/, '  <meta name="robots" content="noindex" />\n  </head>'))
 write(
   'sitemap.xml',

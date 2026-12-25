@@ -39,7 +39,7 @@ export function GitPage() {
         <div>
           <p className="eyebrow">Git practice</p>
           <h1 id="gitp-title">
-            Ship real work with Git <CountChip count={STORIES.length} noun="stories" />
+            Git practice: ship real work <CountChip count={STORIES.length} noun="stories" />
           </h1>
         </div>
         <PageMeta topic="This practice area">

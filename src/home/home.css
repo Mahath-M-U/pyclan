@@ -10,7 +10,49 @@
   /* The same inset as the top bar, so the page starts under the site name. */
   --home-gutter: 32px;
   --home-max-width: 1760px;
+  /* This page's own times: the shared ones stay at zero until the first press, and this page moves from the start. */
+  --dur-home-in: 600ms;
+  --dur-home-value: 360ms;
+  --dur-home-hover: 200ms;
+  --dur-home-lean: 700ms;
+  --home-stagger: 80ms;
+  position: relative;
+  isolation: isolate;
   letter-spacing: 0;
+}
+
+/* The bubbles drift behind the whole page: three around the headline, the rest down to the footer. */
+.home-page > .hero-ambient {
+  mask-image: linear-gradient(#000 calc(100% - 48px), transparent);
+}
+
+.home-page > .hero-ambient span:nth-child(n) {
+  inset-block-start: var(--at-y);
+  inset-inline-start: var(--at-x);
+  inline-size: var(--size);
+  opacity: 0.7;
+}
+
+.home-page > .hero-ambient span:nth-child(3n + 2) { --orb-color: var(--pyxp-yellow); }
+.home-page > .hero-ambient span:nth-child(1) { --at-x: 40%; --at-y: -36px; --size: clamp(90px, 10%, 170px); }
+.home-page > .hero-ambient span:nth-child(2) { --at-x: 48%; --at-y: 350px; --size: clamp(76px, 9%, 150px); }
+.home-page > .hero-ambient span:nth-child(3) { --at-x: 51%; --at-y: 190px; --size: clamp(34px, 3.6%, 60px); }
+.home-page > .hero-ambient span:nth-child(4) { --at-x: -2%; --at-y: 24%; --size: clamp(48px, 5.5%, 92px); --orb-x: 40px; --orb-y: -46px; --orb-delay: -6s; --dur-orb: 18s; }
+.home-page > .hero-ambient span:nth-child(5) { --at-x: 92%; --at-y: 2%; --size: clamp(40px, 4.5%, 76px); --orb-x: -44px; --orb-y: 40px; --orb-delay: -3s; --dur-orb: 16s; }
+.home-page > .hero-ambient span:nth-child(6) { --at-x: 20%; --at-y: 41%; --size: clamp(26px, 2.8%, 46px); --orb-x: 64px; --orb-y: 30px; --orb-delay: -9s; --dur-orb: 13s; }
+.home-page > .hero-ambient span:nth-child(7) { --at-x: 82%; --at-y: 36%; --size: clamp(70px, 8%, 136px); --orb-x: -60px; --orb-y: 44px; --orb-delay: -11s; --dur-orb: 20s; }
+.home-page > .hero-ambient span:nth-child(8) { --at-x: 52%; --at-y: 47%; --size: clamp(52px, 6%, 100px); --orb-x: 52px; --orb-y: -38px; --orb-delay: -5s; --dur-orb: 17s; }
+.home-page > .hero-ambient span:nth-child(9) { --at-x: -3%; --at-y: 56%; --size: clamp(64px, 7.5%, 126px); --orb-x: 58px; --orb-y: 36px; --orb-delay: -2s; --dur-orb: 19s; }
+.home-page > .hero-ambient span:nth-child(10) { --at-x: 34%; --at-y: 60%; --size: clamp(32px, 3.4%, 56px); --orb-x: -48px; --orb-y: -30px; --orb-delay: -7s; --dur-orb: 14s; }
+.home-page > .hero-ambient span:nth-child(11) { --at-x: 95%; --at-y: 66%; --size: clamp(54px, 6%, 100px); --orb-x: -50px; --orb-y: -42px; --orb-delay: -10s; --dur-orb: 18s; }
+.home-page > .hero-ambient span:nth-child(12) { --at-x: 46%; --at-y: 93%; --size: clamp(44px, 4.8%, 80px); --orb-x: 70px; --orb-y: -26px; --orb-delay: -4s; --dur-orb: 15s; }
+
+/* One column: the first three keep to the right edge, beside the text. */
+@media (max-width: 950px) {
+  .home-page > .hero-ambient span:nth-child(1) { --at-x: 78%; --at-y: -20px; }
+  .home-page > .hero-ambient span:nth-child(2) { --at-x: 88%; --at-y: 270px; }
+  .home-page > .hero-ambient span:nth-child(3) { --at-x: 90%; --at-y: 150px; }
+  .home-page > .hero-ambient span:nth-child(5) { display: none; }
 }
 
 .home-width {
@@ -56,12 +98,13 @@
   color: var(--coral-text);
 }
 
-/* The crest is sized in the headline's own units, so it always stands as tall as the two lines. */
+/* The crest is sized in the headline's own units, so the two grow and shrink together. */
 .home-title-row {
   display: flex;
   align-items: center;
   gap: 0.3em;
-  font-size: clamp(48px, 5.2vw, 96px);
+  /* The headline fits on two lines beside the crest. */
+  font-size: clamp(38px, 4.1vw, 78px);
 }
 
 .home-title-row .brand-crest {
@@ -76,13 +119,16 @@
   font-weight: 500;
   letter-spacing: -0.035em;
   line-height: 1.04;
+  text-wrap: balance;
 }
 
 .home-intro h1 em {
   font-style: italic;
 }
 
-.home-title-period {
+/* Drawn here and not in the text, so the heading reads as plain words. */
+.home-intro h1::after {
+  content: '.';
   color: var(--coral-text);
 }
 
@@ -143,15 +189,39 @@
 }
 
 .home-note {
-  margin: 16px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  margin: 12px 0 0;
   color: var(--ink-soft);
   font-size: 13px;
   line-height: 1.5;
 }
 
+.home-note p {
+  margin: 0;
+}
+
+.home-note .hero-motion {
+  position: static;
+  inline-size: 32px;
+  block-size: 32px;
+  border-color: transparent;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.home-note .hero-motion:hover {
+  background: var(--surface-hover);
+}
+
 /* The lesson is a small working preview of a PyClan walkthrough. */
 .home-demo {
-  --home-panel-inset: clamp(16px, 1.6vw, 24px);
+  --home-panel-inset: 16px;
+  justify-self: end;
+  width: 100%;
+  max-width: 640px;
   min-width: 0;
   margin: 0;
   border: 1px solid var(--line-strong);
@@ -166,8 +236,8 @@
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  min-height: 52px;
-  padding: 12px var(--home-panel-inset);
+  min-height: 46px;
+  padding: 8px var(--home-panel-inset);
   border-bottom: 1px solid var(--line);
   font-size: 15px;
   font-weight: 500;
@@ -175,7 +245,7 @@
 
 .home-demo-head > span {
   font-family: var(--font-display);
-  font-size: 21px;
+  font-size: 18px;
   font-weight: 500;
   line-height: 1.2;
 }
@@ -209,7 +279,7 @@
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  padding: 8px var(--home-panel-inset);
+  padding: 6px var(--home-panel-inset);
   color: var(--ink-soft);
   font-size: 13px;
   border-bottom: 1px solid var(--line);
@@ -258,7 +328,7 @@
 .home-demo-editor {
   background: var(--chrome);
   color: var(--on-chrome);
-  padding: 10px 0;
+  padding: 8px 0;
   border-bottom: 1px solid var(--line);
 }
 
@@ -272,10 +342,10 @@
   isolation: isolate;
   display: flex;
   align-items: baseline;
-  padding: 5px var(--home-panel-inset) 5px calc(var(--home-panel-inset) - 2px);
+  padding: 3px var(--home-panel-inset) 3px calc(var(--home-panel-inset) - 2px);
   gap: 12px;
   border-left: 2px solid transparent;
-  font: clamp(13px, 1.1vw, 15px)/1.6 var(--mono);
+  font: clamp(13px, 1.1vw, 14px)/1.6 var(--mono);
   white-space: pre;
 }
 
@@ -304,7 +374,7 @@
 }
 
 .home-demo-trace {
-  padding: 18px var(--home-panel-inset) 16px;
+  padding: 14px var(--home-panel-inset) 12px;
 }
 
 .home-demo-step-label {
@@ -316,10 +386,11 @@
   font-weight: 400;
 }
 
-.home-demo-trace h2 {
+.home-demo-trace .home-demo-title {
+  color: var(--ink);
   margin: 0;
   font-family: var(--font-display);
-  font-size: 21px;
+  font-size: 18px;
   font-weight: 500;
   letter-spacing: -0.025em;
   line-height: 1.2;
@@ -330,7 +401,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) repeat(2, minmax(0, 1fr));
   gap: var(--home-flow-gap);
-  margin-block: 10px 16px;
+  margin-block: 8px 12px;
   padding: 4px 0;
   background-image: radial-gradient(circle, color-mix(in srgb, var(--ink-soft) 32%, transparent) 0.7px, transparent 0.9px);
   background-size: 15px 15px;
@@ -343,8 +414,8 @@
   gap: 6px;
   align-content: center;
   min-width: 0;
-  min-height: 76px;
-  padding: 10px 8px;
+  min-height: 64px;
+  padding: 8px;
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
@@ -384,7 +455,7 @@
 }
 
 .home-demo-flow code {
-  font: 500 clamp(13px, 1.1vw, 16px)/1.4 var(--mono);
+  font: 500 clamp(13px, 1.1vw, 14px)/1.4 var(--mono);
   overflow-wrap: anywhere;
 }
 
@@ -394,7 +465,14 @@
 }
 
 .home-demo-explanation {
-  min-height: 64px;
+  min-height: 68px;
+}
+
+/* From here the card is wide enough for each step's text to fit on one line. */
+@media (min-width: 1280px) {
+  .home-demo-explanation {
+    min-height: 48px;
+  }
 }
 
 .home-demo-step-content > p {
@@ -410,7 +488,7 @@
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  padding: 12px var(--home-panel-inset);
+  padding: 10px var(--home-panel-inset);
   border-top: 1px solid var(--line);
 }
 
@@ -825,29 +903,10 @@
     font-size: 20px;
   }
 
-  .home-note,
-  .home-demo-step-label,
-  .home-demo-head a,
-  .home-demo-filename,
-  .home-demo-filter button {
+  .home-note {
     font-size: 15px;
   }
 
-  .home-demo-code > div {
-    font-size: 17px;
-  }
-
-  .home-demo-code .home-line-number {
-    font-size: 14px;
-  }
-
-  .home-demo-flow code {
-    font-size: 18px;
-  }
-
-  .home-flow-label,
-  .home-demo-step-content > p,
-  .home-demo-controls button,
   .home-subject p,
   .home-subject li a,
   .home-open-source {
@@ -891,7 +950,6 @@
     font-size: 13px;
   }
   .home-demo-flow button {
-    min-height: 72px;
     padding: 8px 6px;
   }
   .home-flow-mark {
@@ -909,7 +967,7 @@
     font-size: clamp(44px, 7.2vw, 62px);
   }
   .home-demo {
-    width: 100%;
+    max-width: none;
   }
 }
 
@@ -989,7 +1047,7 @@
   }
   /* The crest and headline are about 8.3em wide together, so they fill the row and never pass it. */
   .home-title-row {
-    font-size: clamp(32px, calc((100vw - 2 * var(--home-gutter)) / 8.5), 50px);
+    font-size: clamp(24px, calc((100vw - 2 * var(--home-gutter)) / 10.6), 50px);
   }
   .home-lede {
     margin-block: 16px 24px;
@@ -1043,7 +1101,7 @@
     font-size: 14px;
   }
   .home-demo-explanation {
-    min-height: 86px;
+    min-height: 90px;
   }
   .home-subject-grid {
     grid-template-columns: minmax(0, 1fr);
@@ -1089,3 +1147,121 @@
     inset-inline: 12px;
   }
 }
+
+/* ---- Motion. All of it is off for people who ask their system for less. ---- */
+
+/* A number the filter leaves out fades back while the later steps are open. */
+.home-value {
+  display: inline-block;
+  transition: opacity var(--dur-home-value) ease;
+}
+
+.home-value[data-dropped] {
+  opacity: 0.4;
+}
+
+.home-flow-connector[data-passed] {
+  color: var(--coral-text);
+}
+
+/* While the walkthrough plays, the line under a step fills up until the next one. */
+.home-flow-mark:has(.home-flow-time) {
+  background: color-mix(in srgb, var(--coral-text) 28%, transparent);
+}
+
+.home-flow-time {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--coral-text);
+  transform-origin: left;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .home-flow-time {
+    animation: home-time var(--dur-step, 3200ms) linear;
+  }
+
+  .home-demo-flow button[aria-current='step'] .home-value {
+    animation: home-value var(--dur-home-value) var(--ease-out) backwards;
+    animation-delay: calc(var(--i, 0) * var(--home-stagger));
+  }
+
+  .home-flow-connector[data-passed] {
+    animation: home-pass var(--dur-home-value) var(--ease-out);
+  }
+
+  /* Set by useScrollIn on what was below the screen when the page opened. */
+  [data-in='wait'] {
+    opacity: 0;
+  }
+
+  [data-in='go'] {
+    animation: home-rise var(--dur-home-in) var(--ease-out) backwards;
+    animation-delay: calc(var(--i, 0) * var(--home-stagger));
+  }
+
+  .home-path-lesson li {
+    animation: home-value var(--dur-home-value) var(--ease-out) backwards;
+    animation-delay: calc(var(--i, 0) * var(--home-stagger));
+  }
+
+  .home-path-levels button[aria-pressed='true'] .home-path-marker svg {
+    animation: home-pop var(--dur-home-value) var(--ease-out);
+  }
+
+  /* useBubbles.ts pulls the ones near the pointer to it. */
+  .home-page > .hero-ambient span {
+    transition: translate var(--dur-home-lean) var(--ease-out), scale var(--dur-home-lean) var(--ease-out), opacity var(--dur-home-lean) var(--ease-out);
+  }
+
+  /* The crest turns a little towards the pointer. */
+  .home-title-row .brand-crest {
+    transform: perspective(500px) rotateX(calc(var(--lean-y, 0) * -10deg)) rotateY(calc(var(--lean-x, 0) * 14deg));
+    transition: transform var(--dur-home-lean) var(--ease-out);
+  }
+
+  .home-primary svg,
+  .home-secondary svg,
+  .home-open-source > a svg,
+  .home-demo-head a svg,
+  .home-demo-next svg,
+  .home-subject > svg,
+  .home-subject li a svg {
+    transition: translate var(--dur-home-hover) var(--ease-out), color var(--dur-press) ease;
+  }
+
+  .home-primary:hover svg,
+  .home-demo-next:hover svg,
+  .home-subject li a:hover svg {
+    translate: 4px 0;
+  }
+
+  .home-secondary:hover svg,
+  .home-open-source > a:hover svg,
+  .home-demo-head a:hover svg {
+    translate: 2px -2px;
+  }
+
+  .home-subject:hover > svg {
+    translate: 0 -4px;
+  }
+}
+
+@media (max-width: 520px) {
+  .home-page {
+    --home-pass: 0 -8px;
+  }
+}
+
+@media print {
+  [data-in] {
+    opacity: 1;
+  }
+}
+
+@keyframes home-time { from { transform: scaleX(0); } }
+@keyframes home-value { from { opacity: 0; translate: 0 8px; } }
+@keyframes home-pass { from { opacity: 0; translate: var(--home-pass, -12px 0); } }
+@keyframes home-rise { from { opacity: 0; translate: 0 28px; } }
+@keyframes home-pop { from { scale: 0.7; } 60% { scale: 1.14; } }

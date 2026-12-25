@@ -24,7 +24,7 @@ import * as sap from './sap'
 import { all as more } from '../more/all'
 import { inPhases, weightOf } from './types'
 import type { PathEntry, PathLesson } from './types'
-import { clip } from '../../seo/pageSeo'
+import { clip } from '../../seo/text'
 
 export const allLessons = (): PathLesson[] => [...startLessons(), ...python.all(), ...git.all(), ...gcp.all(), ...aws.all(), ...azure.all(), ...agentic.all(), ...sap.all(), ...infor.all(), ...designTasks('gcp', GCP), ...[...AWS_CERT, ...GCP_CERT, ...AZURE_CERT, ...SAP_CERT, ...INFOR_CERT].map(toLesson), ...more()]
 

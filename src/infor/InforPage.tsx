@@ -397,7 +397,7 @@ export function InforPage() {
       <header className="page-head">
         <div>
           <p className="eyebrow">Infor LN explorer</p>
-          <h1 id="ln-title">Follow Infor LN processes</h1>
+          <h1 id="ln-title">Infor LN: follow business processes</h1>
         </div>
         <PageMeta topic="This explorer">
           A teaching simulation, not Infor LN itself. It follows Infor’s LN documentation and links each step to its source, but configuration that varies by company is simplified, and each simplification is labelled. Infor and Infor LN are trademarks or registered trademarks of Infor; pyclan is not affiliated with or endorsed by Infor.

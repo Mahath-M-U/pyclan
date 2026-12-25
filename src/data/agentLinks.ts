@@ -1,7 +1,7 @@
 import { SITE } from '../lib/markdown'
 import type { InstallItem } from '../lib/agentInstall'
 import type { AgentSkill } from './agentSkills'
-import { REPO_URL } from './legal'
+import { REPO_URL } from '../config/site'
 import type { Agent } from '../agents/data'
 
 /** Official documentation for what each of PyClan's own skills and agents is about: [label, address]. */

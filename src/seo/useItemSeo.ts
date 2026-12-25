@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { setItemHead } from './head'
-import type { PageSeo } from './pageSeo'
+import type { PageSeo } from './text'
 
 /**
  * Gives the open item its own title and description. Pass undefined when no

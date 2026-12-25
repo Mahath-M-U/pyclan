@@ -642,6 +642,15 @@
   visibility: hidden;
 }
 
+/* Prerendered HTML comes without its style attributes, so the mask is not there yet. The logo itself stands in until the app starts. */
+.sidenav-brand:not([style])::before {
+  display: none;
+}
+
+.sidenav-brand:not([style]) > img {
+  visibility: visible;
+}
+
 :is(.sidenav-link:hover, .sidenav-link[aria-current='page']) .sidenav-brand::before {
   display: none;
 }
@@ -2321,10 +2330,6 @@
   color: var(--ink-soft);
   font-size: 14px;
   line-height: 1.5;
-}
-
-.gcp-loading {
-  color: var(--ink-soft);
 }
 
 .sim-help-below {

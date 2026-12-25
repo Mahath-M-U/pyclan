@@ -1,4 +1,4 @@
-import type { PageSeo } from './pageSeo'
+import type { PageSeo } from './text'
 
 export const SITE = 'https://www.pyclan.org'
 

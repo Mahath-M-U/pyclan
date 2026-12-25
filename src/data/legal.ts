@@ -21,8 +21,6 @@ export interface LegalPage {
 }
 
 export const LAST_UPDATED = '24 December 2026'
-export const REPO_URL = 'https://github.com/Mahath-M-U/pyclan'
-export const ISSUES_URL = `${REPO_URL}/issues`
 
 export const legalPages: Record<LegalPageId, LegalPage> = {
   accessibility: {
@@ -40,7 +38,7 @@ export const legalPages: Record<LegalPageId, LegalPage> = {
         heading: 'What we design for',
         list: [
           'Text colours are chosen to meet the WCAG AA contrast minimum of 4.5:1 in both the light and dark theme.',
-          'Pages are built to work with a keyboard, with a visible focus outline and a "Skip to content" link.',
+          'Pages are built to work with a keyboard, with a visible focus outline and a "Go to content" link.',
           'Pages use headings, landmarks and labels so screen readers can navigate them.',
           'Animations switch off when your device asks for reduced motion.',
           'Layouts are designed to reflow down to 320 pixel wide screens without sideways scrolling.',

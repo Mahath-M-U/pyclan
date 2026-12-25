@@ -3,8 +3,8 @@
  * a learning path module, an AI topic, a cloud service and so on. It imports
  * no content, so each page passes in its own and the first load stays small.
  */
-import { clip, withBrand } from './pageSeo'
-import type { PageSeo } from './pageSeo'
+import { clip, withBrand } from './text'
+import type { PageSeo } from './text'
 
 const TITLE_LIMIT = 65
 

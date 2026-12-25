@@ -36,6 +36,12 @@
   text-underline-offset: 3px;
 }
 
+.gd-score-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .gd-score {
   display: inline-flex;
   align-items: baseline;

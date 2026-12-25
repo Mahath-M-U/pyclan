@@ -32,11 +32,27 @@ export const platformOf = async (cloud: CloudId) =>
 
 const loaded = new Map<string, PathLesson[]>()
 
-/** One lesson with its tasks, loaded when it is opened. `retry` tries again after a failed download. */
-export function useTasks(id: string, cloud: CloudId, erp: ErpId): { lesson?: PathLesson; failed: boolean; retry: () => void } {
+/** The download a lesson is in, and the name it is kept under. */
+function groupOf(id: string, cloud: CloudId, erp: ErpId) {
   const area = id.slice(0, id.indexOf('/'))
   const group = area in GROUPS ? area : 'design'
-  const key = group === 'design' ? `design ${cloud}` : group === 'start' ? `start ${erp}` : group
+  return { group, key: group === 'design' ? `design ${cloud}` : group === 'start' ? `start ${erp}` : group }
+}
+
+/** Fetches the tasks of a lesson, and of the others in the same download. */
+export async function loadTasks(id: string, cloud: CloudId, erp: ErpId): Promise<PathLesson | undefined> {
+  const { group, key } = groupOf(id, cloud, erp)
+  if (!loaded.has(key)) {
+    const lessons = await GROUPS[group](cloud, erp)
+    // Two may have asked at once. The first list stays, so an open lesson keeps its tasks.
+    if (!loaded.has(key)) loaded.set(key, lessons.map((l) => ({ ...l, tasks: inPhases(l.tasks) })))
+  }
+  return loaded.get(key)?.find((l) => l.id === id)
+}
+
+/** One lesson with its tasks, loaded when it is opened. `retry` tries again after a failed download. */
+export function useTasks(id: string, cloud: CloudId, erp: ErpId): { lesson?: PathLesson; failed: boolean; retry: () => void } {
+  const { key } = groupOf(id, cloud, erp)
   const [, refresh] = useState(0)
   const [failed, setFailed] = useState('')
   const have = loaded.has(key)
@@ -44,16 +60,13 @@ export function useTasks(id: string, cloud: CloudId, erp: ErpId): { lesson?: Pat
   useEffect(() => {
     if (have || failed === key) return
     let open = true
-    GROUPS[group](cloud, erp)
-      .then((lessons) => {
-        loaded.set(key, lessons.map((l) => ({ ...l, tasks: inPhases(l.tasks) })))
-        if (open) refresh((n) => n + 1)
-      })
+    loadTasks(id, cloud, erp)
+      .then(() => open && refresh((n) => n + 1))
       .catch(() => open && setFailed(key))
     return () => {
       open = false
     }
-  }, [have, failed, key, group, cloud, erp])
+  }, [have, failed, key, id, cloud, erp])
 
   return { lesson: loaded.get(key)?.find((l) => l.id === id), failed: failed === key, retry: () => setFailed('') }
 }

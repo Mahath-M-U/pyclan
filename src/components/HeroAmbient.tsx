@@ -2,13 +2,11 @@ import { useState } from 'react'
 import { Pause, Play } from 'lucide-react'
 import './hero-ambient.css'
 
-/** The drifting bubbles behind a page banner, which is positioned and isolated. */
-export function HeroBubbles({ paused }: { paused: boolean }) {
+/** The drifting bubbles behind a page banner, which is positioned and isolated. A page that asks for more than three places the rest itself. */
+export function HeroBubbles({ paused, count = 3 }: { paused: boolean; count?: number }) {
   return (
     <div className="hero-ambient" data-paused={paused || undefined} aria-hidden="true">
-      <span />
-      <span />
-      <span />
+      {Array.from({ length: count }, (_, i) => <span key={i} />)}
     </div>
   )
 }
