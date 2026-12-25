@@ -168,7 +168,6 @@ function ComparisonDetail({ topic, platform, isService }: { topic: Comparison; p
           <p className="sim-inspect-cat">{isService ? 'Service comparison' : platform.catalog[topic.kind].name}</p>
           <h3 id="ref-detail-title">{topic.title}</h3>
         </div>
-        <p className="gcp-section-lede">{topic.lede}</p>
         <div className="ref-toolbar">
           <span className="ref-option-count">{`${topic.options.length} ${isService ? 'components' : 'options'}`}</span>
           <ToggleGroup label="Comparison layout" options={[

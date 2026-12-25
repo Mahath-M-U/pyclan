@@ -18,7 +18,8 @@ const CORE_STORIES: Story[] = [
     level: 'Beginner',
     ticket: { key: 'SHOP-101', title: 'Typo in the README', body: 'The README tells people to run "pyhton app.py". It should say "python app.py".' },
     preset: P,
-    skills: ['switch -c', 'add', 'commit', 'push -u', 'pull request', 'pull', 'branch -d'],
+    commands: ['status', 'switch -c', 'diff', 'add', 'commit', 'push -u', 'switch', 'pull', 'branch -d'],
+    hosting: ['open a pull request', 'merge the pull request'],
     setup: () => {
       const r = base()
       const id = makeCommit(r, [r.branches.main], 'Update README', { ...r.commits[r.branches.main].tree, 'README.md': README.replace('python', 'pyhton') }, 'Dev')
@@ -48,7 +49,9 @@ const CORE_STORIES: Story[] = [
     level: 'Beginner',
     ticket: { key: 'SHOP-102', title: 'Show tax at checkout', body: 'checkout() should return the total including tax, using TAX_RATE from prices.py.' },
     preset: P,
-    skills: ['commit', 'push', 'git log --oneline', 'follow-up commits'],
+    commands: ['switch -c', 'diff', 'commit -a', 'push -u', 'push', 'switch', 'pull', 'branch -d'],
+    hosting: ['open a pull request', 'merge the pull request'],
+    ideas: ['follow-up commits'],
     setup: () => base(),
     steps: [
       { title: 'Create a branch for the ticket', detail: 'Start from an up-to-date main.', hint: 'git switch -c feat/checkout-tax', done: onNewBranch(P) },
@@ -100,7 +103,8 @@ const CORE_STORIES: Story[] = [
     level: 'Intermediate',
     ticket: { key: 'SHOP-103', title: 'Add a discount helper', body: 'Add discount(total, percent) to prices.py. The repository requires branches to be up to date with main before merging.' },
     preset: P,
-    skills: ['fetch', 'rebase', 'push --force-with-lease'],
+    commands: ['switch -c', 'commit -a', 'push -u', 'fetch', 'rebase', 'push --force-with-lease', 'switch', 'pull', 'branch -d'],
+    hosting: ['open a pull request', 'merge the pull request'],
     setup: () => base(),
     steps: [
       { title: 'Create a branch', detail: 'Start the work on its own branch.', hint: 'git switch -c feat/discount', done: onNewBranch(P) },
@@ -121,7 +125,7 @@ const CORE_STORIES: Story[] = [
         done: prOpen(P),
         after: {
           note: 'Priya approved. Meanwhile Dev merged a README change into main, so your branch is now out of date and GitHub will not merge it.',
-          apply: (r) => approve(remoteCommit(r, 'main', 'Document the discount rules', { 'README.md': `${README}\n\nDiscounts are given in percent.` }, 'Dev')),
+          apply: (r) => approve(remoteCommit(r, 'main', 'Document the discount rules', { 'README.md': `${README}\n\nDiscounts are given in per cent.` }, 'Dev')),
         },
       },
       { title: 'Fetch what changed', detail: 'git fetch updates origin/main without touching your branches. Look at the graph afterwards: main has moved ahead.', hint: 'git fetch', done: (r) => r.tracking.main === r.remote.main },
@@ -154,7 +158,9 @@ const CORE_STORIES: Story[] = [
     level: 'Intermediate',
     ticket: { key: 'SHOP-104', title: 'New welcome message', body: 'Marketing wants the welcome line to read "Welcome to Shop, prices include tax".' },
     preset: P,
-    skills: ['merge origin/main', 'conflict markers', 'add to mark resolved', 'commit the merge'],
+    commands: ['switch -c', 'commit -a', 'push -u', 'fetch', 'merge origin/main', 'add', 'commit', 'push', 'switch', 'pull', 'branch -d'],
+    hosting: ['open a pull request', 'merge the pull request'],
+    ideas: ['conflict markers'],
     setup: () => base(),
     steps: [
       { title: 'Create a branch', detail: 'One branch per ticket.', hint: 'git switch -c feat/welcome', done: onNewBranch(P) },
@@ -201,7 +207,8 @@ const CORE_STORIES: Story[] = [
     level: 'Intermediate',
     ticket: { key: 'SHOP-105', title: 'Free shipping over 999', body: 'You already wrote and committed this, but on your local main instead of a branch. main is protected, so it cannot be pushed. Move the commit to a branch.' },
     preset: P,
-    skills: ['branch at HEAD', 'reset --hard origin/main', 'switch'],
+    commands: ['status', 'branch', 'reset --hard origin/main', 'switch', 'push -u'],
+    hosting: ['open a pull request'],
     setup: () => {
       const r = base()
       const id = makeCommit(r, [r.branches.main], 'Add free shipping over 999', { ...r.commits[r.branches.main].tree, 'prices.py': `${PRICES}\nFREE_SHIPPING_OVER = 999` }, 'you')
@@ -235,7 +242,9 @@ const CORE_STORIES: Story[] = [
     level: 'Advanced',
     ticket: { key: 'SHOP-106', title: 'URGENT: tax is charged at 180%', body: 'TAX_RATE in prices.py is 1.8 instead of 0.18. You are halfway through feat/search with uncommitted changes; do not commit them yet.' },
     preset: ['feat/search'],
-    skills: ['stash', 'hotfix branch', 'stash pop'],
+    commands: ['stash', 'switch', 'pull', 'switch -c', 'commit -a', 'push -u', 'stash pop'],
+    hosting: ['open a pull request', 'merge the pull request'],
+    ideas: ['hotfix branches'],
     setup: () => {
       const r = base({ 'prices.py': PRICES.replace('0.18', '1.8') })
       r.branches['feat/search'] = r.branches.main
@@ -272,7 +281,9 @@ const CORE_STORIES: Story[] = [
     level: 'Advanced',
     ticket: { key: 'SHOP-107', title: 'Prices are 10% too high in production', body: 'Commit "Raise tax rate to 28%" was merged to main by mistake. Undo it without rewriting main’s history: other people have already pulled it.' },
     preset: P,
-    skills: ['log --oneline', 'revert', 'never rewrite shared history'],
+    commands: ['log --oneline', 'switch -c', 'revert', 'push -u', 'switch', 'pull', 'branch -d'],
+    hosting: ['open a pull request', 'merge the pull request'],
+    ideas: ['never rewriting shared history'],
     setup: () => {
       const r = base()
       const id = makeCommit(r, [r.branches.main], 'Raise tax rate to 28%', { ...r.commits[r.branches.main].tree, 'prices.py': PRICES.replace('0.18', '0.28') }, 'Dev')

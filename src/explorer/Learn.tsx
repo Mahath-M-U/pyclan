@@ -6,6 +6,7 @@ import { KindIcon } from './KindIcon'
 import { lessonFor } from './lessons'
 import { usePlatform } from './platform'
 import { componentSeo } from '../seo/itemSeo'
+import { componentLead } from '../seo/leads'
 import { useItemSeo } from '../seo/useItemSeo'
 import type { Kind } from './types'
 import { ComponentTierTable, SimilarComponents } from './LearnParts'
@@ -99,7 +100,7 @@ export function Learn() {
                 <h3 id="gcp-detail-title">{info.name}</h3>
               </div>
             </div>
-            <p className="gcp-detail-summary">{info.summary}</p>
+            {!componentLead(info, detail?.overview).includes(info.summary) && <p className="gcp-detail-summary">{info.summary}</p>}
             {detail && <p className="comp-overview">{detail.overview}</p>}
             {lesson && <LessonLink href={lesson} />}
             <dl className="gcp-facts">

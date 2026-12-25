@@ -3,8 +3,8 @@
  * a learning path module, an AI topic, a cloud service and so on. It imports
  * no content, so each page passes in its own and the first load stays small.
  */
-import { clip, withBrand } from './pageSeo'
-import type { PageSeo } from './pageSeo'
+import { clip, withBrand } from './text'
+import type { PageSeo } from './text'
 
 const TITLE_LIMIT = 65
 
@@ -55,6 +55,11 @@ export const compareSeo = ({ aws, azure, gcp }: Record<'aws' | 'azure' | 'gcp', 
   description: clip(`Compare ${aws}, ${azure} and ${gcp} side by side: when to choose each, how they are billed, limits and trade-offs.`),
 })
 
+export const costSeo = ({ aws, azure, gcp }: Record<'aws' | 'azure' | 'gcp', string>, job: string): PageSeo => ({
+  title: title(`${aws} vs ${azure} vs ${gcp} cost`, `${job}: monthly cloud cost`),
+  description: clip(`${job}: estimated monthly cost of ${aws}, ${azure} and ${gcp} at the same traffic, from sourced prices.`),
+})
+
 export const agentSeo = (a: { title: string; summary: string }): PageSeo => ({
   title: title(`${a.title}: AI agent prompt, tools and guardrails`, `${a.title}: AI agent prompt and tools`, `${a.title} agent`),
   description: clip(a.summary),
@@ -70,7 +75,42 @@ export const officialSeo = (o: { title: string; summary: string; publisher: stri
   return { title: title(`${from}: official agent${o.kind === 'skill' ? ' skill' : ''}`, from, o.title), description: clip(`${o.summary} Licence, security check and how to install it.`) }
 }
 
-export const storySeo = (s: { title: string; skills: string[] }): PageSeo => ({
+export const storySeo = (s: { title: string; commands: string[] }): PageSeo => ({
   title: title(`Git practice: ${s.title}`, `Git: ${s.title}`),
-  description: clip(`Practise Git in your browser: ${s.title.charAt(0).toLowerCase()}${s.title.slice(1)}. Commands you use: ${s.skills.join(', ')}.`),
+  description: clip(`Practise Git in your browser: ${s.title.charAt(0).toLowerCase()}${s.title.slice(1)}. Git commands you use: ${s.commands.join(', ')}.`),
+})
+
+/** `kind` says what sort of lesson it is, such as "AWS lab" or "Python lesson". */
+/** An official file can have the name of one of ours, such as "Code reviewer". Its heading then says who made it. */
+export const officialHeading = (o: { title: string; publisher: string }, ours: { title: string }[]) => (ours.some((x) => x.title === o.title) ? `${o.title} by ${o.publisher}` : o.title)
+
+export const lessonSeo = (l: { title: string; summary: string }, kind: string): PageSeo => ({
+  // Long titles name the subject first and say more after a colon.
+  title: title(`${l.title} (${kind})`, l.title, `${l.title.split(': ')[0]} (${kind})`, l.title.split(': ')[0]),
+  description: clip(`${l.summary} A free ${kind} to do in your browser.`),
+})
+
+export const styleSeo = (s: { name: string; oneLine: string; how: string }): PageSeo => ({
+  title: title(`${s.name}: integration style explained`, `${s.name} explained`),
+  description: clip(`${s.name}: ${s.oneLine} ${s.how}`),
+})
+
+export const patternSeo = (p: { title: string; summary: string }): PageSeo => ({
+  title: title(`${p.title}: integration pattern`, p.title),
+  description: clip(p.summary),
+})
+
+export const designSeo = (d: { title: string; summary: string; why: string }): PageSeo => ({
+  title: title(`${d.title}: integration design`, `${d.title}: design`, d.title),
+  description: clip(`${d.summary} ${d.why}`),
+})
+
+export const caseSeo = (c: { title: string; brief: string }): PageSeo => ({
+  title: title(`${c.title}: integration exercise`, `${c.title}: exercise`, c.title),
+  description: clip(c.brief),
+})
+
+export const blueprintSeo = (b: { title: string; outcome: string }): PageSeo => ({
+  title: title(`${b.title}: architecture blueprint`, `${b.title}: blueprint`, b.title),
+  description: clip(b.outcome),
 })

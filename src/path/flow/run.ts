@@ -84,7 +84,7 @@ function statuses(script: RunScript, removed: number | undefined): Span[] {
       ...def,
       start: 0,
       status,
-      note: without?.note ?? `Skipped. It needs what ${from} did not hand on.`,
+      note: without?.note ?? `Not run. It needs what ${from} did not hand on.`,
       input,
       output: without?.output ?? [],
       ms: ran ? (without?.ms ?? def.ms) : (without?.ms ?? 0),

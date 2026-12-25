@@ -8,6 +8,8 @@
 export type LegalPageId = 'privacy' | 'cookies' | 'terms' | 'copyright' | 'trademarks' | 'accessibility'
 
 export interface LegalSection {
+  /** For links straight to the section. */
+  id?: string
   heading: string
   paragraphs?: string[]
   list?: string[]
@@ -20,9 +22,7 @@ export interface LegalPage {
   sections: LegalSection[]
 }
 
-export const LAST_UPDATED = '24 December 2026'
-export const REPO_URL = 'https://github.com/Mahath-M-U/pyclan'
-export const ISSUES_URL = `${REPO_URL}/issues`
+export const LAST_UPDATED = '25 December 2026'
 
 export const legalPages: Record<LegalPageId, LegalPage> = {
   accessibility: {
@@ -40,7 +40,7 @@ export const legalPages: Record<LegalPageId, LegalPage> = {
         heading: 'What we design for',
         list: [
           'Text colours are chosen to meet the WCAG AA contrast minimum of 4.5:1 in both the light and dark theme.',
-          'Pages are built to work with a keyboard, with a visible focus outline and a "Skip to content" link.',
+          'Pages are built to work with a keyboard, with a visible focus outline and a "Go to content" link.',
           'Pages use headings, landmarks and labels so screen readers can navigate them.',
           'Animations switch off when your device asks for reduced motion.',
           'Layouts are designed to reflow down to 320 pixel wide screens without sideways scrolling.',
@@ -184,6 +184,25 @@ export const legalPages: Record<LegalPageId, LegalPage> = {
         ],
       },
       {
+        // Only checks that run: .github/workflows, the build, and data/official.ts. Change this when they change.
+        id: 'how-content-is-checked',
+        heading: 'How content is checked',
+        paragraphs: ['Some of the content is checked by programs. The code of every check is in the public repository.'],
+        list: [
+          'Python examples in the courses, the cheat sheet and the idioms guide: every change runs them on Python 3.15 and compares what they print with what the page says. Examples that need input, a network or a package that is not installed are only checked for correct syntax.',
+          'Cloud prices: once a week they are compared with the providers’ public price lists, and a difference is reported so that it can be corrected. Each price shows its source and the date it was read.',
+          'Git stories: every change checks that the commands a story lists are the ones its steps use.',
+          'Official skills and agents: each was scanned with NVIDIA SkillSpector before it was listed. Its page shows the result and the date.',
+          'Pages: every change checks that each page has its own title and heading, and that links between pages lead somewhere.',
+        ],
+      },
+      {
+        heading: 'What is not checked',
+        paragraphs: [
+          'No program can tell whether an explanation is right, and nobody has promised to review each page. The code of the SDK guides, the exercises of the learning path and the links to other sites are not checked on every change. If you find a mistake, use “Report a mistake” on the page or open an issue on GitHub.',
+        ],
+      },
+      {
         heading: 'Educational content, provided as is',
         paragraphs: [
           'Lessons, cheat sheets and examples are for learning. We work to keep them accurate, but they are provided "as is", without warranty of any kind. Check anything important against the official documentation before relying on it in production.',
@@ -278,7 +297,7 @@ export const legalPages: Record<LegalPageId, LegalPage> = {
           'Lucide icons, under the ISC License, used for the cloud explorers’ component icons.',
           'Git logo by Jason Long, under the Creative Commons Attribution 3.0 Unported License (git-scm.com/community/logos).',
           'Infor logo by Infor, sourced from Wikimedia Commons (INFORlogo.png) under the Creative Commons Attribution-ShareAlike 4.0 International License.',
-          'Changes: in the sidebar both logos are shown in one colour until pointed at or selected. The one-colour Infor mark is redrawn and is shared under the same license.',
+          'Changes: in the sidebar both logos are shown in one colour until pointed at or selected. The one-colour Infor mark is redrawn and is shared under the same licence.',
         ],
       },
       {

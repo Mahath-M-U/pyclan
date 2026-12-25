@@ -93,7 +93,7 @@ export const DEPTH: Record<string, Partial<Depth>> = {
         ['the voucher check', 'if total > 10'],
       ),
       example: {
-        title: 'Notebooks, pens and 10 percent off',
+        title: 'Notebooks, pens and 10 per cent off',
         steps: [
           s('Before the loop', 'The cart is a list of two entries, and the total starts at zero.', ['total', '0']),
           s('First turn', 'name, quantity and price take the values of the first entry. The line is calculated and added.', ['line', '9.0'], ['total', '9.0']),

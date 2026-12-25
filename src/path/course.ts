@@ -28,4 +28,12 @@ const slugOf = (id: string) => id.replace('/', '-')
 /** Some lessons moved to another module. Their old address still finds them, whatever module it names. */
 export const lessonBySlug = (module: string, slug: string | undefined) =>
   slug ? (index.find((l) => l.module === module && slugOf(l.id) === slug) ?? index.find((l) => slugOf(l.id) === slug)) : undefined
+
+const AREA: Record<string, string> = { aws: 'AWS', gcp: 'Google Cloud', azure: 'Azure', sap: 'SAP', infor: 'Infor LN' }
+/** What a lesson is, in a few words: "AWS certification lab" or "Python lesson". */
+export function kindOf(l: PathEntry): string {
+  const [area, cert] = l.id.split('/')[0].split('-')
+  return cert ? `${AREA[area]} certification lab` : `${trackOf(MODULES.find((m) => m.id === l.module)!).label} lesson`
+}
+
 export const hrefOf = (l: PathEntry) => `/learning-path/${l.module}/${slugOf(l.id)}`

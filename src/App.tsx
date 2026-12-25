@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useReducer, useState } from 'react'
 import Lenis from 'lenis'
 import { AnimatePresence } from 'motion/react'
 import * as m from 'motion/react-m'
@@ -6,16 +6,11 @@ import { PageErrorBoundary } from './components/PageErrorBoundary'
 import { PageSkeleton } from './components/PageSkeleton'
 import type { CSSProperties } from 'react'
 import './App.css'
-import { CheatSheet } from './components/CheatSheet'
-import { IdiomsPage } from './components/IdiomsPage'
-import { LessonPage } from './components/LessonPage'
-import { LegalPage } from './components/LegalPage'
 import { SideNav } from './components/SideNav'
 import { ResizeHandle } from './layout/ResizeHandle'
 import { isLearnRoute } from './config/sections'
 import { SiteFooter } from './components/SiteFooter'
 import { SiteHeader } from './components/SiteHeader'
-import { SkillsPage } from './components/SkillsPage'
 import { HomePage } from './home/HomePage'
 import { useTheme } from './lib/theme'
 import { canonicalPath, pageOf, pathParts, usePath, useRoute } from './lib/router'
@@ -29,18 +24,23 @@ import {
   AwsPage,
   AzurePage,
   BlueprintsPage,
+  CheatSheet,
   ComparePage,
   CoursesPage,
   GcpPage,
   GitPage,
   GlossaryPage,
+  IdiomsPage,
   InforPage,
   IntegrationPage,
   LAZY_PAGES,
+  LegalPage,
+  LessonPage,
   PathPage,
   SapPage,
+  SkillsPage,
 } from './pages'
-import { SITE, setCanonical, setPageHead } from './seo/head'
+import { setCanonical, setPageHead } from './seo/head'
 import { pageSeo } from './seo/pageSeo'
 
 const SAVED_KEY = 'pyclan:saved'
@@ -113,9 +113,22 @@ function App() {
   // Each page gets its own title and description.
   useEffect(() => {
     const item = pathParts()[1]
-    setCanonical(SITE + canonicalPath())
+    setCanonical(canonicalPath())
     setPageHead(pageSeo(route, item))
   }, [route, path])
+
+  // React keeps a loading state up for 300 ms once it shows. Drawing again when the code is here ends it at once.
+  const [, arrived] = useReducer((n: number) => n + 1, 0)
+  useEffect(() => {
+    let open = true
+    LAZY_PAGES[route]?.preload().then(
+      () => open && arrived(),
+      () => {},
+    )
+    return () => {
+      open = false
+    }
+  }, [route])
 
   // A search typed on one page shouldn't silently filter the next one.
   const [lastRoute, setLastRoute] = useState(route)
@@ -137,138 +150,34 @@ function App() {
 
   let page
   if (route === 'home') page = <HomePage />
-  else if (route === 'learning-path')
-    page = (
-      <Suspense fallback={<PageSkeleton route={route} />}>
-        <PageEnter>
-          <PathPage />
-        </PageEnter>
-      </Suspense>
-    )
+  else if (route === 'learning-path') page = <PathPage />
   else if (route === 'cheatsheet') page = <CheatSheet query={query} onClearQuery={clearQuery} />
   else if (route === 'idioms') page = <IdiomsPage query={query} onClearQuery={clearQuery} />
   else if (route === 'skills') page = <SkillsPage query={query} />
   else if (route === 'lesson') page = <LessonPage />
-  else if (route === 'learn' || route === 'saved')
-    page = (
-      <Suspense fallback={<PageSkeleton route={route} />}>
-        <PageEnter>
-          <CoursesPage savedOnly={route === 'saved'} query={query} onClearQuery={clearQuery} saved={saved} onToggleSave={toggleSave} />
-        </PageEnter>
-      </Suspense>
-    )
-  else if (route === 'gcp')
-    page = (
-      <Suspense fallback={<PageSkeleton route={route} />}>
-        <PageEnter>
-          <GcpPage key="gcp" />
-        </PageEnter>
-      </Suspense>
-    )
-  else if (route === 'aws')
-    page = (
-      <Suspense fallback={<PageSkeleton route={route} />}>
-        <PageEnter>
-          <AwsPage key="aws" />
-        </PageEnter>
-      </Suspense>
-    )
-  else if (route === 'azure')
-    page = (
-      <Suspense fallback={<PageSkeleton route={route} />}>
-        <PageEnter>
-          <AzurePage key="azure" />
-        </PageEnter>
-      </Suspense>
-    )
-  else if (route === 'compare')
-    page = (
-      <Suspense fallback={<PageSkeleton route={route} />}>
-        <PageEnter>
-          <ComparePage />
-        </PageEnter>
-      </Suspense>
-    )
-  else if (route === 'git')
-    page = (
-      <Suspense fallback={<PageSkeleton route={route} />}>
-        <PageEnter>
-          <GitPage />
-        </PageEnter>
-      </Suspense>
-    )
-  else if (route === 'auth')
-    page = (
-      <Suspense fallback={<PageSkeleton route={route} />}>
-        <PageEnter>
-          <AuthPage />
-        </PageEnter>
-      </Suspense>
-    )
-  else if (route === 'sap')
-    page = (
-      <Suspense fallback={<PageSkeleton route={route} />}>
-        <PageEnter>
-          <SapPage key="sap" />
-        </PageEnter>
-      </Suspense>
-    )
-  else if (route === 'integration')
-    page = (
-      <Suspense fallback={<PageSkeleton route={route} />}>
-        <PageEnter>
-          <IntegrationPage key="integration" />
-        </PageEnter>
-      </Suspense>
-    )
-  else if (route === 'blueprints')
-    page = (
-      <Suspense fallback={<PageSkeleton route={route} />}>
-        <PageEnter>
-          <BlueprintsPage key="blueprints" />
-        </PageEnter>
-      </Suspense>
-    )
-  else if (route === 'agentic')
-    page = (
-      <Suspense fallback={<PageSkeleton route={route} />}>
-        <PageEnter>
-          <AgenticPage key="agentic" />
-        </PageEnter>
-      </Suspense>
-    )
-  else if (route === 'agents')
-    page = (
-      <Suspense fallback={<PageSkeleton route={route} />}>
-        <PageEnter>
-          <AgentsPage key="agents" query={query} />
-        </PageEnter>
-      </Suspense>
-    )
-  else if (route === 'glossary')
-    page = (
-      <Suspense fallback={<PageSkeleton route={route} />}>
-        <PageEnter>
-          <GlossaryPage key="glossary" query={query} />
-        </PageEnter>
-      </Suspense>
-    )
-  else if (route === 'infor')
-    page = (
-      <Suspense fallback={<PageSkeleton route={route} />}>
-        <PageEnter>
-          <InforPage key="infor" />
-        </PageEnter>
-      </Suspense>
-    )
+  else if (route === 'learn' || route === 'saved') page = <CoursesPage savedOnly={route === 'saved'} query={query} onClearQuery={clearQuery} saved={saved} onToggleSave={toggleSave} />
+  else if (route === 'gcp') page = <GcpPage key="gcp" />
+  else if (route === 'aws') page = <AwsPage key="aws" />
+  else if (route === 'azure') page = <AzurePage key="azure" />
+  else if (route === 'compare') page = <ComparePage />
+  else if (route === 'git') page = <GitPage />
+  else if (route === 'auth') page = <AuthPage />
+  else if (route === 'sap') page = <SapPage key="sap" />
+  else if (route === 'integration') page = <IntegrationPage key="integration" />
+  else if (route === 'blueprints') page = <BlueprintsPage key="blueprints" />
+  else if (route === 'agentic') page = <AgenticPage key="agentic" />
+  else if (route === 'agents') page = <AgentsPage key="agents" query={query} />
+  else if (route === 'glossary') page = <GlossaryPage key="glossary" query={query} />
+  else if (route === 'infor') page = <InforPage key="infor" />
   else page = <LegalPage id={route} />
 
+  const entered = <PageEnter>{page}</PageEnter>
   const learning = isLearnRoute(route)
 
   return (
     <div className={route === 'home' ? 'app app-home' : 'app'}>
       <a className="skip-link" href="#main">
-        Skip to content
+        Go to content
       </a>
 
       <SiteHeader
@@ -307,7 +216,7 @@ function App() {
               exit={{ opacity: 0, y: -3 }}
               transition={{ duration: 0.1, ease: [0.22, 1, 0.36, 1] }}
             >
-              <PageErrorBoundary key={pageOf(route)}>{route in LAZY_PAGES ? page : <PageEnter>{page}</PageEnter>}</PageErrorBoundary>
+              <PageErrorBoundary key={pageOf(route)}>{route in LAZY_PAGES ? <Suspense fallback={<PageSkeleton route={route} />}>{entered}</Suspense> : entered}</PageErrorBoundary>
             </m.div>
           </AnimatePresence>
         </main>

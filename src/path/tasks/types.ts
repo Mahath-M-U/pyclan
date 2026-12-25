@@ -210,6 +210,8 @@ export interface PathLesson {
 
 /** What the path knows about a lesson without loading it: its tasks are ids with their weights. */
 export interface PathEntry extends Omit<PathLesson, 'tasks' | 'bench' | 'flow' | 'modules' | 'connect'> {
+  /** No other page of the site explains the same thing, so search engines list the lesson itself. */
+  own?: boolean
   tasks: [id: string, weight: number][]
 }
 

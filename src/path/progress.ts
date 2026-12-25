@@ -53,6 +53,9 @@ const { read, write } = store
 
 export const useProgress = store.use
 
+/** The topics that count now, for code outside a component. */
+export const plannedTopics = (): Topic[] => read().plan ?? ALL_TOPICS
+
 export const setPlan = (plan: Topic[]) => write({ ...read(), asked: true, plan: ALL_TOPICS.filter((t) => plan.includes(t)) })
 
 export function planAsked() {
@@ -130,6 +133,32 @@ export interface Journey {
   score: number
   /** The lesson to go on with: the one left open, or the first that is not finished. */
   next?: PathEntry
+}
+
+/**
+ * How the 100 points of a plan are shared out over its topics, to one decimal, and what is earned of each part.
+ * A lesson about several topics of the plan counts for each of them in equal parts.
+ */
+export function spreadOf({ progress, topics, lessons }: Journey): { topic: Topic; earned: number; of: number }[] {
+  const all = lessons.reduce((sum, l) => sum + total(l), 0) || 1
+  const parts = topics.map((topic) => {
+    let [got, max] = [0, 0]
+    for (const l of lessons) {
+      const about = topics.filter((t) => l.needs.some((group) => group.includes(t)))
+      if (!about.includes(topic)) continue
+      got += earned(l, progress) / about.length
+      max += total(l) / about.length
+    }
+    const tenths = (max / all) * 1000
+    return { topic, done: max ? got / max : 0, whole: Math.floor(tenths + 1e-9), rest: tenths % 1 }
+  })
+  // Rounding leaves a few tenths over. They go to the parts that lost the most, so the parts add up to 100.
+  const over = 1000 - parts.reduce((sum, p) => sum + p.whole, 0)
+  const lost = [...parts].sort((a, b) => b.rest - a.rest).slice(0, Math.max(0, over))
+  return parts.map((p) => {
+    const of = p.whole + (lost.includes(p) ? 1 : 0)
+    return { topic: p.topic, earned: Math.floor(p.done * of + 1e-9) / 10, of: of / 10 }
+  })
 }
 
 /** The next lesson to do after this one. At the end it comes back for what was left out before. */

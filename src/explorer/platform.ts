@@ -228,6 +228,7 @@ export interface Platform {
   route: string
   /** "Design and run … systems" page copy. */
   title: string
+  /** What the platform is and what the explorer does, in 40 to 60 words. */
   lede: string
   disclaimer: string
   catalog: Record<Kind, ComponentInfo>

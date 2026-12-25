@@ -1,4 +1,12 @@
+# Search engines and AI assistants are welcome to read, quote and learn from every page.
 User-agent: *
+User-agent: Googlebot
+User-agent: Google-Extended
+User-agent: OAI-SearchBot
+User-agent: GPTBot
+User-agent: PerplexityBot
+User-agent: ClaudeBot
+User-agent: Applebot-Extended
 Allow: /
 
 Sitemap: https://www.pyclan.org/sitemap.xml

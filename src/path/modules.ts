@@ -400,7 +400,7 @@ export const MODULES: PathModule[] = [
     id: 'git-conflicts',
     track: 'git',
     level: 'Practitioner',
-    title: 'Resolve a merge conflict',
+    title: 'Read and resolve merge conflicts',
     minutes: 40,
     goal: 'Read conflict markers, choose the right lines and finish the merge.',
     steps: [

@@ -12,7 +12,7 @@ export const all = (): LessonDoc[] =>
     const commands = s.steps.filter((x) => isCommand(x.hint))
     const seen = new Set<string>()
     const asked = commands.filter((x) => !seen.has(verb(x.hint)) && seen.add(verb(x.hint))).slice(0, 3)
-    const text = [s.title, s.ticket.body, ...s.skills, ...s.steps.flatMap((x) => [x.title, x.detail])].join(' ')
+    const text = [s.title, s.ticket.body, ...s.commands, ...(s.ideas ?? []), ...s.steps.flatMap((x) => [x.title, x.detail])].join(' ')
     return {
       id: `git/${s.id}`,
       title: s.title,

@@ -516,7 +516,7 @@ export const DEPTH: Record<string, Partial<Depth>> = {
     ],
     failures: [
       f('A record is created twice.', 'A retry repeated a create call whose first answer was lost.', 'Use an idempotency key or check before create, and adjust the retry policy.'),
-      f('All runs fail one morning with authorization errors.', 'A connection’s sign-in expired or the user account behind it was disabled.', 'Use managed identities or service principals and alert on failed connections.'),
+      f('All runs fail one morning with authorisation errors.', 'A connection’s sign-in expired or the user account behind it was disabled.', 'Use managed identities or service principals and alert on failed connections.'),
       f('Personal data is visible to anyone who can open the run.', 'Inputs and outputs are kept in history.', 'Turn on secure inputs and outputs and restrict who may read runs.'),
     ],
     tradeoffs: [
@@ -589,7 +589,7 @@ export const DEPTH: Record<string, Partial<Depth>> = {
       t('Fine-tuning is how to teach the model current company facts.', 'Retrieval brings facts at question time. Fine-tuning shapes behaviour and format.'),
     ],
     senior: [
-      q('Provisioned throughput or pay per token?', 'Provisioned when load is steady and latency must be predictable, with spillover to standard for peaks. Pay per token for variable load. Size from measured tokens per minute and check utilization.'),
+      q('Provisioned throughput or pay per token?', 'Provisioned when load is steady and latency must be predictable, with spillover to standard for peaks. Pay per token for variable load. Size from measured tokens per minute and check utilisation.'),
       q('How do you ship a model upgrade safely?', 'Deploy the new version beside the old, run the evaluation set, compare quality, latency and cost, shift a share of traffic and keep the old deployment for rollback.'),
     ],
     security: ['Use managed identity and private endpoints, and keep keys out of clients.'],
@@ -671,7 +671,7 @@ export const DEPTH: Record<string, Partial<Depth>> = {
     failures: [
       f('A run expires while waiting for a function result.', 'The app took too long, for example waiting for a person.', 'End the turn, ask for approval in a new turn and keep long work outside the run.'),
       f('The agent calls a tool with wrong arguments.', 'The schema and description are unclear.', 'Tighten types and descriptions, validate in code and return a helpful error.'),
-      f('Cost jumps for some users.', 'Very long conversations resend all history on each step.', 'Summarize, start new conversations per task and cap steps.'),
+      f('Cost jumps for some users.', 'Very long conversations resend all history on each step.', 'Summarise, start new conversations per task and cap steps.'),
     ],
     traps: [
       t('The agent service enforces your users’ permissions on every tool.', 'Tools run with the identity you configure. Your tool must check what this user may do.'),

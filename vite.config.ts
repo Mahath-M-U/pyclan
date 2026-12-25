@@ -33,5 +33,23 @@ function lists(): Plugin {
 export default defineConfig({
   plugins: [react(), lists()],
   // scripts/prerender.mjs reads the manifest to link each page's own files, then removes it.
-  build: { manifest: true },
+  build: {
+    manifest: true,
+    // The HTML links its styles and one script. More scripts would share a slow line with the styles, and the text shows only once those are here.
+    modulePreload: { resolveDependencies: (_file, deps, { hostType }) => (hostType === 'html' ? [] : deps) },
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            // React changes far less often than the site, so a new release leaves it in the browser's cache.
+            { name: 'react', test: /node_modules\/(react|react-dom|scheduler)\//, priority: 3 },
+            // What many pages use comes as one file, and so do the icons. On their own they are dozens of requests for each page.
+            // A lower count puts code into the first download that the home page does not use.
+            { name: 'shared', test: /node_modules\/(motion|motion-dom|motion-utils|framer-motion)\/|\/src\/(components|layout|lib|motion|config|seo)\//, minShareCount: 10, priority: 2 },
+            { name: 'icons', test: /node_modules\/lucide-react\//, minShareCount: 6, priority: 1 },
+          ],
+        },
+      },
+    },
+  },
 })

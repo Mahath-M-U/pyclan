@@ -10,6 +10,7 @@ import { METHODS } from '../auth/methods'
 import { BLUEPRINTS } from '../blueprints/data'
 import { AGENT_SKILLS } from '../data/agentSkills'
 import { OFFICIAL_AGENTS, OFFICIAL_SKILLS } from '../data/official'
+import { comparedNames } from '../compare/services'
 import { cheatSections } from '../data/cheatsheet'
 import { courseHref, categories, courses } from '../data/courses'
 import type { Level } from '../data/courses'
@@ -41,7 +42,8 @@ import { GCP } from '../platforms/gcp'
 import { SAP_PROCESSES } from '../sap/engine'
 import { SAP_MODULES } from '../sap/modules'
 import { SDK_BY_PLATFORM } from '../sdk'
-import { TABS, clip } from '../seo/pageSeo'
+import { TABS, clip } from '../seo/text'
+import { levels } from './levels'
 import type { CatalogueGroup, CatalogueItem, SubjectId, TypeId } from './types'
 
 const PATH_LEVELS: Record<PathLevel, Level> = { Foundation: 'Beginner', Practitioner: 'Intermediate', Advanced: 'Advanced' }
@@ -99,7 +101,7 @@ const erp = (id: 'sap' | 'infor', name: string, processes: { name: string }[], m
   }
 }
 
-export const catalogue: CatalogueGroup[] = [
+const listed: CatalogueGroup[] = [
   {
     id: 'courses',
     title: 'Python courses',
@@ -110,10 +112,10 @@ export const catalogue: CatalogueGroup[] = [
   {
     id: 'certification',
     title: 'Certification prep labs',
-    // Each lab opens on its platform's explorer, in the list of labs for its exam, and the lab is one click from there.
+    // Each platform's explorer lists its labs by exam as well (components/CertLabs.tsx).
     items: CERT_LESSONS.map((d) => {
       const exams = certExams(d.exams)
-      return item(d.area === 'sap' || d.area === 'infor' ? 'erp' : 'cloud', 'practice', `/${d.area}#cert-${d.area}-${d.id}`, d.title, d.summary, {
+      return item(d.area === 'sap' || d.area === 'infor' ? 'erp' : 'cloud', 'practice', lessonHref({ id: `${d.area}-cert/${d.id}`, module: d.module }), d.title, d.summary, {
         level: exams.some((e) => e.level === 'Professional' || e.level === 'Expert') ? 'Advanced' : 'Intermediate',
         words: words('certification exam', d.group, ...exams.flatMap((e) => [e.code, e.name])),
       })
@@ -153,7 +155,7 @@ export const catalogue: CatalogueGroup[] = [
     id: 'git',
     title: 'Git practice',
     href: '/git',
-    items: STORIES.map((s) => item('git', 'practice', `/git/${s.id}`, s.title, s.ticket.body, { level: s.level, words: words(s.topic, ...s.skills) })),
+    items: STORIES.map((s) => item('git', 'practice', `/git/${s.id}`, s.title, s.ticket.body, { level: s.level, words: words(s.topic, ...s.commands.map((c) => `git ${c}`), ...(s.hosting ?? []), ...(s.ideas ?? [])) })),
   },
   ...cloud,
   {
@@ -164,7 +166,9 @@ export const catalogue: CatalogueGroup[] = [
       item('cloud', 'reference', '/compare', 'AWS, Azure and Google Cloud side by side', 'Every matching service on the three clouds, with sourced prices and dates.'),
       ...(Object.keys(GCP.catalog) as Kind[])
         .filter((k) => k !== 'client')
-        .map((k) => item('cloud', 'reference', `/compare/jobs/${k}`, `${AWS.catalog[k].name}, ${AZURE.catalog[k].name} and ${GCP.catalog[k].name}`, `The same job on each cloud: ${GCP.catalog[k].category.toLowerCase()}.`)),
+        .map((k) => item('cloud', 'reference', `/compare/jobs/${k}`, `${comparedNames(k).aws}, ${comparedNames(k).azure} and ${comparedNames(k).gcp}`, `The same job on each cloud: ${GCP.catalog[k].category.toLowerCase()}.`)),
+      tab('cloud', 'reference', 'compare/cost', 'Cloud costs side by side', 'price pricing monthly'),
+      tab('cloud', 'reference', 'compare/within', 'Services of one cloud side by side'),
       item('cloud', 'reference', '/glossary', 'Glossary', `${GLOSSARY.length} technology terms in plain words, plus business and delivery terms.`, { words: 'definitions meaning business workplace' }),
     ],
   },
@@ -211,6 +215,11 @@ export const catalogue: CatalogueGroup[] = [
     href: '/integration',
     items: [
       item('design', 'practice', '/integration', 'Connect two services', 'Pick two services and see every layer a call between them needs, then run it.', { words: 'simulator SAP Infor SaaS' }),
+      tab('design', 'reference', 'integration/explore', 'Platform map', 'SAP Infor SaaS'),
+      tab('design', 'design', 'integration/designs', 'Integration starter designs'),
+      tab('design', 'explainer', 'integration/styles', 'Integration styles compared', 'API events batch CDC'),
+      tab('design', 'explainer', 'integration/agents', 'AI agents and ERP systems', 'pattern'),
+      tab('design', 'practice', 'integration/challenges', 'Integration stories and fixes'),
       ...STYLES.map((s) => item('design', 'explainer', `/integration/styles/${s.id}`, s.name, s.oneLine, { words: 'integration style' })),
       ...AGENT_PATTERNS.map((p) => item('design', 'explainer', `/integration/agents/${p.id}`, p.title, p.summary, { words: 'agents ERP pattern' })),
       ...CONNECT_DESIGNS.map((d) => item('design', 'design', `/integration/designs/${d.id}`, d.title, d.summary, { words: d.category })),
@@ -229,17 +238,34 @@ export const catalogue: CatalogueGroup[] = [
     title: 'Auth explorer',
     href: '/auth',
     items: [
-      item('design', 'explainer', '/auth', 'Sign-in and access methods', `${METHODS.map((x) => x.name).join(', ')}: what each is for.`, { words: 'login OAuth OIDC JWT token password passkey authentication authorization SAML SCIM CORS SSO' }),
+      item('design', 'explainer', '/auth', 'Sign-in and access methods', `${METHODS.map((x) => x.name).join(', ')}: what each is for.`, { words: 'login OAuth OIDC JWT token password passkey authentication authorisation authorization SAML SCIM CORS SSO' }),
       tab('design', 'practice', 'auth/simulator', 'Sign-in flow simulator', 'OAuth OIDC'),
       tab('design', 'practice', 'auth/challenges', 'Sign-in security challenges', 'OAuth'),
     ],
   },
 ]
 
+const used = new Set<string>()
+/** Every topic has a level, so the filter on /learn reaches all of them: its own, or the one in levels.ts. */
+export const catalogue: CatalogueGroup[] = listed.map((g) => ({
+  ...g,
+  items: g.items.map((i) => {
+    if (i.level) return i
+    used.add(i.path)
+    return { ...i, level: levels.get(i.path) }
+  }),
+}))
+const without = catalogue.flatMap((g) => g.items.filter((i) => !i.level).map((i) => i.path))
+if (without.length) throw new Error(`Topics without a level in src/catalogue/levels.ts: ${without.join(', ')}`)
+const stale = [...levels.keys()].filter((path) => !used.has(path) && !path.includes('/sdk/'))
+if (stale.length) throw new Error(`Levels in src/catalogue/levels.ts for topics that do not exist: ${stale.join(', ')}`)
+
 /** How much there is, for the landing page. Counted here, so the numbers there are always true. */
 export const counts = {
   topics: catalogue.reduce((n, g) => n + g.items.length, 0),
   pythonCourses: courses.length,
+  cheatTopics: cheatSections.length,
+  idioms: idioms.length,
   modules: MODULES.length,
   gitExercises: STORIES.length,
 }

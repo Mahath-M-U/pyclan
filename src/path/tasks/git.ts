@@ -68,7 +68,7 @@ export const all = (): PathLesson[] => {
       .map((x, i) => ({ ...x, i }))
       .filter((x) => isCommand(x.hint) && !seen.has(verb(x.hint)) && seen.add(verb(x.hint)))
       .slice(0, 2)
-    const text = [s.title, s.ticket.body, ...s.skills, ...s.steps.flatMap((x) => [x.title, x.detail])].join(' ')
+    const text = [s.title, s.ticket.body, ...s.commands, ...(s.hosting ?? []), ...(s.ideas ?? []), ...s.steps.flatMap((x) => [x.title, x.detail])].join(' ')
     const trap = TRAPS[s.id]
     const { ask, ...run } = TRIES[s.id]
     return {

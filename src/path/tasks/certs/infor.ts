@@ -14,7 +14,7 @@ export const LESSONS: CertLessonDef[] = [
     exams: ['LN-MPC USE', 'LN-MPC ADM'],
     docs: GUIDE,
     idea: [
-      'Infor LN is organized in packages, each split into modules. The ones a manufacturing consultant uses most: Common (tc) for items, units, calendars and enterprise modelling; Manufacturing (ti) for bills of material, routings, production orders and costing; Enterprise Planning (cp) for master-based planning; Warehousing (wh) for warehouses and inventory; Order Management (td) for purchase and sales orders; and Financials (tf).',
+      'Infor LN is organised in packages, each split into modules. The ones a manufacturing consultant uses most: Common (tc) for items, units, calendars and enterprise modelling; Manufacturing (ti) for bills of material, routings, production orders and costing; Enterprise Planning (cp) for master-based planning; Warehousing (wh) for warehouses and inventory; Order Management (td) for purchase and sales orders; and Financials (tf).',
       'Every screen is a session with a code built from its package, module, a number and a type letter. For example tcibd0501m000 is read as package tc, module ibd (item base data), number 0501, type m (a main session that lists records). Knowing the pattern lets you guess where a function lives and read other consultants’ notes.',
       'You always work inside a company: a logistic company holds operations such as orders and inventory, and a financial company holds the ledgers it posts to. Parameter sessions in each module switch features on and set defaults, so many questions about "why does LN do this?" end in a parameter.',
     ],

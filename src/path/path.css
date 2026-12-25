@@ -74,6 +74,101 @@
   padding: 8px 12px;
 }
 
+.path-hero-score .pyxp-tip {
+  margin-block-start: 12px;
+}
+
+/* The hero is a layer of its own, so it has to rise for its open note to cover what follows. */
+.path-hero:has(.infotip-panel) {
+  z-index: 30;
+}
+
+.pyxp-tip .infotip-button {
+  white-space: nowrap;
+}
+
+.pyxp-tip .infotip-panel {
+  width: min(360px, calc(100vw - 32px));
+}
+
+.pyxp-tip .infotip-panel strong {
+  color: var(--ink);
+  font-size: inherit;
+}
+
+.pyxp-tip .infotip-panel .pyxp-tip-rows {
+  display: grid;
+  gap: 2px;
+  margin-block: 4px 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.pyxp-tip-rows li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.pyxp-tip-rows li > span:last-child {
+  flex: none;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.pyxp-tip-foot {
+  display: block;
+  margin-block-start: 8px;
+}
+
+/* Beside a small score only the icon shows. Its words stay for screen readers. */
+.pyxp-tip.is-small .infotip-button {
+  justify-content: center;
+  width: 32px;
+  padding: 0;
+}
+
+.pyxp-tip.is-small .infotip-button > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.lp-finish-pyxp {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lp-finish-pyxp .infotip-panel {
+  right: auto;
+  left: 0;
+}
+
+/* On a small screen the note takes the width of what it stands in, so it stays on the page. */
+@media (max-width: 720px) {
+  .gd-lesson-bar,
+  .lp-finish-score {
+    position: relative;
+  }
+
+  .pyxp-tip .infotip {
+    position: static;
+  }
+
+  .pyxp-tip .infotip-panel {
+    right: 0;
+    left: 0;
+    width: auto;
+  }
+
+  .lp-finish-pyxp .infotip-panel {
+    top: 40px;
+  }
+}
+
 .path-hero-kicker {
   margin: 0 0 4px;
   color: var(--coral-text);
@@ -758,11 +853,14 @@
   letter-spacing: -0.02em;
 }
 
-.lp-unit-head .page-lede {
-  max-width: 90ch;
-  margin-top: 6px;
-  font-size: 15px;
-  text-wrap: pretty;
+.lp-unit-what > .infotip {
+  justify-self: start;
+  margin-top: 8px;
+}
+
+.lp-unit-what .infotip-panel {
+  right: auto;
+  left: 0;
 }
 
 .lp-unit-now {
@@ -1931,8 +2029,23 @@ html:has(.plan-dialog[open]) {
     margin: 0;
   }
 
-  .lp-unit-what > :is(h1, .page-lede) {
+  .lp-unit-what > :is(h1, .infotip) {
     grid-column: 1 / -1;
+  }
+
+  /* The notes are as wide as the card, so they stay on the screen. */
+  .lp-unit-what {
+    position: relative;
+  }
+
+  .lp-unit-what > .infotip {
+    position: static;
+  }
+
+  .lp-unit-what .infotip-panel {
+    top: calc(100% + 8px);
+    width: 100%;
+    box-sizing: border-box;
   }
 
   .lp-unit-head h1 {

@@ -41,7 +41,7 @@ const MODULES: Record<string, Partial<Depth>> = {
       ['Order type per flow', 'Each flow runs its own activities automatically.', 'More settings to keep and test.'],
     ],
     notFor: ['Deciding where each pallet stands. Warehousing does that.'],
-    security: ['Limit who may release holds and change prices, using user profiles and session authorizations.'],
+    security: ['Limit who may release holds and change prices, using user profiles and session authorisations.'],
     cost: ['The effort is in order types, pricing and master data rather than in entering orders.'],
     traps: [
       ['Every sales line goes to the warehouse.', 'Direct deliveries and non-stock lines follow other paths.'],
@@ -62,14 +62,14 @@ const MODULES: Record<string, Partial<Depth>> = {
     ],
     failures: [
       ['Goods arrive and cannot be received', 'The order is not approved or not released to Warehousing.', 'Complete the order activities and agree that dock staff never receive without them.'],
-      ['Planning orders the same item twice', 'An old open order line was never received or canceled.', 'Review open lines past their date and close the dead ones.'],
+      ['Planning orders the same item twice', 'An old open order line was never received or cancelled.', 'Review open lines past their date and close the dead ones.'],
     ],
     tradeoffs: [
       ['Self-billing', 'No supplier invoices to type and match.', 'Receipts and agreed prices must be exact.'],
       ['Matching supplier invoices', 'Errors are caught before payment.', 'Clerks spend time on differences.'],
     ],
     notFor: ['Choosing suppliers by long sourcing events across many companies; a sourcing tool does that better.'],
-    security: ['Separate supplier maintenance, order approval and payment authorization between people.'],
+    security: ['Separate supplier maintenance, order approval and payment authorisation between people.'],
     cost: ['Unmatched invoices and late approvals cost more effort than order entry.'],
     traps: [
       ['A requisition is the same as a purchase order.', 'A requisition is an internal wish that must be approved and converted.'],
@@ -457,7 +457,7 @@ const MODULES: Record<string, Partial<Depth>> = {
     inside: [
       ['Log', 'Logistic events are recorded as integration transactions (table tfgld482) with reconciliation data (tfgld495).', [['Transactions', 'tfgld482'], ['Reconciliation', 'tfgld495']]],
       ['Map', 'Mapping (tfgld4281m000) picks ledger accounts and dimensions from the mapping scheme.'],
-      ['Post', 'Posting (tfgld4282m000) creates journal entries that still need finalizing.'],
+      ['Post', 'Posting (tfgld4282m000) creates journal entries that still need finalising.'],
       ['Subledgers and cash', 'Payables, receivables and cash keep open items until matched and paid.'],
       ['Close', 'Periods are closed (tfgld1206m000), subledgers before the general ledger.'],
     ],
@@ -470,15 +470,15 @@ const MODULES: Record<string, Partial<Depth>> = {
       ['Frequent posting runs', 'Books are current.', 'More journals and checking.'],
     ],
     notFor: ['Legal consolidation rules of every country by itself; check local add-ons.'],
-    security: ['Separate supplier changes, invoice approval, payment authorization and bank reconciliation.'],
+    security: ['Separate supplier changes, invoice approval, payment authorisation and bank reconciliation.'],
     cost: ['Unresolved integration errors accumulate into a long month end.'],
     traps: [
-      ['Logistic postings reach the ledger immediately and directly.', 'They are logged, mapped, posted and then finalized.'],
+      ['Logistic postings reach the ledger immediately and directly.', 'They are logged, mapped, posted and then finalised.'],
       ['A closed period can never reopen.', 'Closed can be reopened. Finally closed cannot.'],
     ],
     senior: [
       ['A wrong mapping posted a month of entries. What now?', 'Correct the scheme, then remap (tfgld4282m100), which reverses and posts anew, within open periods.'],
-      ['How do you shorten the close?', 'Post and clear integration errors daily, reconcile early and finalize batches before period end.'],
+      ['How do you shorten the close?', 'Post and clear integration errors daily, reconcile early and finalise batches before period end.'],
     ],
     links: [DOCS.integration, DOCS.periods],
   }),
@@ -513,7 +513,7 @@ const MODULES: Record<string, Partial<Depth>> = {
   tools: entry({
     inside: [
       ['Users and roles', 'User data (ttaad2500m000) links a user to roles that grant sessions and database access.'],
-      ['Runtime dictionary', 'Authorization and data model changes must be converted to the runtime data dictionary to take effect.'],
+      ['Runtime dictionary', 'Authorisation and data model changes must be converted to the runtime data dictionary to take effect.'],
       ['Jobs and devices', 'Long work runs as batch jobs on the server with output to devices.'],
       ['Extensions', 'Customisations are built as extensions (package tx, Extension Modeler or LN Studio) apart from standard code.'],
     ],
@@ -529,7 +529,7 @@ const MODULES: Record<string, Partial<Depth>> = {
     security: ['Keep superuser rights rare, review roles and log parameter changes.'],
     cost: ['Custom code is the main upgrade cost.'],
     traps: [
-      ['Authorisation is only about which sessions a user sees.', 'Database authorization also limits data access.'],
+      ['Authorisation is only about which sessions a user sees.', 'Database authorisation also limits data access.'],
       ['Upgrading LN keeps modified standard code automatically.', 'Changes to standard components must be merged by you.'],
     ],
     senior: [
@@ -769,7 +769,7 @@ const MODULES: Record<string, Partial<Depth>> = {
     inside: [
       ['Find the document', 'Name the order or transaction in question and its current activity or status.', [['Sales', 'Order, warehousing order, invoice'], ['Purchasing', 'Order, receipt, match, payment']]],
       ['Follow the hand-over', 'LN passes work between packages, so check what was released to the next one.'],
-      ['Check integration', 'For anything financial, ask whether the integration transaction was mapped, posted and finalized.'],
+      ['Check integration', 'For anything financial, ask whether the integration transaction was mapped, posted and finalised.'],
       ['Name the setting', 'Order type, parameters, authorisation or master data usually explains the behaviour.'],
     ],
     failures: [
@@ -858,7 +858,7 @@ const RUNS: Record<string, Partial<Depth>> = {
   }),
   'p2p-payment': entry({
     failures: [['A payment batch ends with errors', 'A supplier has no usable bank account.', 'Verify bank details before selection, and confirm changes through a second channel.']],
-    traps: [['An approved invoice is always selected for payment.', 'It may still need authorization and must fall in the selection.']],
+    traps: [['An approved invoice is always selected for payment.', 'It may still need authorisation and must fall in the selection.']],
     senior: [['Describe a safe payment run.', 'Select, create the advice, review exceptions, process with a second approver, then reconcile with the bank.']],
     links: [DOCS.payments],
   }),
@@ -890,8 +890,8 @@ const RUNS: Record<string, Partial<Depth>> = {
     links: [DOCS.periods],
   }),
   'r2r-transactions': entry({
-    failures: [['Entries are booked but missing from reports', 'Their batch is not finalized.', 'Finalize batches daily and list open ones before close.']],
-    traps: [['A finalized entry can be changed.', 'It is reversed and entered again.']],
+    failures: [['Entries are booked but missing from reports', 'Their batch is not finalised.', 'Finalise batches daily and list open ones before close.']],
+    traps: [['A finalised entry can be changed.', 'It is reversed and entered again.']],
     senior: [['Posting fails on a blocked account. What do you check?', 'Why it was blocked, whether the mapping should use another account, and who may unblock it.']],
     links: [DOCS.integration],
   }),
@@ -1198,11 +1198,11 @@ const BASICS: Record<string, Basics> = {
       ['Event', 'One pump costing 150 is issued for a sale.'],
       ['Log', 'LN records an integration transaction, not yet in the ledger.', [['Event', 'Sales issue'], ['Value', '150']]],
       ['Map and post', 'The rules pick the accounts.', [['Debit cost of goods sold', '150'], ['Credit inventory', '150']]],
-      ['Finalize', 'The journal is finalized and now shows in reports.'],
+      ['Finalise', 'The journal is finalised and now shows in reports.'],
     ],
     myths: [
       ['Warehouse staff post to the ledger.', 'They move goods. Rules create the entries.'],
-      ['Finance sees it the same second.', 'Only after posting and finalizing.'],
+      ['Finance sees it the same second.', 'Only after posting and finalising.'],
     ],
     remember: 'Logistics logs the event, mapping chooses accounts, posting books it.',
   }),
@@ -1441,7 +1441,7 @@ const BASICS: Record<string, Basics> = {
       ['Pay', 'The next batch pays 242.', [['Debit payable', '242'], ['Credit bank', '242']]],
     ],
     myths: [
-      ['Approved means paid.', 'It still waits for selection, and sometimes authorization.'],
+      ['Approved means paid.', 'It still waits for selection, and sometimes authorisation.'],
       ['A price difference is paid automatically.', 'Beyond tolerance somebody must approve it.'],
     ],
     remember: 'Order, receive, match, approve, pay.',

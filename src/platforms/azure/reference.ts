@@ -13,7 +13,7 @@ export const AZURE_REFERENCE: RefTopic[] = [
       { name: 'Cool', icon: 'balanced', what: 'Online storage with lower capacity charges.', choose: 'Data is infrequently read but needs fast access.', watch: 'Retrieval and early deletion charges apply.', facts: ['30 days', 'Milliseconds', 'Yes', 'Lower than Hot', 'All supported configurations'] },
       { name: 'Cold', icon: 'cold', what: 'Online storage at a lower capacity rate for longer retention.', choose: 'Data is seldom needed but recovery must be immediate.', watch: 'Access costs more than Cool.', facts: ['90 days', 'Milliseconds', 'Yes', 'Lower than Cool', 'All supported configurations'] },
       { name: 'Archive', icon: 'archive', what: 'Offline storage for long-lived data.', choose: 'Compliance archives or backups tolerate hours of recovery.', watch: 'Rehydrate to an online tier before reading.', facts: ['180 days', 'Up to 15 hours at standard priority', 'Yes', 'Lowest', 'LRS, GRS, RA-GRS'] },
-      { name: 'Smart tier', icon: 'managed', what: 'Automatically adjusts objects among Hot, Cool and Cold based on access.', choose: 'Access patterns vary or are hard to predict.', watch: 'Review management charges and account compatibility.', facts: ['Varies by policy', 'Online access', 'See Smart tier pricing', 'Adjusts with access behavior', 'Check account support'] },
+      { name: 'Smart tier', icon: 'managed', what: 'Automatically adjusts objects among Hot, Cool and Cold based on access.', choose: 'Access patterns vary or are hard to predict.', watch: 'Review management charges and account compatibility.', facts: ['Varies by policy', 'Online access', 'See Smart tier pricing', 'Adjusts with access behaviour', 'Check account support'] },
     ],
     docs: [DOCS.blobTiers, DOCS.blobRehydrate, DOCS.blobPricing],
   },
@@ -35,7 +35,7 @@ export const AZURE_REFERENCE: RefTopic[] = [
     rows: ['Resource allocation', 'Scaling', 'Billing basis', 'Typical workload'],
     options: [
       { name: 'Consumption', icon: 'serverless', what: 'Serverless resources allocated as app replicas run.', choose: 'Web APIs and workers have changing demand.', watch: 'Scale-to-zero may introduce startup delay.', facts: ['Per replica CPU and memory', 'On demand; can scale to zero', 'Usage and requests', 'Variable traffic'] },
-      { name: 'Dedicated', icon: 'dedicated', what: 'Compute capacity assigned to a workload profile.', choose: 'Steady workloads or applications need larger CPUs, memory or GPUs.', watch: 'Monitor unused allocated compute capacity.', facts: ['Dedicated profile instances', 'Profile and app scaling', 'Allocated compute and applicable management fee', 'Sustained or specialized compute'] },
+      { name: 'Dedicated', icon: 'dedicated', what: 'Compute capacity assigned to a workload profile.', choose: 'Steady workloads or applications need larger CPUs, memory or GPUs.', watch: 'Monitor unused allocated compute capacity.', facts: ['Dedicated profile instances', 'Profile and app scaling', 'Allocated compute and applicable management fee', 'Sustained or specialised compute'] },
     ],
     docs: [{ label: 'Container Apps plans', url: `${L}/container-apps/plans` }, { label: 'Workload profile billing', url: `${L}/container-apps/structure` }],
   },
@@ -53,9 +53,9 @@ export const AZURE_REFERENCE: RefTopic[] = [
   {
     id: 'aks-modes', kind: 'gke', title: 'AKS cluster modes',
     lede: 'Both run Kubernetes. Select how directly you want to configure and manage cluster infrastructure.',
-    rows: ['Node management', 'Scaling', 'Security configuration', 'Customization'],
+    rows: ['Node management', 'Scaling', 'Security configuration', 'Customisation'],
     options: [
-      { name: 'Automatic', icon: 'managed', what: 'A managed operating model with preconfigured production settings.', choose: 'The workload fits the supported defaults and you want less cluster maintenance.', watch: 'Some specialized cluster configurations require Standard.', facts: ['Automatic node provisioning', 'Preconfigured', 'Built-in guardrails', 'Within supported defaults'] },
+      { name: 'Automatic', icon: 'managed', what: 'A managed operating model with preconfigured production settings.', choose: 'The workload fits the supported defaults and you want less cluster maintenance.', watch: 'Some specialised cluster configurations require Standard.', facts: ['Automatic node provisioning', 'Preconfigured', 'Built-in guardrails', 'Within supported defaults'] },
       { name: 'Standard', icon: 'custom', what: 'Direct control over node pools and cluster configuration.', choose: 'You need custom networking, Windows nodes or control of upgrades.', watch: 'More cluster operation and configuration is your responsibility.', facts: ['Operator configures pools', 'Configure autoscaling', 'Operator chooses settings', 'Broader flexibility'] },
     ],
     docs: [{ label: 'AKS core concepts and modes', url: `${L}/aks/cluster-configuration` }],
@@ -69,8 +69,8 @@ export const AZURE_REFERENCE: RefTopic[] = [
       { name: 'Compute optimized', icon: 'compute', what: 'A higher compute-to-memory ratio.', choose: 'Application processing is CPU-bound.', watch: 'RAM-heavy apps can require a different family.', facts: ['F', 'CPU capacity', 'Batch workers and application servers'] },
       { name: 'Memory optimized', icon: 'memory', what: 'More RAM for memory-intensive applications.', choose: 'You need larger database caches or in-memory processing.', watch: 'Match RAM to actual workload size.', facts: ['E, M', 'Memory capacity', 'Large databases and SAP HANA'] },
       { name: 'Storage optimized', icon: 'storage', what: 'High local disk throughput and capacity.', choose: 'The application performs extensive disk I/O.', watch: 'Protect data separately when using temporary local disks.', facts: ['L', 'Disk I/O', 'Search and NoSQL storage'] },
-      { name: 'GPU accelerated', icon: 'gpu', what: 'VM configurations with graphics accelerators.', choose: 'You need GPU compute for training, inference or visualization.', watch: 'Model and driver compatibility depend on the GPU.', facts: ['NC, ND, NV', 'Hardware acceleration', 'AI and graphics'] },
-      { name: 'High-performance computing', icon: 'network', what: 'Specialized VM families for tightly coupled compute.', choose: 'Parallel compute depends on low-latency interconnects.', watch: 'Use software capable of distributed execution.', facts: ['HB, HC, HX', 'Compute and network performance', 'Scientific simulation'] },
+      { name: 'GPU accelerated', icon: 'gpu', what: 'VM configurations with graphics accelerators.', choose: 'You need GPU compute for training, inference or visualisation.', watch: 'Model and driver compatibility depend on the GPU.', facts: ['NC, ND, NV', 'Hardware acceleration', 'AI and graphics'] },
+      { name: 'High-performance computing', icon: 'network', what: 'Specialised VM families for tightly coupled compute.', choose: 'Parallel compute depends on low-latency interconnects.', watch: 'Use software capable of distributed execution.', facts: ['HB, HC, HX', 'Compute and network performance', 'Scientific simulation'] },
     ],
     docs: [{ label: 'Azure virtual machine size overview', url: `${L}/virtual-machines/sizes/overview` }],
   },
@@ -88,7 +88,7 @@ export const AZURE_REFERENCE: RefTopic[] = [
   {
     id: 'postgres-tiers', kind: 'sql', title: 'PostgreSQL Flexible Server compute tiers',
     lede: 'Choose based on sustained CPU usage, memory requirements and performance predictability.',
-    rows: ['CPU behavior', 'Memory per vCore', 'High availability', 'Typical workload'],
+    rows: ['CPU behaviour', 'Memory per vCore', 'High availability', 'Typical workload'],
     options: [
       { name: 'Burstable', icon: 'discount', what: 'Low-cost compute using CPU credits to handle short peaks.', choose: 'Development or lightly used databases.', watch: 'Sustained CPU demand can exhaust credits and reduce performance.', facts: ['Credit-based', 'Varies by size', 'Unavailable in this tier', 'Development and small tests'] },
       { name: 'General Purpose', icon: 'balanced', what: 'Balanced CPU and memory for production databases.', choose: 'Ordinary transactional services need reliable compute.', watch: 'Scale up if the working set is too large for memory.', facts: ['Continuous allocated compute', 'Typically 4 GiB', 'Supported configurations', 'Business applications'] },
@@ -141,10 +141,10 @@ export const AZURE_REFERENCE: RefTopic[] = [
   {
     id: 'role-types', kind: 'iam', title: 'Azure role definitions',
     lede: 'Use role definitions to describe permissions and role assignments to bind them to a principal at the appropriate scope.',
-    rows: ['Maintained by', 'Permission customization', 'Assignment scope', 'Typical choice'],
+    rows: ['Maintained by', 'Permission customisation', 'Assignment scope', 'Typical choice'],
     options: [
       { name: 'Built-in roles', icon: 'managed', what: 'Microsoft-provided permissions for common resource operations.', choose: 'A service-specific role provides the required access.', watch: 'Broad roles such as Owner give extensive management privileges.', facts: ['Microsoft', 'Predefined', 'Supported Azure scopes', 'Most service access'] },
-      { name: 'Custom roles', icon: 'custom', what: 'Role definitions that your organization creates and maintains.', choose: 'Existing roles do not match least-privilege requirements.', watch: 'Validate actions and data actions and keep definitions current.', facts: ['Your organization', 'Configurable', 'Defined assignable scopes', 'Specialized authorization'] },
+      { name: 'Custom roles', icon: 'custom', what: 'Role definitions that your organisation creates and maintains.', choose: 'Existing roles do not match least-privilege requirements.', watch: 'Validate actions and data actions and keep definitions current.', facts: ['Your organisation', 'Configurable', 'Defined assignable scopes', 'Specialised authorisation'] },
     ],
     docs: [DOCS.builtInRoles, { label: 'Custom roles', url: `${L}/role-based-access-control/custom-roles` }],
   },

@@ -14,11 +14,14 @@ import { ToggleGroup } from './ToggleGroup'
 import { TabIcon } from '../layout/TabIcon'
 import { navigate, onNavigate, pathParts } from '../lib/router'
 import { ActiveMark, TabPanel } from '../motion/Motion'
+import { COMPARED, comparedNames, explorerPage, hasPrice, isExplored, pricedNames } from '../compare/services'
 import { CATALOG as AWS } from '../platforms/aws/catalog'
 import { CATALOG as AZURE } from '../platforms/azure/catalog'
 import { CATALOG as GCP, CATEGORY_ORDER } from '../platforms/gcp/catalog'
 import { PageMeta } from './PageMeta'
-import { compareSeo } from '../seo/itemSeo'
+import { compareSeo, costSeo } from '../seo/itemSeo'
+import { compareLead, costLead } from '../seo/leads'
+import { tabTitle } from '../seo/text'
 import { useItemSeo } from '../seo/useItemSeo'
 import { SidePanel } from './SidePanel'
 import { StopSlider } from './StopSlider'
@@ -38,13 +41,16 @@ import '../explorer/reference.css'
 interface PlatformInfo {
   id: PlatformKey
   name: string
+  /** The services to compare. */
   catalog: Record<Kind, ComponentInfo>
+  /** The services the explorers run, which are the ones with recorded prices. */
+  priced: Record<Kind, ComponentInfo>
 }
 
 const PLATFORMS: PlatformInfo[] = [
-  { id: 'gcp', name: 'Google Cloud', catalog: GCP },
-  { id: 'aws', name: 'AWS', catalog: AWS },
-  { id: 'azure', name: 'Azure', catalog: AZURE },
+  { id: 'gcp', name: 'Google Cloud', catalog: COMPARED.gcp, priced: GCP },
+  { id: 'aws', name: 'AWS', catalog: COMPARED.aws, priced: AWS },
+  { id: 'azure', name: 'Azure', catalog: COMPARED.azure, priced: AZURE },
 ]
 
 const byCategory = CATEGORY_ORDER.map((cat) => ({ cat, kinds: JOB_KINDS.filter((k) => GCP[k].category === cat) })).filter((g) => g.kinds.length)
@@ -87,9 +93,9 @@ const pathTo = (v: View): string => {
   return `/compare/${v.tab}/${v.kind}`
 }
 
-const explorerPath = (p: PlatformKey, k: Kind) => `/${p}/learn/${k}`
+/** Where a service's name leads: its explorer page, or nowhere when the explorers do not have it. */
+const explorerPath = (p: PlatformKey, k: Kind) => (isExplored(p, k) ? explorerPage(p, k).href : undefined)
 const isFree = (k: JobKind) => PLATFORMS.every((p) => p.catalog[k].pricingModel === 'No charge')
-const hasPrice = (k: JobKind) => PLATFORMS.some((p) => monthlyCost(p.id, k, TRAFFIC_LEVELS[0]).status !== 'none')
 
 function OutLink({ href, children }: { href: string; children: ReactNode }) {
   return (
@@ -125,7 +131,9 @@ function PlatformToggles({ shown, onToggle }: { shown: PlatformKey[]; onToggle: 
 }
 
 /** The top of a service's card: its icon, its cloud and its name. */
-function CardHead({ p, kind }: { p: PlatformInfo; kind: JobKind }) {
+function CardHead({ p, kind, priced }: { p: PlatformInfo; kind: JobKind; /** The card is about the price, so it names the service that was priced. */ priced?: boolean }) {
+  const name = (priced ? p.priced : p.catalog)[kind].name
+  const href = priced ? explorerPage(p.id, kind).href : explorerPath(p.id, kind)
   return (
     <div className="cmp-card-head">
       <span className="lib-tile-icon" aria-hidden="true">
@@ -134,7 +142,7 @@ function CardHead({ p, kind }: { p: PlatformInfo; kind: JobKind }) {
       <div>
         <p className="cmp-eyebrow">{p.name}</p>
         <h3>
-          <a href={explorerPath(p.id, kind)}>{p.catalog[kind].name}</a>
+          {href ? <a href={href}>{name}</a> : name}
         </h3>
       </div>
     </div>
@@ -213,7 +221,7 @@ function AspectTable({ caption, columns }: { caption: string; columns: AspectCol
               {c.sub && <span className="cmp-eyebrow">{c.sub}</span>}
               <span className="cmp-col-name" data-cat={c.info.category}>
                 <KindIcon kind={c.info.kind} size={18} />
-                <a href={c.href}>{c.heading}</a>
+                {c.href ? <a href={c.href}>{c.heading}</a> : c.heading}
               </span>
             </th>
           ))}
@@ -238,7 +246,7 @@ function AspectTable({ caption, columns }: { caption: string; columns: AspectCol
   )
 }
 
-type AspectColumn = { key: string; heading: string; sub?: string; href: string; info: ComponentInfo }
+type AspectColumn = { key: string; heading: string; sub?: string; href?: string; /** The explorer page to read on with. */ more: { href: string; label: string }; info: ComponentInfo }
 
 /** The same facts as the table, one card per service, in the Reference tab's style. */
 function AspectCards({ columns }: { columns: AspectColumn[] }) {
@@ -291,7 +299,7 @@ function AspectCards({ columns }: { columns: AspectColumn[] }) {
                 ))}
               </ul>
             )}
-            <a className="ref-learn-link" href={c.href}>Explore component <ArrowRight size={15} aria-hidden="true" /></a>
+            <a className="ref-learn-link" href={c.more.href}>{c.more.label} <ArrowRight size={15} aria-hidden="true" /></a>
           </li>
         )
       })}
@@ -362,7 +370,7 @@ function CostView({ kind, platforms, traffic }: { kind: JobKind; platforms: Plat
               <div key={p.id} className="cmp-bar-row">
                 <dt>
                   {p.name}
-                  <span>{p.catalog[kind].name}</span>
+                  <span>{p.priced[kind].name}</span>
                 </dt>
                 <dd>
                   <span className="cmp-bar-track" aria-hidden="true">
@@ -382,10 +390,10 @@ function CostView({ kind, platforms, traffic }: { kind: JobKind; platforms: Plat
       <ul className="cmp-cards cmp-cost-cards">
         {costs.map(({ p, cost }) => (
           <li key={p.id} className="cmp-card" data-cat={p.catalog[kind].category}>
-            <CardHead p={p} kind={kind} />
+            <CardHead p={p} kind={kind} priced />
             <p>
               <span className="cmp-when">How it is billed</span>
-              {p.catalog[kind].pricingModel}
+              {p.priced[kind].pricingModel}
             </p>
             <div>
               {cost.status !== 'none' && (
@@ -591,7 +599,7 @@ function Within({ view, go }: { view: View; go: (v: Partial<View>) => void }) {
       ) : (
         <AspectView
           caption={`${current.name} services compared`}
-          columns={picked.map((k) => ({ key: k, heading: current.catalog[k].name, sub: JOB[k], href: explorerPath(platform, k), info: current.catalog[k] }))}
+          columns={picked.map((k) => ({ key: k, heading: current.catalog[k].name, sub: JOB[k], href: explorerPath(platform, k), more: explorerPage(platform, k), info: current.catalog[k] }))}
         />
       )}
     </>
@@ -619,8 +627,8 @@ const ROWS: ServiceRow[] = [
     job: JOB[k],
     cat: GCP[k].category as string,
     also: ALSO[k] ?? '',
-    names: { gcp: GCP[k].name, aws: AWS[k].name, azure: AZURE[k].name },
-    about: { gcp: inBrief('gcp', k, GCP[k].summary), aws: inBrief('aws', k, AWS[k].summary), azure: inBrief('azure', k, AZURE[k].summary) },
+    names: comparedNames(k),
+    about: { gcp: inBrief('gcp', k, COMPARED.gcp[k].summary), aws: inBrief('aws', k, COMPARED.aws[k].summary), azure: inBrief('azure', k, COMPARED.azure[k].summary) },
   })),
   ...NOT_YET.map(({ job, cat, also, icon: Icon, names, about }) => ({ id: job, icon: <Icon size={20} strokeWidth={1.8} />, job, cat, also: also ?? '', names, about })),
 ]
@@ -725,7 +733,7 @@ function AllServices() {
                       return (
                         <li key={p.id}>
                           {r.kind ? (
-                            <a className="lib-tile" href={explorerPath(p.id, r.kind)}>
+                            <a className="lib-tile" href={explorerPath(p.id, r.kind) ?? `/compare/jobs/${r.kind}`}>
                               {inside}
                             </a>
                           ) : (
@@ -755,7 +763,10 @@ export function ComparePage() {
   const go = (next: Partial<View>) => navigate(pathTo({ ...view, ...next }))
   const platforms = PLATFORMS.filter((p) => shown.includes(p.id))
   const [, , item] = pathParts()
-  useItemSeo(tab === 'jobs' && item === kind ? compareSeo({ aws: AWS[kind].name, azure: AZURE[kind].name, gcp: GCP[kind].name }) : undefined)
+  const open = tab === 'jobs' && item === kind
+  const openCost = tab === 'cost' && item === kind
+  // A job without prices has nothing here that its comparison does not have, so that page is the one to list.
+  useItemSeo(open ? compareSeo(comparedNames(kind)) : openCost ? costSeo(pricedNames(kind), JOB[kind]) : undefined, undefined, openCost && !hasPrice(kind) ? `/compare/jobs/${kind}` : undefined)
   const toggle = (id: PlatformKey) => setShown((list) => (list.includes(id) ? (list.length > 1 ? list.filter((x) => x !== id) : list) : [...list, id]))
 
   return (
@@ -763,9 +774,13 @@ export function ComparePage() {
       <header className="page-head">
         <div>
           <p className="eyebrow">Compare</p>
-          <h1 id="compare-title">Compare cloud services</h1>
+          <h1 id="compare-title">{open ? `${JOB[kind]}: ${comparedNames(kind).aws}, ${comparedNames(kind).azure} and ${comparedNames(kind).gcp}` : openCost ? `${JOB[kind]}: monthly cost on AWS, Azure and Google Cloud` : (tabTitle('compare', tab) ?? 'Compare AWS, Azure and Google Cloud')}</h1>
         </div>
-        <PageMeta topic="This comparison">
+        <PageMeta lead={open
+            ? compareLead(comparedNames(kind), JOB[kind], GUIDE[kind])
+            : openCost
+              ? costLead(pricedNames(kind), COST_NOTES[kind])
+              : 'AWS, Azure and Google Cloud offer the same kinds of service under different names. This page matches them by job, such as Amazon Redshift, Fabric Warehouse and BigQuery for a data warehouse. Compare what each one does, when to choose it and what it costs, with a source and a date for every price.'}>
           Facts come from the cloud explorers, which follow each provider’s documentation and link to it. Prices change and depend on region and usage. The Monthly cost tab shows only prices read from each provider’s own pages and price lists, with the date they were read; check the provider’s pricing page before deciding. Google Cloud, AWS and Azure are trademarks of their owners; pyclan is not affiliated with them.
         </PageMeta>
       </header>
@@ -803,7 +818,7 @@ export function ComparePage() {
                 <Guidance kind={kind} platforms={platforms} />
                 <AspectView
                   caption={`${JOB[kind]} compared across ${platforms.map((p) => p.name).join(', ')}`}
-                  columns={platforms.map((p) => ({ key: p.id, heading: p.catalog[kind].name, sub: p.name, href: explorerPath(p.id, kind), info: p.catalog[kind] }))}
+                  columns={platforms.map((p) => ({ key: p.id, heading: p.catalog[kind].name, sub: p.name, href: explorerPath(p.id, kind), more: explorerPage(p.id, kind), info: p.catalog[kind] }))}
                 />
               </>
             ) : (

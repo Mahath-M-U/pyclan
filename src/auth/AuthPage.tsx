@@ -2,6 +2,7 @@ import { ActiveMark, SidebarMark, TabPanel } from '../motion/Motion'
 import * as m from 'motion/react-m'
 import { navigate, onNavigate, pathParts } from '../lib/router'
 import { useEffect, useId, useState } from 'react'
+import { tabTitle } from '../seo/text'
 import { PageMeta } from '../components/PageMeta'
 import { CountChip, ItemLayout } from '../layout/ItemLayout'
 import { ItemIcon } from '../layout/ItemIcon'
@@ -22,7 +23,7 @@ import { AppWindow, Building2, Check, CircleQuestionMark, Cookie, Fingerprint, I
 import type { LucideIcon } from 'lucide-react'
 
 const METHOD_ICON: Record<string, LucideIcon> = { basic: KeyRound, apikey: Key, session: Cookie, jwt: FileKey, oauth: Ticket, oidc: IdCard, saml: Building2, mtls: ShieldCheck, passkey: Fingerprint, cors: AppWindow }
-const KIND_COLOR: Record<AuthMethod['kind'], string> = { Authentication: '#3b7dd8', Authorization: '#2f9e7a', Both: '#9b5fc0', 'Browser rule': '#c0703a' }
+const KIND_COLOR: Record<AuthMethod['kind'], string> = { Authentication: '#3b7dd8', Authorisation: '#2f9e7a', Both: '#9b5fc0', 'Browser rule': '#c0703a' }
 
 type Tab = 'learn' | 'simulator' | 'challenges'
 const TABS: { id: Tab; label: string }[] = [
@@ -109,7 +110,7 @@ function Fields({ method, settings, onChange, fixed = [] }: { method: AuthMethod
 // ---------------------------------------------------------------- tabs
 
 const BASICS =
-  'Authentication answers “who is this?”: a password, a passkey, a certificate or a login at an identity provider. Authorization answers “what may they do?”: scopes on a token, roles, or checks in your code. Most systems combine one of each, for example social login to sign in and OAuth scopes to call APIs.'
+  'Authentication answers “who is this?”: a password, a passkey, a certificate or a login at an identity provider. Authorisation answers “what may they do?”: scopes on a token, roles, or checks in your code. Most systems combine one of each, for example social login to sign in and OAuth scopes to call APIs.'
 
 function Learn({ onTry }: { onTry: (id: string) => void }) {
   const groups: LayoutGroup[] = [
@@ -118,7 +119,7 @@ function Learn({ onTry }: { onTry: (id: string) => void }) {
       label: 'Start here',
       items: [
         { id: 'all', label: 'All methods', icon: <ItemIcon icon={LayoutGrid} />, meta: `${METHODS.length}` },
-        { id: 'basics', label: 'Authentication and authorization', icon: <ItemIcon icon={UserCheck} /> },
+        { id: 'basics', label: 'Authentication and authorisation', icon: <ItemIcon icon={UserCheck} /> },
         { id: 'choose', label: 'Which method when', icon: <ItemIcon icon={Split} /> },
       ],
     },
@@ -136,13 +137,13 @@ function Learn({ onTry }: { onTry: (id: string) => void }) {
         {selected === 'all' ? (
           <div className="lib-grid-wrap">
             <p className="comp-overview">{BASICS}</p>
-            {(['Authentication', 'Authorization', 'Both', 'Browser rule'] as const).map((kind) => {
+            {(['Authentication', 'Authorisation', 'Both', 'Browser rule'] as const).map((kind) => {
               const list = METHODS.filter((x) => x.kind === kind)
               if (list.length === 0) return null
               return (
                 <section key={kind} className="lib-group" aria-label={kind}>
                   <h3 className="lib-group-title">
-                    {kind === 'Both' ? 'Authentication and authorization' : kind === 'Browser rule' ? 'Rules of the browser' : kind} <span className="sim-count">{list.length}</span>
+                    {kind === 'Both' ? 'Authentication and authorisation' : kind === 'Browser rule' ? 'Rules of the browser' : kind} <span className="sim-count">{list.length}</span>
                   </h3>
                   <ul className="lib-grid">
                     {list.map((x) => {
@@ -171,7 +172,7 @@ function Learn({ onTry }: { onTry: (id: string) => void }) {
           {selected === 'basics' && (
             <>
               <p className="sim-inspect-cat">Start here</p>
-              <h3>Authentication and authorization</h3>
+              <h3>Authentication and authorisation</h3>
               <p className="comp-overview">{BASICS}</p>
             </>
           )}
@@ -193,7 +194,7 @@ function Learn({ onTry }: { onTry: (id: string) => void }) {
                   {METHODS.map((m) => (
                     <tr key={m.id}>
                       <th scope="row">{m.name}</th>
-                      <td>{m.kind === 'Both' ? 'Who and what' : m.kind === 'Authentication' ? 'Who' : m.kind === 'Authorization' ? 'What' : 'Which page may read'}</td>
+                      <td>{m.kind === 'Both' ? 'Who and what' : m.kind === 'Authentication' ? 'Who' : m.kind === 'Authorisation' ? 'What' : 'Which page may read'}</td>
                       <td>{m.useFor.join('; ')}</td>
                       <td>{m.avoidFor.join('; ')}</td>
                     </tr>
@@ -483,9 +484,9 @@ export function AuthPage() {
       <header className="page-head">
         <div>
           <p className="eyebrow">Auth explorer</p>
-          <h1 id="auth-title">How login and access really work</h1>
+          <h1 id="auth-title">{tabTitle('auth', tab) ?? 'How login and access really work'}</h1>
         </div>
-        <PageMeta topic="This explorer">
+        <PageMeta lead="Authentication proves who someone is, and authorisation decides what they may do. This explorer explains both: passwords, sessions, tokens, API keys, OAuth 2.0 and OpenID Connect. Pick a method to see when it fits, then step through its flow and read what each message carries and what could go wrong.">
           A teaching simulation. Each step follows the relevant RFC, OpenID or W3C specification, or an OWASP cheat sheet, and links to it. Tokens and headers are shortened, and real systems have more settings than shown here. For production, use a well-maintained library or identity provider rather than writing this yourself.
         </PageMeta>
       </header>

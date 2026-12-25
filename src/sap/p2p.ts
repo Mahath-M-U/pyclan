@@ -450,7 +450,7 @@ export function runP2P(s: P2PSettings): ProcessResult {
       }
     } else if (s.release === 'manual') {
       released = true
-      b.step({ ...release, title: 'Invoice released manually', role: 'Accounts payable lead', status: 'done', why: 'An authorised person releases the invoice, accepting any remaining variance. Authorization objects control which blocking reasons a user may delete.' })
+      b.step({ ...release, title: 'Invoice released manually', role: 'Accounts payable lead', status: 'done', why: 'An authorised person releases the invoice, accepting any remaining variance. Authorisation objects control which blocking reasons a user may delete.' })
     } else {
       b.step({ at: 'release', title: 'Nobody has released the invoice', role: 'Accounts payable', status: 'blocked', why: 'A blocked invoice must be released in a separate step before it can be paid.', doc: D.release })
     }

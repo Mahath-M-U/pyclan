@@ -23,14 +23,14 @@
 }
 
 /* The number of services lines up with the title when it goes to a second line. */
-#int-title {
+.page-title:has(> #int-title) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 12px;
 }
 
-#int-title .count-chip {
+.page-title:has(> #int-title) .count-chip {
   margin-left: 0;
 }
 

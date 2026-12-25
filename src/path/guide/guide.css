@@ -36,6 +36,12 @@
   text-underline-offset: 3px;
 }
 
+.gd-score-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .gd-score {
   display: inline-flex;
   align-items: baseline;
@@ -598,18 +604,19 @@
   margin: 0;
 }
 
-.gd-title .infotip-panel {
-  right: auto;
-  left: 0;
+/* At the right end, as on every page, so the notes open over the lesson and not past its edge. */
+.gd-title .infotip {
+  margin-left: auto;
 }
 
 .gd-title .infotip-panel strong {
   color: var(--ink);
 }
 
-@media (max-width: 640px) {
+@media (max-width: 720px) {
   .gd-title .infotip {
     position: static;
+    margin-left: 0;
   }
 
   .gd-title {

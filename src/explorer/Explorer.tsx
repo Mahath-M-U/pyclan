@@ -1,16 +1,20 @@
 import { ActiveMark, TabPanel } from '../motion/Motion'
-import { navigate, onNavigate, pathParts } from '../lib/router'
+import { navigate, onNavigate, pathParts, usePath } from '../lib/router'
 import { useEffect, useState } from 'react'
 import { clearPattern, peekPattern } from '../lib/handoff'
+import { tabTitle } from '../seo/text'
 import { PageMeta } from '../components/PageMeta'
 import { Learn } from './Learn'
 import { PlatformContext } from './platform'
 import type { Platform, Scenario } from './platform'
 import { ScenarioPicker } from './ScenarioPicker'
 import { designScenario, scenariosFor } from './scenarios'
-import type { Graph } from './types'
+import type { ComponentKind } from './tiers'
+import type { Graph, Kind } from './types'
 import { TabIcon } from '../layout/TabIcon'
 import { SDK_BY_PLATFORM } from '../sdk'
+import { componentLead, referenceLead, sdkLead } from '../seo/leads'
+import { SERVICE_TOPICS } from './reference'
 import { cloudTabs } from '../tabContents'
 import { Eraser, LayoutGrid, RotateCcw, Workflow } from 'lucide-react'
 
@@ -30,6 +34,31 @@ function tabFromPath(): Tab {
   return TABS.some((t) => t.id === part) ? (part as Tab) : 'learn'
 }
 
+/** Two clouds call a service IAM, so on its own page the name says whose it is. */
+const headingName = (p: Platform, name: string) => (name === 'IAM' ? `${p.name} IAM` : name)
+
+/** The heading and the short answer for the open item, or for the explorer itself. */
+function headingOf(p: Platform): { title: string; lead: string } {
+  const [, tab, id] = pathParts()
+  if (tab === 'learn' && id && id !== 'client' && Object.hasOwn(p.catalog, id)) {
+    const kind = id as Kind
+    return { title: headingName(p, p.catalog[kind].name), lead: componentLead(p.catalog[kind], p.details[kind as ComponentKind]?.overview) }
+  }
+  if (tab === 'reference') {
+    const service = SERVICE_TOPICS.find((t) => t.id === id)
+    const topic = service ? { ...service, options: service.kinds.map((k) => ({ name: p.catalog[k].name, choose: p.catalog[k].bestFor[0] })) } : p.reference.find((t) => t.id === id)
+    if (topic) return { title: `${topic.title} on ${p.name}`, lead: referenceLead(topic, !!service) }
+  }
+  if (tab === 'sdk') {
+    const guide = SDK_BY_PLATFORM[p.route]?.guides.find((g) => g.kind === id)
+    if (guide) {
+      const name = guide.title ?? p.catalog[guide.kind as Kind]?.name ?? guide.kind
+      return { title: `${headingName(p, name)} with Python`, lead: sdkLead(guide, name) }
+    }
+  }
+  return { title: tabTitle(p.route, tab) ?? p.title, lead: p.lede }
+}
+
 /** One platform's explorer: Learn, Simulator and Challenges. */
 export function Explorer({ platform }: { platform: Platform }) {
   const findDesign = (id: string | null) => {
@@ -43,6 +72,8 @@ export function Explorer({ platform }: { platform: Platform }) {
   const [scenario, setScenario] = useState<Scenario>(start)
   const [graph, setGraph] = useState<Graph>(() => start.graph())
   const [picking, setPicking] = useState(false)
+  usePath()
+  const heading = headingOf(platform)
 
   useEffect(() => {
     const onPath = () => setTab(tabFromPath())
@@ -72,9 +103,9 @@ export function Explorer({ platform }: { platform: Platform }) {
       <header className="page-head">
         <div>
           <p className="eyebrow">{platform.name} explorer</p>
-          <h1 id="gcp-title">{platform.title}</h1>
+          <h1 id="gcp-title">{heading.title}</h1>
         </div>
-        <PageMeta topic="This explorer">
+        <PageMeta lead={heading.lead}>
           {platform.disclaimer}
         </PageMeta>
       </header>

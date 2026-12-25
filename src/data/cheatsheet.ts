@@ -187,7 +187,7 @@ export const cheatSections: CheatSection[] = [
   },
   {
     "id": "operators",
-    "title": "Operators and math",
+    "title": "Operators and maths",
     "group": "Foundations",
     "python_version": "3.15",
     "verified": true,
@@ -2583,7 +2583,7 @@ export const cheatSections: CheatSection[] = [
     "python_version": "3.15",
     "verified": true,
     "last_reviewed": "2026-12-25",
-    "intro": "Functions that are always available, no import needed.",
+    "intro": "Functions that are always available, no import needed. They count, add up, sort, test and convert values, such as len, sum, sorted, any, zip and isinstance. Most of them take any iterable, so one call often replaces a loop of your own.",
     "blocks": [
       {
         "label": "In action",

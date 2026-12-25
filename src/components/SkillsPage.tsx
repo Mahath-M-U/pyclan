@@ -4,12 +4,14 @@ import { SKILLS_ON_GITHUB, docsFor, skillFilePath, skillInstall } from '../data/
 import { OFFICIAL_SKILLS } from '../data/official'
 import { downloadText } from '../lib/markdown'
 import { useSubRoute } from '../lib/useSubRoute'
-import { officialSeo, skillSeo } from '../seo/itemSeo'
+import { officialHeading, officialSeo, skillSeo } from '../seo/itemSeo'
+import { officialLead, skillLead } from '../seo/leads'
 import { useItemSeo } from '../seo/useItemSeo'
 import { CountChip, ItemLayout } from '../layout/ItemLayout'
 import { ItemIcon } from '../layout/ItemIcon'
 import { SKILL_ICONS } from './topicIcons'
 import { groupBy, pickSelected } from '../layout/items'
+import { PageTitle } from './PageTitle'
 import { PageMeta } from './PageMeta'
 import { OwnCredits } from './Credits'
 import { MarkdownView } from './MarkdownView'
@@ -33,19 +35,25 @@ export function SkillsPage({ query }: { query: string }) {
   const selectedId = pickSelected(groups, wanted)
   const s = shown.find((x) => x.id === selectedId)
   const o = official.find((x) => x.id === selectedId)
-  useItemSeo(s && s.id === wanted ? skillSeo(s) : o && o.id === wanted ? officialSeo(o) : undefined)
+  const openSkill = s?.id === wanted ? s : undefined
+  const openOfficial = o?.id === wanted ? o : undefined
+  useItemSeo(openSkill ? skillSeo(openSkill) : openOfficial && officialSeo(openOfficial))
 
   return (
     <article className="skills" aria-labelledby="skills-title">
       <header className="page-head">
         <div>
           <p className="eyebrow">Agent skills</p>
-          <h1 id="skills-title">
-            Skill files for coding agents <CountChip count={AGENT_SKILLS.length + OFFICIAL_SKILLS.length} noun="skills" />
-          </h1>
+          <PageTitle id="skills-title" count={!openSkill && !openOfficial && <CountChip count={AGENT_SKILLS.length + OFFICIAL_SKILLS.length} noun="skills" />}>
+            {(openSkill?.title ?? (openOfficial && officialHeading(openOfficial, AGENT_SKILLS))) ?? 'Skill files for coding agents'}
+          </PageTitle>
         </div>
         <div className="page-side">
-        <PageMeta topic="This page">
+        <PageMeta lead={openSkill
+            ? skillLead(openSkill)
+            : openOfficial
+              ? officialLead(openOfficial)
+              : 'An agent skill is a folder with a SKILL.md file: instructions that a coding agent loads when a task matches. Here are skills for Python and FastAPI to download, and official ones from companies such as NVIDIA, Google and AWS, each with its licence, a security check and the steps to install it.'}>
           A skill is a folder with a <code>SKILL.md</code> file. Its first lines (the front matter) give a name and a description that tells the agent when to use it; the rest is the instructions the agent follows. Each skill has the steps to add it to Claude Code, Codex or GitHub Copilot, for one project or for all of yours. The tool names inside (Ruff, mypy, uv, pytest) are examples: change them to match your project. The skills listed under a company’s name are its own: we credit and link to them, and each page shows the licence, the security check and the company’s own install guide.
         </PageMeta>
         </div>
@@ -56,7 +64,7 @@ export function SkillsPage({ query }: { query: string }) {
         <p className="empty-state">No skills match “{query}”.</p>
       ) : (
         <ItemLayout listLabel="Skills" groups={groups} selected={selectedId} onSelect={select} hrefFor={(id) => `/skills/${id}`}>
-          {o && <OfficialView item={o} />}
+          {o && <OfficialView item={o} intro={!openOfficial} />}
           {s && <article key={s.id} className="gcp-pattern skill-card skill-detail">
             <div className="item-head">
               <div>
@@ -69,7 +77,7 @@ export function SkillsPage({ query }: { query: string }) {
               </button>
             </div>
             <div className="skill-info">
-            <p className="skill-area-summary">{s.summary}</p>
+            {!openSkill && <p className="skill-area-summary">{s.summary}</p>}
             <dl className="skill-facts">
               <div>
                 <dt>The agent uses it when</dt>

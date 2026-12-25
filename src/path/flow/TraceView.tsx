@@ -33,7 +33,7 @@ const KINDS: Record<SpanKind, [label: string, icon: LucideIcon, color: string]> 
   code: ['Code', Braces, 'var(--ink-soft)'],
 }
 
-const STATUS: Record<Status, string> = { ok: 'OK', degraded: 'Degraded', error: 'Error', skipped: 'Skipped', removed: 'Taken out' }
+const STATUS: Record<Status, string> = { ok: 'OK', degraded: 'Degraded', error: 'Error', skipped: 'Not run', removed: 'Taken out' }
 
 const PART: Record<Segment['part'], [label: string, color: string]> = {
   system: ['Instructions', 'var(--cat-oop)'],

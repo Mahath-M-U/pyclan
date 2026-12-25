@@ -6,6 +6,7 @@ import { PageMeta } from '../components/PageMeta'
 import { CountChip } from '../layout/ItemLayout'
 import { hrefOf, lessonsFor, modulesFor, trackOf } from './course'
 import { PyxpOrb } from './PyxpOrb'
+import { PyxpTip } from './PyxpTip'
 import { ModuleCard } from './ModuleCard'
 import { TOPICS, TRACKS, moduleById } from './modules'
 import type { PathModule, Topic } from './modules'
@@ -91,6 +92,7 @@ function Hero({ journey, onPlan }: { journey: Journey; onPlan: () => void }) {
       </div>
       <div className="path-hero-score">
         <PyxpOrb value={score} />
+        <PyxpTip />
       </div>
       <HeroAmbient />
     </section>
@@ -115,7 +117,7 @@ export function Overview({ journey, onPlan }: { journey: Journey; onPlan: () => 
           <p className="eyebrow">Learning path</p>
           <h1 id="path-title">Your developer learning path</h1>
         </div>
-        <PageMeta topic="This learning path">
+        <PageMeta lead="This learning path takes you from your first Python program to Git, cloud, AI and ERP systems, one short lesson at a time. Choose the topics you want and the path picks the modules for you. In each lesson you read the idea, try it yourself, and answer a few questions to check it.">
           Lessons were written with AI and link to PyClan pages and official documentation. Python examples are run to check what they print.
         </PageMeta>
       </header>

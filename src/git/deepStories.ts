@@ -96,7 +96,8 @@ export const DEEP_STORIES: Story[] = [
     lesson: { label: 'Commit only a part of a file', href: '/learning-path/git-first-commit/git-add-patch' },
     ticket: { key: 'SHOP-127', title: 'Free shipping from 50, not above it', body: 'You repaired the limit in shipping.py. While you were there, you also added the country to the address label. They are two topics, so they belong in two commits.' },
     preset: P,
-    skills: ['add -p', 's to split a hunk', 'diff --staged', 'commit'],
+    commands: ['diff', 'add -p', 'diff --staged', 'commit', 'add', 'log --oneline'],
+    ideas: ['splitting a hunk'],
     setup: () => {
       const r = onBranch(base({ 'shipping.py': SHIPPING }), 'fix/free-shipping')
       r.work['shipping.py'] = BOTH_CHANGES
@@ -124,7 +125,9 @@ export const DEEP_STORIES: Story[] = [
     lesson: { label: 'Two branches at the same time', href: '/learning-path/git-team/git-worktrees' },
     ticket: { key: 'SHOP-128', title: 'Tax is wrong, today', body: 'You are in the middle of the search, with files changed and nothing ready to commit. TAX_RATE must go from 0.18 to 0.19 now. Do it in a second folder, and leave your work as it is.' },
     preset: ['feat/search'],
-    skills: ['worktree add', 'worktree list', 'worktree remove', 'cd'],
+    commands: ['status', 'worktree add', 'commit -a', 'push -u', 'worktree remove', 'branch -d'],
+    hosting: ['open a pull request', 'merge the pull request'],
+    ideas: ['moving between folders with cd'],
     setup: () => {
       const r = onBranch(base(), 'feat/search')
       r.work['app.py'] = `${APP}\n\ndef search(word):\n    # half finished`
@@ -165,7 +168,9 @@ export const DEEP_STORIES: Story[] = [
     lesson: { label: 'Tidy up your commits before review', href: '/learning-path/git-main-moved/git-interactive-rebase' },
     ticket: { key: 'SHOP-129', title: 'Search is ready, its history is not', body: 'feat/search has five commits. Two only repair the first, one is a debug print that must go, and one has a message that says nothing. The reviewer should see two clean commits. You have not pushed yet.' },
     preset: ['feat/search'],
-    skills: ['rebase -i', 'fixup', 'reword', 'drop', 'push -u'],
+    commands: ['log --oneline', 'rebase -i', 'push -u'],
+    hosting: ['open a pull request'],
+    ideas: ['the pick, fixup, reword and drop actions of a rebase'],
     setup: () => {
       const search = 'def search(items, word):\n    return [i for i in items if word in i]'
       let r = onBranch(base(), 'feat/search')
@@ -200,7 +205,9 @@ export const DEEP_STORIES: Story[] = [
     lesson: { label: 'A password is in the repository', href: '/learning-path/git-undo/git-leaked-secret' },
     ticket: { key: 'SHOP-130', title: 'Secret found in feat/payments', body: 'You pushed .env with the payment key ten minutes ago. Deleting the file is not enough: the old commit still has it. Make the key worthless first, then keep the file out.' },
     preset: ['feat/payments'],
-    skills: ['revoke first', 'rm --cached', '.gitignore', 'show'],
+    commands: ['log --oneline', 'rm --cached', 'add', 'commit', 'push', 'show'],
+    hosting: ['revoke the key at the payment provider'],
+    ideas: ['the .gitignore file'],
     setup: () => {
       let r = onBranch(base(), 'feat/payments')
       r = commitOn(r, 'feat/payments', 'Add payments', { 'payments.py': 'import os\n\nKEY = os.environ["PAYMENT_KEY"]', '.env': ENV })
@@ -237,7 +244,9 @@ export const DEEP_STORIES: Story[] = [
     lesson: { label: 'Find the commit that broke it', href: '/learning-path/git-undo/git-bisect' },
     ticket: { key: 'SHOP-131', title: 'Tax has been too high since some day last week', body: 'TAX_RATE in prices.py must be 0.18. In v1.0.0 it was right, today it is not, and no commit message mentions it. Find the commit without reading them all, and undo it.' },
     preset: P,
-    skills: ['bisect start', 'bisect good and bad', 'bisect run', 'bisect reset', 'revert'],
+    commands: ['bisect start', 'bisect good', 'bisect bad', 'bisect run', 'bisect reset', 'switch -c', 'revert', 'push -u', 'switch', 'pull', 'branch -d'],
+    hosting: ['open a pull request', 'merge the pull request'],
+    ideas: ['reading a file with cat'],
     setup: () => {
       let r = base()
       r.tags['v1.0.0'] = { id: r.branches.main, message: 'First release' }

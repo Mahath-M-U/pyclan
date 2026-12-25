@@ -13,7 +13,7 @@ import type { InspectGroup, InspectRow } from './types'
  */
 
 const OUTCOME: Record<Outcome, [string, InspectRow['tone']]> = { complete: ['Complete', 'good'], open: ['Still open', undefined], blocked: ['Blocked', 'bad'], stopped: ['Stopped', 'bad'] }
-const STEP: Record<StepStatus, string> = { done: 'done', info: 'noted', blocked: 'blocked', stopped: 'stopped', skipped: 'skipped' }
+const STEP: Record<StepStatus, string> = { done: 'done', info: 'noted', blocked: 'blocked', stopped: 'stopped', skipped: 'not done' }
 
 const cents = (n: number) => Math.round(n * 100) / 100
 const signed = (n: number, unit: string) => `${n > 0 ? '+' : ''}${n} ${unit}`

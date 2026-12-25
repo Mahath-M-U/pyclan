@@ -21,7 +21,7 @@ export const ERP_TRADE: Def[] = [
     start: 'A customer orders 20 laptops by phone',
     steps: [
       ['Find the customer', 'Business partner and sales area decide the terms.', 'Ship to Pune, send the invoice to Mumbai', 'Load the terms for wholesale and not those of the shop'],
-      ['Work out the price', 'Condition records are searched from special to general.', 'Take the customer’s own price before the list price', 'Take off 5 percent from 10 pieces upwards'],
+      ['Work out the price', 'Condition records are searched from special to general.', 'Take the customer’s own price before the list price', 'Take off 5 per cent from 10 pieces upwards'],
       ['Confirm a date', 'ATP compares the wish with stock and planned receipts.', 'Promise 12 now and 8 on Friday', 'Keep a share of the stock for important customers'],
       ['Check credit', 'Open invoices and orders are compared with the limit.', 'Hold the order, because 9 000 are overdue', 'Release the order after a call with accounting'],
       ['Deliver and bill', 'Picking, goods issue, invoice.', 'Post the goods issue for 12 laptops', 'Bill two deliveries on one invoice'],
@@ -37,7 +37,7 @@ export const ERP_TRADE: Def[] = [
       like: ['Booking a flight', [['The price depends on date and card', 'Condition records'], ['“Two seats left at this price”', 'ATP'], ['“Payment refused”', 'Credit check']], 'An airline shows everyone the same page. A company has agreed something different with each big customer.'],
       example: ['20 laptops for a wholesaler', [
         ['Customer', 'Sales area wholesale, delivery to Pune.', [['Payer', 'head office Mumbai']]],
-        ['Price', 'Own price, and 5 percent for quantity.', [['Each', '$720 → $684']]],
+        ['Price', 'Own price, and 5 per cent for quantity.', [['Each', '$720 → $684']]],
         ['Date', 'Two confirmed schedule lines.', [['Today', '12'], ['Friday', '8']]],
         ['Credit', 'Within the limit.', [['Used', '64 %']]],
         ['Billed', 'One invoice after the second delivery.', [['Total', '$13 680']]],
@@ -218,7 +218,7 @@ print(contract["loss in the warehouse"])
     title: 'Rebates: money back at the end of the year',
     summary: 'A customer who buys much gets something back later. Collect the sales, put money aside, and settle.',
     idea: [
-      'A discount is taken off at once. A rebate comes afterwards, when a goal was reached: “3 percent back if you buy for more than 100 000 this year”.',
+      'A discount is taken off at once. A rebate comes afterwards, when a goal was reached: “3 per cent back if you buy for more than 100 000 this year”.',
       'So you owe something before you know how much. Each month you estimate and put money aside. This is an accrual, and it lowers the revenue of the month in which you sold.',
       'At the end the real amount is worked out and paid as a credit note, and the accrual is dissolved. In S/4HANA this is done with condition contracts. The old rebate agreements from ECC can no longer be created there.',
     ],
@@ -230,7 +230,7 @@ total = 0
 for quarter, sales in [("Q1", 60_000), ("Q2", 50_000), ("Q3", 70_000), ("Q4", 45_000)]:
     total += sales
     print(quarter, total, f"{rate(total):.0%}", "owed:", round(total * rate(total)))
-`, why: 'With Q4 the rate jumped for the whole year. If you had put aside only 3 percent, a gap appears now.' },
+`, why: 'With Q4 the rate jumped for the whole year. If you had put aside only 3 per cent, a gap appears now.' },
     write: [{ ask: 'Print how much is missing: the rebate owed minus the money put aside', starter: ['sales, rate = 225_000, 0.05', 'put_aside = 5_400', ''], answer: ['print(round(sales * rate - put_aside))'], expect: ['5850'], hint: 'Sales times rate is what you owe. Subtract what was put aside.', why: 'It hits the profit in December. A better forecast would have spread it over the year.' }],
     turn: { ask: 'In December the customer lacks a bit to reach the next step. Change extra to 6000', code: py`
 sales = 195_000
@@ -249,8 +249,8 @@ print("rebate", round(rebate))
       plain: 'Big customers often do not want a lower price but a reward at the end. For the seller that is attractive, because the customer stays. But the reward belongs to the sales of the whole year. If nobody thinks of it before December, a good year ends with a bad surprise.',
       like: ['The stamp card of a café', [['A stamp for each coffee', 'Counting the sales'], ['The tenth is free', 'The goal'], ['The café owes you something already with nine', 'The accrual']], 'A free coffee is small. Rebates can be bigger than the profit.'],
       example: ['A wholesaler in one year', [
-        ['Agreed', '3 percent from 100 000, 5 percent from 200 000.', [['Expected', '3 %']]],
-        ['Each month', '3 percent of sales are put aside.', [['By November', '$5 400']]],
+        ['Agreed', '3 per cent from 100 000, 5 per cent from 200 000.', [['Expected', '3 %']]],
+        ['Each month', '3 per cent of sales are put aside.', [['By November', '$5 400']]],
         ['December', 'The higher step is reached.', [['Owed', '$11 250']]],
         ['January', 'A credit note is sent and the accrual dissolved.', [['Difference', '$5 850']]],
       ]],
@@ -314,7 +314,7 @@ print("rebate", round(rebate))
       ],
       fails: [['Invoices are blocked again and again for the price', 'The info record is out of date', 'Take the price from the contract, and let somebody look at records that end next month.']],
       traps: [['Order by phone, and enter it afterwards', 'Then the order is only paper. No approval, no price check, and the invoice comes as a surprise.']],
-      senior: [['How do you save 5 percent without pressing suppliers?', 'Look at spend by supplier and material group. Usually ten suppliers sell you the same thing. Bundle it with two, and buy only by contract.']],
+      senior: [['How do you save 5 per cent without pressing suppliers?', 'Look at spend by supplier and material group. Usually ten suppliers sell you the same thing. Bundle it with two, and buy only by contract.']],
       links: [['SAP: sourcing and procurement', 'https://learning.sap.com/courses/implementing-sap-s-4hana-cloud-public-edition-sourcing-and-procurement/carrying-out-supplier-consignment-solution-process_c554392e-3ea6-4018-8a44-fe22c83239b6'], ['SAP S/4HANA: procurement', 'https://www.sap.com/products/erp/s4hana/features/procurement.html']],
     },
   },
@@ -358,7 +358,7 @@ print("rebate", round(rebate))
       inside: [
         ['In SAP', 'With lean services, a service is a simple material of the kind service. After approval, the entry sheet posts a goods receipt, and the invoice refers to it.'],
         ['In Infor LN', 'Services are bought with cost or service items, received without a warehouse, and charged to a project or a department.'],
-        ['By milestones', 'For fixed prices, pay by result: 30 percent after the design, 70 percent after acceptance.'],
+        ['By milestones', 'For fixed prices, pay by result: 30 per cent after the design, 70 per cent after acceptance.'],
         ['Employed or not?', 'In many countries someone who works like an employee counts as one. Clear contracts and limits in time protect both.'],
       ],
       fails: [['Invoices come before the entry', 'The people who ordered do not know that they have to enter it', 'Let the supplier enter it in a portal. Your people then only have to approve.']],
@@ -436,7 +436,7 @@ print("collected from customers", round(output_tax, 2))
 print("paid to suppliers", round(input_tax, 2))
 print("to the tax office", round(output_tax - input_tax, 2))
 `, why: 'The company pays only on what it added to the value. That is where the name comes from.' },
-    write: [{ ask: 'Work out net and tax from a gross price of 118 at 18 percent, and print both with 2 digits', starter: ['gross, rate = 118, 0.18', ''], answer: ['net = gross / (1 + rate)', 'print(f"{net:.2f} {gross - net:.2f}")'], expect: ['100.00 18.00'], hint: 'Divide gross by 1.18. The tax is the difference.', why: '18 percent of 118 would be 21.24. The rate always refers to the net amount.' }],
+    write: [{ ask: 'Work out net and tax from a gross price of 118 at 18 per cent, and print both with 2 digits', starter: ['gross, rate = 118, 0.18', ''], answer: ['net = gross / (1 + rate)', 'print(f"{net:.2f} {gross - net:.2f}")'], expect: ['100.00 18.00'], hint: 'Divide gross by 1.18. The tax is the difference.', why: '18 per cent of 118 would be 21.24. The rate always refers to the net amount.' }],
     turn: { ask: 'A German company sells to a company in France. Change buyer to "FR"', code: py`
 seller, buyer = "DE", "DE"
 buyer = "DE"
@@ -502,7 +502,7 @@ print("revenue in", revenue_in)
 `, sets: 'handed_over', to: '"April"', watch: 'revenue_in', why: 'What counts is when the customer gets control, and not when the money comes.' },
     qs: [
       ['A customer pays a licence for three years in advance, with access through the internet. When is it revenue?', 'Bit by bit over three years', 'All at once', 'At the end', 'Access is given each day. That is why software companies show so much deferred revenue.'],
-      ['Customers may return goods for 30 days, and 5 percent usually do. What do you recognise?', '95 percent, and a liability for the rest', '100 percent', 'Nothing for 30 days', 'You recognise the amount that you expect to keep.'],
+      ['Customers may return goods for 30 days, and 5 per cent usually do. What do you recognise?', '95 per cent, and a liability for the rest', '100 per cent', 'Nothing for 30 days', 'You recognise the amount that you expect to keep.'],
       ['Sales signs a side letter: “you can cancel at any time”. Why does finance need to know?', 'It can change the contract, and with it the revenue', 'For the birthday list', 'It does not matter', 'Hidden side letters are behind some of the biggest accounting scandals.'],
     ],
     terms: [['Performance obligation', 'A promise in a contract that can stand alone.'], ['Stand-alone selling price', 'What it would cost on its own.'], ['Contract liability', 'Paid by the customer, and not yet earned.'], ['Contract asset', 'Earned, and not yet billed.'], ['Over time or at a point in time', 'The two ways in which a promise is kept.']],

@@ -1,3 +1,4 @@
+import { PageLead } from '../components/PageLead'
 import { useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import * as m from 'motion/react-m'
@@ -190,6 +191,13 @@ export function CoursesPage({ savedOnly, query, onClearQuery, saved, onToggleSav
           <p className="eyebrow">{savedOnly ? 'Your library' : 'Library'}</p>
           <h1>{savedOnly ? 'Saved courses' : 'Learn: courses and topics'}</h1>
         </div>
+        {!savedOnly && (
+          <div className="page-meta">
+            <PageLead>
+              Learn Python, Git, cloud, AI and ERP systems with free courses, short explanations, simulators and exercises that run in your browser. Every topic on the site is listed here. Filter by subject, by type, such as course or practice, and by level, from Beginner to Advanced, to find where to start.
+            </PageLead>
+          </div>
+        )}
       </header>
 
       {!savedIsEmpty && (

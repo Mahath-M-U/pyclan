@@ -8,6 +8,7 @@ import { CONNECT_CATEGORIES, CONNECT_DESIGNS, CONNECT_SIZES, sizeOf } from './co
 import type { Connection, ConnectDesign } from './connectDesigns'
 import { FLOW_DESIGNS } from './designs'
 import { FlowDesigns } from './FlowDesigns'
+import { FLOWS } from './flowsSeo'
 import { LAYER_ICON, LAYER_SHORT, pathOf } from './layers'
 import { planFor } from './plan'
 import type { Plan } from './plan'
@@ -89,7 +90,6 @@ function Detail({ d, open }: { d: ConnectDesign; open: (id: string) => void }) {
           <h3 id="sd-detail-title">{d.title}</h3>
         </div>
       </div>
-      <p className="gcp-detail-summary">{d.summary}</p>
       <dl className="cd-totals">
         <div>
           <dt>{plans.length === 1 ? 'Connection' : 'Connections'}</dt>
@@ -164,8 +164,6 @@ function Connections({ selected }: { selected?: string }) {
     />
   )
 }
-
-const FLOWS = 'flows'
 
 /** Two kinds of design: services joined layer by layer, and data that has to survive an outage. */
 export function DesignsTab({ selected }: { selected?: string }) {

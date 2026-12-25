@@ -11,7 +11,7 @@ import { courseHref, courses } from '../data/courses'
 import type { Course } from '../data/courses'
 import type { Lesson } from '../data/lessons'
 import { SITE } from './head'
-import type { PageSeo } from './pageSeo'
+import type { PageSeo } from './text'
 
 export type Node = Record<string, unknown>
 export type Trail = [name: string, path: string][]
@@ -42,7 +42,7 @@ export function pageData(path: string, seo: PageSeo, main: Node = {}, trail?: Tr
   const breadcrumb = trail && {
     '@type': 'BreadcrumbList',
     '@id': `${url}#breadcrumb`,
-    itemListElement: trail.map(([name, to], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + to })),
+    itemListElement: [['Home', '/'], ...trail].map(([name, to], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + to })),
   }
   return { '@context': 'https://schema.org', '@graph': [page, ...(breadcrumb ? [breadcrumb] : []), ...others] }
 }
@@ -62,7 +62,6 @@ export const cheatTopic = (s: CheatSection, heading: string): Node =>
   article(heading, s.intro, {
     about: PYTHON,
     learningResourceType: 'Cheat sheet',
-    dateModified: s.last_reviewed,
     teaches: s.blocks.flatMap((b) => b.label ?? []),
     mentions: definedTerms(s.terms),
     ...(s.docs && { citation: s.docs.url }),
@@ -79,7 +78,6 @@ export const courseData = (course: Course, lesson: Lesson): Node => ({
   educationalLevel: course.level,
   teaches: lesson.sections.map((s) => s.title),
   timeRequired: `PT${course.minutes}M`,
-  dateModified: lesson.last_reviewed,
   citation: lesson.doc.url,
   offers: { '@type': 'Offer', category: 'Free', price: 0, priceCurrency: 'USD' },
   hasCourseInstance: { '@type': 'CourseInstance', courseMode: 'Online', courseWorkload: `PT${course.minutes}M` },

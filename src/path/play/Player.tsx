@@ -161,7 +161,7 @@ function Run({ lesson, entry, module }: { lesson: PathLesson; entry: PathEntry; 
               Back
             </button>
             <button type="button" className={over ? 'button button-accent' : 'button button-outline'} onClick={() => go(at + 1)}>
-              {over ? 'Continue' : 'Skip'}
+              {over ? 'Continue' : 'Go to next step'}
               <ArrowRight aria-hidden="true" />
             </button>
           </div>
@@ -210,7 +210,7 @@ function Finish({ lesson, entry, module, before, title, onOpen, onAgain }: Finis
       <h2 id="lp-finish-title" ref={title} tabIndex={-1}>
         {left ? `${left} still to solve` : 'Lesson finished'}
       </h2>
-      <p>{left ? 'You skipped or missed them. They stay open until you solve them.' : lesson.summary}</p>
+      <p>{left ? 'These steps stay open until you solve them.' : lesson.summary}</p>
       <div className="lp-finish-score">
         <span>
           <strong>{score}</strong> of 100 PyXP

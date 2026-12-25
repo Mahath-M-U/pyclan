@@ -5,4 +5,7 @@
 
 /** For search results and link previews, which cut off at about 160 characters. */
 export const SITE_DESCRIPTION =
-  'Learn by doing, for free: run Python in your browser, practise Git, and simulate Google Cloud, AWS, Azure, SAP and Infor LN. No account, ads or tracking.'
+  'Learn Python, Git, cloud and AI by doing, for free. Run code in your browser and simulate Google Cloud, AWS, Azure and SAP. No account, ads or tracking.'
+
+export const REPO_URL = 'https://github.com/Mahath-M-U/pyclan'
+export const ISSUES_URL = `${REPO_URL}/issues`

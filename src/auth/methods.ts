@@ -66,7 +66,7 @@ export interface Field {
 export interface AuthMethod {
   id: string
   name: string
-  kind: 'Authentication' | 'Authorization' | 'Both' | 'Browser rule'
+  kind: 'Authentication' | 'Authorisation' | 'Both' | 'Browser rule'
   summary: string
   useFor: string[]
   avoidFor: string[]
@@ -230,7 +230,7 @@ const session: AuthMethod = {
 const jwt: AuthMethod = {
   id: 'jwt',
   name: 'JWT access tokens',
-  kind: 'Authorization',
+  kind: 'Authorisation',
   summary: 'A signed JSON token carrying claims such as who it is about (sub), who issued it (iss), who it is for (aud) and when it expires (exp). An API can check it without calling anyone.',
   useFor: ['APIs that validate tokens locally, at scale', 'Passing identity between services'],
   avoidFor: ['Data that must stay secret: a signed JWT is readable by anyone who holds it', 'Cases where you must revoke access instantly: a JWT is valid until it expires unless you add a check'],
@@ -274,7 +274,7 @@ const jwt: AuthMethod = {
 const oauth: AuthMethod = {
   id: 'oauth',
   name: 'OAuth 2.0 with scopes',
-  kind: 'Authorization',
+  kind: 'Authorisation',
   summary: 'An app (here a mobile app, a public client with no secret) gets an access token from an authorization server, with the person’s consent, and calls an API with it. Scopes limit what the token may do. The authorization code flow with PKCE is the recommended way.',
   useFor: ['Letting an app call an API on a person’s behalf', 'Giving third-party apps limited access without sharing passwords'],
   avoidFor: ['Logging people in on its own: use OpenID Connect on top', 'The implicit and password grants, which current best practice rules out'],

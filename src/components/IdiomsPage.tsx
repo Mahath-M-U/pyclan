@@ -1,11 +1,15 @@
 import { idioms } from '../data/idioms'
 import type { Idiom } from '../data/idioms'
 import { MetaBar } from './MetaBar'
+import { PageTitle } from './PageTitle'
 import { PageMeta } from './PageMeta'
 import { CodeBlock } from './CodeBlock'
 import { PageActions } from './PageActions'
 import { idiomsMarkdown } from '../lib/markdown'
 import { useSubRoute } from '../lib/useSubRoute'
+import { idiomSeo } from '../seo/pythonSeo'
+import { idiomLead } from '../seo/leads'
+import { useItemSeo } from '../seo/useItemSeo'
 import { CountChip, ItemLayout } from '../layout/ItemLayout'
 import { ItemIcon } from '../layout/ItemIcon'
 import { IDIOM_ICONS } from './topicIcons'
@@ -32,6 +36,8 @@ export function IdiomsPage({ query, onClearQuery }: IdiomsPageProps) {
   const groups = groupBy(visible, (i) => i.group, (i) => ({ id: i.id, label: i.title, icon: <ItemIcon icon={IDIOM_ICONS[i.id] ?? Lightbulb} /> }))
   const selectedId = pickSelected(groups, wanted)
   const idiom = visible.find((i) => i.id === selectedId)
+  const open = idiom?.id === wanted ? idiom : undefined
+  useItemSeo(open && idiomSeo(open))
 
   return (
     <article className="cheatsheet" aria-labelledby="idioms-title">
@@ -39,13 +45,14 @@ export function IdiomsPage({ query, onClearQuery }: IdiomsPageProps) {
       <header className="page-head">
         <div>
           <p className="eyebrow">Reference</p>
-          <h1 id="idioms-title">
-            <img className="page-title-logo" src="/brand/platforms/python.svg" width={28} height={28} alt="" />
-            Idiomatic Python <CountChip count={idioms.length} noun="patterns" />
-          </h1>
+          <PageTitle id="idioms-title" logo={<img className="page-title-logo" src="/brand/platforms/python.svg" width={28} height={28} alt="" />} count={!open && <CountChip count={idioms.length} noun="patterns" />}>
+            {open?.title ?? 'Idiomatic Python'}
+          </PageTitle>
         </div>
         <div className="page-side">
-          <PageMeta topic="This guide" report={false} />
+          <PageMeta lead={open
+            ? idiomLead(open)
+            : 'Idiomatic Python, often called Pythonic code, uses the language the way experienced Python developers do, so it is shorter and easier to read. Each pattern here puts the common but clumsy version beside the Pythonic one, explains why the second is better, and links to the source it is based on.'} report={false} />
         </div>
       </header>
 {needle && (
@@ -65,7 +72,7 @@ export function IdiomsPage({ query, onClearQuery }: IdiomsPageProps) {
             <p className="cheat-group">{idiom.group}</p>
             <h2 id={`id-${idiom.id}-title`}>{idiom.title}</h2>
             <MetaBar title={`${idiom.title} (Idiomatic Python)`} path={`/idioms/${idiom.id}`} meta={idiom} />
-            <p className="cheat-intro">{idiom.why}</p>
+            {!open && <p className="cheat-intro">{idiom.why}</p>}
             <div className="idiom-pair">
               <div className="idiom-before">
                 <CodeBlock code={idiom.before} label="Instead of" />

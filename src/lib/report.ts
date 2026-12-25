@@ -1,4 +1,4 @@
-import { ISSUES_URL } from '../data/legal'
+import { ISSUES_URL } from '../config/site'
 
 /** A new GitHub issue with the page already filled in. Nothing is sent until the reader submits it there. */
 export function reportUrl(title: string, path: string): string {

@@ -332,7 +332,7 @@ const base: Omit<Platform, 'challenges'> = withSharedDesigns({
   name: 'AWS',
   route: 'aws',
   title: 'Design and run AWS systems',
-  lede: 'Learn what each AWS service does, wire them into a system, allow access with IAM, and send a request through it to see every step, log line, delay and cost. Heavy on agentic AI: RAG, agents and tools, with Bedrock and AgentCore.',
+  lede: 'AWS (Amazon Web Services) is Amazon’s platform of services for running apps, storing data and building AI. This explorer explains each service in plain words: what it does, when to choose it and how it is billed. Then you connect services in a simulator, allow access with IAM, send a request and see every step, delay and cost.',
   disclaimer:
     'A teaching simulation, not AWS itself. It follows AWS documentation and links every step to its source, but times and costs are illustrative and some behaviour is simplified (each simplification is labelled). AWS and its service names are trademarks of Amazon.com, Inc. or its affiliates; pyclan is not affiliated with or endorsed by AWS.',
   catalog: CATALOG,

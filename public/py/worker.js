@@ -3,8 +3,7 @@
 // vercel.json gives /py/ its own Content-Security-Policy. The page's policy
 // also allows WebAssembly, because Safari and Firefox can hold a worker to the
 // policy of the page that started it, and Pyodide must compile its .wasm file.
-import { loadPyodide } from './pyodide/pyodide.mjs'
-import SIZES from './pyodide/sizes.mjs'
+import SIZES, { loadPyodide } from './pyodide/current.mjs'
 
 const OUTPUT_LIMIT = 20_000
 const FILE = 'practice.py'

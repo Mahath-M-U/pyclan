@@ -452,7 +452,7 @@ export const SAP_CHALLENGES: SapChallenge[] = [
       'Turn off tolerance checks so fewer invoices are blocked',
     ],
     answer: 1,
-    explain: 'This is pyclan’s suggestion, not an SAP feature. Releasing a block accepts a variance and moves money, so it stays with an authorised person; SAP already controls who may delete blocking reasons with authorization objects. An agent that explains and proposes saves the reading work without taking the decision.',
+    explain: 'This is pyclan’s suggestion, not an SAP feature. Releasing a block accepts a variance and moves money, so it stays with an authorised person; SAP already controls who may delete blocking reasons with authorisation objects. An agent that explains and proposes saves the reading work without taking the decision.',
     learn: [SAP_DOCS.release],
   },
 ]

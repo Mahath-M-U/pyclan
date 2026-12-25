@@ -3,7 +3,7 @@ import type { ComponentType } from 'react'
 
 /**
  * Like React's lazy, but `preload` can fetch the code first. A page loaded
- * that way renders at once, without its "Loading…" line, which is what the
+ * that way renders at once, without its skeleton, which is what the
  * build's prerender and the first render over a prerendered page both need.
  */
 export function lazyPage<P extends object>(load: () => Promise<ComponentType<P>>) {

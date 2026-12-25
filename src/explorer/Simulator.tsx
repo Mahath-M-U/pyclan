@@ -912,7 +912,7 @@ export function Simulator({ graph, onChange, title, canFix, challenge, scenarioC
         {!reduced && !guide && <FlowSpeed className="sim-field sim-run-speed" value={speed} onChange={setSpeed} hideLabel />}
         {playing && (
           <button type="button" className="button button-outline" onClick={() => setShown(result!.steps.length)}>
-            Skip to end
+            Go to the end
           </button>
         )}
         {result && !playing && !guide && (

@@ -20,10 +20,23 @@ runs the linter.
 
 The build also writes every page as its own HTML file, with its title,
 description, structured data and content, so search engines can read it without
-running JavaScript (`scripts/prerender.mjs`). It makes `sitemap.xml` from the
-same list. Titles and descriptions are in `src/seo/pageSeo.ts`. A new page needs
-an entry there and in `src/entry-prerender.tsx`; a new section whose items have
-their own addresses also needs a rewrite in `vercel.json`.
+running JavaScript (`scripts/prerender.mjs`). It makes `sitemap.xml`,
+`llms.txt` (the main pages) and `llms-topics.txt` (every topic) from the same
+list. The build stops if a page has no single h1, no 40 to 60 word lead in its notes
+(`src/seo/leads.ts`), or if a topic has no level (`src/catalogue/levels.ts`).
+Last, `scripts/check-seo.mjs` reads the finished HTML and stops the build if two
+pages share an h1 or a title, a canonical address is wrong, or a link leads to
+an address without HTML of its own.
+
+The text uses British spelling. Titles and descriptions are in
+`src/seo/pageSeo.ts`. A new page needs an entry there and in
+`src/entry-prerender.tsx`; a new section whose items have their own addresses
+also needs a rewrite in `vercel.json`.
+
+The build starts with `scripts/content-dates.mjs`, which writes the day each
+page's content last changed to `src/seo/dates.json`, from git blame. Commit that
+file with your change: Vercel builds without the full history and uses it as it
+is. A new content file needs a rule in the script, or its pages get no date.
 
 `npm test` checks the Python examples in the cheat sheet, lessons and Idiomatic
 Python guide: it runs them and compares the results with what the pages say. It

@@ -10,7 +10,41 @@
   /* The same inset as the top bar, so the page starts under the site name. */
   --home-gutter: 32px;
   --home-max-width: 1760px;
+  /* This page's own times: the shared ones stay at zero until the first press, and this page moves from the start. */
+  --dur-home-in: 600ms;
+  --dur-home-value: 360ms;
+  --dur-home-hover: 200ms;
+  --dur-home-lean: 700ms;
+  --home-stagger: 80ms;
   letter-spacing: 0;
+}
+
+/* The full-width band behind the hero, so the bubbles are not cut at the sides. */
+.home-stage {
+  position: relative;
+  isolation: isolate;
+}
+
+.home-stage > .hero-ambient {
+  mask-image: linear-gradient(#000 65%, transparent);
+}
+
+/* The bubbles sit above and between the headline and the card, clear of the summary text. */
+.home-stage > .hero-ambient span:nth-child(n) {
+  inset-block-start: var(--at-y);
+  inset-inline-start: var(--at-x);
+  opacity: 0.7;
+}
+
+.home-stage > .hero-ambient span:nth-child(1) { --at-x: 36%; --at-y: -38%; }
+.home-stage > .hero-ambient span:nth-child(2) { --at-x: 47%; --at-y: 52%; }
+.home-stage > .hero-ambient span:nth-child(3) { --at-x: 54%; --at-y: 30%; }
+
+/* One column: the card fills the width, so the bubbles keep to the right edge, beside the text. */
+@media (max-width: 950px) {
+  .home-stage > .hero-ambient span:nth-child(1) { --at-x: 64%; --at-y: -84px; }
+  .home-stage > .hero-ambient span:nth-child(2) { --at-x: 86%; --at-y: 250px; }
+  .home-stage > .hero-ambient span:nth-child(3) { --at-x: 76%; --at-y: 170px; }
 }
 
 .home-width {
@@ -56,12 +90,13 @@
   color: var(--coral-text);
 }
 
-/* The crest is sized in the headline's own units, so it always stands as tall as the two lines. */
+/* The crest is sized in the headline's own units, so the two grow and shrink together. */
 .home-title-row {
   display: flex;
   align-items: center;
   gap: 0.3em;
-  font-size: clamp(48px, 5.2vw, 96px);
+  /* The headline fits on two lines beside the crest. */
+  font-size: clamp(36px, 3.85vw, 74px);
 }
 
 .home-title-row .brand-crest {
@@ -76,13 +111,16 @@
   font-weight: 500;
   letter-spacing: -0.035em;
   line-height: 1.04;
+  text-wrap: balance;
 }
 
 .home-intro h1 em {
   font-style: italic;
 }
 
-.home-title-period {
+/* Drawn here and not in the text, so the heading reads as plain words. */
+.home-intro h1::after {
+  content: '.';
   color: var(--coral-text);
 }
 
@@ -143,15 +181,39 @@
 }
 
 .home-note {
-  margin: 16px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  margin: 12px 0 0;
   color: var(--ink-soft);
   font-size: 13px;
   line-height: 1.5;
 }
 
+.home-note p {
+  margin: 0;
+}
+
+.home-note .hero-motion {
+  position: static;
+  inline-size: 32px;
+  block-size: 32px;
+  border-color: transparent;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.home-note .hero-motion:hover {
+  background: var(--surface-hover);
+}
+
 /* The lesson is a small working preview of a PyClan walkthrough. */
 .home-demo {
-  --home-panel-inset: clamp(16px, 1.6vw, 24px);
+  --home-panel-inset: 16px;
+  justify-self: end;
+  width: 100%;
+  max-width: 640px;
   min-width: 0;
   margin: 0;
   border: 1px solid var(--line-strong);
@@ -166,8 +228,8 @@
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  min-height: 52px;
-  padding: 12px var(--home-panel-inset);
+  min-height: 46px;
+  padding: 8px var(--home-panel-inset);
   border-bottom: 1px solid var(--line);
   font-size: 15px;
   font-weight: 500;
@@ -175,7 +237,7 @@
 
 .home-demo-head > span {
   font-family: var(--font-display);
-  font-size: 21px;
+  font-size: 18px;
   font-weight: 500;
   line-height: 1.2;
 }
@@ -209,7 +271,7 @@
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  padding: 8px var(--home-panel-inset);
+  padding: 6px var(--home-panel-inset);
   color: var(--ink-soft);
   font-size: 13px;
   border-bottom: 1px solid var(--line);
@@ -219,7 +281,9 @@
   font: 13px/1.5 var(--mono);
 }
 
+/* The buttons sit together at the right. */
 .home-demo-filter {
+  margin-left: auto;
   display: flex;
   gap: 2px;
   padding: 3px;
@@ -232,7 +296,7 @@
   position: relative;
   isolation: isolate;
   min-width: 64px;
-  min-height: 36px;
+  min-height: 32px;
   padding: 6px 12px;
   border: none;
   border-radius: var(--pill);
@@ -258,8 +322,7 @@
 .home-demo-editor {
   background: var(--chrome);
   color: var(--on-chrome);
-  padding: 10px 0;
-  border-bottom: 1px solid var(--line);
+  padding: 8px 0;
 }
 
 .home-demo-code {
@@ -272,24 +335,61 @@
   isolation: isolate;
   display: flex;
   align-items: baseline;
-  padding: 5px var(--home-panel-inset) 5px calc(var(--home-panel-inset) - 2px);
+  padding: 0 var(--home-panel-inset);
   gap: 12px;
-  border-left: 2px solid transparent;
-  font: clamp(13px, 1.1vw, 15px)/1.6 var(--mono);
+  font: 13px/1.65 var(--mono);
   white-space: pre;
 }
 
 .home-code-mark {
   position: absolute;
-  inset: 0 0 0 -2px;
+  inset: 0;
   z-index: -1;
   pointer-events: none;
-  border-left: 2px solid color-mix(in srgb, #e8806f var(--accent-border-opacity), transparent);
   background: #292123;
 }
 
+.home-demo-tools {
+  display: flex;
+  gap: 4px;
+}
+
+.home-demo-tools button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.home-demo-tools button:hover {
+  background: var(--surface-hover);
+  color: var(--ink);
+}
+
+/* What the line does, at its end. */
+.home-code-note {
+  margin-left: auto;
+  color: #ff8a78;
+  font-weight: 500;
+}
+
+/* While the walkthrough plays, a thin line under the code line fills up until the next step. */
+.home-code-time {
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: #ff8a78;
+  opacity: 0.7;
+  transform-origin: left;
+}
+
 .home-demo-code .home-line-number {
-  flex: 0 0 12px;
+  flex: 0 0 16px;
   color: #a8a4a0;
   text-align: right;
   font-size: 12px;
@@ -301,171 +401,6 @@
 
 .home-demo-code .tok-keyword {
   color: #ff8a78;
-}
-
-.home-demo-trace {
-  padding: 18px var(--home-panel-inset) 16px;
-}
-
-.home-demo-step-label {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  color: var(--ink);
-  font-size: 13px;
-  font-weight: 400;
-}
-
-.home-demo-trace h2 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 21px;
-  font-weight: 500;
-  letter-spacing: -0.025em;
-  line-height: 1.2;
-}
-
-.home-demo-flow {
-  --home-flow-gap: clamp(18px, 2.5vw, 32px);
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) repeat(2, minmax(0, 1fr));
-  gap: var(--home-flow-gap);
-  margin-block: 10px 16px;
-  padding: 4px 0;
-  background-image: radial-gradient(circle, color-mix(in srgb, var(--ink-soft) 32%, transparent) 0.7px, transparent 0.9px);
-  background-size: 15px 15px;
-}
-
-.home-demo-flow button {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  gap: 6px;
-  align-content: center;
-  min-width: 0;
-  min-height: 76px;
-  padding: 10px 8px;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--ink);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.home-demo-flow button:hover {
-  background: color-mix(in srgb, var(--surface-hover) 70%, transparent);
-}
-
-.home-flow-mark {
-  position: absolute;
-  inset-inline: 8px;
-  bottom: 3px;
-  height: 2px;
-  pointer-events: none;
-  background: var(--coral-text);
-  border-radius: 2px;
-}
-
-.home-flow-label {
-  color: var(--ink-soft);
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.home-flow-connector {
-  position: absolute;
-  inset-inline-start: calc(100% + var(--home-flow-gap) / 2);
-  top: 50%;
-  transform: translate(-50%, -50%);
-  color: var(--ink-soft);
-  pointer-events: none;
-}
-
-.home-demo-flow code {
-  font: 500 clamp(13px, 1.1vw, 16px)/1.4 var(--mono);
-  overflow-wrap: anywhere;
-}
-
-.home-demo-flow button[aria-current='step'] .home-flow-label,
-.home-demo-flow button[aria-current='step'] code {
-  color: var(--coral-text);
-}
-
-.home-demo-explanation {
-  min-height: 64px;
-}
-
-.home-demo-step-content > p {
-  margin: 4px 0 0;
-  color: var(--ink-soft);
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-.home-demo-controls {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  padding: 12px var(--home-panel-inset);
-  border-top: 1px solid var(--line);
-}
-
-.home-demo-actions {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-}
-
-.home-demo-controls button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid transparent;
-  border-radius: var(--pill);
-  font: 500 14px/1 var(--font-sans);
-  cursor: pointer;
-}
-
-.home-demo-back {
-  color: var(--ink);
-  background: var(--surface-hover);
-  width: 44px;
-  height: 44px;
-}
-
-.home-demo-controls .home-demo-play {
-  min-height: 44px;
-  padding: 8px 18px;
-  gap: 8px;
-  color: var(--ink);
-  background: var(--surface-hover);
-  border-color: var(--line-strong);
-}
-
-.home-demo-back:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-
-.home-demo-controls .home-demo-next {
-  gap: 10px;
-  padding: 12px 20px;
-  min-height: 44px;
-  background: transparent;
-  color: var(--ink);
-  border-color: var(--ink);
-}
-
-.home-demo-next:hover {
-  background: var(--surface-hover);
-}
-
-.home-demo-play:hover {
-  border-color: var(--ink-soft);
 }
 
 .home-demo button:focus-visible,
@@ -825,29 +760,10 @@
     font-size: 20px;
   }
 
-  .home-note,
-  .home-demo-step-label,
-  .home-demo-head a,
-  .home-demo-filename,
-  .home-demo-filter button {
+  .home-note {
     font-size: 15px;
   }
 
-  .home-demo-code > div {
-    font-size: 17px;
-  }
-
-  .home-demo-code .home-line-number {
-    font-size: 14px;
-  }
-
-  .home-demo-flow code {
-    font-size: 18px;
-  }
-
-  .home-flow-label,
-  .home-demo-step-content > p,
-  .home-demo-controls button,
   .home-subject p,
   .home-subject li a,
   .home-open-source {
@@ -868,7 +784,8 @@
     min-height: calc(100svh - 68px);
   }
 
-  .home-hero {
+  .home-stage {
+    display: grid;
     flex: 1;
   }
 }
@@ -890,13 +807,6 @@
   .home-demo-code > div {
     font-size: 13px;
   }
-  .home-demo-flow button {
-    min-height: 72px;
-    padding: 8px 6px;
-  }
-  .home-flow-mark {
-    inset-inline: 6px;
-  }
 }
 
 @media (max-width: 950px) {
@@ -906,10 +816,10 @@
     padding-block: 36px 48px;
   }
   .home-title-row {
-    font-size: clamp(44px, 7.2vw, 62px);
+    font-size: clamp(37px, 7.2vw, 62px);
   }
   .home-demo {
-    width: 100%;
+    max-width: none;
   }
 }
 
@@ -987,9 +897,9 @@
     margin-bottom: 16px;
     font-size: 14px;
   }
-  /* The crest and headline are about 8.3em wide together, so they fill the row and never pass it. */
+  /* The crest and headline are about 11.5em wide together, so they fill the row and never pass it. */
   .home-title-row {
-    font-size: clamp(32px, calc((100vw - 2 * var(--home-gutter)) / 8.5), 50px);
+    font-size: clamp(24px, calc((100vw - 2 * var(--home-gutter)) / 12.1), 50px);
   }
   .home-lede {
     margin-block: 16px 24px;
@@ -1031,20 +941,6 @@
     min-width: 0;
     font-size: 12px;
   }
-  .home-demo-flow {
-    --home-flow-gap: 18px;
-    margin-bottom: 16px;
-  }
-  .home-demo-flow button {
-    min-height: 72px;
-    padding: 8px;
-  }
-  .home-demo-flow code {
-    font-size: 14px;
-  }
-  .home-demo-explanation {
-    min-height: 86px;
-  }
   .home-subject-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1067,25 +963,88 @@
   }
 }
 
-@media (max-width: 520px) {
-  .home-demo-flow {
-    --home-flow-gap: 18px;
-    grid-template-columns: minmax(0, 1fr);
+/* ---- Motion. All of it is off for people who ask their system for less. ---- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .home-code-time {
+    animation: home-time var(--dur-step, 2400ms) linear;
   }
-  .home-demo-flow button {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    min-height: 48px;
-    padding: 10px 12px;
+
+  .home-code-note {
+    animation: home-value var(--dur-home-value) var(--ease-out);
   }
-  .home-flow-connector {
-    inset-inline-start: 50%;
-    top: calc(100% + var(--home-flow-gap) / 2);
-    width: 16px;
-    height: 16px;
-    transform: translate(-50%, -50%) rotate(90deg);
+
+
+  /* Set by useScrollIn on what was below the screen when the page opened. */
+  [data-in='wait'] {
+    opacity: 0;
   }
-  .home-flow-mark {
-    inset-inline: 12px;
+
+  [data-in='go'] {
+    animation: home-rise var(--dur-home-in) var(--ease-out) backwards;
+    animation-delay: calc(var(--i, 0) * var(--home-stagger));
+  }
+
+  .home-path-lesson li {
+    animation: home-value var(--dur-home-value) var(--ease-out) backwards;
+    animation-delay: calc(var(--i, 0) * var(--home-stagger));
+  }
+
+  .home-path-levels button[aria-pressed='true'] .home-path-marker svg {
+    animation: home-pop var(--dur-home-value) var(--ease-out);
+  }
+
+  /* useBubbles.ts pulls the ones near the pointer to it. */
+  .home-stage > .hero-ambient span {
+    transition: translate var(--dur-home-lean) var(--ease-out), scale var(--dur-home-lean) var(--ease-out), opacity var(--dur-home-lean) var(--ease-out);
+  }
+
+  /* The crest turns a little towards the pointer. */
+  .home-title-row .brand-crest {
+    transform: perspective(500px) rotateX(calc(var(--lean-y, 0) * -10deg)) rotateY(calc(var(--lean-x, 0) * 14deg));
+    transition: transform var(--dur-home-lean) var(--ease-out);
+  }
+
+  .home-primary svg,
+  .home-secondary svg,
+  .home-open-source > a svg,
+  .home-demo-head a svg,
+  .home-subject > svg,
+  .home-subject li a svg {
+    transition: translate var(--dur-home-hover) var(--ease-out), color var(--dur-press) ease;
+  }
+
+  .home-primary:hover svg,
+  .home-subject li a:hover svg {
+    translate: 4px 0;
+  }
+
+  .home-secondary:hover svg,
+  .home-open-source > a:hover svg,
+  .home-demo-head a:hover svg {
+    translate: 2px -2px;
+  }
+
+  .home-subject:hover > svg {
+    translate: 0 -4px;
+  }
+}
+
+@media print {
+  [data-in] {
+    opacity: 1;
+  }
+}
+
+@keyframes home-time { from { transform: scaleX(0); } }
+@keyframes home-value { from { opacity: 0; translate: 0 8px; } }
+@keyframes home-rise { from { opacity: 0; translate: 0 28px; } }
+@keyframes home-pop { from { scale: 0.7; } 60% { scale: 1.14; } }
+
+/* Too narrow for the words: the value alone fits beside the longest line. */
+@media (max-width: 360px) {
+  .home-code-note > span,
+  .home-demo-filename {
+    display: none;
   }
 }

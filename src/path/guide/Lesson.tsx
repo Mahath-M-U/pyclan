@@ -5,12 +5,17 @@ import { CodeBlock } from '../../components/CodeBlock'
 import { CodeText } from '../../components/CodeText'
 import { FlowSpeed } from '../../components/FlowSpeed'
 import { InfoTip } from '../../components/InfoTip'
+import { LeadText } from '../../components/PageLead'
 import { LessonWorkSkeleton } from '../../components/PathSkeletons'
 import { CLOUD_SPEED, COMPOSITE_SPEED, useFlowSpeed } from '../../lib/flowSpeed'
 import { useSessionState } from '../../lib/storage/session'
+import { lessonLead } from '../../seo/leads'
 import { trackOf } from '../course'
 import type { PathModule } from '../modules'
 import { journeyOf, openLesson, solve as save, useProgress } from '../progress'
+import { preloadLesson } from '../preload'
+import { PyxpTip } from '../PyxpTip'
+import { BENCH } from '../bench/load'
 import { DepthView } from '../depth/DepthView'
 import type { DepthShown } from '../depth/DepthView'
 import { useDepth } from '../depth/load'
@@ -48,17 +53,16 @@ export interface BenchProps {
   choice?: { i: number; n: number }
 }
 
-// Every bench brings its own engine, so it loads with the first lesson that is worked on it.
 const BENCHES: Record<BenchId, ComponentType<BenchProps>> = {
-  python: lazy(() => import('../bench/PythonBench').then((m) => ({ default: m.PythonBench }))),
-  git: lazy(() => import('../bench/GitBench').then((m) => ({ default: m.GitBench }))),
-  cloud: lazy(() => import('../bench/CloudBench').then((m) => ({ default: m.CloudBench }))),
-  flow: lazy(() => import('../bench/FlowBench').then((m) => ({ default: m.FlowBench }))),
-  erp: lazy(() => import('../bench/ErpBench').then((m) => ({ default: m.ErpBench }))),
-  landscape: lazy(() => import('../bench/LandscapeBench').then((m) => ({ default: m.LandscapeBench }))),
-  auth: lazy(() => import('../bench/AuthBench').then((m) => ({ default: m.AuthBench }))),
-  connect: lazy(() => import('../bench/ConnectBench').then((m) => ({ default: m.ConnectBench }))),
-  style: lazy(() => import('../bench/StyleBench').then((m) => ({ default: m.StyleBench }))),
+  python: lazy(BENCH.python),
+  git: lazy(BENCH.git),
+  cloud: lazy(BENCH.cloud),
+  flow: lazy(BENCH.flow),
+  erp: lazy(BENCH.erp),
+  landscape: lazy(BENCH.landscape),
+  auth: lazy(BENCH.auth),
+  connect: lazy(BENCH.connect),
+  style: lazy(BENCH.style),
 }
 
 /** Short questions stand above the bench; everything else is done on it. */
@@ -70,20 +74,25 @@ const NAMES: Partial<Record<TaskKind, string>> = { look: 'Get the idea', place: 
 const nameOf = (t: Task) => t.name ?? NAMES[t.kind] ?? t.ask
 
 /** Words, then terms, then code or a picture: always one under the other, so no hole opens beside a short block. */
-/** What the reader will be able to do. It stands behind an icon at the title, so the lesson itself gets the room. */
+/** The short answer and what the reader will be able to do. They stand behind an icon at the title, so the lesson itself gets the room. */
 const isGoals = (p: Teach['picture']) => p?.type === 'boxes' && !!p.goals
 
-function Goals({ lesson }: { lesson: PathLesson }) {
+function Goals({ lesson, lead }: { lesson: PathLesson; lead?: string }) {
   const goals = lesson.tasks.flatMap((t) => (t.teach?.picture?.type === 'boxes' && t.teach.picture.goals ? t.teach.picture.boxes : []))
-  if (!goals.length) return null
+  if (!goals.length && !lead) return null
   return (
-    <InfoTip label="What you will be able to do">
-      <strong>By the end you can</strong>
-      <ul>
-        {goals.map((g) => (
-          <li key={g.label}>{g.detail}</li>
-        ))}
-      </ul>
+    <InfoTip keep={!!lead} label={lead ? 'About this lesson' : 'What you will be able to do'}>
+      {lead && <LeadText>{lead}</LeadText>}
+      {goals.length > 0 && (
+        <>
+          <strong>By the end you can</strong>
+          <ul>
+            {goals.map((g) => (
+              <li key={g.label}>{g.detail}</li>
+            ))}
+          </ul>
+        </>
+      )}
     </InfoTip>
   )
 }
@@ -371,8 +380,8 @@ function Run({ lesson, entry, module, cloud, erp }: RunProps) {
   const guideLeads = !Question && open && !toRead && !busy && (fresh || missed || task.kind === 'look')
   /** The way on at the foot of the lesson. What is only read counts as done once the reader goes on. */
   const onward = onIdea
-    ? { label: early ? 'Skip to the exercise' : 'Try it yourself', go: () => turn(true) }
-    : { label: ready ? nextLabel : early && ahead ? `Skip to ${PHASE_NAME[following.phase ?? 'verify']}` : 'Skip this step', go: task.kind === 'look' ? read : () => go(at + 1) }
+    ? { label: early ? 'Go to the exercise' : 'Try it yourself', go: () => turn(true) }
+    : { label: ready ? nextLabel : early && ahead ? `Go to ${PHASE_NAME[following.phase ?? 'verify']}` : 'Go to next step', go: task.kind === 'look' ? read : () => go(at + 1) }
   /** On a wide screen, what is read stands on the left and what it is about on the right. */
   // Two columns only when the bench fills the left one. A short brief beside a tall explanation leaves a hole under it.
   const split = task.phase === 'understand' && under
@@ -581,6 +590,8 @@ function Run({ lesson, entry, module, cloud, erp }: RunProps) {
 export function Lesson({ entry, module, cloud, erp, score }: { entry: PathEntry; module: PathModule; cloud: CloudId; erp: ErpId; score: number }) {
   const { lesson, failed, retry } = useTasks(entry.id, cloud, erp)
   useEffect(() => openLesson(entry.id), [entry.id])
+  // The depth and the bench load beside the tasks, not after them.
+  useEffect(() => void preloadLesson(entry.id, cloud, erp).catch(() => {}), [entry.id, cloud, erp])
   // Steps are only ever added, so fewer means the progress was cleared: the lesson starts again.
   const solved = useProgress().solved[entry.id]?.length ?? 0
   const [seen, setSeen] = useState({ solved, round: 0 })
@@ -593,13 +604,16 @@ export function Lesson({ entry, module, cloud, erp, score }: { entry: PathEntry;
           <span aria-hidden="true">/</span>
           <a href={`/learning-path/${module.id}`}>{module.title}</a>
         </nav>
-        <p className="gd-score" role="status">
-          <span>PyXP</span> <strong>{score}</strong>
-        </p>
+        <div className="gd-score-row">
+          <p className="gd-score" role="status">
+            <span>PyXP</span> <strong>{score}</strong>
+          </p>
+          <PyxpTip small />
+        </div>
       </div>
       <div className="gd-title">
         <h1 id="lp-title">{entry.title}</h1>
-        {lesson && <Goals lesson={lesson} />}
+        {lesson && <Goals lesson={lesson} lead={entry.own ? lessonLead(lesson) : undefined} />}
       </div>
       {lesson ? (
         <Run key={seen.round} lesson={lesson} entry={entry} module={module} cloud={cloud} erp={erp} />
@@ -614,6 +628,16 @@ export function Lesson({ entry, module, cloud, erp, score }: { entry: PathEntry;
         <div role="status" aria-label="Loading the lesson" aria-busy="true">
           <LessonWorkSkeleton />
         </div>
+      )}
+      {entry.own && entry.page.startsWith('http') && (
+        <p className="sim-note">
+          <a href="/terms#how-content-is-checked">Generated by AI</a>, so it may contain mistakes. Check it against the{' '}
+          <a href={entry.page} target="_blank" rel="noreferrer">
+            official documentation
+            <span className="visually-hidden"> (opens in a new tab)</span>
+          </a>
+          .
+        </p>
       )}
     </article>
   )

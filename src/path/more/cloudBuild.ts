@@ -580,7 +580,7 @@ $ az acr login --name shopregistry
       ['Test', 'Runs all tests on exactly this image.', 'The unit tests run in 40 seconds', 'A scan looks for known holes'],
       ['Staging', 'Installs the image in a copy of production.', 'The database change is tried on test data', 'A few calls prove that the main pages answer'],
       ['Approve', 'Lets a rule or a person decide about production.', 'The release manager presses the button', 'Changes to the payment service need a second person'],
-      ['Production', 'Sends a small share of the traffic to the new version, then more.', '5 percent of customers get the new version', 'Error rate too high: traffic goes back to the old version'],
+      ['Production', 'Sends a small share of the traffic to the new version, then more.', '5 per cent of customers get the new version', 'Error rate too high: traffic goes back to the old version'],
     ],
     real: { note: 'A deployment to Cloud Run from GitHub Actions, without a key. In a real file, pin each action to a full commit id.', lines: py`
 name: deploy
@@ -620,7 +620,7 @@ jobs:
         ['10:02', 'A change is merged.', [['Commit', '9f3c2ab']]],
         ['10:06', 'Image built once, 310 tests green.', [['Image', 'api@sha256:4f…']]],
         ['10:09', 'It runs in staging, and ten calls answer well.'],
-        ['10:15', '5 percent of customers have it.', [['Errors', '0.1 %']]],
+        ['10:15', '5 per cent of customers have it.', [['Errors', '0.1 %']]],
         ['10:30', 'All customers have it.', [['Errors', '0.1 %']]],
       ]],
       myths: [['Releasing less often is safer', 'Fewer releases are bigger ones, and in a big one the mistake is hard to find.'], ['The pipeline needs an administrator key', 'It needs a role that may deploy this one service, for the ten minutes it runs.']],
@@ -800,10 +800,10 @@ CREATE INDEX CONCURRENTLY customer_last_name ON customer (last_name);
     summary: 'Ship code that is switched off, switch it on for a few, and off again in seconds if it fails.',
     idea: [
       'A feature flag is a question in the code: is this on for this customer? The answer comes from outside, so it can change without a new version. Installing code and showing it to people become two separate steps.',
-      'For “10 percent of customers” the program calculates a number from the customer’s id. The same customer always gets the same number, so nobody sees the feature come and go.',
+      'For “10 per cent of customers” the program calculates a number from the customer’s id. The same customer always gets the same number, so nobody sees the feature come and go.',
       'Every flag is a fork in the code. Give it an owner and an end date, and delete it when the decision is made.',
     ],
-    run: { ask: 'Run it, and see who gets the new checkout at 30 percent', code: py`
+    run: { ask: 'Run it, and see who gets the new checkout at 30 per cent', code: py`
 import hashlib
 
 def bucket(flag, user):
@@ -835,18 +835,18 @@ else:
     old_checkout()
 ` },
     qs: [
-      ['The new checkout fails for the first 5 percent. What do you do?', 'Switch the flag off', 'Take the whole release back', 'Wait until it is 100 percent', 'It takes seconds, and everything else in the release stays.'],
+      ['The new checkout fails for the first 5 per cent. What do you do?', 'Switch the flag off', 'Take the whole release back', 'Wait until it is 100 per cent', 'It takes seconds, and everything else in the release stays.'],
       ['May a flag decide whether somebody may see salary data?', 'No, that is a matter of access rights', 'Yes', 'Only in the browser', 'Flags are for releases. They may fail open or closed, and rights must never.'],
-      ['The flag has been on for everybody for three months. What now?', 'Delete the flag and the old code', 'Leave it, it does no harm', 'Set it to 99 percent', 'Old flags double the ways through your code, and one day someone switches it off by mistake.'],
+      ['The flag has been on for everybody for three months. What now?', 'Delete the flag and the old code', 'Leave it, it does no harm', 'Set it to 99 per cent', 'Old flags double the ways through your code, and one day someone switches it off by mistake.'],
     ],
     terms: [['Feature flag', 'A switch outside the code that turns a function on or off.'], ['Rollout', 'Giving a change to more and more people.'], ['Kill switch', 'A flag that turns something off in an emergency.'], ['Targeting', 'Rules that say for whom a flag is on.']],
     deep: {
       plain: 'Usually new code is seen by all customers in the moment it is installed. A flag separates the two. The code is there, sleeping. You wake it for yourself, then for the team, then for one in twenty customers, and each time you look before you go on.',
-      like: ['A dimmer and not a light switch', [['Turning it up slowly', 'A rollout in percent'], ['Turning it down at once', 'The kill switch'], ['The wiring that was done before', 'The code that is installed']], 'A dimmer treats all lamps alike. A flag can choose who gets light.'],
+      like: ['A dimmer and not a light switch', [['Turning it up slowly', 'A rollout in per cent'], ['Turning it down at once', 'The kill switch'], ['The wiring that was done before', 'The code that is installed']], 'A dimmer treats all lamps alike. A flag can choose who gets light.'],
       example: ['A new checkout in one week', [
         ['Monday', 'The code is installed, and the flag is off.', [['Customers', '0 %']]],
         ['Tuesday', 'On for the team only.'],
-        ['Wednesday', 'On for 5 percent. Two more in a hundred give up at the address.', [['Customers', '5 %']]],
+        ['Wednesday', 'On for 5 per cent. Two more in a hundred give up at the address.', [['Customers', '5 %']]],
         ['Wednesday, 10 minutes later', 'Off. The team repairs the address field.', [['Customers', '0 %']]],
         ['Friday', 'On again, up to everybody.', [['Customers', '100 %']]],
       ]],

@@ -46,7 +46,7 @@ export const DEFAULT_O2C: O2CSettings = {
 
 const HOLDS = {
   margin: { what: 'the margin is too low', check: ['margin on the line: 4%', 'lowest margin allowed: 10%'], who: 'Sales manager', fix: 'The sales manager accepts the low margin for this order and releases the hold.', session: 'Blocked Sales Order (Lines) (tdsls4520m000)' },
-  compliance: { what: 'the export compliance check fails', check: ['country of the ship-to partner: license needed', 'license: none on file'], who: 'Compliance officer', fix: 'The export license is recorded, the check is repeated and passes, and the hold is released.', session: 'Blocked Sales Order (Lines) (tdsls4520m000)' },
+  compliance: { what: 'the export compliance check fails', check: ['country of the ship-to partner: licence needed', 'licence: none on file'], who: 'Compliance officer', fix: 'The export licence is recorded, the check is repeated and passes, and the hold is released.', session: 'Blocked Sales Order (Lines) (tdsls4520m000)' },
   priceStage: { what: 'the price is still provisional', check: ['price stage: provisional', 'this stage blocks the order'], who: 'Sales', fix: 'The final price is agreed and the price stage is updated. This hold cannot be released in Blocked Sales Order (Lines): only a new price stage removes it.', session: undefined },
 }
 
@@ -59,8 +59,8 @@ export function runO2C(s: O2CSettings): ProcessResult {
   b.step({ at: 'create', title: 'Create the sales order', role: 'Sales', session: 'Sales Order - Lines (tdsls4100m900)', status: 'done', why: 'Orders can also come from contracts, quotations or EDI, or be copied from another order.', doc: D.salesProcedure })
 
   if (s.cancelled) {
-    b.step({ at: 'cancel', title: 'Customer cancels the order', role: 'Sales', session: 'Sales Order - Lines (tdsls4100m900)', status: 'stopped', why: 'Nothing has shipped, so the order lines are canceled with a reason. The order stays in the system and can be found later.', doc: D.salesProcedure, io: io('Sales', [`Order:             ${SO}`, 'Action:            Cancel', 'Reason:            customer request'], 'Canceled', { check: ['delivered: 0 of 10 pcs'], change: ['Order lines:       canceled'], reply: 'The order lines are canceled.', facts: [NOTHING] }) })
-    return stop('stopped', 'The customer canceled before anything shipped. Nothing was delivered or invoiced.')
+    b.step({ at: 'cancel', title: 'Customer cancels the order', role: 'Sales', session: 'Sales Order - Lines (tdsls4100m900)', status: 'stopped', why: 'Nothing has shipped, so the order lines are cancelled with a reason. The order stays in the system and can be found later.', doc: D.salesProcedure, io: io('Sales', [`Order:             ${SO}`, 'Action:            Cancel', 'Reason:            customer request'], 'Cancelled', { check: ['delivered: 0 of 10 pcs'], change: ['Order lines:       cancelled'], reply: 'The order lines are cancelled.', facts: [NOTHING] }) })
+    return stop('stopped', 'The customer cancelled before anything shipped. Nothing was delivered or invoiced.')
   }
 
   const creditHold = s.credit !== 'within'
@@ -118,7 +118,7 @@ export function runO2C(s: O2CSettings): ProcessResult {
       ship(6, 'Ship 6 of 10 units', 'Only 6 units are in stock. They are shipped, and the 4 that are missing are reported back to Sales.')
       const cancel = s.backorder === 'cancelled'
       const back = { at: 'backorder', role: 'Sales', doc: D.salesBackorders }
-      b.step({ ...back, title: cancel ? 'The backorder of 4 units is canceled' : 'A backorder of 4 units is confirmed', status: cancel ? 'stopped' : 'info', why: cancel ? 'The customer no longer wants the rest. The backorder quantity is set to zero, and the line counts as finished with 6 units.' : 'LN proposes a backorder for what was not shipped. Sales confirms it with a new date, and it becomes a new delivery on the same order line.', io: io('Sales', [`Order:             ${SO}`, 'Delivered:         6 of 10 pcs', `Backorder:         ${cancel ? '0' : '4'} pcs`], cancel ? 'Canceled' : 'Confirmed', { check: ['ordered 10, delivered 6 → 4 short'], reply: cancel ? 'No backorder is created.' : 'The backorder is confirmed.', facts: [NOTHING] }) })
+      b.step({ ...back, title: cancel ? 'The backorder of 4 units is cancelled' : 'A backorder of 4 units is confirmed', status: cancel ? 'stopped' : 'info', why: cancel ? 'The customer no longer wants the rest. The backorder quantity is set to zero, and the line counts as finished with 6 units.' : 'LN proposes a backorder for what was not shipped. Sales confirms it with a new date, and it becomes a new delivery on the same order line.', io: io('Sales', [`Order:             ${SO}`, 'Delivered:         6 of 10 pcs', `Backorder:         ${cancel ? '0' : '4'} pcs`], cancel ? 'Cancelled' : 'Confirmed', { check: ['ordered 10, delivered 6 → 4 short'], reply: cancel ? 'No backorder is created.' : 'The backorder is confirmed.', facts: [NOTHING] }) })
       if (s.backorder === 'delivered') ship(4, 'Ship the backorder of 4 units', 'New stock has arrived, and the rest is shipped on the same order line.')
       shipped = s.backorder === 'delivered' ? 10 : 6
     }
@@ -187,7 +187,7 @@ export function runO2C(s: O2CSettings): ProcessResult {
       b.step({ at: 'remind', title: 'Overdue: a reminder letter is sent', role: 'Credit controller', session: 'Reminder Advice by Credit Analyst (tfacr3605m000)', status: 'info', why: 'When the due date and some days of margin have passed, LN creates a reminder advice. It is checked, and then the letter is printed. Each round can use a stricter text.', doc: D.creditControl, io: io(AR, ['Pay-by BP:         BP000204', 'Reminder advice:   checked'], 'Reminded', { check: [`${INV}: past its due date`, 'no dispute is recorded'], reply: 'The reminder letter is printed.', facts: [NOTHING] }) })
       if (s.receipt === 'reminded') open.push('the customer was reminded and has not paid')
       else {
-        b.step({ at: 'writeOff', title: 'Bad debt written off', role: 'Authorized employee', session: 'Write Off Bad Debts (tfacr2255m000)', status: 'stopped', why: 'The customer is bankrupt. Above the limit of the user, somebody else has to approve the write-off. The sale stays in the books; the loss is posted next to it.', doc: D.badDebts, finance: { step: 'Bad debt', what: 'The open amount is posted as a loss.' }, io: io(AR, [`Invoice:           ${INV}`, 'Reason:            bankruptcy'], 'Written off', { check: ['amount is above the user limit: approved by a second person'], change: ['Open amount:       0'], reply: 'The invoice is written off.' }) })
+        b.step({ at: 'writeOff', title: 'Bad debt written off', role: 'Authorised employee', session: 'Write Off Bad Debts (tfacr2255m000)', status: 'stopped', why: 'The customer is bankrupt. Above the limit of the user, somebody else has to approve the write-off. The sale stays in the books; the loss is posted next to it.', doc: D.badDebts, finance: { step: 'Bad debt', what: 'The open amount is posted as a loss.' }, io: io(AR, [`Invoice:           ${INV}`, 'Reason:            bankruptcy'], 'Written off', { check: ['amount is above the user limit: approved by a second person'], change: ['Open amount:       0'], reply: 'The invoice is written off.' }) })
       }
   }
 
@@ -202,7 +202,7 @@ export function runO2C(s: O2CSettings): ProcessResult {
   if (s.receipt === 'badDebt') return stop('stopped', 'The order is finished, but the customer never paid, and the debt was written off.')
   if (open.length) return stop('open', `The order is in history, but ${open.join(', and ')}.`)
   if (s.returned === 'credited') return stop('complete', 'Sales order complete: delivered, invoiced, 2 units returned and credited, and moved to history.')
-  if (shipped < 10) return stop('complete', 'Sales order complete with 6 of 10 units: the rest was canceled.')
+  if (shipped < 10) return stop('complete', 'Sales order complete with 6 of 10 units: the rest was cancelled.')
   return stop('complete', 'Sales order complete: approved, delivered, invoiced and moved to history.')
 }
 
@@ -225,7 +225,7 @@ export const O2C_DEF: ProcessDef = {
     { key: 'hold', group: 'Holds', label: 'Other hold reason', options: [['none', 'None'], ['margin', 'Margin too low'], ['compliance', 'Export compliance'], ['priceStage', 'Provisional price']] },
     { key: 'holdSolved', group: 'Holds', label: 'That hold reason', options: [['false', 'Not settled'], ['true', 'Settled']], when: (s) => v(s).hold !== 'none' },
     { key: 'stock', group: 'Delivery', label: 'Stock', options: [['enough', 'All 10 units'], ['short', 'Only 6 units']], when: (s) => v(s).item === 'inventory' },
-    { key: 'backorder', group: 'Delivery', label: 'Backorder for the rest', options: [['waiting', 'Confirmed, not shipped yet'], ['delivered', 'Shipped later'], ['cancelled', 'Canceled']], when: (s) => v(s).item === 'inventory' && v(s).stock === 'short' },
+    { key: 'backorder', group: 'Delivery', label: 'Backorder for the rest', options: [['waiting', 'Confirmed, not shipped yet'], ['delivered', 'Shipped later'], ['cancelled', 'Cancelled']], when: (s) => v(s).item === 'inventory' && v(s).stock === 'short' },
     { key: 'mapping', group: 'Delivery', label: 'Posting to Financials', options: [['ok', 'Works'], ['error', 'Mapping error'], ['fixed', 'Mapping error, then corrected']], when: (s) => v(s).item !== 'noninventory' },
     { key: 'invoicing', group: 'Invoicing', label: 'Release to Invoicing', options: [['released', 'Released'], ['notReleased', 'Not released yet']] },
     { key: 'returned', group: 'Invoicing', label: 'Goods sent back', options: [['none', 'None'], ['credited', '2 units, credited'], ['notCredited', '2 units, credit forgotten']], when: (s) => v(s).invoicing === 'released' },
@@ -236,7 +236,7 @@ export const O2C_DEF: ProcessDef = {
     lanes: ['Customer', 'Sales', 'Control', 'Warehouse', 'Supplier', 'Invoicing', 'Financials'],
     nodes: [
       { id: 'create', label: 'Sales order', icon: ShoppingCart, lane: 1, col: 0, main: true },
-      { id: 'cancel', label: 'Canceled', icon: CircleSlash, lane: 0, col: 1 },
+      { id: 'cancel', label: 'Cancelled', icon: CircleSlash, lane: 0, col: 1 },
       { id: 'hold', label: 'Order on hold', icon: ShieldAlert, lane: 2, col: 1 },
       { id: 'release', label: 'Hold released', icon: Check, lane: 2, col: 2 },
       { id: 'confirm', label: 'Confirmation', icon: Handshake, lane: 0, col: 2 },
@@ -261,7 +261,7 @@ export const O2C_DEF: ProcessDef = {
   cases: [
     { id: 'noninventory', group: 'Order', title: 'Noninventory item', what: 'The delivery is recorded in Sales, not in the warehouse.', set: { item: 'noninventory' } },
     { id: 'direct', group: 'Order', title: 'Direct delivery', what: 'The supplier ships to your customer.', set: { item: 'direct' } },
-    { id: 'cancelled', group: 'Order', title: 'Order canceled', what: 'Nothing has shipped, so nothing is posted.', set: { cancelled: true } },
+    { id: 'cancelled', group: 'Order', title: 'Order cancelled', what: 'Nothing has shipped, so nothing is posted.', set: { cancelled: true } },
     { id: 'confirmed', group: 'Order', title: 'Customer has to confirm', what: 'The order is approved after the confirmation.', set: { confirmation: 'confirmed' } },
     { id: 'unconfirmed', group: 'Order', title: 'Confirmation missing', what: 'The order cannot be approved.', set: { confirmation: 'waiting' } },
     { id: 'credit', group: 'Holds', title: 'Over the credit limit', what: 'Nobody has released the order.', set: { credit: 'over' } },
@@ -272,13 +272,13 @@ export const O2C_DEF: ProcessDef = {
     { id: 'overdue', group: 'Holds', title: 'Overdue invoices', what: 'The order is held although the limit is not reached.', set: { credit: 'overdue' } },
     { id: 'margin', group: 'Holds', title: 'Margin too low', what: 'The price is far too close to the cost.', set: { hold: 'margin' } },
     { id: 'marginOk', group: 'Holds', title: 'Low margin accepted', what: 'A manager releases the hold.', set: { hold: 'margin', holdSolved: true } },
-    { id: 'compliance', group: 'Holds', title: 'Export compliance fails', what: 'A license is missing.', set: { hold: 'compliance' } },
-    { id: 'complianceOk', group: 'Holds', title: 'Export license recorded', what: 'The check is repeated and passes.', set: { hold: 'compliance', holdSolved: true } },
+    { id: 'compliance', group: 'Holds', title: 'Export compliance fails', what: 'A licence is missing.', set: { hold: 'compliance' } },
+    { id: 'complianceOk', group: 'Holds', title: 'Export licence recorded', what: 'The check is repeated and passes.', set: { hold: 'compliance', holdSolved: true } },
     { id: 'price', group: 'Holds', title: 'Provisional price', what: 'Only a new price stage removes this hold.', set: { hold: 'priceStage' } },
     { id: 'priceOk', group: 'Holds', title: 'Final price agreed', what: 'The price stage is updated.', set: { hold: 'priceStage', holdSolved: true } },
     { id: 'back', group: 'Delivery', title: 'Short stock with a backorder', what: '6 units ship now, 4 stay open.', set: { stock: 'short' } },
     { id: 'backShipped', group: 'Delivery', title: 'Backorder shipped later', what: 'Two shipments complete the order line.', set: { stock: 'short', backorder: 'delivered' } },
-    { id: 'backCancelled', group: 'Delivery', title: 'Backorder canceled', what: 'The order ends with 6 units.', set: { stock: 'short', backorder: 'cancelled' } },
+    { id: 'backCancelled', group: 'Delivery', title: 'Backorder cancelled', what: 'The order ends with 6 units.', set: { stock: 'short', backorder: 'cancelled' } },
     { id: 'mapping', group: 'Delivery', title: 'Mapping error', what: 'The goods are gone, but the ledger does not know.', set: { mapping: 'error' } },
     { id: 'mappingFixed', group: 'Delivery', title: 'Mapping error corrected', what: 'The scheme is fixed and the posting repeated.', set: { mapping: 'fixed' } },
     { id: 'notReleased', group: 'Invoicing', title: 'Not released to Invoicing', what: 'Delivered, but no invoice exists.', set: { invoicing: 'notReleased' } },

@@ -20,7 +20,7 @@ const STATUS: Record<StepStatus, { label: string; icon: LucideIcon }> = {
   info: { label: 'Note', icon: Info },
   blocked: { label: 'Blocked', icon: Ban },
   stopped: { label: 'Stopped', icon: Square },
-  skipped: { label: 'Skipped', icon: Minus },
+  skipped: { label: 'Not done', icon: Minus },
 }
 
 const LANE_W = 92

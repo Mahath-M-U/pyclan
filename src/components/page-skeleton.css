@@ -3,6 +3,8 @@
   gap: 18px;
   min-height: 320px;
   padding: 4px 0 32px;
+  /* Code that is almost here comes without a flash of grey bars first. */
+  animation: mo-swap var(--dur-change) 120ms backwards;
 }
 
 .page-skeleton-bar {

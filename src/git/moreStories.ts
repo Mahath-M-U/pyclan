@@ -64,7 +64,7 @@ export const MORE_STORIES: Story[] = [
     level: 'Beginner',
     ticket: { key: 'SHOP-110', title: 'Clean up after debugging', body: 'You added print statements to app.py while debugging. None of them should be kept. Get app.py back to the last commit.' },
     preset: P,
-    skills: ['status', 'diff', 'restore'],
+    commands: ['status', 'diff', 'restore'],
     setup: () => {
       const r = base()
       r.work['app.py'] = APP.replace('return total(cart)', 'print("DEBUG cart", cart)\n    return total(cart)')
@@ -83,7 +83,7 @@ export const MORE_STORIES: Story[] = [
     level: 'Beginner',
     ticket: { key: 'SHOP-111', title: 'Validate empty carts', body: 'You staged everything with git add ., including .env, which holds a local API key. Commit the checkout change but never commit .env.' },
     preset: P,
-    skills: ['add .', 'restore --staged', 'commit'],
+    commands: ['status', 'restore --staged', 'commit', 'push -u'],
     setup: () => {
       let r = base()
       r = script(r, ['git switch -c feat/empty-cart'])
@@ -106,7 +106,7 @@ export const MORE_STORIES: Story[] = [
     level: 'Beginner',
     ticket: { key: 'SHOP-112', title: 'Commit message says "fix stuff"', body: 'Your last commit on feat/empty-cart is called "fix stuff". It has not been pushed, so you can rewrite it. Reviewers need a message that says what changed.' },
     preset: ['feat/empty-cart'],
-    skills: ['log --oneline', 'commit --amend', 'push -u'],
+    commands: ['log --oneline', 'commit --amend', 'push -u'],
     setup: () => {
       let r = script(base(), ['git switch -c feat/empty-cart'])
       r = localCommit(r, 'feat/empty-cart', 'fix stuff', { 'app.py': VALIDATE })
@@ -125,7 +125,7 @@ export const MORE_STORIES: Story[] = [
     level: 'Beginner',
     ticket: { key: 'SHOP-113', title: 'Tests for the discount helper', body: 'You committed test_prices.py, but forgot prices.py with the discount function it tests. Add it to the same commit, so the commit works on its own.' },
     preset: ['feat/discount-tests'],
-    skills: ['status', 'add', 'commit --amend --no-edit'],
+    commands: ['status', 'add', 'commit --amend --no-edit', 'push -u'],
     setup: () => {
       let r = script(base(), ['git switch -c feat/discount-tests'])
       r = localCommit(r, 'feat/discount-tests', 'Add discount helper with tests', { 'test_prices.py': 'from prices import discount\n\ndef test_discount():\n    assert discount(100, 10) == 90' })
@@ -146,7 +146,7 @@ export const MORE_STORIES: Story[] = [
     level: 'Intermediate',
     ticket: { key: 'SHOP-114', title: 'Printable receipt', body: 'Your branch has three local commits: "wip", "wip 2" and "fix typo". None are pushed. Turn them into one clear commit before opening a pull request.' },
     preset: ['feat/receipt'],
-    skills: ['log --oneline', 'reset --soft', 'commit'],
+    commands: ['log --oneline', 'reset --soft', 'commit', 'push -u'],
     setup: () => {
       let r = script(base(), ['git switch -c feat/receipt'])
       r = localCommit(r, 'feat/receipt', 'wip', { 'receipt.py': 'def receipt(cart):\n    lines = []' })
@@ -168,7 +168,7 @@ export const MORE_STORIES: Story[] = [
     level: 'Intermediate',
     ticket: { key: 'SHOP-115', title: 'Update the welcome line', body: 'You merged origin/main into your branch and hit a conflict in a file you do not own. Undo the merge and ask the file’s owner before trying again.' },
     preset: ['feat/welcome'],
-    skills: ['merge', 'merge --abort', 'status'],
+    commands: ['merge', 'status', 'merge --abort'],
     setup: () => {
       let r = script(base(), ['git switch -c feat/welcome'])
       r = localCommit(r, 'feat/welcome', 'Update welcome message', { 'app.py': APP.replace('Welcome to the shop', 'Welcome to Shop') })
@@ -189,7 +189,8 @@ export const MORE_STORIES: Story[] = [
     level: 'Advanced',
     ticket: { key: 'SHOP-116', title: 'Monthly report disappeared', body: 'You ran git reset --hard HEAD~2 on feat/report by mistake. Two commits with the monthly report are no longer on the branch. Git keeps them for a while: get them back.' },
     preset: ['feat/report'],
-    skills: ['reflog', 'HEAD@{n}', 'reset --hard', 'branch'],
+    commands: ['log --oneline', 'reflog', 'reset --hard'],
+    ideas: ['HEAD@{n}, an earlier place of HEAD'],
     setup: () => {
       let r = script(base(), ['git switch -c feat/report'])
       r.work['report.py'] = 'def monthly_report(orders):\n    return len(orders)'
@@ -213,7 +214,7 @@ export const MORE_STORIES: Story[] = [
     level: 'Beginner',
     ticket: { key: 'SHOP-117', title: 'Where does the tax rate come from?', body: 'A new teammate asks when TAX_RATE was added and by whom. Find out from the history.' },
     preset: P,
-    skills: ['log', 'show', 'diff between commits'],
+    commands: ['log --oneline', 'show', 'diff'],
     setup: () => base(),
     steps: [
       { title: 'List the commits', detail: 'One line per commit: its ID and message. The newest is at the top.', hint: 'git log --oneline', done: (r) => ran(r, /^git log/) },
@@ -228,7 +229,7 @@ export const MORE_STORIES: Story[] = [
     level: 'Beginner',
     ticket: { key: 'SHOP-118', title: 'Rename prices.py to pricing.py', body: 'Rename prices.py to pricing.py, update the import in app.py, and delete the old notes.txt that nobody uses.' },
     preset: P,
-    skills: ['mv', 'rm', 'commit'],
+    commands: ['switch -c', 'mv', 'add', 'rm', 'commit -a', 'push -u'],
     setup: () => base({ 'notes.txt': 'old notes' }),
     steps: [
       { title: 'Create a branch', detail: 'One branch per ticket.', hint: 'git switch -c chore/rename-pricing', done: onNewBranch(P) },
@@ -245,7 +246,7 @@ export const MORE_STORIES: Story[] = [
     level: 'Intermediate',
     ticket: { key: 'SHOP-119', title: 'Pull the latest main for a demo', body: 'You are halfway through a search feature with uncommitted changes. Your lead wants you to run the latest main for a demo, then go back to your work.' },
     preset: ['feat/search'],
-    skills: ['stash push -m', 'stash list', 'stash pop'],
+    commands: ['stash push -m', 'switch', 'pull', 'stash list', 'stash pop'],
     setup: () => {
       let r = script(base(), ['git switch -c feat/search'])
       r.work['app.py'] = `${APP}\n\ndef search(query):\n    pass  # TODO`
@@ -268,7 +269,8 @@ export const MORE_STORIES: Story[] = [
     level: 'Intermediate',
     ticket: { key: 'SHOP-120', title: 'Search page (shared branch)', body: 'You and Dev both work on feat/search. Dev pushed a commit while you were working, so your push is rejected. Bring in Dev’s work without a merge commit, then push.' },
     preset: ['feat/search'],
-    skills: ['push rejected', 'pull --rebase', 'push'],
+    commands: ['push', 'pull --rebase'],
+    ideas: ['a rejected push'],
     setup: () => {
       let r = sharedBranch(base(), 'feat/search')
       r = script(r, ['git switch feat/search'])
@@ -289,7 +291,9 @@ export const MORE_STORIES: Story[] = [
     level: 'Intermediate',
     ticket: { key: 'SHOP-121', title: 'Review pull request #45: coupons', body: 'Dev opened a pull request for feat/coupons. Check it out locally, read the change, then approve it on GitHub.' },
     preset: ['feat/coupons'],
-    skills: ['fetch', 'switch to a remote branch', 'diff main..branch'],
+    commands: ['fetch', 'switch', 'diff'],
+    hosting: ['approve the pull request'],
+    ideas: ['comparing two branches with main..branch'],
     setup: () => {
       let r = clone(base())
       r.remote['feat/coupons'] = r.remote.main
@@ -318,7 +322,7 @@ export const MORE_STORIES: Story[] = [
     level: 'Intermediate',
     ticket: { key: 'SHOP-122', title: 'Too many branches', body: 'feat/banner and feat/footer were merged weeks ago. GitHub already deleted feat/banner after its merge; feat/footer is still on GitHub. Remove both everywhere, and keep feat/experiment, which is not merged.' },
     preset: ['feat/banner', 'feat/footer', 'feat/experiment'],
-    skills: ['branch -a', 'fetch --prune', 'branch -d', 'push --delete'],
+    commands: ['branch -a', 'fetch --prune', 'branch -d', 'push --delete', 'branch'],
     setup: () => {
       let r = clone(base())
       for (const b of ['feat/banner', 'feat/footer']) r = sharedBranch(r, b)
@@ -344,7 +348,8 @@ export const MORE_STORIES: Story[] = [
     level: 'Intermediate',
     ticket: { key: 'SHOP-123', title: 'Release 1.0.0', body: 'main is ready to ship. Mark the current commit as v1.0.0 with an annotated tag and publish the tag, so the release can always be found.' },
     preset: P,
-    skills: ['tag -a', 'show', 'push origin <tag>'],
+    commands: ['status', 'tag -a', 'show', 'push'],
+    ideas: ['pushing one tag'],
     setup: () => base(),
     steps: [
       { title: 'Check you are on an up-to-date main', detail: 'Tag what was reviewed and merged, not a local experiment.', hint: 'git status', done: (r) => ran(r, /^git status/) },
@@ -360,7 +365,8 @@ export const MORE_STORIES: Story[] = [
     level: 'Advanced',
     ticket: { key: 'SHOP-124', title: 'Rounding fix for release 1.0', body: 'Commit "Round totals to 2 decimals" is on main. Customers on release/1.0 need it too, but not the other new work on main. Copy just that commit.' },
     preset: ['release/1.0'],
-    skills: ['log', 'cherry-pick', 'push'],
+    commands: ['log --oneline', 'switch', 'cherry-pick', 'push'],
+    ideas: ['release branches'],
     setup: () => {
       let r = sharedBranch(base(), 'release/1.0')
       r = remoteCommit(r, 'main', 'Round totals to 2 decimals', { 'prices.py': PRICES.replace('return sum(item["price"] for item in cart)', 'return round(sum(item["price"] for item in cart), 2)') }, 'Priya')
@@ -382,7 +388,8 @@ export const MORE_STORIES: Story[] = [
     level: 'Advanced',
     ticket: { key: 'SHOP-125', title: 'Did checkout work before tax?', body: 'Check out the commit "Add price totals" to see the code as it was. Then save a small experiment from there on its own branch.' },
     preset: P,
-    skills: ['switch --detach', 'detached HEAD', 'switch -c from a commit'],
+    commands: ['log --oneline', 'switch --detach', 'switch -c', 'switch'],
+    ideas: ['detached HEAD', 'listing files with ls'],
     setup: () => base(),
     steps: [
       { title: 'Find the commit', detail: 'Note the ID of "Add price totals".', hint: 'git log --oneline', done: (r) => ran(r, /^git log/) },
@@ -399,7 +406,8 @@ export const MORE_STORIES: Story[] = [
     level: 'Advanced',
     ticket: { key: 'SHOP-126', title: 'Release 1.0.1', body: 'v1.0.0 is tagged and published. A typo in the welcome message must be fixed through a pull request, then released as v1.0.1.' },
     preset: P,
-    skills: ['branch', 'pull request', 'pull', 'tag -a', 'push --tags'],
+    commands: ['switch -c', 'commit -a', 'push -u', 'switch', 'pull', 'tag -a', 'push --tags', 'branch -d'],
+    hosting: ['open a pull request', 'merge the pull request'],
     setup: () => {
       let r = script(base(), ['git tag -a v1.0.0 -m "First release"', 'git push origin v1.0.0'])
       r = remoteCommit(r, 'main', 'Use new logo', { 'README.md': `${README}\n\nLogo updated.` }, 'Dev')

@@ -3,6 +3,7 @@ import type { RefObject } from 'react'
 import { hrefOf } from '../course'
 import type { PathModule } from '../modules'
 import { countOf, following, journeyOf, shareOf, useProgress } from '../progress'
+import { PyxpTip } from '../PyxpTip'
 import { Bar } from '../play/Bar'
 import type { PathEntry, PathLesson, Task } from '../tasks/types'
 
@@ -32,11 +33,14 @@ export function Finish({ lesson, entry, module, before, title, open, onOpen, onA
       <h2 id="lp-finish-title" ref={title} tabIndex={-1}>
         {left ? `${left} ${left === 1 ? 'step' : 'steps'} still open` : 'Lesson finished'}
       </h2>
-      <p>{left ? `You skipped or missed ${left === 1 ? 'it' : 'them'}: ${open.slice(0, 3).map((t) => (t.name ?? t.ask).toLowerCase()).join(', ')}${left > 3 ? ` and ${left - 3} more` : ''}.${solvedCount === of ? ' It is practice, so your score already counts this lesson in full.' : ''}` : lesson.summary}</p>
+      <p>{left ? `Not solved yet: ${open.slice(0, 3).map((t) => (t.name ?? t.ask).toLowerCase()).join(', ')}${left > 3 ? ` and ${left - 3} more` : ''}.${solvedCount === of ? ' It is practice, so your score already counts this lesson in full.' : ''}` : lesson.summary}</p>
       <div className="lp-finish-score">
-        <span>
-          <strong>{score}</strong> of 100 PyXP
-        </span>
+        <div className="lp-finish-pyxp">
+          <span>
+            <strong>{score}</strong> of 100 PyXP
+          </span>
+          <PyxpTip small />
+        </div>
         <Bar share={share} />
         <span>{lessons.includes(entry) ? (gained > 0 ? `This lesson added ${gained}` : `${Math.round(shareOf([entry], progress) * 100)}% of this lesson counts already`) : 'This lesson is not in your plan, so it does not count'}</span>
       </div>

@@ -18,7 +18,7 @@ function Out({ href, children }: { href: string; children: string }) {
 }
 
 /** A skill or agent from its publisher's own repository: what it does, its security check, how to add it, and credit to who made it. */
-export function OfficialView({ item: o }: { item: OfficialItem }) {
+export function OfficialView({ item: o, intro }: { item: OfficialItem; /** The page heading does not say what it does yet. */ intro: boolean }) {
   const links: CreditLink[] = [
     { icon: 'github', label: `${o.repo} on GitHub`, href: `https://github.com/${o.repo}` },
     ...o.docs.map(([label, href]) => ({ icon: 'docs' as const, label: `Docs: ${label}`, href })),
@@ -39,7 +39,7 @@ export function OfficialView({ item: o }: { item: OfficialItem }) {
         </a>
       </div>
       <div className="skill-info">
-        <p className="skill-area-summary">{o.summary}</p>
+        {intro && <p className="skill-area-summary">{o.summary}</p>}
         <dl className="skill-facts official-facts">
           <div>
             <dt>Use it when</dt>

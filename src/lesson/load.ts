@@ -1,30 +1,17 @@
 import { useEffect, useState } from 'react'
 import { courses } from '../data/courses'
 import { pythonLesson } from './python'
-import { AREAS } from './types'
+import { loadLessons, loadedLessons } from './areas'
 import type { Area, LessonDoc, LessonId } from './types'
 
-/** Python lessons come with the site. The others load with the content of their own area, when one is opened. */
-const LOADERS: Record<Exclude<Area, 'python'>, () => Promise<{ all: () => LessonDoc[] }>> = {
-  git: () => import('./git'),
-  gcp: () => import('./gcp'),
-  aws: () => import('./aws'),
-  azure: () => import('./azure'),
-  agentic: () => import('./agentic'),
-  sap: () => import('./sap'),
-  infor: () => import('./infor'),
-}
-
-const loaded = new Map<Area, LessonDoc[]>()
+let python: LessonDoc[] | undefined
 const areaOf = (id: LessonId) => id.slice(0, id.indexOf('/')) as Area
 
 /** The lessons of an area, or undefined while they still have to load. */
 export function lessonsOf(area: Area): LessonDoc[] | undefined {
-  if (area === 'python' && !loaded.has(area)) loaded.set(area, courses.map(pythonLesson))
-  return loaded.get(area)
+  if (area === 'python') return (python ??= courses.map(pythonLesson))
+  return loadedLessons(area)
 }
-
-export const isArea = (text: string | undefined): text is Area => (AREAS as readonly string[]).includes(text ?? '')
 
 export type LessonState = { doc: LessonDoc } | 'loading' | 'missing' | 'failed'
 
@@ -38,11 +25,8 @@ export function useLesson(id: LessonId): { state: LessonState; retry: () => void
   useEffect(() => {
     if (docs || area === 'python' || failed === area) return
     let open = true
-    LOADERS[area]()
-      .then((m) => {
-        if (!loaded.has(area)) loaded.set(area, m.all())
-        if (open) refresh((n) => n + 1)
-      })
+    loadLessons(area)
+      .then(() => open && refresh((n) => n + 1))
       .catch(() => open && setFailed(area))
     return () => {
       open = false

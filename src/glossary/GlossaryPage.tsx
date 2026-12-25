@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { BookA, Bot, Briefcase, Building2, Cloud, Code2, Database, GitBranch, KeyRound, Landmark, LayoutGrid, SquareCheck, SquareTerminal, Target, Truck, Users, Workflow, Wrench } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { ItemIcon } from '../layout/ItemIcon'
+import { PageTitle } from '../components/PageTitle'
 import { PageMeta } from '../components/PageMeta'
 import { CountChip } from '../layout/ItemLayout'
 import GLOSSARY from 'virtual:glossary'
@@ -97,12 +98,12 @@ export function GlossaryPage({ query }: { query: string }) {
     <article className="glossary" aria-labelledby="gl-title">
       <header className="page-head">
         <div>
-          <p className="eyebrow">Glossary</p>
-          <h1 id="gl-title">
-            Terms explained <CountChip count={ALL_COUNT} noun="terms" />
-          </h1>
+          <p className="eyebrow">Look it up</p>
+          <PageTitle id="gl-title" count={<CountChip count={ALL_COUNT} noun="terms" />}>
+            Glossary of technology and business terms
+          </PageTitle>
         </div>
-        <PageMeta topic="This page">
+        <PageMeta lead="This glossary defines the words used in Python, cloud, data, AI, ERP and security work, and the business and delivery terms you meet at work. Each definition is short and in plain words, for people who are new to the subject. Technology terms link to the page that explains them in full.">
           Terms in plain words, in three tabs. Technology terms link to the page that explains them. Use the search box above to find a term in the open tab, or pick an area on the left.
         </PageMeta>
       </header>

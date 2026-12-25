@@ -1,18 +1,16 @@
 import { useEffect, useState } from 'react'
 import { pathParts, usePath } from '../lib/router'
-import { moduleSeo } from '../seo/itemSeo'
+import { lessonSeo, moduleSeo } from '../seo/itemSeo'
 import { useItemSeo } from '../seo/useItemSeo'
-import { lessonBySlug, platformOf, trackOf } from './course'
+import { hrefOf, kindOf, lessonBySlug, trackOf } from './course'
 import { moduleById } from './modules'
 import { Overview } from './Overview'
 import { PlanDialog } from './PlanDialog'
 import { Lesson } from './guide/Lesson'
 import { dropOldKey, journeyOf, planAsked, setPlan, useProgress } from './progress'
-import type { CloudId } from './tasks/types'
+import { platformsFor } from './preload'
 import { Unit } from './Unit'
 import './path.css'
-
-const CLOUDS: CloudId[] = ['gcp', 'aws', 'azure']
 
 /** "Learning path": the reader's own route through Python, Git, cloud, AI and ERP, as lessons to work through. */
 export function PathPage() {
@@ -26,11 +24,11 @@ export function PathPage() {
   // A lesson that has moved is shown in the module it belongs to now.
   const module = entry ? moduleById(entry.module) : asked
   const journey = journeyOf(progress)
-  // Lessons that suit every cloud use the names of the first one in the plan.
-  const own = entry && platformOf(entry)
-  const cloud = CLOUDS.find((c) => c === own) ?? CLOUDS.find((c) => journey.topics.includes(c)) ?? 'gcp'
+  const { cloud, erp } = platformsFor(entry, journey.topics)
 
-  useItemSeo(module && moduleSeo(module, trackOf(module).label), slug)
+  // The other lessons are steps through a topic that has a page elsewhere, so they count as part of their module.
+  const own = entry?.own ? entry : undefined
+  useItemSeo(own ? lessonSeo(own, kindOf(own)) : module && moduleSeo(module, trackOf(module).label), slug, own && hrefOf(own))
   useEffect(dropOldKey, [])
 
   return (
@@ -41,7 +39,7 @@ export function PathPage() {
           entry={entry}
           module={module!}
           cloud={cloud}
-          erp={journey.topics.includes('infor') && !journey.topics.includes('sap') ? 'infor' : 'sap'}
+          erp={erp}
           score={journey.score}
         />
       ) : module ? (

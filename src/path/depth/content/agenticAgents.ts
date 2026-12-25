@@ -1080,7 +1080,7 @@ export const DEPTH: Record<string, Partial<Depth>> = {
     cost: ['Each round is at least two calls. Sample which outputs need the judge when volume is high and risk is low.'],
     traps: [
       { trap: 'The same prompt can write and grade in one call.', truth: 'It tends to approve what it just wrote. Use a separate call with its own instructions.' },
-      { trap: 'An evaluator-optimizer loop trains the model.', truth: 'Nothing is learned by the model. The improvement lives in that one run.' },
+      { trap: 'An evaluator-optimiser loop trains the model.', truth: 'Nothing is learned by the model. The improvement lives in that one run.' },
     ],
     senior: [
       { ask: 'How do you validate the judge?', answer: 'Label a few hundred real outputs by experts, including bad ones, and measure agreement, false passes and false fails per criterion. Repeat after any change of judge model or rubric.' },

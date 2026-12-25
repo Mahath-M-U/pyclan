@@ -1,7 +1,12 @@
 import { lazyPage } from './lib/lazyPage'
 import type { Route } from './lib/router'
 
-// These pages load only when someone opens them. The explorers are the heaviest.
+// Only the home page is part of the first download. The others load when someone opens them, or is about to (lib/prefetch.ts).
+export const CheatSheet = lazyPage(() => import('./components/CheatSheet').then((m) => m.CheatSheet))
+export const IdiomsPage = lazyPage(() => import('./components/IdiomsPage').then((m) => m.IdiomsPage))
+export const LessonPage = lazyPage(() => import('./components/LessonPage').then((m) => m.LessonPage))
+export const SkillsPage = lazyPage(() => import('./components/SkillsPage').then((m) => m.SkillsPage))
+export const LegalPage = lazyPage(() => import('./components/LegalPage').then((m) => m.LegalPage))
 export const CoursesPage = lazyPage(() => import('./catalogue/CoursesPage').then((m) => m.CoursesPage))
 export const GcpPage = lazyPage(() => import('./platforms/gcp/Page').then((m) => m.GcpPage))
 export const AwsPage = lazyPage(() => import('./platforms/aws/Page').then((m) => m.AwsPage))
@@ -20,6 +25,16 @@ export const AzurePage = lazyPage(() => import('./platforms/azure/Page').then((m
 
 /** The pages above by route. src/entry-prerender.tsx lists their files too. Each waits for its code, so it has its own entrance inside its Suspense. */
 const lazyPages = {
+  cheatsheet: CheatSheet,
+  idioms: IdiomsPage,
+  lesson: LessonPage,
+  skills: SkillsPage,
+  privacy: LegalPage,
+  cookies: LegalPage,
+  terms: LegalPage,
+  copyright: LegalPage,
+  trademarks: LegalPage,
+  accessibility: LegalPage,
   'learning-path': PathPage,
   learn: CoursesPage,
   saved: CoursesPage,

@@ -52,13 +52,13 @@ function StylePicture({ id }: { id: FlowSettings['style'] }) {
   )
 }
 
-function StyleDetail({ s, view, onView }: { s: Style; view: GuideView; onView: (v: GuideView) => void }) {
+function StyleDetail({ s, intro, view, onView }: { s: Style; /** The page heading does not say what it is yet. */ intro: boolean; view: GuideView; onView: (v: GuideView) => void }) {
   const examples = APPROACHES.filter((x) => x.style === s.id)
   return (
     <article className="gcp-detail comp-detail">
       <p className="sim-inspect-cat">Integration style</p>
       <h3>{s.name}</h3>
-      <p className="gcp-detail-summary">{s.oneLine}</p>
+      {intro && <p className="gcp-detail-summary">{s.oneLine}</p>}
       <GuideViews view={view} onView={onView} />
       <div key={view} className="style-part">
         {view === 'about' ? (
@@ -262,7 +262,7 @@ export function StylesTab({ open }: { open?: string }) {
         selected={sel}
         onSelect={(id) => navigate(`/integration/styles/${id}`)}
       >
-        {sel === QUIZ ? <MatchQuiz /> : sel === COMPARE ? <CompareStyles /> : <StyleDetail s={styleOf(sel as StyleId)} view={view} onView={setView} />}
+        {sel === QUIZ ? <MatchQuiz /> : sel === COMPARE ? <CompareStyles /> : <StyleDetail s={styleOf(sel as StyleId)} intro={open !== sel} view={view} onView={setView} />}
       </ItemLayout>
     </div>
   )

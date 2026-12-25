@@ -163,7 +163,7 @@ export const LESSONS: CertLessonDef[] = [
       },
       {
         ask: 'A document type for payroll must never post to suppliers or customers. What do you set?',
-        options: ['Allow only account type S (G/L) on the document type', 'A field status group', 'A tolerance group', 'An authorization on FB60'],
+        options: ['Allow only account type S (G/L) on the document type', 'A field status group', 'A tolerance group', 'An authorisation on FB60'],
         answer: 0,
         why: 'The document type lists the account types it may post to.',
       },
@@ -276,7 +276,7 @@ export const LESSONS: CertLessonDef[] = [
     exams: ['C_TS4FI AP'],
     docs: FI_GUIDE,
     idea: [
-      'In S/4HANA a supplier is a business partner (BP) with the supplier role. General data (name, address, bank details) is shared; the company code data holds the reconciliation account, payment terms, payment methods and tolerance group; purchasing data sits on the purchasing organization.',
+      'In S/4HANA a supplier is a business partner (BP) with the supplier role. General data (name, address, bank details) is shared; the company code data holds the reconciliation account, payment terms, payment methods and tolerance group; purchasing data sits on the purchasing organisation.',
       'Invoices with a purchase order are posted in logistics invoice verification (MIRO), which matches them against the order and the goods receipt and clears the GR/IR account. Invoices without an order, such as rent or consulting, are posted in financial accounting (FB60) with the expense account typed in. Payment terms give the due date and cash discount. A payment block on the invoice or the supplier stops the payment run from paying it.',
       'Down payments are special G/L transactions: a down payment request (noted item, no amount posted), the down payment itself, which posts to a special G/L reconciliation account, and clearing it against the final invoice. Line items are displayed and analysed per supplier, open or cleared.',
     ],
@@ -571,12 +571,12 @@ export const LESSONS: CertLessonDef[] = [
     flow: {
       title: 'A new CNC machine on the books',
       start: 'The plant buys a CNC machine',
-      end: 'It is capitalized and depreciates every month in each area',
+      end: 'It is capitalised and depreciates every month in each area',
       stages: [
         ['Set-up', 'Company code uses a chart of depreciation with book and tax areas', 'chart of depreciation'],
         ['Class', 'The machinery class gives accounts, method and useful life', 'asset class'],
         ['Master record', 'Create the asset with its cost centre', 'asset master'],
-        ['Acquisition', 'Capitalize it with the supplier invoice', 'integrated acquisition'],
+        ['Acquisition', 'Capitalise it with the supplier invoice', 'integrated acquisition'],
         ['Depreciation', 'Post monthly depreciation to the G/L', 'depreciation run'],
       ],
     },
@@ -714,14 +714,14 @@ export const LESSONS: CertLessonDef[] = [
     exams: [],
     docs: S4_HELP,
     idea: [
-      'SAP Fiori is the user interface of S/4HANA. Users open apps from the Fiori launchpad. What they see is controlled by business roles: a role is given business catalogs (which apps the user may start, with their authorizations) and spaces and pages (how the tiles are arranged on screen).',
+      'SAP Fiori is the user interface of S/4HANA. Users open apps from the Fiori launchpad. What they see is controlled by business roles: a role is given business catalogs (which apps the user may start, with their authorisations) and spaces and pages (how the tiles are arranged on screen).',
       'Apps come in kinds: transactional apps to do work (post an invoice), analytical apps to see figures (overdue receivables), and fact sheets for one object. Many classic SAP GUI transactions are also offered as apps. The SAP Fiori apps reference library lists each app, its business role, required back-end and front-end settings, and its technical names.',
       'On premise, roles are built in the role maintenance with catalogs and spaces; in S/4HANA Cloud, business roles are built from SAP templates in the Maintain Business Roles app. Either way the test is the same: sign in as a test user with only that role and check that every needed app is there and works.',
     ],
     terms: [
       ['Fiori launchpad', 'The entry point where users open apps.'],
       ['Business role', 'Gives a user catalogs, spaces and pages.'],
-      ['Business catalog', 'A set of apps a role may start, with their authorizations.'],
+      ['Business catalog', 'A set of apps a role may start, with their authorisations.'],
       ['Space and page', 'How tiles are grouped and laid out on the launchpad.'],
       ['Analytical app', 'An app that shows figures and lets users drill down.'],
       ['Fiori apps reference library', 'SAP’s list of apps with their roles and set-up needs.'],
@@ -747,13 +747,13 @@ export const LESSONS: CertLessonDef[] = [
     fit: {
       ask: 'Does it control what the user may start, or how the screen looks?',
       sides: ['What the user may start', 'How the screen looks'],
-      left: ['Business catalog', 'Authorizations in the role', 'App-level access'],
+      left: ['Business catalog', 'Authorisations in the role', 'App-level access'],
       right: ['Space', 'Page layout', 'Tile order on a page'],
     },
     qs: [
       {
-        ask: 'A user sees a tile but gets an authorization error when opening it. What is most likely missing?',
-        options: ['The business catalog (and its authorizations) in the user’s role', 'The space', 'The page title', 'The theme'],
+        ask: 'A user sees a tile but gets an authorisation error when opening it. What is most likely missing?',
+        options: ['The business catalog (and its authorisations) in the user’s role', 'The space', 'The page title', 'The theme'],
         answer: 0,
         why: 'Catalogs carry the right to start the app.',
       },
@@ -771,7 +771,7 @@ export const LESSONS: CertLessonDef[] = [
       },
       {
         ask: 'What arranges tiles for users without changing what they are allowed to do?',
-        options: ['Spaces and pages', 'Business catalogs', 'Authorization objects', 'Number ranges'],
+        options: ['Spaces and pages', 'Business catalogs', 'Authorisation objects', 'Number ranges'],
         answer: 0,
         why: 'Spaces and pages are layout; catalogs are access.',
       },
@@ -779,7 +779,7 @@ export const LESSONS: CertLessonDef[] = [
         ask: 'Best test that a new business role is correct?',
         options: ['Sign in as a test user with only that role and run each process step', 'Check the role name', 'Give the user every role', 'Ask the user next month'],
         answer: 0,
-        why: 'Only a real test shows missing apps and authorizations.',
+        why: 'Only a real test shows missing apps and authorisations.',
       },
     ],
   },
@@ -1026,14 +1026,14 @@ export const LESSONS: CertLessonDef[] = [
     area: 'sap',
     module: 'erp-integrate',
     group: 'Integration Suite',
-    title: 'Modeling an integration flow: adapters, steps and error handling',
-    summary: 'Build an iFlow with sender and receiver adapters, routing, splitting and request-reply steps, externalized parameters, and an exception subprocess.',
+    title: 'Modelling an integration flow: adapters, steps and error handling',
+    summary: 'Build an iFlow with sender and receiver adapters, routing, splitting and request-reply steps, externalised parameters, and an exception subprocess.',
     exams: ['C_CPI'],
     docs: IS_HELP,
     idea: [
       'An integration flow (iFlow) has a sender, an integration process, and one or more receivers. Adapters connect them: HTTPS, SOAP, IDoc, OData, SFTP, AS2, Mail, JMS, ProcessDirect (to call another iFlow) and many more. The sender adapter decides how the flow starts (an inbound call, or a timer or poll for SFTP).',
       'Inside the process, steps act on the message: Content Modifier sets headers, properties and the body; Router sends the message on different routes by conditions (XPath or expressions); Splitter cuts a message into parts and Gather joins them; Request Reply calls a system and waits for the answer; Content Enricher merges in data from a lookup; converters change JSON to XML and back; Filter keeps only the needed part.',
-      'Flows that hold up in production have an exception subprocess that catches errors, logs useful details and alerts or sends to a JMS queue for retry. Externalized parameters (such as the receiver address or credentials name) let the same iFlow be configured differently in test and production without editing it.',
+      'Flows that hold up in production have an exception subprocess that catches errors, logs useful details and alerts or sends to a JMS queue for retry. Externalised parameters (such as the receiver address or credentials name) let the same iFlow be configured differently in test and production without editing it.',
     ],
     terms: [
       ['iFlow', 'An integration flow from sender to receivers with processing steps.'],
@@ -1077,9 +1077,9 @@ export const LESSONS: CertLessonDef[] = [
       },
       {
         ask: 'The receiver URL differs between test and production. How do you avoid editing the iFlow?',
-        options: ['Externalize the parameter and set it per tenant in Configure', 'Copy the iFlow for each system', 'Hard-code both and route', 'Use a Groovy script with if statements'],
+        options: ['Externalise the parameter and set it per tenant in Configure', 'Copy the iFlow for each system', 'Hard-code both and route', 'Use a Groovy script with if statements'],
         answer: 0,
-        why: 'Externalized parameters are set at deployment time.',
+        why: 'Externalised parameters are set at deployment time.',
       },
       {
         ask: 'Failed messages must be stored and retried later. What do you add?',
@@ -1431,7 +1431,7 @@ export const LESSONS: CertLessonDef[] = [
     module: 'erp-integrate',
     group: 'Exam practice',
     title: 'Exam practice: an integration developer’s scenario',
-    summary: 'A C_CPI-style case across modeling, mapping, APIs and operations for one distributor.',
+    summary: 'A C_CPI-style case across modelling, mapping, APIs and operations for one distributor.',
     exams: ['C_CPI'],
     docs: IS_HELP,
     idea: [

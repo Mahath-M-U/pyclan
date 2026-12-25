@@ -117,7 +117,7 @@ const base: Omit<Platform, 'challenges'> = withSharedDesigns({
   name: 'Google Cloud',
   route: 'gcp',
   title: 'Design and run cloud systems',
-  lede: 'Learn what each Google Cloud service does, wire them into a system, grant access, and send a request through it to see every step, log line, delay and cost. Heavy on agentic AI: RAG, agents and tools.',
+  lede: 'Google Cloud is Google’s platform of services for running apps, storing data and building AI. This explorer explains each service in plain words: what it does, when to choose it and how it is billed. Then you connect services in a simulator, grant access, send a request and see every step, delay and cost.',
   disclaimer:
     'A teaching simulation, not Google Cloud itself. It follows Google’s documentation and links every step to its source, but times and costs are illustrative and some behaviour is simplified (each simplification is labelled).',
   catalog: CATALOG,

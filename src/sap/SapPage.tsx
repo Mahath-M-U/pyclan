@@ -1,9 +1,11 @@
 import { CertLabs } from '../components/CertLabs'
 import { ActiveMark, SidebarMark, TabPanel } from '../motion/Motion'
 import * as m from 'motion/react-m'
-import { navigate, onNavigate, pathParts } from '../lib/router'
+import { navigate, onNavigate, pathParts, usePath } from '../lib/router'
+import { sdkLead } from '../seo/leads'
 import { O2C_ROWS, P2P_ROWS, S2P_ROWS, MAKE_ROWS, R2R_ROWS } from './rows'
 import { useEffect, useId, useState } from 'react'
+import { tabTitle } from '../seo/text'
 import { PageMeta } from '../components/PageMeta'
 import { CountChip, ItemLayout } from '../layout/ItemLayout'
 import { ItemIcon } from '../layout/ItemIcon'
@@ -168,7 +170,7 @@ const IDEAS: Idea[] = [
     icon: PiggyBank,
     body: 'A rebate is paid later, when a customer has bought enough. Each invoice already sets the expected share aside as an accrual, so the month of the sale carries the cost. The settlement of the condition contract pays the customer and dissolves the accrual.',
     doc: SAP_DOCS.settlementManagement,
-    example: { of: '3 percent back on sales of 10,000', rows: [['Billing', 'Rebates granted 300', 'Accrued rebates 300'], ['Settlement', 'Accrued rebates 300', 'Receivables (customer) 300']] },
+    example: { of: '3 per cent back on sales of 10,000', rows: [['Billing', 'Rebates granted 300', 'Accrued rebates 300'], ['Settlement', 'Accrued rebates 300', 'Receivables (customer) 300']] },
     lesson: '/learning-path/erp-trade/erp-rebates',
   },
   {
@@ -176,7 +178,7 @@ const IDEAS: Idea[] = [
     icon: Percent,
     body: 'The tax code on each line decides the rate, the account and the box in the tax return. Tax on sales is a debt to the tax office, and tax on purchases is a claim against it. Only the difference is paid, so VAT is not a cost for the company. The simulator leaves taxes out.',
     doc: SAP_DOCS.taxReporting,
-    example: { of: 'A sale of 1,000 and a purchase of 600, both at 18 percent', rows: [['Sale', 'Receivables 1,180', 'Revenue 1,000, output tax 180'], ['Purchase', 'Inventory 600, input tax 108', 'Payables 708'], ['Tax return', 'Output tax 180', 'Input tax 108, tax office 72']] },
+    example: { of: 'A sale of 1,000 and a purchase of 600, both at 18 per cent', rows: [['Sale', 'Receivables 1,180', 'Revenue 1,000, output tax 180'], ['Purchase', 'Inventory 600, input tax 108', 'Payables 708'], ['Tax return', 'Output tax 180', 'Input tax 108, tax office 72']] },
     lesson: '/learning-path/erp-trade/erp-tax',
   },
   {
@@ -184,7 +186,7 @@ const IDEAS: Idea[] = [
     icon: Building,
     body: 'Under IFRS 16 a rented office is an asset, the right to use it, and a debt, the payments still to come. The debt is their value of today. Each payment is split into interest and repayment, and the right of use is written off evenly. SAP calculates and posts this from the lease contract.',
     doc: SAP_DOCS.leases,
-    example: { of: 'Three yearly payments of 10,000 at 5 percent', rows: [['The lease begins', 'Right of use 27,232', 'Lease liability 27,232'], ['First payment', 'Interest 1,362, lease liability 8,638', 'Bank 10,000'], ['Each year', 'Depreciation expense 9,077', 'Accumulated depreciation 9,077']] },
+    example: { of: 'Three yearly payments of 10,000 at 5 per cent', rows: [['The lease begins', 'Right of use 27,232', 'Lease liability 27,232'], ['First payment', 'Interest 1,362, lease liability 8,638', 'Bank 10,000'], ['Each year', 'Depreciation expense 9,077', 'Accumulated depreciation 9,077']] },
     lesson: '/learning-path/erp-trade/erp-leases',
   },
 ]
@@ -277,7 +279,7 @@ function Learn({ onRun }: { onRun: (s: ProcessStart) => void }) {
             <ul className="sap-list">
               <li>Start with agents that read and explain: why an order is blocked, why GR/IR has a balance, which invoices wait on a goods receipt.</li>
               <li>Let agents propose, and leave decisions that move money or accept a variance (credit release, invoice release, payment) to an authorised person.</li>
-              <li>Give the agent’s technical user only the authorizations its tools need; SAP controls who may delete invoice blocking reasons with authorization objects.</li>
+              <li>Give the agent’s technical user only the authorisations its tools need; SAP controls who may delete invoice blocking reasons with authorisation objects.</li>
               <li>Test against practice data; never paste real company, customer or supplier data into an outside AI tool without approval.</li>
             </ul>
             </>
@@ -416,6 +418,8 @@ export function SapPage() {
     setStart({ run, design })
     navigate('/sap/simulator')
   }
+  usePath()
+  const guide = tab === 'sdk' ? SAP_SDK.guides.find((g) => g.kind === pathParts()[2]) : undefined
   useEffect(() => {
     const onPath = () => setTab(tabFromPath())
     return onNavigate(onPath)
@@ -426,9 +430,11 @@ export function SapPage() {
       <header className="page-head">
         <div>
           <p className="eyebrow">SAP explorer</p>
-          <h1 id="sap-title">Follow SAP business processes</h1>
+          <h1 id="sap-title">{guide ? `${guide.title ?? guide.kind} with Python` : (tabTitle('sap', tab) ?? 'SAP S/4HANA: follow business processes')}</h1>
         </div>
-        <PageMeta topic="This explorer">
+        <PageMeta lead={guide
+            ? sdkLead(guide, guide.title ?? guide.kind)
+            : 'SAP S/4HANA is an ERP system: one set of records for a company’s finance, sales, purchasing, production and stock. Here you follow its main processes, such as order to cash and procure to pay, see which document each step creates, and run cases in a simulator, including the ones that go wrong.'}>
           A teaching simulation, not SAP itself. It follows SAP Learning and links each step to its source, but amounts are invented, taxes are left out, and configuration that varies by company is simplified (each simplification is labelled). SAP and SAP S/4HANA are trademarks or registered trademarks of SAP SE in Germany and other countries; pyclan is not affiliated with or endorsed by SAP.
         </PageMeta>
       </header>

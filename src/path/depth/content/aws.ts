@@ -102,7 +102,7 @@ export const DEPTH: Record<string, Partial<Depth>> = {
   'aws/apigw': {
     inside: [
       b('A request reaches an API stage', 'The API has stages, such as prod, each pointing to a deployment. A route or a resource and method is matched. Changes are live only after a deployment.', ['URL', 'https://abc.execute-api.region.amazonaws.com/prod/orders']),
-      b('The caller is authorized', 'By IAM signature, a JWT or Cognito authorizer, or a Lambda authorizer whose answer can be cached.', ['Header', 'Authorization'], ['Error', '401 or 403']),
+      b('The caller is authorised', 'By IAM signature, a JWT or Cognito authorizer, or a Lambda authorizer whose answer can be cached.', ['Header', 'Authorization'], ['Error', '401 or 403']),
       b('Throttles are checked', 'A token bucket per account and Region, then stage, route and usage plan limits. When empty, the caller gets 429.', ['Error', '429 Too Many Requests']),
       b('The request is checked and mapped', 'REST APIs can validate the body against a model, serve from a cache and transform the request with a mapping template.', ['Cache key', 'path, parameters']),
       b('The integration is called', 'A Lambda function, an HTTP endpoint or another AWS API is called, with a limit on how long it may take.', ['Integration', 'AWS_PROXY']),
@@ -120,7 +120,7 @@ export const DEPTH: Record<string, Partial<Depth>> = {
       f('429 for one API although its own traffic is low.', 'Another API in the account and Region used up the shared throttle.', 'Set stage and route throttles, and split heavy workloads into other accounts.'),
     ],
     traps: [
-      t('API keys and usage plans secure an API.', 'Keys identify a client for quota and metering. Use IAM, JWT or a Lambda authorizer for authorization.'),
+      t('API keys and usage plans secure an API.', 'Keys identify a client for quota and metering. Use IAM, JWT or a Lambda authorizer for authorisation.'),
       t('HTTP APIs and REST APIs have the same features.', 'HTTP APIs are cheaper and lighter. Caching, request validation, usage plans with API keys and direct WAF association point to REST APIs.'),
     ],
     senior: [
@@ -183,7 +183,7 @@ export const DEPTH: Record<string, Partial<Depth>> = {
       f('Messages are processed twice.', 'The visibility timeout is shorter than the work, or a batch failed after some records were done.', 'Make the handler idempotent and set the queue timeout well above the function timeout.'),
     ],
     traps: [
-      t('Reserved concurrency and provisioned concurrency are the same.', 'Reserved sets aside and caps capacity at no extra charge. Provisioned keeps environments initialized and is billed.'),
+      t('Reserved concurrency and provisioned concurrency are the same.', 'Reserved sets aside and caps capacity at no extra charge. Provisioned keeps environments initialised and is billed.'),
       t('A function in a VPC can reach the internet by default.', 'It needs a NAT gateway. A public subnet alone does not give it internet access.'),
     ],
     senior: [
@@ -290,7 +290,7 @@ export const DEPTH: Record<string, Partial<Depth>> = {
   'aws/files': {
     inside: [
       b('A file system with mount targets', 'You create a file system and one mount target, a network interface with a security group, in each zone where clients run.', ['DNS', 'fs-123.efs.region.amazonaws.com']),
-      b('A client mounts it over NFS', 'The EFS mount helper mounts it with NFS 4.1, optionally with TLS and IAM authorization. Programs then use ordinary file calls.', ['Command', 'mount -t efs -o tls fs-123:/ /mnt/data']),
+      b('A client mounts it over NFS', 'The EFS mount helper mounts it with NFS 4.1, optionally with TLS and IAM authorisation. Programs then use ordinary file calls.', ['Command', 'mount -t efs -o tls fs-123:/ /mnt/data']),
       b('A write is stored across zones', 'For a Regional file system the data is stored in several zones before the write is acknowledged. One Zone keeps it in one.', ['Type', 'Regional or One Zone']),
       b('Others see it after close', 'EFS gives close-to-open consistency: a client that opens a file after another closed it sees the changes. File locks coordinate writers.', ['Semantics', 'close-to-open']),
       b('Access points narrow a view', 'An access point fixes the user, group and root directory for an application, such as one Lambda function or container.', ['Object', 'fsap-0abc']),
@@ -303,7 +303,7 @@ export const DEPTH: Record<string, Partial<Depth>> = {
     failures: [
       f('The mount command hangs.', 'The security group of the mount target does not allow NFS from the client, or there is no mount target in that zone.', 'Allow TCP 2049 from the client group and add the mount target.'),
       f('Throughput drops after a few busy days.', 'In bursting mode the burst credits ran out.', 'Use Elastic or Provisioned throughput.'),
-      f('A build on EFS is many times slower than on a local disk.', 'Thousands of small serial operations each pay network latency.', 'Work in local storage and copy results, or parallelize.'),
+      f('A build on EFS is many times slower than on a local disk.', 'Thousands of small serial operations each pay network latency.', 'Work in local storage and copy results, or parallelise.'),
     ],
     traps: [
       t('EFS can be mounted by Windows servers.', 'It is an NFS service for Linux. Windows file shares point to Amazon FSx for Windows File Server.'),
@@ -313,7 +313,7 @@ export const DEPTH: Record<string, Partial<Depth>> = {
       q('Containers in several zones need shared uploads. EFS or S3?', 'S3 unless the software needs file paths and locking. S3 is cheaper and scales further. EFS keeps the code unchanged at a higher price per GB and per operation.'),
       q('How do you protect the data?', 'AWS Backup with copies to another account and Region, EFS replication for a low recovery point, IAM and access points so one app cannot read another’s folder, and a restore rehearsal.'),
     ],
-    security: ['Require TLS and IAM authorization in the file system policy, and use access points per application.'],
+    security: ['Require TLS and IAM authorisation in the file system policy, and use access points per application.'],
     cost: ['Regional Standard is the dearest class. Lifecycle rules usually cut the bill the most.'],
   },
   'aws/sql': {
@@ -668,7 +668,7 @@ export const DEPTH: Record<string, Partial<Depth>> = {
       t('Session isolation means tools cannot reach other users’ data.', 'Isolation protects the runtime. A tool with a wide role can still read anything, so it must check the user.'),
     ],
     senior: [
-      q('An agent can issue refunds. How do you make that safe?', 'A narrow tool with a server side limit, the user’s own authorization checked inside it, an idempotency key, approval by a person above a threshold, and a full trace of who asked and what ran.'),
+      q('An agent can issue refunds. How do you make that safe?', 'A narrow tool with a server side limit, the user’s own authorisation checked inside it, an idempotency key, approval by a person above a threshold, and a full trace of who asked and what ran.'),
       q('How do you test and watch an agent in production?', 'Scenario tests with mocked tools and attack inputs before release, then traces of every model and tool step, alerts on error rate, steps and tokens per session, and sampled outcome scoring.'),
     ],
     security: ['Give the runtime role only what its tools need and keep user tokens scoped to the single user.'],
@@ -760,7 +760,7 @@ export const DEPTH: Record<string, Partial<Depth>> = {
     security: ['Documents can carry instructions. Give the model no tool that could act on them without a check.'],
     cost: ['Watch tokens per answer and vector store hours. Cache answers only where every reader may see them.'],
     traps: [
-      t('Guardrails make an assistant safe on their own.', 'They filter content. Authorization on data and tools is still your job.'),
+      t('Guardrails make an assistant safe on their own.', 'They filter content. Authorisation on data and tools is still your job.'),
       t('A larger model fixes poor retrieval.', 'If the passage is missing from the prompt, no model can quote it.'),
     ],
     senior: [

@@ -135,13 +135,20 @@
   }
 }
 
-.page-head h1 {
+.page-head h1,
+.page-title {
   margin: 0;
   font-family: var(--font-display);
   font-size: clamp(34px, 4.2vw, 52px);
   font-weight: 300;
   line-height: 1.08;
   letter-spacing: -0.02em;
+}
+
+/* The count after a title reads on in its line, but is not part of the heading. */
+.page-head .page-title h1 {
+  display: inline;
+  font-size: inherit;
 }
 
 .page-title-logo {
@@ -640,6 +647,15 @@
 
 .sidenav-brand > img {
   visibility: hidden;
+}
+
+/* Prerendered HTML comes without its style attributes, so the mask is not there yet. The logo itself stands in until the app starts. */
+.sidenav-brand:not([style])::before {
+  display: none;
+}
+
+.sidenav-brand:not([style]) > img {
+  visibility: visible;
 }
 
 :is(.sidenav-link:hover, .sidenav-link[aria-current='page']) .sidenav-brand::before {
@@ -1501,7 +1517,7 @@
   font-weight: 500;
 }
 
-.cheat-card h2 {
+.cheat-card :is(h1, h2) {
   margin: 0 0 12px;
   font-family: var(--font-display);
   font-size: clamp(28px, 2.6vw, 34px);
@@ -1749,10 +1765,17 @@
   gap: 8px 32px;
 }
 
-.cheat-panel.legal-section h3 {
+/* Clear of the site header when a link leads to it. */
+.legal-section[id] {
+  scroll-margin-top: 96px;
+}
+
+.cheat-panel.legal-section h2 {
   align-self: start;
   margin: 0;
   color: var(--ink);
+  font-family: inherit;
+  letter-spacing: normal;
   line-height: 1.55;
 }
 
@@ -2321,10 +2344,6 @@
   color: var(--ink-soft);
   font-size: 14px;
   line-height: 1.5;
-}
-
-.gcp-loading {
-  color: var(--ink-soft);
 }
 
 .sim-help-below {
@@ -7396,7 +7415,8 @@ html:has(.kbd-dialog[open]) {
   background: var(--page);
 }
 
-.cheat-panel h3 {
+.cheat-panel h3,
+.legal-section h2 {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -8258,8 +8278,18 @@ html:has(.kbd-dialog[open]) {
   text-align: left;
 }
 
-.infotip-panel[hidden] {
+.infotip-panel[data-closed] {
   display: none;
+}
+
+.infotip-lead {
+  display: block;
+  color: var(--ink);
+}
+
+.infotip-lead + * {
+  display: block;
+  margin-top: 10px;
 }
 
 .infotip-panel a {
@@ -9571,7 +9601,8 @@ select:focus-visible {
   }
 }
 
-.page-head h1 {
+.page-head h1,
+.page-title {
   font-size: clamp(28px, 2.4vw, 36px);
 }
 

@@ -336,7 +336,7 @@ export const ACTIONS: Record<string, ActionInfo> = {
   'docint.analyze': {
     id: 'docint.analyze',
     kind: 'docai',
-    title: 'Analyze a document',
+    title: 'Analyse a document',
     roles: [['Foundry User', 'Cognitive Services User']],
     mode: 'op',
     done: 'Extracted text, key-value pairs and tables from a 12-page PDF',

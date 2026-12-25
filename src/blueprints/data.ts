@@ -291,7 +291,7 @@ const CORE_DESIGNS: Blueprint[] = [
   {
     id: 'master-data-sync',
     industry: 'SAP and Infor LN together',
-    title: 'Keep customer and material masters in step across SAP and Infor LN',
+    title: 'Keep SAP and Infor LN master data in step',
     problem: 'After an acquisition, sites on SAP and on Infor LN each keep their own customer and item records, so the same part or customer has two codes and reports don’t add up.',
     outcome: 'A change in either ERP becomes an event, is checked and mapped once, and is applied to the other system; conflicts go to a data steward instead of being overwritten.',
     erp: 'both',
