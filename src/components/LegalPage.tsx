@@ -14,13 +14,13 @@ export function LegalPage({ id }: { id: LegalPageId }) {
   const page = legalPages[id]
 
   return (
-    <article className="legal" aria-labelledby="legal-title">
+    <article className="legal" aria-labelledby="legal-item-title">
       <header className="page-head">
         <div>
           <p className="eyebrow">About PyClan</p>
-          <h1 id="legal-title">
+          <p className="page-title">
             Legal and accessibility <CountChip count={ORDER.length} noun="pages" />
-          </h1>
+          </p>
         </div>
       </header>
 
@@ -33,7 +33,7 @@ export function LegalPage({ id }: { id: LegalPageId }) {
       >
         <section key={id} className="cheat-card" aria-labelledby="legal-item-title">
           <p className="cheat-group">Legal</p>
-          <h2 id="legal-item-title">{page.title}</h2>
+          <h1 id="legal-item-title">{page.title}</h1>
           <ul className="meta-bar" aria-label="About this page">
             <li>
               <CalendarCheck aria-hidden="true" />
@@ -48,7 +48,7 @@ export function LegalPage({ id }: { id: LegalPageId }) {
           <div className="legal-sections">
             {page.sections.map((section) => (
               <section key={section.heading} className="cheat-panel legal-section">
-                <h3>{section.heading}</h3>
+                <h2>{section.heading}</h2>
                 <div className="legal-text">
                   {section.paragraphs?.map((paragraph) => (
                     <p key={paragraph}>{paragraph}</p>

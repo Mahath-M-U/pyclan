@@ -42,3 +42,6 @@ export const TABS: Record<string, PageSeo> = {
   'agentic/chooser': { title: 'Prompt, RAG, agent or fine-tuning? AI chooser', description: 'Answer a few questions about your task and see which AI method fits, from a single prompt to a team of agents.' },
   'agentic/cost': { title: 'LLM and AI agent cost calculator', description: 'Estimate what an AI agent or language model app costs to run, and see which changes make it cheaper.' },
 }
+
+/** The heading of a tab with an address of its own. The first tab of a page has none: it is the page. */
+export const tabTitle = (route: string, tab?: string): string | undefined => TABS[`${route}/${tab}`]?.title

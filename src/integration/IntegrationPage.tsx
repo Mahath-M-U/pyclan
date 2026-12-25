@@ -3,6 +3,7 @@ import './connect.css'
 import { ActiveMark, TabPanel } from '../motion/Motion'
 import { navigate, pathParts, usePath } from '../lib/router'
 import { PageLead } from '../components/PageLead'
+import { PageTitle } from '../components/PageTitle'
 import { PageMeta } from '../components/PageMeta'
 import { AGENT_PATTERNS } from './agentPatterns'
 import { TOPICS } from '../agentic/topics'
@@ -21,6 +22,7 @@ import { STYLES } from './data'
 import { FLOWS, flowsSeo } from './flowsSeo'
 import { caseSeo, designSeo, patternSeo, styleSeo } from '../seo/itemSeo'
 import { caseLead, designLead, patternLead, styleLead } from '../seo/leads'
+import { tabTitle } from '../seo/text'
 import type { PageSeo } from '../seo/text'
 import { useItemSeo } from '../seo/useItemSeo'
 import { integrationTabs } from '../tabContents'
@@ -159,13 +161,9 @@ export function IntegrationPage() {
       <header className="page-head">
         <div>
           <p className="eyebrow">Integration</p>
-          <h1 id="int-title">
-            {open?.title ?? (
-              <>
-                Connect any two services <CountChip count={SERVICES.length} noun="services" />
-              </>
-            )}
-          </h1>
+          <PageTitle id="int-title" count={!open && tab === 'connect' && <CountChip count={SERVICES.length} noun="services" />}>
+            {(open?.title ?? tabTitle('integration', tab)) ?? 'Connect any two services'}
+          </PageTitle>
         </div>
         <PageLead>
           {open?.lead ??

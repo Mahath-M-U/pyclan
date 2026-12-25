@@ -5,6 +5,7 @@ import { navigate, onNavigate, pathParts, usePath } from '../lib/router'
 import { sdkLead } from '../seo/leads'
 import { O2C_ROWS, P2P_ROWS, S2P_ROWS, MAKE_ROWS, R2R_ROWS } from './rows'
 import { useEffect, useId, useState } from 'react'
+import { tabTitle } from '../seo/text'
 import { PageLead } from '../components/PageLead'
 import { PageMeta } from '../components/PageMeta'
 import { CountChip, ItemLayout } from '../layout/ItemLayout'
@@ -430,7 +431,7 @@ export function SapPage() {
       <header className="page-head">
         <div>
           <p className="eyebrow">SAP explorer</p>
-          <h1 id="sap-title">{guide ? `${guide.title ?? guide.kind} with Python` : 'SAP S/4HANA: follow business processes'}</h1>
+          <h1 id="sap-title">{guide ? `${guide.title ?? guide.kind} with Python` : (tabTitle('sap', tab) ?? 'SAP S/4HANA: follow business processes')}</h1>
         </div>
         <PageLead>
           {guide

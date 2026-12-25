@@ -2,6 +2,7 @@ import { ActiveMark, TabPanel } from '../motion/Motion'
 import { navigate, onNavigate, pathParts, usePath } from '../lib/router'
 import { useEffect, useState } from 'react'
 import { clearPattern, peekPattern } from '../lib/handoff'
+import { tabTitle } from '../seo/text'
 import { PageLead } from '../components/PageLead'
 import { PageMeta } from '../components/PageMeta'
 import { Learn } from './Learn'
@@ -34,12 +35,15 @@ function tabFromPath(): Tab {
   return TABS.some((t) => t.id === part) ? (part as Tab) : 'learn'
 }
 
+/** Two clouds call a service IAM, so on its own page the name says whose it is. */
+const headingName = (p: Platform, name: string) => (name === 'IAM' ? `${p.name} IAM` : name)
+
 /** The heading and the short answer for the open item, or for the explorer itself. */
 function headingOf(p: Platform): { title: string; lead: string } {
   const [, tab, id] = pathParts()
   if (tab === 'learn' && id && id !== 'client' && Object.hasOwn(p.catalog, id)) {
     const kind = id as Kind
-    return { title: p.catalog[kind].name, lead: componentLead(p.catalog[kind], p.details[kind as ComponentKind]?.overview) }
+    return { title: headingName(p, p.catalog[kind].name), lead: componentLead(p.catalog[kind], p.details[kind as ComponentKind]?.overview) }
   }
   if (tab === 'reference') {
     const service = SERVICE_TOPICS.find((t) => t.id === id)
@@ -50,10 +54,10 @@ function headingOf(p: Platform): { title: string; lead: string } {
     const guide = SDK_BY_PLATFORM[p.route]?.guides.find((g) => g.kind === id)
     if (guide) {
       const name = guide.title ?? p.catalog[guide.kind as Kind]?.name ?? guide.kind
-      return { title: `${name} with Python`, lead: sdkLead(guide, name) }
+      return { title: `${headingName(p, name)} with Python`, lead: sdkLead(guide, name) }
     }
   }
-  return { title: p.title, lead: p.lede }
+  return { title: tabTitle(p.route, tab) ?? p.title, lead: p.lede }
 }
 
 /** One platform's explorer: Learn, Simulator and Challenges. */

@@ -4,6 +4,7 @@ import { navigate, onNavigate, pathParts } from '../lib/router'
 import { SALES_ROWS, PURCHASE_ROWS, SOURCING_ROWS, MAKE_ROWS, LEDGER_ROWS } from './rows'
 import { useEffect, useState } from 'react'
 import { CodeTip } from '../components/CodeTip'
+import { tabTitle } from '../seo/text'
 import { PageLead } from '../components/PageLead'
 import { PageMeta } from '../components/PageMeta'
 import { codeNote } from './codeNotes'
@@ -398,7 +399,7 @@ export function InforPage() {
       <header className="page-head">
         <div>
           <p className="eyebrow">Infor LN explorer</p>
-          <h1 id="ln-title">Infor LN: follow business processes</h1>
+          <h1 id="ln-title">{tabTitle('infor', tab) ?? 'Infor LN: follow business processes'}</h1>
         </div>
         <PageLead>
           Infor LN is an ERP system for manufacturers, with finance, sales, purchasing, production, service and warehousing in one set of records. Here you follow its main processes step by step, see what each step does and which records it creates, and run cases in a simulator, including the ones that go wrong.

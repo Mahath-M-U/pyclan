@@ -76,6 +76,9 @@ export const storySeo = (s: { title: string; commands: string[] }): PageSeo => (
 })
 
 /** `kind` says what sort of lesson it is, such as "AWS lab" or "Python lesson". */
+/** An official file can have the name of one of ours, such as "Code reviewer". Its heading then says who made it. */
+export const officialHeading = (o: { title: string; publisher: string }, ours: { title: string }[]) => (ours.some((x) => x.title === o.title) ? `${o.title} by ${o.publisher}` : o.title)
+
 export const lessonSeo = (l: { title: string; summary: string }, kind: string): PageSeo => ({
   // Long titles name the subject first and say more after a colon.
   title: title(`${l.title} (${kind})`, l.title, `${l.title.split(': ')[0]} (${kind})`, l.title.split(': ')[0]),

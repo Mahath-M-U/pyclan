@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { PageLead } from '../components/PageLead'
+import { PageTitle } from '../components/PageTitle'
 import { PageMeta } from '../components/PageMeta'
 import { CountChip, ItemLayout } from '../layout/ItemLayout'
 import { ItemIcon } from '../layout/ItemIcon'
@@ -41,15 +42,9 @@ export function GitPage() {
       <header className="page-head">
         <div>
           <p className="eyebrow">Git practice</p>
-          <h1 id="gitp-title">
-            {open ? (
-              story.title
-            ) : (
-              <>
-                Git practice: ship real work <CountChip count={STORIES.length} noun="stories" />
-              </>
-            )}
-          </h1>
+          <PageTitle id="gitp-title" count={!open && <CountChip count={STORIES.length} noun="stories" />}>
+            {(open ? story.title : undefined) ?? 'Git practice: ship real work'}
+          </PageTitle>
         </div>
         <PageLead>
           {open

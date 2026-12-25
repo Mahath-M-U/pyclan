@@ -2,6 +2,7 @@ import { ActiveMark, SidebarMark, TabPanel } from '../motion/Motion'
 import * as m from 'motion/react-m'
 import { navigate, onNavigate, pathParts } from '../lib/router'
 import { useEffect, useId, useState } from 'react'
+import { tabTitle } from '../seo/text'
 import { PageLead } from '../components/PageLead'
 import { PageMeta } from '../components/PageMeta'
 import { CountChip, ItemLayout } from '../layout/ItemLayout'
@@ -484,7 +485,7 @@ export function AuthPage() {
       <header className="page-head">
         <div>
           <p className="eyebrow">Auth explorer</p>
-          <h1 id="auth-title">How login and access really work</h1>
+          <h1 id="auth-title">{tabTitle('auth', tab) ?? 'How login and access really work'}</h1>
         </div>
         <PageLead>
           Authentication proves who someone is, and authorisation decides what they may do. This explorer explains both: passwords, sessions, tokens, API keys, OAuth 2.0 and OpenID Connect. Pick a method to see when it fits, then step through its flow and read what each message carries and what could go wrong.

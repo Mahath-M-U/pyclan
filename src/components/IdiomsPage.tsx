@@ -2,6 +2,7 @@ import { idioms } from '../data/idioms'
 import type { Idiom } from '../data/idioms'
 import { MetaBar } from './MetaBar'
 import { PageLead } from './PageLead'
+import { PageTitle } from './PageTitle'
 import { PageMeta } from './PageMeta'
 import { CodeBlock } from './CodeBlock'
 import { PageActions } from './PageActions'
@@ -45,16 +46,9 @@ export function IdiomsPage({ query, onClearQuery }: IdiomsPageProps) {
       <header className="page-head">
         <div>
           <p className="eyebrow">Reference</p>
-          <h1 id="idioms-title">
-            <img className="page-title-logo" src="/brand/platforms/python.svg" width={28} height={28} alt="" />
-            {open ? (
-              open.title
-            ) : (
-              <>
-                Idiomatic Python <CountChip count={idioms.length} noun="patterns" />
-              </>
-            )}
-          </h1>
+          <PageTitle id="idioms-title" logo={<img className="page-title-logo" src="/brand/platforms/python.svg" width={28} height={28} alt="" />} count={!open && <CountChip count={idioms.length} noun="patterns" />}>
+            {open?.title ?? 'Idiomatic Python'}
+          </PageTitle>
         </div>
         <PageLead>
           {open

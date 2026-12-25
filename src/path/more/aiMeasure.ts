@@ -11,7 +11,7 @@ export const AI_MEASURE: CodeDef[] = [
     ...measure,
     topics: ['ai'],
     id: 'ai/retrieval-metrics',
-    title: 'Measure the search behind an answer',
+    title: 'Measure a document search yourself',
     summary: 'Find out whether a wrong answer comes from the search or from the model, with four small numbers.',
     idea: [
       'A system that answers from documents has two parts, and you measure them apart. First the search: did the right passages come up? Then the answer: does it follow from these passages?',

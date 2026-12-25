@@ -8,6 +8,7 @@ import { DesignLibrary } from '../components/DesignLibrary'
 import type { PlatformModule } from '../components/moduleData'
 import { PageActions } from '../components/PageActions'
 import { PageLead } from '../components/PageLead'
+import { PageTitle } from '../components/PageTitle'
 import { PageMeta } from '../components/PageMeta'
 import { ToggleGroup } from '../components/ToggleGroup'
 import { DESIGN_SPECS } from '../explorer/designSpecs'
@@ -135,13 +136,9 @@ export function BlueprintsPage() {
       <header className="page-head">
         <div>
           <p className="eyebrow">Design across systems</p>
-          <h1 id="bp-title">
-            {chosen?.title ?? (
-              <>
-                Enterprise architecture blueprints <CountChip count={BLUEPRINTS.length} noun="reference designs" />
-              </>
-            )}
-          </h1>
+          <PageTitle id="bp-title" count={!chosen && <CountChip count={BLUEPRINTS.length} noun="reference designs" />}>
+            {chosen?.title ?? 'Enterprise architecture blueprints'}
+          </PageTitle>
         </div>
         <PageLead>
           {chosen

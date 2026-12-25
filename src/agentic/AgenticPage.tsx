@@ -6,6 +6,8 @@ import type { LucideIcon } from 'lucide-react'
 import { DesignLibrary } from '../components/DesignLibrary'
 import type { LibraryItem } from '../components/DesignLibrary'
 import { PageLead } from '../components/PageLead'
+import { PageTitle } from '../components/PageTitle'
+import { tabTitle } from '../seo/text'
 import { PageMeta } from '../components/PageMeta'
 import { CountChip } from '../layout/ItemLayout'
 import { TabIcon } from '../layout/TabIcon'
@@ -441,15 +443,9 @@ export function AgenticPage() {
       <header className="page-head">
         <div>
           <p className="eyebrow">Agentic AI</p>
-          <h1 id="ag-title">
-            {topic ? (
-              topic.title
-            ) : (
-              <>
-                Agentic AI: from tokens to agent swarms <CountChip count={TOPICS.length} noun="topics" />
-              </>
-            )}
-          </h1>
+          <PageTitle id="ag-title" count={tab === 'learn' && !topic && <CountChip count={TOPICS.length} noun="topics" />}>
+            {(topic?.title ?? tabTitle('agentic', tab)) ?? 'Agentic AI: from tokens to agent swarms'}
+          </PageTitle>
         </div>
         <PageLead>
           {topic

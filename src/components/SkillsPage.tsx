@@ -4,7 +4,7 @@ import { SKILLS_ON_GITHUB, docsFor, skillFilePath, skillInstall } from '../data/
 import { OFFICIAL_SKILLS } from '../data/official'
 import { downloadText } from '../lib/markdown'
 import { useSubRoute } from '../lib/useSubRoute'
-import { officialSeo, skillSeo } from '../seo/itemSeo'
+import { officialHeading, officialSeo, skillSeo } from '../seo/itemSeo'
 import { officialLead, skillLead } from '../seo/leads'
 import { useItemSeo } from '../seo/useItemSeo'
 import { CountChip, ItemLayout } from '../layout/ItemLayout'
@@ -12,6 +12,7 @@ import { ItemIcon } from '../layout/ItemIcon'
 import { SKILL_ICONS } from './topicIcons'
 import { groupBy, pickSelected } from '../layout/items'
 import { PageLead } from './PageLead'
+import { PageTitle } from './PageTitle'
 import { PageMeta } from './PageMeta'
 import { OwnCredits } from './Credits'
 import { MarkdownView } from './MarkdownView'
@@ -44,13 +45,9 @@ export function SkillsPage({ query }: { query: string }) {
       <header className="page-head">
         <div>
           <p className="eyebrow">Agent skills</p>
-          <h1 id="skills-title">
-            {(openSkill ?? openOfficial)?.title ?? (
-              <>
-                Skill files for coding agents <CountChip count={AGENT_SKILLS.length + OFFICIAL_SKILLS.length} noun="skills" />
-              </>
-            )}
-          </h1>
+          <PageTitle id="skills-title" count={!openSkill && !openOfficial && <CountChip count={AGENT_SKILLS.length + OFFICIAL_SKILLS.length} noun="skills" />}>
+            {(openSkill?.title ?? (openOfficial && officialHeading(openOfficial, AGENT_SKILLS))) ?? 'Skill files for coding agents'}
+          </PageTitle>
         </div>
         <PageLead>
           {openSkill

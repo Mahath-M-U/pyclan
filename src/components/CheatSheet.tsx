@@ -2,6 +2,7 @@ import { cheatSections } from '../data/cheatsheet'
 import type { CheatSection } from '../data/cheatsheet'
 import { MetaBar } from './MetaBar'
 import { PageLead } from './PageLead'
+import { PageTitle } from './PageTitle'
 import { PageMeta } from './PageMeta'
 import { CodeBlock } from './CodeBlock'
 import { PageActions } from './PageActions'
@@ -60,17 +61,9 @@ export function CheatSheet({ query, onClearQuery }: CheatSheetProps) {
       <header className="page-head">
         <div>
           <p className="eyebrow">Reference</p>
-          <h1 id="cheatsheet-title">
-            <img className="page-title-logo" src="/brand/platforms/python.svg" width={28} height={28} alt="" />
-            {/* A topic's own address gets its own heading, such as "Python strings cheat sheet". */}
-            {open ? (
-              cheatHeading(open)
-            ) : (
-              <>
-                Python cheat sheet <CountChip count={cheatSections.length} noun="topics" />
-              </>
-            )}
-          </h1>
+          <PageTitle id="cheatsheet-title" logo={<img className="page-title-logo" src="/brand/platforms/python.svg" width={28} height={28} alt="" />} count={!open && <CountChip count={cheatSections.length} noun="topics" />}>
+            {(open && cheatHeading(open)) ?? 'Python cheat sheet'}
+          </PageTitle>
         </div>
         <PageLead>
           {open

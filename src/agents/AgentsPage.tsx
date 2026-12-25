@@ -1,6 +1,7 @@
 import { BadgeCheck, Bot, Download, FileInput, FileOutput, FlaskConical, ShieldCheck, TriangleAlert, Wrench } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { PageLead } from '../components/PageLead'
+import { PageTitle } from '../components/PageTitle'
 import { PageMeta } from '../components/PageMeta'
 import { CodeBlock } from '../components/CodeBlock'
 import { OfficialView } from '../components/OfficialView'
@@ -15,7 +16,7 @@ import { AGENT_ICONS } from './icons'
 import { groupBy, pickSelected } from '../layout/items'
 import { downloadText } from '../lib/markdown'
 import { useSubRoute } from '../lib/useSubRoute'
-import { agentSeo, officialSeo } from '../seo/itemSeo'
+import { agentSeo, officialHeading, officialSeo } from '../seo/itemSeo'
 import { agentLead, officialLead } from '../seo/leads'
 import { useItemSeo } from '../seo/useItemSeo'
 import { TOPICS } from '../agentic/topics'
@@ -161,13 +162,9 @@ export function AgentsPage({ query }: { query: string }) {
       <header className="page-head">
         <div>
           <p className="eyebrow">Agents</p>
-          <h1 id="agents-title">
-            {(openAgent ?? openOfficial)?.title ?? (
-              <>
-                Common agents, ready to adapt <CountChip count={AGENTS.length + OFFICIAL_AGENTS.length} noun="agents" />
-              </>
-            )}
-          </h1>
+          <PageTitle id="agents-title" count={!openAgent && !openOfficial && <CountChip count={AGENTS.length + OFFICIAL_AGENTS.length} noun="agents" />}>
+            {(openAgent?.title ?? (openOfficial && officialHeading(openOfficial, AGENTS))) ?? 'Common agents, ready to adapt'}
+          </PageTitle>
         </div>
         <PageLead>
           {openAgent

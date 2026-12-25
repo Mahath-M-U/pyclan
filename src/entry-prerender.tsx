@@ -323,7 +323,7 @@ const noLead = (path: string) => path === '/' || SECTIONS[path.slice(1) as Route
 
 /** The short answer has to stand right under the heading and be 40 to 60 words long. */
 function checkLead(path: string, html: string) {
-  const text = html.match(/<\/h1>(?:<\/?(?:div|span)[^>]*>|<span class="infotip".*?<\/span><\/span>)*<p class="[^"]*" data-lead="">(.*?)<\/p>/s)?.[1]
+  const text = html.match(/<\/h1>(?: |<span class="count-chip">.*?<\/span>|<\/?(?:div|span)[^>]*>|<span class="infotip".*?<\/span><\/span>)*<p class="[^"]*" data-lead="">(.*?)<\/p>/s)?.[1]
   const words = text?.replace(/<[^>]*>/g, '').split(/\s+/).filter(Boolean).length
   if (!words) throw new Error(`${path} has no short answer under its heading (components/PageLead.tsx)`)
   if (words < LEAD_WORDS.least || words > LEAD_WORDS.most) throw new Error(`${path}: the short answer has ${words} words, not ${LEAD_WORDS.least} to ${LEAD_WORDS.most}: ${text}`)
