@@ -16,43 +16,35 @@
   --dur-home-hover: 200ms;
   --dur-home-lean: 700ms;
   --home-stagger: 80ms;
-  position: relative;
-  isolation: isolate;
   letter-spacing: 0;
 }
 
-/* The bubbles drift behind the whole page: three around the headline, the rest down to the footer. */
-.home-page > .hero-ambient {
-  mask-image: linear-gradient(#000 calc(100% - 48px), transparent);
+/* The full-width band behind the hero, so the bubbles are not cut at the sides. */
+.home-stage {
+  position: relative;
+  isolation: isolate;
 }
 
-.home-page > .hero-ambient span:nth-child(n) {
+.home-stage > .hero-ambient {
+  mask-image: linear-gradient(#000 65%, transparent);
+}
+
+/* The bubbles sit above and between the headline and the card, clear of the summary text. */
+.home-stage > .hero-ambient span:nth-child(n) {
   inset-block-start: var(--at-y);
   inset-inline-start: var(--at-x);
-  inline-size: var(--size);
   opacity: 0.7;
 }
 
-.home-page > .hero-ambient span:nth-child(3n + 2) { --orb-color: var(--pyxp-yellow); }
-.home-page > .hero-ambient span:nth-child(1) { --at-x: 40%; --at-y: -36px; --size: clamp(90px, 10%, 170px); }
-.home-page > .hero-ambient span:nth-child(2) { --at-x: 48%; --at-y: 350px; --size: clamp(76px, 9%, 150px); }
-.home-page > .hero-ambient span:nth-child(3) { --at-x: 51%; --at-y: 190px; --size: clamp(34px, 3.6%, 60px); }
-.home-page > .hero-ambient span:nth-child(4) { --at-x: -2%; --at-y: 24%; --size: clamp(48px, 5.5%, 92px); --orb-x: 40px; --orb-y: -46px; --orb-delay: -6s; --dur-orb: 18s; }
-.home-page > .hero-ambient span:nth-child(5) { --at-x: 92%; --at-y: 2%; --size: clamp(40px, 4.5%, 76px); --orb-x: -44px; --orb-y: 40px; --orb-delay: -3s; --dur-orb: 16s; }
-.home-page > .hero-ambient span:nth-child(6) { --at-x: 20%; --at-y: 41%; --size: clamp(26px, 2.8%, 46px); --orb-x: 64px; --orb-y: 30px; --orb-delay: -9s; --dur-orb: 13s; }
-.home-page > .hero-ambient span:nth-child(7) { --at-x: 82%; --at-y: 36%; --size: clamp(70px, 8%, 136px); --orb-x: -60px; --orb-y: 44px; --orb-delay: -11s; --dur-orb: 20s; }
-.home-page > .hero-ambient span:nth-child(8) { --at-x: 52%; --at-y: 47%; --size: clamp(52px, 6%, 100px); --orb-x: 52px; --orb-y: -38px; --orb-delay: -5s; --dur-orb: 17s; }
-.home-page > .hero-ambient span:nth-child(9) { --at-x: -3%; --at-y: 56%; --size: clamp(64px, 7.5%, 126px); --orb-x: 58px; --orb-y: 36px; --orb-delay: -2s; --dur-orb: 19s; }
-.home-page > .hero-ambient span:nth-child(10) { --at-x: 34%; --at-y: 60%; --size: clamp(32px, 3.4%, 56px); --orb-x: -48px; --orb-y: -30px; --orb-delay: -7s; --dur-orb: 14s; }
-.home-page > .hero-ambient span:nth-child(11) { --at-x: 95%; --at-y: 66%; --size: clamp(54px, 6%, 100px); --orb-x: -50px; --orb-y: -42px; --orb-delay: -10s; --dur-orb: 18s; }
-.home-page > .hero-ambient span:nth-child(12) { --at-x: 46%; --at-y: 93%; --size: clamp(44px, 4.8%, 80px); --orb-x: 70px; --orb-y: -26px; --orb-delay: -4s; --dur-orb: 15s; }
+.home-stage > .hero-ambient span:nth-child(1) { --at-x: 36%; --at-y: -38%; }
+.home-stage > .hero-ambient span:nth-child(2) { --at-x: 47%; --at-y: 52%; }
+.home-stage > .hero-ambient span:nth-child(3) { --at-x: 54%; --at-y: 30%; }
 
-/* One column: the first three keep to the right edge, beside the text. */
+/* One column: the card fills the width, so the bubbles keep to the right edge, beside the text. */
 @media (max-width: 950px) {
-  .home-page > .hero-ambient span:nth-child(1) { --at-x: 78%; --at-y: -20px; }
-  .home-page > .hero-ambient span:nth-child(2) { --at-x: 88%; --at-y: 270px; }
-  .home-page > .hero-ambient span:nth-child(3) { --at-x: 90%; --at-y: 150px; }
-  .home-page > .hero-ambient span:nth-child(5) { display: none; }
+  .home-stage > .hero-ambient span:nth-child(1) { --at-x: 64%; --at-y: -84px; }
+  .home-stage > .hero-ambient span:nth-child(2) { --at-x: 86%; --at-y: 250px; }
+  .home-stage > .hero-ambient span:nth-child(3) { --at-x: 76%; --at-y: 170px; }
 }
 
 .home-width {
@@ -104,7 +96,7 @@
   align-items: center;
   gap: 0.3em;
   /* The headline fits on two lines beside the crest. */
-  font-size: clamp(38px, 4.1vw, 78px);
+  font-size: clamp(36px, 3.85vw, 74px);
 }
 
 .home-title-row .brand-crest {
@@ -289,7 +281,9 @@
   font: 13px/1.5 var(--mono);
 }
 
+/* The buttons sit together at the right. */
 .home-demo-filter {
+  margin-left: auto;
   display: flex;
   gap: 2px;
   padding: 3px;
@@ -302,7 +296,7 @@
   position: relative;
   isolation: isolate;
   min-width: 64px;
-  min-height: 36px;
+  min-height: 32px;
   padding: 6px 12px;
   border: none;
   border-radius: var(--pill);
@@ -329,7 +323,6 @@
   background: var(--chrome);
   color: var(--on-chrome);
   padding: 8px 0;
-  border-bottom: 1px solid var(--line);
 }
 
 .home-demo-code {
@@ -342,24 +335,61 @@
   isolation: isolate;
   display: flex;
   align-items: baseline;
-  padding: 3px var(--home-panel-inset) 3px calc(var(--home-panel-inset) - 2px);
+  padding: 0 var(--home-panel-inset);
   gap: 12px;
-  border-left: 2px solid transparent;
-  font: clamp(13px, 1.1vw, 14px)/1.6 var(--mono);
+  font: 13px/1.65 var(--mono);
   white-space: pre;
 }
 
 .home-code-mark {
   position: absolute;
-  inset: 0 0 0 -2px;
+  inset: 0;
   z-index: -1;
   pointer-events: none;
-  border-left: 2px solid color-mix(in srgb, #e8806f var(--accent-border-opacity), transparent);
   background: #292123;
 }
 
+.home-demo-tools {
+  display: flex;
+  gap: 4px;
+}
+
+.home-demo-tools button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.home-demo-tools button:hover {
+  background: var(--surface-hover);
+  color: var(--ink);
+}
+
+/* What the line does, at its end. */
+.home-code-note {
+  margin-left: auto;
+  color: #ff8a78;
+  font-weight: 500;
+}
+
+/* While the walkthrough plays, a thin line under the code line fills up until the next step. */
+.home-code-time {
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: #ff8a78;
+  opacity: 0.7;
+  transform-origin: left;
+}
+
 .home-demo-code .home-line-number {
-  flex: 0 0 12px;
+  flex: 0 0 16px;
   color: #a8a4a0;
   text-align: right;
   font-size: 12px;
@@ -371,179 +401,6 @@
 
 .home-demo-code .tok-keyword {
   color: #ff8a78;
-}
-
-.home-demo-trace {
-  padding: 14px var(--home-panel-inset) 12px;
-}
-
-.home-demo-step-label {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  color: var(--ink);
-  font-size: 13px;
-  font-weight: 400;
-}
-
-.home-demo-trace .home-demo-title {
-  color: var(--ink);
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 18px;
-  font-weight: 500;
-  letter-spacing: -0.025em;
-  line-height: 1.2;
-}
-
-.home-demo-flow {
-  --home-flow-gap: clamp(18px, 2.5vw, 32px);
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) repeat(2, minmax(0, 1fr));
-  gap: var(--home-flow-gap);
-  margin-block: 8px 12px;
-  padding: 4px 0;
-  background-image: radial-gradient(circle, color-mix(in srgb, var(--ink-soft) 32%, transparent) 0.7px, transparent 0.9px);
-  background-size: 15px 15px;
-}
-
-.home-demo-flow button {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  gap: 6px;
-  align-content: center;
-  min-width: 0;
-  min-height: 64px;
-  padding: 8px;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--ink);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.home-demo-flow button:hover {
-  background: color-mix(in srgb, var(--surface-hover) 70%, transparent);
-}
-
-.home-flow-mark {
-  position: absolute;
-  inset-inline: 8px;
-  bottom: 3px;
-  height: 2px;
-  pointer-events: none;
-  background: var(--coral-text);
-  border-radius: 2px;
-}
-
-.home-flow-label {
-  color: var(--ink-soft);
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.home-flow-connector {
-  position: absolute;
-  inset-inline-start: calc(100% + var(--home-flow-gap) / 2);
-  top: 50%;
-  transform: translate(-50%, -50%);
-  color: var(--ink-soft);
-  pointer-events: none;
-}
-
-.home-demo-flow code {
-  font: 500 clamp(13px, 1.1vw, 14px)/1.4 var(--mono);
-  overflow-wrap: anywhere;
-}
-
-.home-demo-flow button[aria-current='step'] .home-flow-label,
-.home-demo-flow button[aria-current='step'] code {
-  color: var(--coral-text);
-}
-
-.home-demo-explanation {
-  min-height: 68px;
-}
-
-/* From here the card is wide enough for each step's text to fit on one line. */
-@media (min-width: 1280px) {
-  .home-demo-explanation {
-    min-height: 48px;
-  }
-}
-
-.home-demo-step-content > p {
-  margin: 4px 0 0;
-  color: var(--ink-soft);
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-.home-demo-controls {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  padding: 10px var(--home-panel-inset);
-  border-top: 1px solid var(--line);
-}
-
-.home-demo-actions {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-}
-
-.home-demo-controls button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid transparent;
-  border-radius: var(--pill);
-  font: 500 14px/1 var(--font-sans);
-  cursor: pointer;
-}
-
-.home-demo-back {
-  color: var(--ink);
-  background: var(--surface-hover);
-  width: 44px;
-  height: 44px;
-}
-
-.home-demo-controls .home-demo-play {
-  min-height: 44px;
-  padding: 8px 18px;
-  gap: 8px;
-  color: var(--ink);
-  background: var(--surface-hover);
-  border-color: var(--line-strong);
-}
-
-.home-demo-back:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-
-.home-demo-controls .home-demo-next {
-  gap: 10px;
-  padding: 12px 20px;
-  min-height: 44px;
-  background: transparent;
-  color: var(--ink);
-  border-color: var(--ink);
-}
-
-.home-demo-next:hover {
-  background: var(--surface-hover);
-}
-
-.home-demo-play:hover {
-  border-color: var(--ink-soft);
 }
 
 .home-demo button:focus-visible,
@@ -927,7 +784,8 @@
     min-height: calc(100svh - 68px);
   }
 
-  .home-hero {
+  .home-stage {
+    display: grid;
     flex: 1;
   }
 }
@@ -949,12 +807,6 @@
   .home-demo-code > div {
     font-size: 13px;
   }
-  .home-demo-flow button {
-    padding: 8px 6px;
-  }
-  .home-flow-mark {
-    inset-inline: 6px;
-  }
 }
 
 @media (max-width: 950px) {
@@ -964,7 +816,7 @@
     padding-block: 36px 48px;
   }
   .home-title-row {
-    font-size: clamp(44px, 7.2vw, 62px);
+    font-size: clamp(37px, 7.2vw, 62px);
   }
   .home-demo {
     max-width: none;
@@ -1045,9 +897,9 @@
     margin-bottom: 16px;
     font-size: 14px;
   }
-  /* The crest and headline are about 8.3em wide together, so they fill the row and never pass it. */
+  /* The crest and headline are about 11.5em wide together, so they fill the row and never pass it. */
   .home-title-row {
-    font-size: clamp(24px, calc((100vw - 2 * var(--home-gutter)) / 10.6), 50px);
+    font-size: clamp(24px, calc((100vw - 2 * var(--home-gutter)) / 12.1), 50px);
   }
   .home-lede {
     margin-block: 16px 24px;
@@ -1089,20 +941,6 @@
     min-width: 0;
     font-size: 12px;
   }
-  .home-demo-flow {
-    --home-flow-gap: 18px;
-    margin-bottom: 16px;
-  }
-  .home-demo-flow button {
-    min-height: 72px;
-    padding: 8px;
-  }
-  .home-demo-flow code {
-    font-size: 14px;
-  }
-  .home-demo-explanation {
-    min-height: 90px;
-  }
   .home-subject-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1125,71 +963,17 @@
   }
 }
 
-@media (max-width: 520px) {
-  .home-demo-flow {
-    --home-flow-gap: 18px;
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .home-demo-flow button {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    min-height: 48px;
-    padding: 10px 12px;
-  }
-  .home-flow-connector {
-    inset-inline-start: 50%;
-    top: calc(100% + var(--home-flow-gap) / 2);
-    width: 16px;
-    height: 16px;
-    transform: translate(-50%, -50%) rotate(90deg);
-  }
-  .home-flow-mark {
-    inset-inline: 12px;
-  }
-}
-
 /* ---- Motion. All of it is off for people who ask their system for less. ---- */
 
-/* A number the filter leaves out fades back while the later steps are open. */
-.home-value {
-  display: inline-block;
-  transition: opacity var(--dur-home-value) ease;
-}
-
-.home-value[data-dropped] {
-  opacity: 0.4;
-}
-
-.home-flow-connector[data-passed] {
-  color: var(--coral-text);
-}
-
-/* While the walkthrough plays, the line under a step fills up until the next one. */
-.home-flow-mark:has(.home-flow-time) {
-  background: color-mix(in srgb, var(--coral-text) 28%, transparent);
-}
-
-.home-flow-time {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: var(--coral-text);
-  transform-origin: left;
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  .home-flow-time {
-    animation: home-time var(--dur-step, 3200ms) linear;
+  .home-code-time {
+    animation: home-time var(--dur-step, 2400ms) linear;
   }
 
-  .home-demo-flow button[aria-current='step'] .home-value {
-    animation: home-value var(--dur-home-value) var(--ease-out) backwards;
-    animation-delay: calc(var(--i, 0) * var(--home-stagger));
+  .home-code-note {
+    animation: home-value var(--dur-home-value) var(--ease-out);
   }
 
-  .home-flow-connector[data-passed] {
-    animation: home-pass var(--dur-home-value) var(--ease-out);
-  }
 
   /* Set by useScrollIn on what was below the screen when the page opened. */
   [data-in='wait'] {
@@ -1211,7 +995,7 @@
   }
 
   /* useBubbles.ts pulls the ones near the pointer to it. */
-  .home-page > .hero-ambient span {
+  .home-stage > .hero-ambient span {
     transition: translate var(--dur-home-lean) var(--ease-out), scale var(--dur-home-lean) var(--ease-out), opacity var(--dur-home-lean) var(--ease-out);
   }
 
@@ -1225,14 +1009,12 @@
   .home-secondary svg,
   .home-open-source > a svg,
   .home-demo-head a svg,
-  .home-demo-next svg,
   .home-subject > svg,
   .home-subject li a svg {
     transition: translate var(--dur-home-hover) var(--ease-out), color var(--dur-press) ease;
   }
 
   .home-primary:hover svg,
-  .home-demo-next:hover svg,
   .home-subject li a:hover svg {
     translate: 4px 0;
   }
@@ -1248,12 +1030,6 @@
   }
 }
 
-@media (max-width: 520px) {
-  .home-page {
-    --home-pass: 0 -8px;
-  }
-}
-
 @media print {
   [data-in] {
     opacity: 1;
@@ -1262,6 +1038,13 @@
 
 @keyframes home-time { from { transform: scaleX(0); } }
 @keyframes home-value { from { opacity: 0; translate: 0 8px; } }
-@keyframes home-pass { from { opacity: 0; translate: var(--home-pass, -12px 0); } }
 @keyframes home-rise { from { opacity: 0; translate: 0 28px; } }
 @keyframes home-pop { from { scale: 0.7; } 60% { scale: 1.14; } }
+
+/* Too narrow for the words: the value alone fits beside the longest line. */
+@media (max-width: 360px) {
+  .home-code-note > span,
+  .home-demo-filename {
+    display: none;
+  }
+}

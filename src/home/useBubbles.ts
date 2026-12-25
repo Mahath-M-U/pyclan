@@ -38,16 +38,16 @@ export function useBubbles(page: RefObject<HTMLElement | null>, off: boolean) {
           const x = event.clientX - rests[i].x
           const y = event.clientY - rests[i].y
           const near = Math.max(0, 1 - Math.hypot(x, y) / REACH)
-          style.translate = near ? `${(x * near * 0.85).toFixed(1)}px ${(y * near * 0.85).toFixed(1)}px` : ''
-          style.scale = near ? (1 + near * 0.4).toFixed(3) : ''
+          style.translate = near ? `${(x * near * 0.6).toFixed(1)}px ${(y * near * 0.6).toFixed(1)}px` : ''
+          style.scale = near ? (1 + near * 0.12).toFixed(3) : ''
           style.opacity = near ? (0.7 + near * 0.3).toFixed(3) : ''
         })
       })
     }
 
     const pop = (event: MouseEvent) => {
-      // Links, buttons and the solid cards are in front of the bubbles.
-      if ((event.target as Element).closest('a, button, .home-demo, .home-path')) return
+      // Links, buttons and the solid card are in front of the bubbles.
+      if ((event.target as Element).closest('a, button, .home-demo')) return
       const hit = bubbles.find((bubble) => {
         const box = bubble.getBoundingClientRect()
         return Math.hypot(event.clientX - box.left - box.width / 2, event.clientY - box.top - box.height / 2) <= box.width / 2 + 10
@@ -56,7 +56,7 @@ export function useBubbles(page: RefObject<HTMLElement | null>, off: boolean) {
       hit.animate(
         [
           { easing: 'ease-out' },
-          { scale: 1.7, opacity: 0, offset: 0.18 },
+          { scale: 1.3, opacity: 0, offset: 0.18 },
           { scale: 0, opacity: 0, offset: 0.19 },
           { scale: 0, opacity: 0, offset: 0.55, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' },
           {},

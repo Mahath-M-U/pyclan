@@ -1,24 +1,21 @@
-import { Fragment, useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import type { CSSProperties, PointerEvent } from 'react'
 import { useInView, useReducedMotion } from 'motion/react'
-import * as m from 'motion/react-m'
 import counts from 'virtual:counts'
-import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Braces, Clock, Cloud, GitBranch, Pause, Play, Route, Workflow } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, BookOpen, Braces, Clock, Cloud, GitBranch, Pause, Play, Route, Workflow } from 'lucide-react'
 import { BrandCrest } from '../components/BrandMark'
 import { CodeLine } from '../components/CodeLine'
 import { HeroBubbles } from '../components/HeroAmbient'
 import { REPO_URL } from '../config/site'
 import { ActiveMark, Reveal } from '../motion/Motion'
-import { DUR, from } from '../motion/ready'
 import { useScrollIn } from '../motion/useScrollIn'
 import '@fontsource/newsreader/latin-500-italic.css'
 import { useBubbles } from './useBubbles'
 import './home.css'
 
-const NUMBERS = [1, 2, 3, 4]
-const FILTERS = ['even', 'odd'] as const
-/** Long enough to read a step's title and text. */
-const STEP_MS = 3200
+const BUYERS = ['Member', 'Guest'] as const
+/** Long enough to read the line and what it does. */
+const STEP_MS = 2400
 
 /** Numbers the CSS uses to start items one after another. */
 const order = (index: number) => ({ '--i': index }) as CSSProperties
@@ -64,90 +61,81 @@ function useWalkthrough(count: number) {
 }
 
 function LessonPreview() {
-  const [filter, setFilter] = useState<(typeof FILTERS)[number]>('even')
+  const [buyer, setBuyer] = useState<(typeof BUYERS)[number]>('Member')
   const mark = useId()
-  const remainder = filter === 'even' ? 0 : 1
-  const kept = NUMBERS.filter((number) => number % 2 === remainder)
+  const member = buyer === 'Member'
+  const flag = member ? 'True' : 'False'
+  const total = member ? 6 : 8
   const lines = [
-    `nums = [${NUMBERS.join(', ')}]`,
-    'print([n * n for n in nums',
-    `       if n % 2 == ${remainder}])`,
+    'prices = {"tea": 3, "cake": 5}',
+    'basket = ["tea", "cake"]',
+    '',
+    'def total(items, member):',
+    '    bill = 0',
+    '    for item in items:',
+    '        bill += prices[item]',
+    '    if member:',
+    '        bill -= 2',
+    '    return bill',
+    '',
+    `print(total(basket, ${flag}))`,
   ]
-  const steps = [
-    { label: 'Input', title: 'Start with a list', description: 'Python takes each number from the original list.', values: NUMBERS, line: 0 },
-    { label: 'Filter', title: `Keep the ${filter} numbers`, description: `The remainder test keeps ${kept.join(' and ')} and skips the other numbers.`, values: kept, line: 2 },
-    { label: 'Output', title: 'Square each number', description: 'Python multiplies each remaining number by itself and prints the new list.', values: kept.map((number) => number * number), line: 1 },
+  /** The line each step runs, and what it does, shown at the end of that line. */
+  const steps: { line: number; name: string; value: string | number }[] = [
+    { line: 12, name: 'calls', value: 'total' },
+    { line: 7, name: 'bill =', value: 3 },
+    { line: 7, name: 'bill =', value: 8 },
+    member ? { line: 9, name: 'bill =', value: 6 } : { line: 8, name: 'member is', value: 'False' },
+    { line: 12, name: 'prints', value: total },
   ]
   const player = useWalkthrough(steps.length)
   const { step } = player
   const current = steps[step]
-  const last = step === steps.length - 1
 
   return (
     <figure className="home-demo" aria-label="Interactive Python lesson preview" style={{ '--dur-step': `${STEP_MS}ms` } as CSSProperties} {...player.cardProps}>
       <figcaption className="home-demo-head">
-        <span><Braces size={19} aria-hidden="true" /> List comprehensions</span>
-        <a href="/learn/comprehensions">Full lesson <ArrowUpRight size={15} aria-hidden="true" /></a>
+        <span><Braces size={19} aria-hidden="true" /> Functions and loops</span>
+        <a href="/learn/your-first-functions">Full lesson <ArrowUpRight size={15} aria-hidden="true" /></a>
       </figcaption>
       <div className="home-demo-options">
-        <span className="home-demo-filename">example.py</span>
-        <div className="home-demo-filter" role="group" aria-label="Choose which numbers to keep">
-          {FILTERS.map((option) => (
-            <button key={option} type="button" aria-pressed={option === filter} onClick={() => {
-              setFilter(option)
+        <span className="home-demo-filename">shop.py</span>
+        <div className="home-demo-filter" role="group" aria-label="Choose who is buying">
+          {BUYERS.map((option) => (
+            <button key={option} type="button" aria-pressed={option === buyer} onClick={() => {
+              setBuyer(option)
               player.restart()
             }}>
-              <ActiveMark on={filter === option} group={`${mark}-filter`} className="home-filter-mark" />
-              <span>{option === 'even' ? 'Keep even' : 'Keep odd'}</span>
+              <ActiveMark on={buyer === option} group={`${mark}-filter`} className="home-filter-mark" />
+              <span>{option}</span>
             </button>
           ))}
+        </div>
+        <div className="home-demo-tools">
+          <button type="button" aria-label={player.playing ? 'Pause walkthrough' : 'Play walkthrough'} title={player.playing ? 'Pause' : 'Play'} onClick={player.toggle}>
+            {player.playing ? <Pause size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}
+          </button>
+          <button type="button" aria-label="Next step" title="Next step" onClick={() => player.open((step + 1) % steps.length)}>
+            <ArrowRight size={16} aria-hidden="true" />
+          </button>
         </div>
       </div>
       <div className="home-demo-editor">
         <div className="home-demo-code" aria-label="Example code">
           {lines.map((line, index) => (
-            <div key={line}>
-              <ActiveMark on={index === current.line} group={`${mark}-line`} className="home-code-mark" />
+            <div key={index}>
+              <ActiveMark on={index + 1 === current.line} group={`${mark}-line`} className="home-code-mark">
+                {player.running && <span key={step} className="home-code-time" />}
+              </ActiveMark>
               <span className="home-line-number" aria-hidden="true">{index + 1}</span><CodeLine line={line} />
+              {index + 1 === current.line && <span key={`${buyer}-${step}`} className="home-code-note" aria-hidden="true"><span>{current.name} </span>{current.value}</span>}
             </div>
           ))}
         </div>
       </div>
-      <div className="home-demo-trace">
-        <div className="home-demo-step-label"><span>Walk through the code</span><span>Step {step + 1} of {steps.length}</span></div>
-        <div className="home-demo-flow" role="group" aria-label="Data flow steps">
-          {steps.map((item, index) => (
-            <button key={item.label} type="button" aria-label={`Step ${index + 1}, ${item.label}: ${item.values.join(', ')}`} aria-current={index === step ? 'step' : undefined} onClick={() => player.open(index)}>
-              <ActiveMark on={index === step} group={`${mark}-flow`} className="home-flow-mark">
-                {player.running && <span className="home-flow-time" />}
-              </ActiveMark>
-              <span className="home-flow-label">{item.label}</span>
-              <code key={filter}>
-                [{item.values.map((value, i) => (
-                  <Fragment key={value}>
-                    {i > 0 && ', '}
-                    <span className="home-value" data-dropped={(index === 0 && step > 0 && !kept.includes(value)) || undefined} style={order(i)}>{value}</span>
-                  </Fragment>
-                ))}]
-              </code>
-              {index < steps.length - 1 && <ArrowRight className="home-flow-connector" data-passed={index === step - 1 || undefined} size={22} aria-hidden="true" />}
-            </button>
-          ))}
-        </div>
-        <div className="home-demo-explanation" aria-live={player.playing ? 'off' : 'polite'} aria-atomic="true">
-          <m.div className="home-demo-step-content" key={`${filter}-${step}`} initial={from({ opacity: 0, y: 5 })} animate={{ opacity: 1, y: 0 }} transition={{ duration: DUR.change }}>
-            <p className="home-demo-title">{current.title}</p>
-            <p>{current.description}</p>
-          </m.div>
-        </div>
-      </div>
-      <div className="home-demo-controls">
-        <button type="button" className="home-demo-play" aria-label={player.playing ? 'Pause walkthrough' : 'Play walkthrough'} onClick={player.toggle}>{player.playing ? <Pause size={17} aria-hidden="true" /> : <Play size={17} aria-hidden="true" />} {player.playing ? 'Pause' : 'Play'}</button>
-        <div className="home-demo-actions">
-          <button type="button" className="home-demo-back" disabled={step === 0} aria-label="Previous step" onClick={() => player.open(step - 1)}><ArrowLeft size={18} aria-hidden="true" /></button>
-          <button type="button" className="home-demo-next" onClick={() => player.open(last ? 0 : step + 1)}>{last ? 'Start again' : 'Next step'} <ArrowRight size={17} aria-hidden="true" /></button>
-        </div>
-      </div>
+      <p className="visually-hidden" aria-live={player.playing ? 'off' : 'polite'}>
+        Step {step + 1} of {steps.length}, line {current.line}: {current.name} {current.value}
+      </p>
     </figure>
   )
 }
@@ -286,29 +274,31 @@ export function HomePage() {
 
   return (
     <div className="home-page" ref={page} onPointerMove={lean} onPointerLeave={settle}>
-      <HeroBubbles paused={paused} count={12} />
       <div className="home-first">
-        <section className="home-hero home-width" aria-labelledby="home-title">
-          <div className="home-intro">
-            <p className="home-tagline">Free &amp; open-source learning</p>
-            <div className="home-title-row">
-              <BrandCrest size={144} />
-              <h1 id="home-title">Learn <em>Python</em>, Git, cloud and AI by doing</h1>
+        <div className="home-stage">
+          <HeroBubbles paused={paused} />
+          <section className="home-hero home-width" aria-labelledby="home-title">
+            <div className="home-intro">
+              <p className="home-tagline">Free &amp; open-source learning</p>
+              <div className="home-title-row">
+                <BrandCrest size={144} />
+                <h1 id="home-title">Learn <em>Python</em>, Git, cloud and AI by doing</h1>
+              </div>
+              <p className="home-lede">See how software works, step by step. Run Python in your browser, practise Git, and explore Google Cloud, AWS, Azure, AI agents and SAP.</p>
+              <div className="home-hero-actions">
+                <a className="home-primary" href="/learning-path">Start learning <ArrowRight size={18} aria-hidden="true" /></a>
+                <a className="home-secondary" href="/learn">Browse all topics <ArrowUpRight size={17} aria-hidden="true" /></a>
+              </div>
+              <div className="home-note">
+                <p>No account. No ads. No tracking.</p>
+                <button type="button" className="hero-motion" aria-label={label} title={label} onClick={() => setPaused(!paused)}>
+                  {paused ? <Play size={15} aria-hidden="true" /> : <Pause size={15} aria-hidden="true" />}
+                </button>
+              </div>
             </div>
-            <p className="home-lede">See how software works, step by step. Run Python in your browser, practise Git, and explore Google Cloud, AWS, Azure, AI agents and SAP.</p>
-            <div className="home-hero-actions">
-              <a className="home-primary" href="/learning-path">Start learning <ArrowRight size={18} aria-hidden="true" /></a>
-              <a className="home-secondary" href="/learn">Browse all topics <ArrowUpRight size={17} aria-hidden="true" /></a>
-            </div>
-            <div className="home-note">
-              <p>No account. No ads. No tracking.</p>
-              <button type="button" className="hero-motion" aria-label={label} title={label} onClick={() => setPaused(!paused)}>
-                {paused ? <Play size={15} aria-hidden="true" /> : <Pause size={15} aria-hidden="true" />}
-              </button>
-            </div>
-          </div>
-          <LessonPreview />
-        </section>
+            <LessonPreview />
+          </section>
+        </div>
 
         <section className="home-subjects home-width" aria-labelledby="home-subjects-title">
           <div className="home-section-head" data-in="">

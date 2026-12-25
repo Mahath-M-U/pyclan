@@ -40,7 +40,7 @@
   .cat-clear, .il-pager-btn, .lib-tile, .lesson-option, .lp-option, .plan-option, .lp-walk-go button, .int-option,
   .picker-item, .picker-close, .lm-node, button.lm-end, .lm-wait, .mx-cell, .lc-choice, .quiz-option, .flow-fix, .is-live,
   .scene-add, .con-end-button, .con-step-icon, .pm-fit, button.pm-node, .pd-card, .cmp-chosen button, .toggle-group button,
-  .gl-letters button, .home-primary, .home-secondary, .home-demo-filter button, .home-demo-flow button, .home-demo-controls button,
+  .gl-letters button, .home-primary, .home-secondary, .home-demo-filter button, .home-demo-tools button,
   .home-path-levels button,
   /* Colour only from here. */
   .sim-tab, .gcp-tab, .lesson-tab, .sim-subtab, .gcp-ch-item, .gl-side-item, .il-item, .gcp-comp, .gcp-pick-item,
@@ -57,7 +57,7 @@
     .cat-clear, .il-pager-btn, .lib-tile, .lesson-option, .lp-option, .plan-option, .lp-walk-go button, .int-option,
     .picker-item, .picker-close, .lm-node, button.lm-end, .lm-wait, .mx-cell, .lc-choice, .quiz-option, .flow-fix, .is-live,
     .scene-add, .con-end-button, .con-step-icon, .pm-fit, button.pm-node, .pd-card, .cmp-chosen button, .toggle-group button,
-    .gl-letters button, .home-primary, .home-secondary, .home-demo-filter button, .home-demo-flow button, .home-demo-controls button,
+    .gl-letters button, .home-primary, .home-secondary, .home-demo-filter button, .home-demo-tools button,
     .home-path-levels button
   ):active:not(:disabled, [aria-disabled='true']) {
     scale: 0.98;
