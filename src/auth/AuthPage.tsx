@@ -16,12 +16,13 @@ import { RunTabs } from '../components/StepTrace'
 import { useTracePlayer } from '../lib/useTracePlayer'
 import { authTrace } from './trace'
 import { Choice } from '../components/Choice'
+import { LessonLink } from '../components/LessonLink'
 import { ResizeHandle } from '../layout/ResizeHandle'
-import { Check, CircleQuestionMark, Cookie, Fingerprint, IdCard, Key, KeyRound, FileKey, LayoutGrid, ShieldAlert, ShieldCheck, Split, Ticket, UserCheck, X } from 'lucide-react'
+import { AppWindow, Building2, Check, CircleQuestionMark, Cookie, Fingerprint, IdCard, Key, KeyRound, FileKey, LayoutGrid, ShieldAlert, ShieldCheck, Split, Ticket, UserCheck, X } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
-const METHOD_ICON: Record<string, LucideIcon> = { basic: KeyRound, apikey: Key, session: Cookie, jwt: FileKey, oauth: Ticket, oidc: IdCard, mtls: ShieldCheck, passkey: Fingerprint }
-const KIND_COLOR: Record<AuthMethod['kind'], string> = { Authentication: '#3b7dd8', Authorization: '#2f9e7a', Both: '#9b5fc0' }
+const METHOD_ICON: Record<string, LucideIcon> = { basic: KeyRound, apikey: Key, session: Cookie, jwt: FileKey, oauth: Ticket, oidc: IdCard, saml: Building2, mtls: ShieldCheck, passkey: Fingerprint, cors: AppWindow }
+const KIND_COLOR: Record<AuthMethod['kind'], string> = { Authentication: '#3b7dd8', Authorization: '#2f9e7a', Both: '#9b5fc0', 'Browser rule': '#c0703a' }
 
 type Tab = 'learn' | 'simulator' | 'challenges'
 const TABS: { id: Tab; label: string }[] = [
@@ -135,13 +136,13 @@ function Learn({ onTry }: { onTry: (id: string) => void }) {
         {selected === 'all' ? (
           <div className="lib-grid-wrap">
             <p className="comp-overview">{BASICS}</p>
-            {(['Authentication', 'Authorization', 'Both'] as const).map((kind) => {
+            {(['Authentication', 'Authorization', 'Both', 'Browser rule'] as const).map((kind) => {
               const list = METHODS.filter((x) => x.kind === kind)
               if (list.length === 0) return null
               return (
                 <section key={kind} className="lib-group" aria-label={kind}>
                   <h3 className="lib-group-title">
-                    {kind === 'Both' ? 'Authentication and authorization' : kind} <span className="sim-count">{list.length}</span>
+                    {kind === 'Both' ? 'Authentication and authorization' : kind === 'Browser rule' ? 'Rules of the browser' : kind} <span className="sim-count">{list.length}</span>
                   </h3>
                   <ul className="lib-grid">
                     {list.map((x) => {
@@ -192,7 +193,7 @@ function Learn({ onTry }: { onTry: (id: string) => void }) {
                   {METHODS.map((m) => (
                     <tr key={m.id}>
                       <th scope="row">{m.name}</th>
-                      <td>{m.kind === 'Both' ? 'Who and what' : m.kind === 'Authentication' ? 'Who' : 'What'}</td>
+                      <td>{m.kind === 'Both' ? 'Who and what' : m.kind === 'Authentication' ? 'Who' : m.kind === 'Authorization' ? 'What' : 'Which page may read'}</td>
                       <td>{m.useFor.join('; ')}</td>
                       <td>{m.avoidFor.join('; ')}</td>
                     </tr>
@@ -207,6 +208,7 @@ function Learn({ onTry }: { onTry: (id: string) => void }) {
               <p className="sim-inspect-cat">{m.kind}</p>
               <h3>{m.name}</h3>
               <p className="comp-overview">{m.summary}</p>
+              {m.lesson && <LessonLink href={m.lesson} />}
               <div className="comp-cols">
                 <div>
                   <h4>Use it for</h4>
@@ -233,7 +235,9 @@ function Learn({ onTry }: { onTry: (id: string) => void }) {
               </ul>
               <h4>Official documentation</h4>
               {m.docs.map((d) => (
-                <Doc key={d.url} doc={d} />
+                <p key={d.url}>
+                  <Doc doc={d} />
+                </p>
               ))}
               <p>
                 <button type="button" className="button button-accent" onClick={() => onTry(m.id)}>

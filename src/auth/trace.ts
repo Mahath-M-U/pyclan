@@ -32,6 +32,7 @@ const JSON_TYPE = 'Content-Type: application/json'
 const MEANS: Record<string, string> = {
   '200 OK': 'It worked, and the answer is in the body',
   '201 Created': 'It worked, and something new exists',
+  '204 No Content': 'It worked, and there is nothing more to say',
   '302 Found': 'Go to the address in the Location header',
   '400 Bad Request': 'The request itself is wrong; sending it again will not help',
   '401 Unauthorized': 'The caller has not proved who it is. Sign in, then try again',
@@ -194,7 +195,41 @@ const passkey: Writer = (m, s) => {
   return { lines: ['HTTP/1.1 302 Found', 'Location: /account', 'Set-Cookie: __Host-sid=9f2c41d7…; Path=/; Secure; HttpOnly; SameSite=Lax'], code: '302 Found', text: key ? 'The site checks the signature with the public key it stored. If the site is ever broken into, that key helps nobody to sign in.' : 'The password matches, so the site starts a session.', check: { lines: key ? ['pass  challenge is the one just sent', 'pass  origin is https://shop.example', 'pass  signature fits the stored public key'] : ['pass  password matches the stored hash'], ok: true } }
 }
 
-const WRITERS: Record<string, Writer> = { basic, apikey, session, jwt, oauth, oidc, mtls, passkey }
+const TOOL = 'travel.example'
+const SSO = 'sso.shop.example'
+
+const saml: Writer = (m, s) => {
+  const name = s.response === 'changed' ? 'boss@shop.example' : 'priya@shop.example'
+  const old = s.response === 'replay'
+  const statement = [`<Response InResponseTo="${old ? '_77c0' : '_a81f'}">`, `  <Issuer>https://${SSO}</Issuer>`, '  <Signature>…</Signature>', `  <NameID>${name}</NameID>`, `  <Conditions NotOnOrAfter="2026-12-${old ? '18' : '25'}T08:05:00Z">`, `    <Audience>https://${s.response === 'otherApp' ? 'wiki.example' : TOOL}/saml</Audience>`, '</Response>']
+  if (m.label.startsWith('PATCH')) return { lines: [`PATCH /scim/v2/Users/2819c223 HTTP/1.1`, `Host: ${TOOL}`, 'Authorization: Bearer …', 'Content-Type: application/scim+json', '', ...json({ schemas: ['urn:ietf:params:scim:api:messages:2.0:PatchOp'], Operations: [{ op: 'replace', path: 'active', value: false }] })], text: '' }
+  if (m.label === '204 No Content') return { lines: ['HTTP/1.1 204 No Content'], text: 'The tool has deactivated the account. No person had to think of it.' }
+  if (m.label === 'GET /invoices') return s.person === 'left' ? { lines: get('/invoices', TOOL, 'Cookie: __Host-sid=5b0e77…'), text: 'The browser was never signed out, so it still sends the session from yesterday.' } : { lines: get('/invoices', TOOL), text: 'Priya opens the tool. It does not know her yet.' }
+  if (m.label === '401 Unauthorized') return { lines: ['HTTP/1.1 401 Unauthorized', 'Content-Type: text/html', '', '<p>Please sign in.</p>'], text: '', check: { lines: ['pass  session exists', mark(false, 'the account is active')], ok: false } }
+  if (m.label === '200 OK') return { lines: ok(json([{ invoice: '4711', total: '1200.00' }])), text: '', check: { lines: ['pass  session exists', 'skip  is the account still wanted? nobody has said'], ok: true } }
+  if (m.label.startsWith('302')) return { lines: ['HTTP/1.1 302 Found', `Location: https://${SSO}/saml`, '  ?SAMLRequest=fZFfa8Iw…', '  &RelayState=%2Finvoices'], text: '', opened: { tag: 'Decoded', lines: ['<AuthnRequest ID="_a81f">', `  <Issuer>https://${TOOL}/saml</Issuer>`, '</AuthnRequest>'] }, facts: [['RelayState', 'Where Priya wanted to go, for afterwards']] }
+  if (m.from === 'user') return { lines: ['user: priya@shop.example', 'passkey: checked'], code: 'Signed in', text: 'Priya signs in at her own company. The tool never sees a password.', how: 'The sign-in page' }
+  if (m.from === 'idp') return { lines: ['HTTP/1.1 200 OK', 'Content-Type: text/html', '', `<form method="post" action="https://${TOOL}/saml/acs">`, '  <input name="SAMLResponse" value="PHNhbWxwOl…">', '</form>', '<script>document.forms[0].submit()</script>'], code: '200 OK', text: 'The provider signs a statement and lets the browser carry it. The two servers do not talk to each other.' }
+  if (m.label === 'POST /saml/acs') return { lines: post('/saml/acs', TOOL, FORM, ['SAMLResponse=PHNhbWxwOl…', '&RelayState=%2Finvoices']), text: s.response === 'ok' ? 'The browser delivers the statement.' : 'What arrives is not what the provider made for this sign-in.', opened: { tag: 'Decoded', lines: statement } }
+  const checks = [s.signature === 'on' ? mark(s.response !== 'changed', 'signature fits the provider’s certificate') : 'skip  signature', ...(s.response === 'changed' && s.signature === 'on' ? [] : [s.aud === 'on' ? mark(s.response !== 'otherApp', `audience is https://${TOOL}/saml`) : 'skip  audience', ...(s.response === 'otherApp' && s.aud === 'on' ? [] : [s.once === 'on' ? mark(!old, 'in time, and answers request _a81f') : 'skip  time and single use'])])]
+  if (m.label === 'Login refused') return { lines: ['HTTP/1.1 401 Unauthorized', 'Content-Type: text/html', '', '<p>We could not sign you in. Please try again.</p>'], code: '401 Unauthorized', text: '', check: { lines: checks, ok: false } }
+  return { lines: ['HTTP/1.1 302 Found', 'Location: /invoices', 'Set-Cookie: __Host-sid=5b0e77…; Path=/; Secure; HttpOnly; SameSite=Lax'], code: '302 Found', text: 'The tool starts its own session, and does not ask the provider again until it ends.', check: { lines: checks, ok: m.status === 'ok' }, facts: [['Signed in as', name]] }
+}
+
+const cors: Writer = (m, s) => {
+  const strange = s.page === 'strange'
+  const origin = strange ? 'https://quiz.example' : 'https://shop.example'
+  const cookies = s.cookies === 'on'
+  const allowed = s.allow === 'star' ? '*' : s.allow === 'echo' || (s.allow === 'list' && !strange) ? origin : undefined
+  const headers = [...(allowed ? [`Access-Control-Allow-Origin: ${allowed}`, ...(cookies && allowed !== '*' ? ['Access-Control-Allow-Credentials: true'] : []), ...(allowed !== '*' ? ['Vary: Origin'] : [])] : [])]
+  if (m.label.startsWith('OPTIONS')) return { lines: ['OPTIONS /orders HTTP/1.1', `Host: ${API}`, `Origin: ${origin}`, 'Access-Control-Request-Method: POST', 'Access-Control-Request-Headers: content-type'], text: '', facts: [['Who sends it', 'The browser by itself. The code in the page does not see it'], ['Cookies and tokens', 'Never sent with this question']] }
+  if (m.label === '204 No Content') return { lines: ['HTTP/1.1 204 No Content', ...headers, ...(allowed ? ['Access-Control-Allow-Methods: POST', 'Access-Control-Allow-Headers: Content-Type', 'Access-Control-Max-Age: 600'] : [])], text: allowed ? 'The API says which origin, method and headers it accepts.' : 'The API answers, and does not mention this origin.', facts: allowed ? [['Max-Age', 'The browser may remember this answer for 10 minutes']] : [] }
+  if (m.from === 'browser' && m.to === 'api') return { lines: s.call === 'json' ? post('/orders', API, 'application/json', json({ sku: 'TG11', qty: 2 }), `Origin: ${origin}`, ...(cookies ? ['Cookie: __Host-sid=9f2c41d7…'] : [])) : get('/orders', API, `Origin: ${origin}`, ...(cookies ? ['Cookie: __Host-sid=9f2c41d7…'] : [])), text: 'The page’s own request goes out.' }
+  if (m.from === 'api') return { lines: [s.call === 'json' ? 'HTTP/1.1 201 Created' : 'HTTP/1.1 200 OK', ...headers, JSON_TYPE, '', ...(s.call === 'json' ? json({ id: '1000124', status: 'open' }) : orders)], text: 'The API does its work and answers. Whether the page may read it is for the browser to decide.' }
+  return { lines: [mark(allowed !== undefined, 'the answer allows an origin'), ...(allowed ? [mark(allowed === origin, `it is exactly ${origin}, because cookies go along`)] : [])], code: 'Blocked', text: '', how: 'Inside the browser', facts: [['In the console', 'blocked by CORS policy'], ['The same call from curl', 'Works. Only browsers know this rule']] }
+}
+
+const WRITERS: Record<string, Writer> = { basic, apikey, session, jwt, oauth, oidc, saml, mtls, passkey, cors }
 
 // ---------------------------------------------------------------- the trace
 

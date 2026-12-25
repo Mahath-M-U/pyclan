@@ -61,9 +61,9 @@ const SAMPLE_EXPENSES = [
 export const lessons: Lesson[] = [
   {
     slug: 'hello-python',
-    python_version: '3.10+',
+    python_version: '3.15',
     verified: true,
-    last_reviewed: '2026-12-22',
+    last_reviewed: '2026-12-25',
     model: {
       idea: 'Python reads your file from top to bottom, one statement at a time, and does what each line says.',
       boxes: [
@@ -81,7 +81,7 @@ export const lessons: Lesson[] = [
     ],
     mistakes: [
       'Using a name before the line that sets it gives `NameError`.',
-      'Forgetting the closing quote or bracket gives `SyntaxError`. Python 3.10 and later point at the quote or bracket that was never closed; older versions often point at the next line.',
+      'Forgetting the closing quote or bracket gives `SyntaxError`. Python points at the quote or bracket that was never closed.',
       'Indenting a line that should not be indented gives `IndentationError`.',
       'Passing text that is not a whole number to `int()`, such as `int("ten")`, gives `ValueError`.',
     ],
@@ -97,9 +97,9 @@ export const lessons: Lesson[] = [
   },
   {
     slug: 'variables-and-types',
-    python_version: '3.10+',
+    python_version: '3.15',
     verified: true,
-    last_reviewed: '2026-12-22',
+    last_reviewed: '2026-12-25',
     model: {
       idea: 'A variable is a name tag tied to a value. The value has a type; the name does not.',
       boxes: [
@@ -132,9 +132,9 @@ export const lessons: Lesson[] = [
   },
   {
     slug: 'making-decisions',
-    python_version: '3.10+',
+    python_version: '3.15',
     verified: true,
-    last_reviewed: '2026-12-22',
+    last_reviewed: '2026-12-25',
     model: {
       idea: 'An if statement is a fork in the road: Python checks each condition in order and takes the first branch that is true.',
       boxes: [
@@ -167,9 +167,9 @@ export const lessons: Lesson[] = [
   },
   {
     slug: 'loops',
-    python_version: '3.10+',
+    python_version: '3.15',
     verified: true,
-    last_reviewed: '2026-12-22',
+    last_reviewed: '2026-12-25',
     model: {
       idea: 'A for loop hands you each item in turn; a while loop repeats until its condition becomes false.',
       boxes: [
@@ -202,9 +202,9 @@ export const lessons: Lesson[] = [
   },
   {
     slug: 'lists',
-    python_version: '3.10+',
+    python_version: '3.15',
     verified: true,
-    last_reviewed: '2026-12-22',
+    last_reviewed: '2026-12-25',
     model: {
       idea: 'A list is a numbered row of boxes. Positions start at 0, and the row can grow, shrink and change.',
       boxes: [
@@ -237,9 +237,9 @@ export const lessons: Lesson[] = [
   },
   {
     slug: 'dictionaries',
-    python_version: '3.10+',
+    python_version: '3.15',
     verified: true,
-    last_reviewed: '2026-12-22',
+    last_reviewed: '2026-12-25',
     model: {
       idea: 'A dictionary is a set of labelled drawers: you open a drawer by its key, not by its position.',
       boxes: [
@@ -258,7 +258,7 @@ export const lessons: Lesson[] = [
     mistakes: [
       '`d["missing"]` raises `KeyError`; use `get()` when the key may be absent.',
       'Lists cannot be keys because they can change; tuples can.',
-      'Since Python 3.7 dicts keep insertion order; older code may assume otherwise.',
+      'A dict keeps the order in which keys were added, not sorted order. Use `sorted(d)` when you need the keys sorted.',
     ],
     exercises: [
       { task: 'Count how many times each word appears in a sentence.', hint: 'split() and get(word, 0) + 1.', solution: ['counts = {}', 'for word in "to be or not to be".split():', '    counts[word] = counts.get(word, 0) + 1', 'print(counts)'] },
@@ -272,9 +272,9 @@ export const lessons: Lesson[] = [
   },
   {
     slug: 'sets-and-tuples',
-    python_version: '3.10+',
+    python_version: '3.15',
     verified: true,
-    last_reviewed: '2026-12-22',
+    last_reviewed: '2026-12-25',
     model: {
       idea: 'A tuple is a sealed envelope of values in a fixed order. A set is a bag of unique items with no order.',
       boxes: [
@@ -307,9 +307,9 @@ export const lessons: Lesson[] = [
   },
   {
     slug: 'comprehensions',
-    python_version: '3.10+',
+    python_version: '3.15',
     verified: true,
-    last_reviewed: '2026-12-22',
+    last_reviewed: '2026-12-25',
     model: {
       idea: 'A comprehension is a loop folded into one expression: “make a new collection from each item that passes a test”.',
       boxes: [
@@ -341,9 +341,9 @@ export const lessons: Lesson[] = [
   },
   {
     slug: 'your-first-functions',
-    python_version: '3.10+',
+    python_version: '3.15',
     verified: true,
-    last_reviewed: '2026-12-22',
+    last_reviewed: '2026-12-25',
     model: {
       idea: 'A function is a small machine: values go in as arguments, the body works on them, and return sends one result back out.',
       boxes: [
@@ -376,9 +376,9 @@ export const lessons: Lesson[] = [
   },
   {
     slug: 'arguments-in-depth',
-    python_version: '3.10+',
+    python_version: '3.15',
     verified: true,
-    last_reviewed: '2026-12-22',
+    last_reviewed: '2026-12-25',
     model: {
       idea: 'Arguments are matched to parameters: first by position, then by name, then defaults fill the gaps; *args and **kwargs catch the rest.',
       boxes: [
@@ -410,9 +410,9 @@ export const lessons: Lesson[] = [
   },
   {
     slug: 'decorators',
-    python_version: '3.10+',
+    python_version: '3.15',
     verified: true,
-    last_reviewed: '2026-12-22',
+    last_reviewed: '2026-12-25',
     model: {
       idea: 'A decorator is gift wrap: it takes a function, wraps extra behaviour around it, and gives back the wrapped version under the same name.',
       boxes: [
@@ -445,9 +445,9 @@ export const lessons: Lesson[] = [
   },
   {
     slug: 'reading-files',
-    python_version: '3.10+',
+    python_version: '3.15',
     verified: true,
-    last_reviewed: '2026-12-22',
+    last_reviewed: '2026-12-25',
     model: {
       idea: 'A file is a stream you open, read or write in order, and close. A with block closes it for you, even if something fails.',
       boxes: [
@@ -480,9 +480,9 @@ export const lessons: Lesson[] = [
   },
   {
     slug: 'handling-errors',
-    python_version: '3.10+',
+    python_version: '3.15',
     verified: true,
-    last_reviewed: '2026-12-22',
+    last_reviewed: '2026-12-25',
     model: {
       idea: 'An exception is an alarm that travels up the chain of calls until something catches it; if nothing does, the program stops and prints a traceback.',
       boxes: [
@@ -515,9 +515,9 @@ export const lessons: Lesson[] = [
   },
   {
     slug: 'classes',
-    python_version: '3.10+',
+    python_version: '3.15',
     verified: true,
-    last_reviewed: '2026-12-22',
+    last_reviewed: '2026-12-25',
     model: {
       idea: 'A class is a blueprint; each object built from it carries its own data (attributes) and shares the same behaviour (methods).',
       boxes: [
@@ -550,9 +550,9 @@ export const lessons: Lesson[] = [
   },
   {
     slug: 'number-guessing-game',
-    python_version: '3.10+',
+    python_version: '3.15',
     verified: true,
-    last_reviewed: '2026-12-22',
+    last_reviewed: '2026-12-25',
     model: {
       idea: 'A game loop: pick a secret, then repeat “ask, compare, give a hint” until the guess is right.',
       boxes: [
@@ -585,9 +585,9 @@ export const lessons: Lesson[] = [
   },
   {
     slug: 'expense-tracker',
-    python_version: '3.10+',
+    python_version: '3.15',
     verified: true,
-    last_reviewed: '2026-12-22',
+    last_reviewed: '2026-12-25',
     model: {
       idea: 'Data flows in a loop: add an expense, save it to a CSV file, read the file back, and summarise it.',
       boxes: [

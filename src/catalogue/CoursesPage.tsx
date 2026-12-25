@@ -1,5 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import * as m from 'motion/react-m'
 import { ArrowRight, BookOpen, Bot, BrainCircuit, Building2, Cloud, Code2, Download, Dumbbell, Factory, FileText, Gauge, GitBranch, KeyRound, LayoutGrid, LayoutTemplate, Library, Lightbulb, ListFilter, Route as RouteIcon, Scale, ShieldCheck, Sparkles, Workflow, Wrench, X } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
@@ -12,6 +12,7 @@ import { ALL_COUNT, ALL_GROUPS, SORTS, filtersPath, findTopics, readFilters } fr
 import type { Filters, SortOrder } from './filters'
 import { LEVELS, SUBJECTS, TYPES } from './types'
 import type { CatalogueGroup, CatalogueItem, SubjectId, TypeId } from './types'
+import { RunStage } from './RunStage'
 import './catalogue.css'
 
 interface CoursesPageProps {
@@ -27,6 +28,7 @@ const ICONS: Record<string, LucideIcon> = {
   cheatsheet: FileText,
   idioms: Sparkles,
   start: RouteIcon,
+  lessons: Dumbbell,
   git: GitBranch,
   gcp: Cloud,
   aws: Cloud,
@@ -163,22 +165,23 @@ export function CoursesPage({ savedOnly, query, onClearQuery, saved, onToggleSav
     <div className="courses" id="catalogue">
       {!savedOnly && !hasFilters && (
         <section className="start-here" aria-labelledby="start-here-title">
-          <pre className="start-here-code" aria-hidden="true">
-            <CodeLine line={firstCourse.snippet[0]} />
-            <CodeLine line={firstCourse.snippet[1] ?? ''} />
-            <code className="start-here-output">Hello, friend!</code>
-          </pre>
-          <div className="start-here-text">
+          <div className="start-here-text mo-list">
             <p className="start-here-label">New to Python?</p>
             <h2 id="start-here-title">Start with {firstCourse.title}</h2>
-            <p>
+            <p className="start-here-facts" style={{ '--i': 1 } as CSSProperties}>
               {firstCourse.lessons} short sections, about {firstCourse.minutes} minutes. You write and run
               your first program in the first one.
             </p>
+            <div className="start-here-actions" style={{ '--i': 2 } as CSSProperties}>
+              <a className="button button-accent" href={courseHref(firstCourse.slug)}>
+                Start first course <ArrowRight size={16} aria-hidden="true" />
+              </a>
+              <a className="button button-outline" href="/learning-path">
+                <RouteIcon size={16} aria-hidden="true" /> Follow the learning path
+              </a>
+            </div>
           </div>
-          <a className="button button-accent" href={courseHref(firstCourse.slug)}>
-            Start first course
-          </a>
+          <RunStage />
         </section>
       )}
 

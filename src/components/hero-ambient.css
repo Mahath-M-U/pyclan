@@ -1,0 +1,101 @@
+/* The moving backgrounds of the page banners (HeroAmbient.tsx). */
+.hero-ambient {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
+  background: radial-gradient(ellipse at 60% 50%, color-mix(in srgb, var(--pyxp-blue) 8%, transparent), transparent 63%);
+  pointer-events: none;
+}
+
+/* The bubbles share the blue and yellow of the PyXP halo. */
+.hero-ambient span {
+  --orb-color: var(--pyxp-blue);
+  --orb-x: 56px;
+  --orb-y: 52px;
+  --orb-delay: 0s;
+  --dur-orb: 17s;
+  position: absolute;
+  inset-block-start: -68%;
+  inset-inline-start: 34%;
+  inline-size: clamp(170px, 24%, 380px);
+  aspect-ratio: 1;
+  border: 1px solid color-mix(in srgb, var(--orb-color) 32%, transparent);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 28% 28%, color-mix(in srgb, var(--orb-color) 28%, transparent), transparent 55%),
+    radial-gradient(circle at 75% 76%, color-mix(in srgb, var(--orb-color) 18%, transparent), transparent 60%);
+  box-shadow: inset 0 0 24px color-mix(in srgb, var(--orb-color) 12%, transparent);
+}
+
+.hero-ambient span:nth-child(2) {
+  --orb-color: var(--pyxp-yellow);
+  --orb-x: -56px;
+  --orb-y: -44px;
+  --orb-delay: -8s;
+  --dur-orb: 19s;
+  inset-block-start: 54%;
+  inset-inline-start: 60%;
+  inline-size: clamp(160px, 19%, 300px);
+}
+
+.hero-ambient span:nth-child(3) {
+  --orb-color: var(--pyxp-blue);
+  --orb-x: 72px;
+  --orb-y: -25px;
+  --orb-delay: -4s;
+  --dur-orb: 14s;
+  inset-block-start: 37%;
+  inset-inline-start: 52%;
+  inline-size: clamp(64px, 7%, 124px);
+}
+
+.hero-motion {
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-end: 8px;
+  display: none;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: background-color var(--dur-press) ease, color var(--dur-press) ease, border-color var(--dur-press) ease;
+}
+
+.hero-motion:hover {
+  background: var(--surface-hover);
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-motion {
+    display: grid;
+  }
+
+  .hero-ambient span {
+    animation: hero-orb-drift var(--dur-orb) ease-in-out var(--orb-delay) infinite alternate;
+  }
+
+  .hero-ambient[data-paused] > span {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes hero-orb-drift {
+  from { transform: translate(0, 0) scale(0.96); }
+  55% { transform: translate(calc(var(--orb-x) * 0.45), var(--orb-y)) scale(1.12); }
+  to { transform: translate(var(--orb-x), calc(var(--orb-y) * 0.3)) scale(1); }
+}
+
+@media print, (forced-colors: active) {
+  .hero-ambient,
+  .hero-motion {
+    display: none;
+  }
+}

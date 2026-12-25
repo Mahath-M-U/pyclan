@@ -173,4 +173,34 @@ export const AWS_DETAILS: Partial<Record<Kind, ComponentDetail>> = {
     useCases: ['Automating invoice entry', 'Indexing scanned archives for search'],
     examAngle: ['Use Amazon Augmented AI (A2I) for human review of low-confidence extractions.'],
   },
+  dns: {
+    overview:
+      'Amazon Route 53 has three jobs: it registers domain names, answers which address belongs to a name, and checks whether that address is healthy. A hosted zone holds the records of one domain. Every answer carries a lifetime, and until it is over, computers reuse the answer without asking again.',
+    useCases: ['Switching to a second Region when a health check fails', 'Names that work only inside a VPC, in a private hosted zone'],
+    examAngle: ['The bare domain on a load balancer or CloudFront points to an alias record.', 'Latency routing picks the fastest Region, geolocation the country, and weighted a share of the visitors.'],
+  },
+  waf: {
+    overview:
+      'AWS WAF is a list of rules, called a web ACL or protection pack, that is attached to a resource. The resource asks AWS WAF about each request. A rule can allow, block, count, or ask for a CAPTCHA, and a default action decides about the rest. A blocked request gets the status 403.',
+    useCases: ['Slowing down bots that try stolen passwords', 'Allowing an admin page only from the office network'],
+    examAngle: ['SQL injection or cross-site scripting points to AWS WAF. A flood of network traffic points to AWS Shield.', 'Count is the answer when a rule must be tested on real traffic without risk.'],
+  },
+  scheduler: {
+    overview:
+      'EventBridge Scheduler keeps a time and a target. Common targets, such as Lambda, SQS and Step Functions, have ready templates, and a universal target can call more than 270 AWS services. It assumes the execution role you name, and repeats a failed call with growing pauses until your limits are reached.',
+    useCases: ['Starting an EMR Serverless job every night', 'Stopping test servers in the evening'],
+    examAngle: ['A one-time schedule or a time zone points to EventBridge Scheduler, which AWS recommends over older scheduled rules.', 'For work that fails again and again, add a dead-letter queue.'],
+  },
+  spark: {
+    overview:
+      'Spark cuts a table into parts and gives each part to a worker. The workers calculate side by side, and only small results travel between them. With EMR Serverless you create an application, submit jobs to it, and it brings the workers. Results usually go to S3 as Parquet, where Athena can read them.',
+    useCases: ['Cleaning a year of log files into Parquet', 'Preparing training data for a model'],
+    examAngle: ['Existing Spark or Hadoop code points to EMR. A managed data pipeline with a catalogue points to AWS Glue, which also runs Spark.', 'The job runtime role must be able to read the source and write the target.'],
+  },
+  bi: {
+    overview:
+      'AWS Quick Sight connects to Athena, Redshift, RDS, files in S3 and other sources. A dataset holds the fields, joins and rules, and dashboards draw charts from it. With SPICE the rows are copied into memory on a schedule. With a direct query, each chart asks the source.',
+    useCases: ['Sending a weekly report by mail', 'Letting each customer see their own numbers inside your app'],
+    examAngle: ['Many readers and slow queries point to SPICE.', 'Each reader sees only their own rows: row-level security on the dataset, not a filter on the page.'],
+  },
 }

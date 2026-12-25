@@ -27,7 +27,7 @@ their own addresses also needs a rewrite in `vercel.json`.
 
 `npm test` checks the Python examples in the cheat sheet, lessons and Idiomatic
 Python guide: it runs them and compares the results with what the pages say. It
-needs Python 3.12 or later. A block that can't run there gets a `noRun` reason
+needs Python 3.15 or later. A block that can't run there gets a `noRun` reason
 in its content file. CI runs all three on every pull request.
 
 `npm run check-prices` compares the cloud prices in `src/explorer/pricing.ts`

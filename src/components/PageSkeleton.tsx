@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
+import { pathParts, usePath } from '../lib/router'
 import type { Route } from '../lib/router'
+import { LessonSkeleton, ModuleSkeleton } from './PathSkeletons'
 import './page-skeleton.css'
 
 function Bar({ className = '' }: { className?: string }) {
@@ -81,7 +83,7 @@ function ExplorerSkeleton() {
 function LearningPathSkeleton() {
   return (
     <>
-      <header className="page-skeleton-head">
+      <header className="page-skeleton-head page-skeleton-path-head">
         <Bar className="page-skeleton-eyebrow" />
         <Bar className="page-skeleton-title" />
       </header>
@@ -97,9 +99,7 @@ function LearningPathSkeleton() {
           <div className="page-skeleton-path-count"><Bar className="page-skeleton-width-86" /><Bar className="page-skeleton-width-104" /></div>
         </div>
         <div className="page-skeleton-path-score">
-          <div className="page-skeleton-path-orb">
-            <Bar className="page-skeleton-orb-value" />
-          </div>
+          <div className="page-skeleton-path-orb" />
         </div>
       </section>
       <section className="page-skeleton-path-track" aria-hidden="true">
@@ -158,12 +158,17 @@ const EXPLORERS = new Set<Route>(['gcp', 'aws', 'azure', 'sap', 'infor'])
 const LIBRARIES = new Set<Route>(['learn', 'saved', 'glossary', 'agents', 'skills'])
 
 export function PageSkeleton({ route }: { route: Route }) {
+  // The address can change while the page is still loading.
+  usePath()
+  const [, module, lesson] = route === 'learning-path' ? pathParts() : []
   let content: ReactNode
-  if (route === 'learning-path') content = <LearningPathSkeleton />
+  if (lesson) content = <LessonSkeleton />
+  else if (module) content = <ModuleSkeleton id={module} />
+  else if (route === 'learning-path') content = <LearningPathSkeleton />
   else if (route === 'blueprints') content = <BlueprintSkeleton />
   else if (EXPLORERS.has(route)) content = <ExplorerSkeleton />
   else if (LIBRARIES.has(route)) content = <LibrarySkeleton />
   else content = <GenericSkeleton />
 
-  return <div className="page-skeleton" data-route={route} role="status" aria-label="Loading page" aria-busy="true">{content}</div>
+  return <div className={module ? 'page-skeleton is-inner' : 'page-skeleton'} data-route={route} role="status" aria-label="Loading page" aria-busy="true">{content}</div>
 }

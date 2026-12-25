@@ -162,7 +162,7 @@
 }
 
 .scene-to.is-down {
-  border-color: var(--coral);
+  border-color: var(--coral-border);
   border-style: dashed;
   animation: mo-no var(--dur-enter) ease-out;
 }
@@ -176,7 +176,7 @@
 .scene:not([data-phase='down']) .scene-to::after {
   position: absolute;
   inset: -4px;
-  border: 2px solid var(--green);
+  border: 2px solid var(--green-border);
   border-radius: 15px;
   content: '';
   opacity: 0;
@@ -337,7 +337,7 @@
 .scene-dot.is-answer {
   top: calc(50% + 7px);
   background: none;
-  box-shadow: inset 0 0 0 2px var(--green);
+  box-shadow: inset 0 0 0 2px var(--green-border);
   animation-direction: reverse;
 }
 
@@ -493,7 +493,7 @@
 }
 
 .scene-add {
-  border-color: var(--coral);
+  border-color: var(--coral-border);
   border-style: dashed;
   color: var(--coral-text);
   cursor: pointer;
@@ -1288,7 +1288,7 @@
 
 .quiz-option.is-right {
   animation: mo-yes var(--dur-change) var(--ease-out);
-  border-color: var(--green);
+  border-color: var(--green-border);
   background: color-mix(in srgb, var(--green) 12%, transparent);
 }
 
@@ -1298,7 +1298,7 @@
 
 .quiz-option.is-wrong {
   animation: mo-no var(--dur-enter) ease-out;
-  border-color: var(--coral);
+  border-color: var(--coral-border);
   background: var(--coral-wash);
 }
 
@@ -1616,7 +1616,7 @@
   gap: 4px;
   padding: 10px 12px;
   border: 1px solid var(--line);
-  border-top: 3px solid var(--coral);
+  border-top: 3px solid var(--coral-border);
   border-radius: var(--radius-sm);
   font-size: 14px;
   counter-increment: layer;
@@ -1647,7 +1647,7 @@
 }
 
 .style-checks label:has(:checked) {
-  border-color: var(--coral);
+  border-color: var(--coral-border);
   color: var(--ink);
 }
 

@@ -9,7 +9,12 @@ export interface GitTry {
   from?: string
   /** Done before the reader starts. */
   quiet?: string[]
-  lines: [line: string, note: string][]
+  /**
+   * What to type, and what to say about it. For commands the simulated Git does
+   * not have, `said` is what real Git prints, with {HEAD~1} for the id of a
+   * commit, and `then` is what it does, in lines like those of `quiet`.
+   */
+  lines: [line: string, note: string, said?: string[], then?: string[]][]
 }
 
 export const TRIES: Record<string, GitTry & { ask: string }> = {

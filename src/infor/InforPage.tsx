@@ -1,13 +1,15 @@
 import { CertLabs } from '../components/CertLabs'
 import { ActiveMark, TabPanel } from '../motion/Motion'
 import { navigate, onNavigate, pathParts } from '../lib/router'
-import { SALES_ROWS, PURCHASE_ROWS, SOURCING_ROWS, LEDGER_ROWS } from './rows'
+import { SALES_ROWS, PURCHASE_ROWS, SOURCING_ROWS, MAKE_ROWS, LEDGER_ROWS } from './rows'
 import { useEffect, useState } from 'react'
+import { CodeTip } from '../components/CodeTip'
 import { PageMeta } from '../components/PageMeta'
+import { codeNote } from './codeNotes'
 import { CountChip, ItemLayout } from '../layout/ItemLayout'
 import { ItemIcon } from '../layout/ItemIcon'
 import { PROCESS_ICONS, challengeIcon } from '../process/icons'
-import { Binary, Bot, Hand, Info, Landmark, Lightbulb, ListChecks, Lock, Scale } from 'lucide-react'
+import { Binary, Bot, Boxes, Calculator, Hand, Info, Landmark, Lightbulb, ListChecks, Lock, Percent, PiggyBank, Scale } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { LayoutGroup } from '../layout/items'
 import type { DocLink } from '../explorer/types'
@@ -52,6 +54,16 @@ function DocLinkView({ doc }: { doc?: DocLink }) {
   )
 }
 
+function SessionCode({ code }: { code: string }) {
+  const note = codeNote(code)
+  return (
+    <>
+      <code>{code}</code>
+      {note && <CodeTip note={note} of={code} />}
+    </>
+  )
+}
+
 function ProcessTable({ rows, caption }: { rows: string[][]; caption: string }) {
   return (
     <div className="gcp-table-wrap">
@@ -70,7 +82,7 @@ function ProcessTable({ rows, caption }: { rows: string[][]; caption: string }) 
             <tr key={r[0]}>
               <th scope="row">{r[0]}</th>
               <td>{r[1]}</td>
-              <td>{r[2] ? <code>{r[2]}</code> : '–'}</td>
+              <td>{r[2] ? <SessionCode code={r[2]} /> : '–'}</td>
               <td>{r[3]}</td>
             </tr>
           ))}
@@ -80,7 +92,7 @@ function ProcessTable({ rows, caption }: { rows: string[][]; caption: string }) 
   )
 }
 
-const OFFLINE = 'Infor’s documentation site was not available when this process was written, so it follows what Infor’s pages say in search results. Check the details, and the session codes, in your own LN.'
+const OFFLINE = 'Infor’s documentation site was not available when this process was written, so it follows what Infor’s pages say in search results. The session codes were looked up in Infor’s help in December 2026. Check the other details in your own LN.'
 
 interface Topic {
   id: string
@@ -91,6 +103,8 @@ interface Topic {
   table?: { rows: string[][]; caption: string }
   /** A process of the simulator: its picture and edge cases are shown too. */
   process?: string
+  /** Its lesson, when it is not the one made from the process. */
+  lesson?: string
   note?: string
 }
 
@@ -167,9 +181,54 @@ const TOPICS: Topic[] = [
     ],
     doc: [LN_DOCS.closePeriods],
   },
+  {
+    id: 'production-cost',
+    group: 'Key ideas',
+    title: 'Estimate, actual, variance',
+    body: [
+      'LN estimates the cost of a production order from the bill of material and the routing, and freezes the estimate when the order is created or released. During the work, issued material and booked hours add up to the actual costs.',
+      'Closing the order puts both side by side. A different price for a part or an hour is a price variance. More or less material or time than estimated is an efficiency variance. LN posts the result to Financials, and can also calculate it without closing the order.',
+    ],
+    doc: [LN_DOCS.closeProduction, LN_DOCS.releaseProduction],
+    lesson: '/learning-path/erp-produce/erp-ln-cost',
+  },
+  {
+    id: 'consignment',
+    group: 'Key ideas',
+    title: 'Consignment: stock you do not own',
+    body: [
+      'A supplier can put goods into your warehouse that stay the supplier’s until you use them. You order them with a purchase order of type consignment replenishment, and LN keeps them as consigned receipts.',
+      'When consignment stock is issued, LN creates a second purchase order of type consignment payment. It tells Financials to pay for the used goods. In Accounts Payable the invoice is entered by hand and matched with that order.',
+    ],
+    doc: [LN_DOCS.consignment],
+    lesson: '/learning-path/erp-trade/erp-consignment',
+  },
+  {
+    id: 'rebates',
+    group: 'Key ideas',
+    title: 'Rebates and commissions',
+    body: [
+      'A rebate agreement (tdcms0635m100) says what a customer gets back. LN calculates it for each order (tdcms0240m000), or for the sum of all sales in a period (tdcms1200m000).',
+      'Nothing is paid before somebody approves it (tdcms0250m000). If the module is linked with finance, approved rebates are released to Invoicing (tdcms2201m000), which sends the customer the credit.',
+    ],
+    doc: [LN_DOCS.rebates],
+    lesson: '/learning-path/erp-trade/erp-rebates',
+  },
+  {
+    id: 'tax',
+    group: 'Key ideas',
+    title: 'Tax codes and the tax declaration',
+    body: [
+      'Each invoice line carries a tax code. For the declaration you define a tax position for each box of the form (tfgld0620m000), and link the tax codes that count towards it.',
+      'LN then adds up the tax amounts for each box. A tax declaration master (tfgld1620m000) holds the boxes for one type of declaration and one tax office. The simulator leaves taxes out.',
+    ],
+    doc: [LN_DOCS.taxDeclaration],
+    lesson: '/learning-path/erp-trade/erp-tax',
+  },
   { id: 'sales', group: 'Processes', title: 'Order to cash', process: 'o2c', body: ['The sales order procedure, from order entry to invoice and history, and the customer’s payment in Financials.'], doc: [LN_DOCS.salesProcedure], table: { rows: SALES_ROWS, caption: 'Sales order procedure' }, note: OFFLINE.replace('this process was', 'its exceptions were').replace('it follows', 'they follow') },
   { id: 'purchase', group: 'Processes', title: 'Procure to pay', process: 'p2p', body: ['The purchase order procedure, from the request to payment and processing.'], doc: [LN_DOCS.purchaseProcedure, LN_DOCS.matchApprove], table: { rows: PURCHASE_ROWS, caption: 'Purchase order procedure' }, note: OFFLINE.replace('this process was', 'its exceptions were').replace('it follows', 'they follow') },
   { id: 'sourcing', group: 'Processes', title: 'Source to pay', process: 's2p', body: ['Procure to pay with the work before it: asking suppliers for quotations, comparing the answers and agreeing a contract. Orders against the contract take its price, and an evaluation shows whether both sides keep to it.'], doc: [LN_DOCS.rfq, LN_DOCS.contracts, LN_DOCS.requisitions], table: { rows: SOURCING_ROWS, caption: 'Source to pay steps' }, note: OFFLINE },
+  { id: 'make', group: 'Processes', title: 'Plan to produce', process: 'plan', lesson: '/learning-path/erp-produce/erp-ln-production', body: ['Enterprise Planning proposes, Job Shop Control makes, Warehousing brings the material and takes the products. The status of the production order says what may be done with it: Created, Printed, Released, Active, Production Completed, Completed, Closed.'], doc: [LN_DOCS.production, LN_DOCS.orderStatus, LN_DOCS.closeProduction], table: { rows: MAKE_ROWS, caption: 'Plan to produce steps' } },
   { id: 'ledger', group: 'Processes', title: 'Record to report', process: 'r2r', body: ['Most entries in the ledger come from logistics, so closing a period is largely a check that everything has arrived: no batch left open, no mapping error, no bank line without a match, and goods received but not invoiced that agree with the ledger.'], doc: [LN_DOCS.closePeriods, LN_DOCS.integrationTransactions, LN_DOCS.grni], table: { rows: LEDGER_ROWS, caption: 'Record to report steps' }, note: OFFLINE },
   {
     id: 'agents',
@@ -184,7 +243,7 @@ const TOPICS: Topic[] = [
   },
 ]
 
-const TOPIC_ICONS: Record<string, LucideIcon> = { what: Info, sessions: Binary, mandatory: ListChecks, blocking: Hand, finance: Landmark, matching: Scale, closing: Lock, agents: Bot }
+const TOPIC_ICONS: Record<string, LucideIcon> = { what: Info, sessions: Binary, mandatory: ListChecks, blocking: Hand, finance: Landmark, matching: Scale, closing: Lock, 'production-cost': Calculator, consignment: Boxes, rebates: PiggyBank, tax: Percent, agents: Bot }
 
 function Learn({ onRun }: { onRun: (s: ProcessStart) => void }) {
   const groups: LayoutGroup[] = [
@@ -216,7 +275,7 @@ function Learn({ onRun }: { onRun: (s: ProcessStart) => void }) {
               {b}
             </p>
           ))}
-          {t.process && <LessonLink href={`/learn/infor/${t.process}`} />}
+          {(t.lesson ?? t.process) && <LessonLink href={t.lesson ?? `/learn/infor/${t.process}`} />}
           {t.process && <ProcessGuide kit={LN_KIT} id={t.process} onRun={onRun} />}
           {t.table && <h3 className="sap-h3">Step by step</h3>}
           {t.table && <ProcessTable rows={t.table.rows} caption={t.table.caption} />}

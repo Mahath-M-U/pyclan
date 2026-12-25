@@ -303,7 +303,7 @@
 }
 
 .sim-parts button:hover {
-  border-color: var(--coral-text);
+  border-color: var(--coral-text-border);
 }
 
 .sim-parts button > svg:last-child,

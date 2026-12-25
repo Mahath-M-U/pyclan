@@ -1,5 +1,5 @@
 import { AUTH_CHALLENGES } from '../../auth/challenges'
-import { METHODS } from '../../auth/methods'
+import { LESSON_METHODS } from '../../auth/methods'
 import type { AuthMethod, Settings } from '../../auth/methods'
 import { BLUEPRINTS } from '../../blueprints/data'
 import type { Blueprint } from '../../blueprints/data'
@@ -57,7 +57,7 @@ function situationTask(m: AuthMethod, change: Settings, i: number): Task {
 }
 
 function signIn(): PathLesson[] {
-  const lessons = METHODS.map((m): PathLesson => {
+  const lessons = LESSON_METHODS.map((m): PathLesson => {
     const labs = AUTH_CHALLENGES.flatMap((c) => (c.kind === 'case' && c.method === m.id ? [c] : []))
     return {
       id: `auth/${m.id}`,
@@ -77,7 +77,7 @@ function signIn(): PathLesson[] {
     }
   })
   const questions = AUTH_CHALLENGES.flatMap((c): Task[] => (c.kind === 'question' ? [{ kind: 'pick', id: `q-${c.id}`, ask: c.question, options: c.options, answer: c.answer, why: c.explain }] : []))
-  const first = (id: string) => METHODS.find((m) => m.id === id)!
+  const first = (id: string) => LESSON_METHODS.find((m) => m.id === id)!
   return [
     {
       id: 'auth/choose',
@@ -88,12 +88,12 @@ function signIn(): PathLesson[] {
       page: '/auth',
       bench: 'auth',
       tasks: [
-        { kind: 'look', id: 'idea', phase: 'understand', name: 'Get the idea', ask: 'Start with who signs in: a person, a program, or a program for a person', teach: { notes: METHODS.map((m) => [m.name, m.useFor[0]]) } },
+        { kind: 'look', id: 'idea', phase: 'understand', name: 'Get the idea', ask: 'Start with who signs in: a person, a program, or a program for a person', teach: { notes: LESSON_METHODS.map((m) => [m.name, m.useFor[0]]) } },
         { kind: 'authrun', id: 'person', phase: 'observe', name: 'A person', ask: 'A person signs in with a passkey', method: 'passkey', settings: first('passkey').defaults },
         { kind: 'authrun', id: 'program', phase: 'observe', name: 'A program', ask: 'A program calls with an API key', method: 'apikey', settings: first('apikey').defaults },
         { kind: 'authrun', id: 'both', phase: 'observe', name: 'A program for a person', ask: 'An app asks a person for access to their data', method: 'oauth', settings: first('oauth').defaults },
-        ...matchTask('methods1', 'Who is signing in? Match each method with its job', METHODS.slice(0, 4).map((m) => [m.name, m.useFor[0]]), { phase: 'build', name: 'Match the first four' }),
-        ...matchTask('methods2', 'And these?', METHODS.slice(4).map((m) => [m.name, m.useFor[0]]), { phase: 'build', name: 'Match the others' }),
+        ...matchTask('methods1', 'Who is signing in? Match each method with its job', LESSON_METHODS.slice(0, 4).map((m) => [m.name, m.useFor[0]]), { phase: 'build', name: 'Match the first four' }),
+        ...matchTask('methods2', 'And these?', LESSON_METHODS.slice(4).map((m) => [m.name, m.useFor[0]]), { phase: 'build', name: 'Match the others' }),
         ...questions,
       ],
     },

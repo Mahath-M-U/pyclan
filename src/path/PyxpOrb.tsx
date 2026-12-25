@@ -2,26 +2,29 @@ import { useEffect, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { animate, useMotionValue, useMotionValueEvent, useReducedMotion } from 'motion/react'
 
-// Keep particles near the rim and space them around the orb with the golden angle.
-const PARTICLE_FIELDS = [42, 34].map((count, layer) => Array.from({ length: count }, (_, index) => {
+/** Particles between two radii, in percent of the orb's width, spaced around it with the golden angle. */
+const particleField = (count: number, layer: number, inner: number, outer: number) => Array.from({ length: count }, (_, index) => {
   const angle = (index * 137.508 + layer * 53) * Math.PI / 180
-  const radius = 29 + ((index * 23 + layer * 11) % 67) * 0.28
+  const radius = inner + (((index * 23 + layer * 11) % 67) / 66) * (outer - inner)
   return {
     left: `${(50 + Math.cos(angle) * radius).toFixed(2)}%`,
     top: `${(50 + Math.sin(angle) * radius).toFixed(2)}%`,
-    '--particle-size': `${0.9 + ((index * 7 + layer) % 9) * 0.23}px`,
+    '--particle-size': `${(1.08 + ((index * 7 + layer) % 9) * 0.276).toFixed(2)}px`,
     opacity: 0.25 + ((index * 13 + layer * 3) % 11) * 0.058,
   } as CSSProperties
-}))
+})
 
+const spans = (field: CSSProperties[]) => field.map((style, index) => <span key={index} style={style} />)
+
+// Two fields near the rim inside the halo, and a few particles that float outside it.
 const HALO = (
-  <div className="pyxp-halo" aria-hidden="true">
-    {PARTICLE_FIELDS.map((particles, layer) => (
-      <div key={layer} className="pyxp-particle-field">
-        {particles.map((style, index) => <span key={index} style={style} />)}
-      </div>
-    ))}
-  </div>
+  <>
+    <div className="pyxp-particle-field pyxp-particles-outside" aria-hidden="true">{spans(particleField(14, 2, 57, 65))}</div>
+    <div className="pyxp-halo" aria-hidden="true">
+      <div className="pyxp-particle-field">{spans(particleField(42, 0, 29, 47.5))}</div>
+      <div className="pyxp-particle-field">{spans(particleField(34, 1, 29, 47.5))}</div>
+    </div>
+  </>
 )
 
 /** Play the opening count once, then settle on the actual score. */

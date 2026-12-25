@@ -73,7 +73,7 @@
 }
 
 .sub-tab-note.is-alert {
-  border-color: var(--coral);
+  border-color: var(--coral-border);
   color: var(--coral-text);
 }
 

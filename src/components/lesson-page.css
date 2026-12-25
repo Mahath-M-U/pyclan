@@ -1,0 +1,215 @@
+/*
+ * A topic of Learn: /learn/hello-python, /learn/aws/storage. The page takes the
+ * full width. Inside a step the words come first and the code is below them.
+ */
+
+/* Not on the page itself: the print buttons are fixed to the window on a phone. */
+.lesson > .tab-panel {
+  container: lesson-page / inline-size;
+}
+
+/* Eight parts fit in one row. In a narrow window the row scrolls. */
+.lesson .lesson-tabs {
+  justify-content: flex-start;
+  margin-bottom: 24px;
+  scrollbar-width: none;
+}
+
+.lesson .lesson-tab {
+  gap: 6px;
+  padding: 12px 10px;
+  font-size: 14px;
+}
+
+/* The buttons scroll away with the heading: staying on screen, they would cover the tabs and Run. */
+@media (min-width: 721px) {
+  .lesson > .page-actions {
+    position: relative;
+    top: auto;
+  }
+}
+
+/* The first tab starts exactly under the title. */
+.lesson .lesson-tab:first-child {
+  padding-left: 0;
+}
+
+.lesson .lesson-tab:first-child > .tab-mark {
+  left: 0;
+}
+
+/* The row scrolls, so it cuts off anything below its edge. The mark stays inside. */
+.lesson .lesson-tab > .tab-mark {
+  bottom: 0;
+}
+
+.lesson .lesson-panel {
+  max-width: none;
+}
+
+.lesson-next {
+  display: flex;
+  margin-top: 24px;
+}
+
+.lesson .lesson-pager {
+  margin-top: 24px;
+}
+
+.lesson .lesson-pager a {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.lesson .lesson-panel > :is(.sim-note, .flow-text) {
+  max-width: none;
+}
+
+/* ---- Mental model: one sentence, and its parts in order */
+.lesson :is(.lesson-idea, .lesson-idea ~ .flow-text) {
+  max-width: 100ch;
+}
+
+.lesson .lesson-model {
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+}
+
+.lesson .lesson-model li {
+  gap: 6px;
+  border-color: var(--line);
+}
+
+.lesson .lesson-model-label {
+  font-family: inherit;
+  font-size: 16px;
+}
+
+/* ---- Walkthrough, example and practice: the words on top, the code below, both as wide as the card */
+.lesson .lesson-step,
+.lesson .flow-steps > li {
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.lesson .lesson-step {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.lesson-step-say,
+.lesson-step-try {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  align-content: start;
+  min-width: 0;
+}
+
+.lesson .lesson-step h2 {
+  align-items: flex-start;
+  font-size: 17px;
+  line-height: 26px;
+}
+
+/* Only the words of the step: the lines inside the dark code box keep their own light colour. */
+.lesson .lesson-step-say p {
+  max-width: none;
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+
+.lesson .lesson-step figure {
+  margin: 0;
+}
+
+.lesson :is(.flow-steps, .flow-story, .flow-fit) h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 28px;
+  letter-spacing: 0;
+}
+
+.lesson .flow-steps > li > div > p + :is(figure, .console) {
+  margin-top: 6px;
+}
+
+/* The words may use the width of their card. */
+.lesson .flow-steps > li > div > p {
+  max-width: none;
+}
+
+/* ---- When to use it: the marks say which is which, so the borders stay plain */
+.lesson .flow-fit > div {
+  padding: 20px;
+  border-color: var(--line);
+}
+
+/* ---- Common mistakes, and the questions: two beside each other where there is room */
+.lesson .lesson-mistakes,
+.lesson .lesson-panel:has(> .lesson-quiz) {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+}
+
+@container lesson-page (min-width: 800px) {
+  .lesson .lesson-mistakes,
+  .lesson .lesson-panel:has(> .lesson-quiz) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* An odd one out takes the whole row, so no hole is left beside it. */
+  .lesson .lesson-mistakes > li:last-child:nth-child(odd),
+  .lesson .lesson-quiz:last-of-type:nth-of-type(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+.lesson .lesson-panel:has(> .lesson-quiz) > :not(.lesson-quiz) {
+  grid-column: 1 / -1;
+}
+
+.lesson .lesson-quiz {
+  align-content: start;
+  min-width: 0;
+  padding: 20px;
+}
+
+/* Floated, a legend is an ordinary line of the card and does not cut through its border. */
+.lesson .lesson-quiz legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 4px;
+  padding: 0;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.lesson .lesson-option {
+  background: var(--page);
+}
+
+.lesson .lesson-option:hover {
+  border-color: var(--line-strong);
+  background: var(--surface-hover);
+}
+
+.lesson .lesson-option.is-right {
+  border-color: var(--line-strong);
+  background: color-mix(in srgb, var(--green) 18%, var(--page));
+}
+
+.lesson .lesson-option.is-wrong {
+  border-color: var(--line-strong);
+  background: linear-gradient(var(--coral-wash), var(--coral-wash)) var(--page);
+}
+
+@media (max-width: 720px) {
+  .lesson :is(.lesson-step, .flow-steps > li, .lesson-quiz, .flow-fit > div) {
+    padding: 16px;
+  }
+}

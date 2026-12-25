@@ -12,6 +12,7 @@ export const LN_KIT: ProcessKit<ProcessResult> = {
     p2p: (s: Values) => runLn('p2p', s),
     s2p: (s: Values) => runLn('s2p', s),
     r2r: (s: Values) => runLn('r2r', s),
+    plan: (s: Values) => runLn('plan', s),
   },
   trace: inforTrace,
   panels: [{ id: 'finance', label: 'What reaches Financials', show: (r, open) => <Finance r={r} open={open} /> }],

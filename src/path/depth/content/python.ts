@@ -117,7 +117,7 @@ export const DEPTH: Record<string, Partial<Depth>> = {
       b('Small numbers are shared', 'CPython keeps ready made objects for small whole numbers, so two names may hold the very same object by chance. Compare values with `==`, never with `is`.', ['==', 'same value'], ['is', 'same object']),
     ],
     numbers: [
-      d('Small ints CPython 3.14 keeps ready made', '-5 to 256', l('Python 3.14 docs: integer objects', 'https://docs.python.org/3.14/c-api/long.html'), 'An implementation detail. Python 3.15 widens the range, so never depend on it.'),
+      d('Small ints CPython 3.15 keeps ready made', '-5 to 1024', l('Python 3.15 docs: integer objects', 'https://docs.python.org/3.15/c-api/long.html'), 'An implementation detail. Up to 3.14 the range ended at 256, so never depend on it.'),
       d('Decimal digits a float keeps reliably', '15 on common hardware', l('Python docs: sys.float_info', `${PY}/library/sys.html#sys.float_info`)),
     ],
     failures: [
@@ -133,7 +133,7 @@ export const DEPTH: Record<string, Partial<Depth>> = {
     security: ['Data from outside is text until you convert and check it. Check the range as well as the type: `-1` is a valid int and a bad quantity.'],
     cost: ['Each int or float is a full object with its own bookkeeping, so millions of them take far more memory than a raw array. `array` or numeric libraries store them packed.'],
     traps: [
-      t('`a = 257; b = int("257")` gives `a is b` as True, because they are equal.', '`is` asks whether they are one object. On CPython 3.14 they are two objects with the same value. Use `==`.'),
+      t('`a = 2000; b = int("2000")` gives `a is b` as True, because they are equal.', '`is` asks whether they are one object. On CPython they are two objects with the same value. Use `==`.'),
       t('`bool` and `int` are unrelated types.', '`bool` is a subclass of `int`: `True + True` is 2, and `True` and `1` are the same dictionary key.'),
       t('Type hints such as `x: int` stop a wrong value at run time.', 'Python stores the hint and ignores it while running. A separate checker or your own code has to enforce it.'),
     ],
@@ -176,7 +176,7 @@ export const DEPTH: Record<string, Partial<Depth>> = {
       b('Other objects are asked if they are true', 'For a list or your own class, Python calls `__bool__`, or else `__len__`. Zero, empty containers and `None` count as false. Everything else counts as true.', ['bool([])', 'False'], ['bool("0")', 'True']),
       b('and and or stop early', '`a and b` returns `a` if it is false, otherwise it evaluates `b`. `or` does the reverse. The right side may never run, and the result is one of the two values, not always a bool.', ["0 or 'default'", "'default'"]),
       b('Comparisons can be chained', '`1 < x < 10` means `1 < x and x < 10`, with `x` evaluated once.'),
-      b('match looks at shape', 'Since Python 3.10, `match` compares a value with patterns: literals, sequences, mappings and classes. A bare name in a pattern captures the value. It does not compare with a variable.', ['case 404:', 'compares'], ['case code:', 'captures']),
+      b('match looks at shape', '`match` compares a value with patterns: literals, sequences, mappings and classes. A bare name in a pattern captures the value. It does not compare with a variable.', ['case 404:', 'compares'], ['case code:', 'captures']),
     ],
     numbers: [],
     failures: [
@@ -194,7 +194,7 @@ export const DEPTH: Record<string, Partial<Depth>> = {
     traps: [
       t('`float("nan")` is equal to itself.', 'Every comparison with NaN is False, and `nan != nan` is True. Test with `math.isnan`. Yet `nan in [nan]` is True, because `in` checks identity first.'),
       t('`case NOT_FOUND:` compares the subject with the constant NOT_FOUND.', 'A bare name captures anything and rebinds the name. With a later case it is a SyntaxError. Use a dotted name such as `Status.NOT_FOUND`.'),
-      t('`x is 5` is just a faster way to write `x == 5`.', '`is` compares identity. Python 3.8 and later warn about `is` with a literal.'),
+      t('`x is 5` is just a faster way to write `x == 5`.', '`is` compares identity. Python warns about `is` with a literal.'),
     ],
     senior: [
       q('How do you test a function with many branches?', 'Cover each branch and each boundary: the value below, on and above every limit. Table driven tests keep this readable, and branch coverage shows what no test reaches.'),
@@ -254,13 +254,13 @@ export const DEPTH: Record<string, Partial<Depth>> = {
     security: ['A loop whose length comes from a user needs a limit, or one request can keep a worker busy for minutes.'],
     cost: ['A lookup in a list inside a loop multiplies the two lengths. Turn the inner collection into a set or dictionary once, before the loop.'],
     traps: [
-      t('`zip(names, scores)` raises an error if the lists differ in length.', 'By default it stops at the shortest and silently drops the rest. Use `zip(..., strict=True)`, from Python 3.10, to get an error.'),
+      t('`zip(names, scores)` raises an error if the lists differ in length.', 'By default it stops at the shortest and silently drops the rest. Use `zip(..., strict=True)` to get an error.'),
       t('Functions made inside a loop each remember the value of their turn.', 'They look the name up when called, so `[f() for f in [lambda: i for i in range(3)]]` gives `[2, 2, 2]`. Bind it as a default, `lambda i=i: i`.'),
       t('A loop variable disappears after the loop.', 'It stays, with the last value. If the sequence was empty it was never set at all.'),
     ],
     senior: [
       q('What is the difference between an iterable and an iterator?', 'An iterable can give a fresh iterator, like a list. An iterator is one pass with a position, like a generator or an open file. Loop over an iterator twice and the second loop gets nothing.'),
-      q('A loop over 5 million records runs out of memory. What do you change?', 'Stop building the whole list. Read and process in a stream with a generator, and group writes into batches. `itertools.batched` does the grouping from Python 3.12.'),
+      q('A loop over 5 million records runs out of memory. What do you change?', 'Stop building the whole list. Read and process in a stream with a generator, and group writes into batches. `itertools.batched` does the grouping.'),
       q('Two nested loops over orders and customers are slow. Why, and what is the fix?', 'The work is orders times customers. Build a dictionary from customer id to customer once, then each order is a single lookup.'),
     ],
     links: [l('Python tutorial: more control flow tools', `${PY}/tutorial/controlflow.html`), l('Python docs: the for statement', `${PY}/reference/compound_stmts.html#the-for-statement`), COSTS],
@@ -303,7 +303,7 @@ export const DEPTH: Record<string, Partial<Depth>> = {
     numbers: [
       d('Cost of append', 'O(1), amortised', COSTS),
       d('Cost of `x in list`', 'O(n)', COSTS, 'It compares item by item from the front.'),
-      i('pop(0) on a million items, against deque.popleft()', 'about 100 µs against under 0.1 µs', 'Measured once on one laptop with CPython 3.14.'),
+      i('pop(0) on a million items, against deque.popleft()', 'about 100 µs against under 0.1 µs', 'Measured once on one laptop with CPython 3.15.'),
     ],
     failures: [
       f('Writing to one cell of a grid changes a whole column.', '`[[0] * 3] * 3` repeats a reference to one inner list three times.', 'Build each row separately: `[[0] * 3 for _ in range(3)]`.'),
@@ -351,7 +351,7 @@ export const DEPTH: Record<string, Partial<Depth>> = {
       },
       myths: [
         m('A dictionary searches its keys one by one.', 'It computes the place from the key, so size hardly matters.'),
-        m('Dictionaries have no order.', 'Since Python 3.7 they keep the order in which keys were first added.'),
+        m('Dictionaries have no order.', 'They keep the order in which keys were first added.'),
       ],
       remember: 'A dictionary finds a value by computing where its key is, not by searching.',
       first: ['python/lists'],
@@ -427,7 +427,7 @@ export const DEPTH: Record<string, Partial<Depth>> = {
     ],
     numbers: [
       d('Cost of `x in s` on a set, on average', 'O(1)', COSTS),
-      i('One lookup of a missing item among a million', 'list about 10 ms, set under 0.1 µs', 'Measured once on one laptop with CPython 3.14.'),
+      i('One lookup of a missing item among a million', 'list about 3 ms, set under 0.1 µs', 'Measured once on one laptop with CPython 3.15.'),
     ],
     failures: [
       f('A test passes on your machine and fails on the build server, with the same items in another order.', 'The output was built by iterating a set of strings, whose order changes between runs.', 'Sort before printing or comparing: `sorted(s)`.'),
@@ -482,13 +482,13 @@ export const DEPTH: Record<string, Partial<Depth>> = {
     },
     inside: [
       b('The source is evaluated first', 'Python evaluates the expression after the first `in` in the surrounding code, then walks it. Everything else runs inside the comprehension.'),
-      b('The names stay inside', 'Its loop variable is separate from a variable of the same name outside. Since 3.12 CPython inlines comprehensions for speed and keeps that isolation.', ["y = 'outer'; [y for y in range(3)]", "y is still 'outer'"]),
+      b('The names stay inside', 'Its loop variable is separate from a variable of the same name outside. CPython inlines comprehensions for speed and keeps that isolation.', ["y = 'outer'; [y for y in range(3)]", "y is still 'outer'"]),
       b('A list is built as it goes', 'Each passing item is appended to the new list, set or dict. The whole result exists in memory when the expression is done.'),
       b('A generator waits to be asked', 'With round brackets nothing is computed yet. `sum()` or a loop pulls one item at a time, and the item is gone once used.', ['sum(g) then sum(g)', '6 then 0']),
       b('Several for parts nest', '`[(a, b) for a in "ab" for b in "12"]` reads like two loops written in the same order: the first `for` is the outer one.', ['First two', "('a', '1'), ('a', '2')"]),
     ],
     numbers: [
-      i('A million item list comprehension against a generator', 'about 8 MB against about 200 bytes', 'The size of the container alone, from sys.getsizeof on CPython 3.14.'),
+      i('A million item list comprehension against a generator', 'about 8 MB against about 200 bytes', 'The size of the container alone, from sys.getsizeof on CPython 3.15.'),
     ],
     failures: [
       f('A second pass over the results finds nothing.', 'They came from a generator, which is used up after one pass.', 'Build a list if you need the items twice, or make a new generator each time.'),
@@ -549,7 +549,7 @@ export const DEPTH: Record<string, Partial<Depth>> = {
       b('return ends the frame', 'The value is passed to the caller and the frame is dropped. A function that reaches its end returns `None`.', ['No return', 'None']),
     ],
     numbers: [
-      i('Recursion depth before RecursionError', '1000 frames', 'The default of sys.getrecursionlimit() measured on CPython 3.14. A program can change it.'),
+      i('Recursion depth before RecursionError', '1000 frames', 'The default of sys.getrecursionlimit() measured on CPython 3.15. A program can change it.'),
     ],
     failures: [
       f('A variable holds None although the function clearly computed the result.', 'The function prints the result, or one branch ends without `return`.', 'Return the value on every path, and let the caller decide whether to print it.'),
@@ -672,7 +672,7 @@ export const DEPTH: Record<string, Partial<Depth>> = {
     ],
     numbers: [
       d('Default size of functools.lru_cache', '128 results', l('Python docs: functools.lru_cache', `${PY}/library/functools.html#functools.lru_cache`)),
-      i('Calls for fib(30), plain against cached', '2,692,537 against 31', 'Counted on CPython 3.14.'),
+      i('Calls for fib(30), plain against cached', '2,692,537 against 31', 'Counted on CPython 3.15.'),
     ],
     failures: [
       f('A web framework rejects a second route, or a log names every function "wrapper".', 'The wrapper was returned without `functools.wraps`, so all decorated functions share its name.', 'Put `@functools.wraps(func)` on every wrapper.'),
@@ -735,7 +735,7 @@ export const DEPTH: Record<string, Partial<Depth>> = {
       b('with calls close for you', 'The file is a context manager. Leaving the block calls its `__exit__` method, on success and on error alike.'),
     ],
     numbers: [
-      d('Default encoding of open()', 'UTF-8 from Python 3.15, the system locale before it', l('PEP 686: UTF-8 as the default encoding', 'https://peps.python.org/pep-0686/'), 'Say encoding="utf-8" and the question never comes up.'),
+      d('Default encoding of open()', 'UTF-8, since Python 3.15', l('PEP 686: UTF-8 as the default encoding', 'https://peps.python.org/pep-0686/'), 'Older versions use the system locale. Say encoding="utf-8" and the question never comes up.'),
     ],
     failures: [
       f('UnicodeDecodeError on the server for a file that reads fine on your laptop.', 'The two machines have different default encodings, or the file was saved in another one.', 'Pass `encoding=` on every open, and ask the producer which encoding the file uses.'),
@@ -813,13 +813,13 @@ export const DEPTH: Record<string, Partial<Depth>> = {
     security: ['Tracebacks name files, values and sometimes secrets. Log them on the server and send the caller only a short message and a reference id.'],
     cost: ['An exception that is raised builds an object and a traceback. That is fine for failures and slow as the normal path of a loop over millions of items.'],
     traps: [
-      t('`finally` with a `return` still lets the exception through.', 'The return discards the exception silently. Python 3.14 warns about a return inside finally.'),
+      t('`finally` with a `return` still lets the exception through.', 'The return discards the exception silently. Python warns about a return inside finally.'),
       t('The name in `except ValueError as e` can be used after the block.', 'Python deletes `e` when the block ends. Keep the value under another name if you need it.'),
       t('`except Exception` catches cancellation in asyncio.', '`asyncio.CancelledError` derives from `BaseException`, so it passes through, which lets tasks be cancelled.'),
     ],
     senior: [
       q('Where in a service do you catch exceptions?', 'Close to the source when you can recover, such as a retry around a network call. Otherwise at the boundary: one handler per request or message that logs the traceback, answers safely and keeps the worker alive.'),
-      q('Several tasks in a TaskGroup fail at once. What do you get?', 'An `ExceptionGroup`, from Python 3.11. `except*` handles each type inside it, so a timeout and a bad value can be treated separately and neither is lost.'),
+      q('Several tasks in a TaskGroup fail at once. What do you get?', 'An `ExceptionGroup`. `except*` handles each type inside it, so a timeout and a bad value can be treated separately and neither is lost.'),
       q('What makes a good custom exception?', 'A small family with one base class for your package, named after what went wrong for the caller, carrying the values needed to act, and always raised `from` the original cause.'),
     ],
     links: [l('Python tutorial: errors and exceptions', `${PY}/tutorial/errors.html`), l('Python docs: built-in exceptions', `${PY}/library/exceptions.html`), l('PEP 765: return in finally', 'https://peps.python.org/pep-0765/')],
@@ -859,7 +859,7 @@ export const DEPTH: Record<string, Partial<Depth>> = {
       b('Inheritance follows one list', 'Every class has a method resolution order, built by the C3 rules. `super()` calls the next class in that order, which is not always the parent you wrote.', ['class D(L1, R1)', 'D, L1, R1, B0, object']),
     ],
     numbers: [
-      i('Memory per object with two attributes, with and without __slots__', 'about 56 bytes against about 96 bytes', 'Measured with tracemalloc on CPython 3.14.'),
+      i('Memory per object with two attributes, with and without __slots__', 'about 56 bytes against about 96 bytes', 'Measured with tracemalloc on CPython 3.15.'),
     ],
     failures: [
       f('Every account shows the transactions of all the others.', 'A list or dict was written as a class attribute, so there is only one.', 'Create it in `__init__`, or use `field(default_factory=list)` in a dataclass.'),
@@ -985,7 +985,7 @@ export const DEPTH: Record<string, Partial<Depth>> = {
     ],
     numbers: [
       d('Default precision of Decimal', '28 places', l('Python docs: the decimal module', `${PY}/library/decimal.html`)),
-      i('Adding 0.1 ten times in a float loop', '0.9999999999999999', 'As printed by CPython 3.14.'),
+      i('Adding 0.1 ten times in a float loop', '0.9999999999999999', 'As printed by CPython 3.15.'),
     ],
     failures: [
       f('The report has a blank line between rows on Windows.', 'The file was opened without `newline=""`.', 'Pass `newline=""` for every file the csv module reads or writes.'),

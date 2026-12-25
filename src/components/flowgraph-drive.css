@@ -82,9 +82,9 @@
 }
 
 .flow.is-driven .flow-tile.is-now {
-  border-color: var(--coral);
+  border-color: var(--coral-border);
   background: color-mix(in srgb, var(--coral) 15%, var(--surface));
-  box-shadow: 0 0 0 2px var(--coral);
+  box-shadow: 0 0 0 2px var(--coral-border);
 }
 
 .flow.is-driven .flow-tile.is-now::after {
@@ -108,7 +108,7 @@
 }
 
 .flow.is-driven .flow-tile.is-out {
-  border-color: var(--coral-text);
+  border-color: var(--coral-text-border);
   border-style: dashed;
   background: var(--page);
   color: var(--ink-soft);
@@ -127,7 +127,7 @@
   position: absolute;
   top: -9px;
   padding: 0 7px;
-  border: 1px solid var(--coral-text);
+  border: 1px solid var(--coral-text-border);
   border-radius: var(--pill);
   background: var(--page);
   color: var(--coral-text);

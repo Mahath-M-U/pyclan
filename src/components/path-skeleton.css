@@ -1,0 +1,321 @@
+/*
+ * The shapes of a module and of a lesson of the learning path while they load.
+ * The sizes follow path/path.css and path/guide/guide.css, which arrive only with the page.
+ */
+
+/* These pages take the full width; only the overview has a column. */
+.page-skeleton[data-route='learning-path'].is-inner {
+  display: block;
+  max-inline-size: none;
+  padding: 0;
+}
+
+.psk .page-skeleton-bar {
+  max-width: 100%;
+}
+
+/* On a card the bars need more contrast than the card itself. */
+.psk-box .page-skeleton-bar {
+  background-image: linear-gradient(100deg, var(--surface-hover) 20%, var(--line) 38%, var(--surface-hover) 56%);
+}
+
+.psk-box {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.psk-lines {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  flex: 1;
+  gap: 10px;
+  align-content: start;
+  min-width: 0;
+}
+
+.psk-lines.is-tight {
+  gap: 6px;
+}
+
+/* ---- A module */
+.psk-up {
+  display: flex;
+  align-items: center;
+  height: 21px;
+  margin-bottom: 24px;
+}
+
+.psk-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 48px;
+  align-items: center;
+  min-height: 127px;
+  margin-bottom: 24px;
+  padding: 16px 20px;
+}
+
+.psk-what {
+  display: flex;
+  flex: 999 1 420px;
+  gap: 16px;
+  min-width: 0;
+}
+
+.psk-now {
+  flex: 0 1 400px;
+}
+
+.psk-tabs {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  height: 38px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.psk-group-name {
+  margin: 32px 0 16px;
+}
+
+.psk-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: clamp(36px, 4vw, 48px);
+}
+
+.psk-cols.is-short .psk-cards {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+}
+
+.psk-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px 12px;
+  align-content: start;
+  min-height: 127px;
+  padding: 16px;
+}
+
+.psk-cols:not(.is-short) .psk-card:not(.is-row) {
+  min-height: 147px;
+}
+
+.psk-card-text {
+  grid-column: 1 / -1;
+}
+
+.psk-more {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 16px;
+  margin-top: 32px;
+}
+
+.psk-notes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+  align-content: start;
+  padding: 16px;
+}
+
+/* The sentence under the title takes two lines here. */
+@media (max-width: 1700px) {
+  .psk-head {
+    min-height: 150px;
+  }
+}
+
+@media (min-width: 721px) {
+  .psk-card.is-row {
+    grid-template-columns: auto 190px minmax(0, 1fr);
+    align-items: center;
+    min-height: 74px;
+  }
+
+  .is-row > .psk-card-text {
+    grid-column: 3;
+  }
+}
+
+@media (min-width: 1280px) {
+  .psk-cols:not(.is-short) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 32px;
+    align-items: start;
+  }
+
+  .psk-cols:not(.is-short) > .psk-more {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 0;
+  }
+}
+
+/* ---- A lesson */
+.psk-crumbs {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  height: 35px;
+  margin-bottom: 8px;
+}
+
+.psk-title {
+  display: flex;
+  align-items: center;
+  height: 34px;
+  margin-bottom: 15px;
+}
+
+.psk-work {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.psk-top,
+.psk-phases,
+.psk-phases > span,
+.psk-tools,
+.psk-guide,
+.psk-foot,
+.psk-foot > span {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+}
+
+.psk-top {
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  justify-content: space-between;
+  min-height: 36px;
+}
+
+.psk-phases {
+  gap: 32px;
+}
+
+.psk-tools {
+  gap: 16px;
+}
+
+.psk-guide {
+  justify-content: space-between;
+  height: 52px;
+  padding: 8px 8px 8px 16px;
+}
+
+.psk-idea,
+.psk-foot {
+  border-radius: var(--radius-md);
+}
+
+.psk-idea-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 20px;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--line);
+}
+
+.psk-idea-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+  padding: 32px 24px 20px;
+}
+
+.psk-pairs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 30px 14px;
+}
+
+.psk-turn {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.psk-turn > :first-child {
+  grid-column: 2;
+}
+
+.psk-turn > :last-child {
+  grid-column: 3;
+  justify-self: end;
+}
+
+.psk-foot {
+  justify-content: space-between;
+  min-height: 66px;
+  padding: 12px 16px;
+}
+
+@media (max-width: 720px) {
+  .psk-up {
+    height: 40px;
+    margin-bottom: 12px;
+  }
+
+  .psk-head {
+    min-height: 300px;
+    padding: 16px;
+  }
+
+  .psk-title {
+    margin-bottom: 24px;
+  }
+
+  /* A phone shows the names of the phases one at a time, and has the guide at the bottom of the screen. */
+  .psk-phases {
+    flex: 1 0 100%;
+    gap: 18px;
+    min-height: 40px;
+  }
+
+  .psk-phases > span:not(:first-child) > :last-child,
+  .psk-guide {
+    display: none;
+  }
+
+  .psk-idea-tabs {
+    padding: 14px 16px;
+  }
+
+  .psk-idea-body {
+    padding: 28px 16px 20px;
+  }
+
+  .psk-pairs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 28px;
+  }
+
+  .psk-turn {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    justify-items: center;
+  }
+
+  .psk-turn > :is(:first-child, :last-child) {
+    grid-column: 1;
+  }
+
+  .psk-foot {
+    flex-wrap: wrap;
+    min-height: 147px;
+  }
+}

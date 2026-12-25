@@ -58,12 +58,12 @@
 }
 
 .sb-road li.is-here {
-  border-color: var(--coral);
+  border-color: var(--coral-border);
   background: var(--coral-wash);
 }
 
 .sb-road li.is-down {
-  border-color: var(--coral-text);
+  border-color: var(--coral-text-border);
   border-style: dashed;
 }
 
@@ -136,7 +136,7 @@
 
 .sb-time button:enabled:hover,
 .sb-time button[aria-pressed='true'] {
-  border-color: var(--coral);
+  border-color: var(--coral-border);
 }
 
 .sb-value {
@@ -216,7 +216,7 @@
 }
 
 .sb-log > ol > li.is-open {
-  border-color: var(--coral);
+  border-color: var(--coral-border);
 }
 
 .sb-row {

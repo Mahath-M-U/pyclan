@@ -53,6 +53,10 @@ function write(key: string, value: unknown) {
   emit()
 }
 
+/** What is kept under a key, for code outside React. The caller checks its shape. */
+export const readSession = (key: string): unknown => read(PREFIX + key)
+export const writeSession = (key: string, value: unknown) => write(PREFIX + key, value)
+
 function storedKeys(): string[] {
   try {
     return Object.keys(window.sessionStorage).filter((k) => k.startsWith(PREFIX))

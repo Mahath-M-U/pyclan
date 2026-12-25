@@ -21,11 +21,22 @@ import { LESSONS as SAP_CERT } from './certs/sap'
 import { LESSONS as INFOR_CERT } from './certs/infor'
 import * as python from './python'
 import * as sap from './sap'
+import { all as more } from '../more/all'
 import { inPhases, weightOf } from './types'
 import type { PathEntry, PathLesson } from './types'
 import { clip } from '../../seo/pageSeo'
 
-export const allLessons = (): PathLesson[] => [...startLessons(), ...python.all(), ...git.all(), ...gcp.all(), ...aws.all(), ...azure.all(), ...agentic.all(), ...sap.all(), ...infor.all(), ...designTasks('gcp', GCP), ...[...AWS_CERT, ...GCP_CERT, ...AZURE_CERT, ...SAP_CERT, ...INFOR_CERT].map(toLesson)]
+export const allLessons = (): PathLesson[] => [...startLessons(), ...python.all(), ...git.all(), ...gcp.all(), ...aws.all(), ...azure.all(), ...agentic.all(), ...sap.all(), ...infor.all(), ...designTasks('gcp', GCP), ...[...AWS_CERT, ...GCP_CERT, ...AZURE_CERT, ...SAP_CERT, ...INFOR_CERT].map(toLesson), ...more()]
+
+/** What a card has room for: the whole sentences that fit. Only a first sentence that is too long itself is cut. */
+const short = (text: string) => {
+  let out = ''
+  for (const s of text.match(/.+?[.!?](?=\s|$)|.+$/gs) ?? []) {
+    if ((out + s).length > 140) break
+    out += s
+  }
+  return out.trim() || clip(text, 140)
+}
 
 const lessons = allLessons()
 const ids = lessons.map((l) => l.id)
@@ -38,7 +49,7 @@ export const pathIndex: PathEntry[] = lessons.map(({ tasks: written, bench: _b, 
   if (new Set(names).size < names.length) throw new Error(`Two tasks share an id in ${l.id}: ${names.join(', ')}`)
   if (!MODULES.some((m) => m.id === l.module)) throw new Error(`${l.id} is in a module that does not exist: ${l.module}`)
   if (!tasks.some((t) => weightOf(t))) throw new Error(`${l.id} has nothing to solve`)
-  return { ...l, summary: clip(l.summary, 140), tasks: tasks.map((t) => [t.id, weightOf(t)]) }
+  return { ...l, summary: short(l.summary), tasks: tasks.map((t) => [t.id, weightOf(t)]) }
 })
 const empty = MODULES.filter((m) => !lessons.some((l) => l.module === m.id && !l.id.startsWith('start/')) && m.id !== 'erp-compare')
 if (empty.length) throw new Error(`Modules of the path without lessons: ${empty.map((m) => m.id).join(', ')}`)

@@ -1,0 +1,243 @@
+/* The program that runs in the banner of /learn (RunStage.tsx). */
+.run-stage {
+  --dur-run: 320ms;
+  /* When the travelling value lands: its delay and its flight in RunStage.tsx. */
+  --run-lands: 960ms;
+  container-type: inline-size;
+  justify-self: end;
+  inline-size: 100%;
+  max-inline-size: 680px;
+}
+
+.run-window {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--chrome-line);
+  border-radius: 10px;
+  background: var(--chrome);
+  color: #e8e6e3;
+  font-family: var(--mono);
+  font-size: 14px;
+  box-shadow: 0 18px 40px -22px rgb(0 0 0 / 0.7);
+}
+
+.run-file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 38px;
+  margin: 0;
+  padding: 0 48px 0 14px;
+  border-bottom: 1px solid var(--chrome-line);
+  background: var(--chrome-raised);
+  color: var(--on-chrome-soft);
+  font-size: 12px;
+}
+
+.run-file i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--green);
+}
+
+.run-body {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+}
+
+.run-code {
+  display: grid;
+  align-content: center;
+  gap: 4px;
+  min-inline-size: 0;
+  margin: 0;
+  font: inherit;
+  counter-reset: run-line;
+}
+
+.run-line {
+  padding: 4px 8px;
+  border-radius: 6px;
+  font: inherit;
+  line-height: 1.6;
+  white-space: pre;
+}
+
+.run-line::before {
+  margin-inline-end: 12px;
+  color: var(--on-chrome-soft);
+  content: counter(run-line);
+  counter-increment: run-line;
+}
+
+.run-text {
+  position: relative;
+}
+
+.run-caret {
+  position: absolute;
+  inset-block: 1px;
+  inset-inline-start: 0;
+  inline-size: 2px;
+  background: var(--coral);
+  opacity: 0;
+}
+
+.run-slot {
+  border-radius: 4px;
+  color: var(--pyxp-yellow);
+}
+
+.run-panels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.run-panel {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--chrome-raised);
+}
+
+.run-title {
+  color: var(--on-chrome-soft);
+  font-family: var(--font-sans);
+  font-size: 12px;
+}
+
+.run-value {
+  white-space: nowrap;
+}
+
+.run-value b {
+  color: var(--pyxp-yellow);
+  font-weight: 500;
+}
+
+.run-arrow {
+  color: var(--on-chrome-soft);
+}
+
+.run-caption {
+  margin: 0;
+  padding: 9px 14px;
+  border-top: 1px solid var(--chrome-line);
+  color: var(--on-chrome-soft);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.run-caption span {
+  display: block;
+}
+
+.run-ghost {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--pyxp-yellow);
+  color: #1c1c1f;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.run-toggle {
+  position: absolute;
+  inset-block-start: 4px;
+  inset-inline-end: 6px;
+  display: none;
+  place-items: center;
+  inline-size: 30px;
+  block-size: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--on-chrome-soft);
+  cursor: pointer;
+  transition: background-color var(--dur-press) ease, color var(--dur-press) ease;
+}
+
+/* A bigger target than it looks. */
+.run-toggle::after {
+  position: absolute;
+  inset: -7px;
+  content: '';
+}
+
+.run-toggle:hover {
+  background: var(--chrome-line);
+  color: #fff;
+}
+
+@container (min-width: 500px) {
+  .run-body {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .run-panels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container (max-width: 340px) {
+  .run-window {
+    font-size: 12px;
+  }
+}
+
+@container (max-width: 300px) {
+  .run-panels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .run-toggle {
+    display: grid;
+  }
+
+  .run-line,
+  .run-slot {
+    transition: background-color var(--dur-run) ease;
+  }
+
+  .run-window[data-step='store'] .run-line:nth-child(1),
+  .run-window:is([data-step='read'], [data-step='show']) .run-line:nth-child(2) {
+    background: color-mix(in srgb, var(--pyxp-blue) 26%, transparent);
+  }
+
+  .run-window:is([data-step='read'], [data-step='show']) .run-slot {
+    background: color-mix(in srgb, var(--pyxp-yellow) 22%, transparent);
+    transition-delay: var(--run-lands);
+  }
+
+  .run-window[data-step='type'] .run-value,
+  .run-window:is([data-step='store'], [data-step='read']) .run-output .run-value {
+    opacity: 0;
+  }
+
+  .run-window[data-step='store'] .run-memory .run-value,
+  .run-window[data-step='show'] .run-output .run-value {
+    animation: run-land var(--dur-run) var(--ease-out) var(--run-lands) backwards;
+  }
+
+  .run-caption span {
+    animation: run-land var(--dur-run) var(--ease-out);
+  }
+}
+
+@keyframes run-land {
+  from { opacity: 0; }
+}

@@ -198,7 +198,7 @@ export const AGENT_SKILLS: AgentSkill[] = [
       "",
       "- Never call blocking code inside `async def`: no `time.sleep`, `requests`, blocking database drivers or heavy CPU work. Use `asyncio.sleep`, `httpx.AsyncClient`, async drivers, or `await asyncio.to_thread(func, ...)` for unavoidable blocking calls.",
       "- Put a timeout on every network call (`asyncio.timeout(...)` or the client's own timeout).",
-      "- Run independent calls concurrently with `asyncio.TaskGroup` (Python 3.11+) or `asyncio.gather`. Limit concurrency with an `asyncio.Semaphore` when calling rate-limited services.",
+      "- Run independent calls concurrently with `asyncio.TaskGroup` or `asyncio.gather`. Limit concurrency with an `asyncio.Semaphore` when calling rate-limited services.",
       "- Create long-lived clients (HTTP, database pools) once at start-up and close them at shutdown, for example in FastAPI's lifespan handler.",
       "- Do not create fire-and-forget tasks without keeping a reference and handling their errors.",
       "- Test async code with `pytest` plus the project's async plugin (for example `pytest-asyncio` or `anyio`), following the existing tests."
@@ -252,7 +252,7 @@ export const AGENT_SKILLS: AgentSkill[] = [
     "body": [
       "# Docker images for Python apps",
       "",
-      "- Start from an official slim image that matches `requires-python` (for example `python:3.13-slim`). Pin the tag; do not use `latest`.",
+      "- Start from an official slim image that matches `requires-python` (for example `python:3.15-slim`). Pin the tag; do not use `latest`.",
       "- Use a multi-stage build: install dependencies in a builder stage, copy only the environment and the app into the final stage.",
       "- Copy the dependency files (`pyproject.toml` and the lock file) and install them before copying the source, so code changes do not reinstall dependencies.",
       "- Install from the lock file only (for example `uv sync --frozen --no-dev`, or `pip install -r requirements.txt` with pinned versions).",

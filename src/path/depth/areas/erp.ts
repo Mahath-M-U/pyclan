@@ -68,7 +68,7 @@ function postingOf(step: TraceStep): string | undefined {
 /** What can be seen at a step: who does it, how it ends and what the books get. */
 function showsOf(step: TraceStep): [string, string][] {
   const posting = postingOf(step)
-  const facts = step.facts.filter(([k]) => k !== 'Done by' && k !== 'Works in').slice(0, 1)
+  const facts = step.facts.filter(([k]) => k !== 'Done by' && k !== 'Works in').slice(0, 1).map(([k, v]): [string, string] => [k, v])
   return [
     ['Who and how', step.sub],
     ...(step.code ? [['Status', step.code] as [string, string]] : []),

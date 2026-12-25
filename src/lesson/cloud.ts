@@ -1,3 +1,4 @@
+import { TAUGHT_ELSEWHERE } from '../explorer/lessons'
 import type { Platform } from '../explorer/platform'
 import type { Kind } from '../explorer/types'
 import type { PlatformSdk } from '../sdk/types'
@@ -16,7 +17,7 @@ const lower = (s: string) => (/^[A-Z][a-z]/.test(s) ? s[0].toLowerCase() + s.sli
 
 /** A lesson for every component of a cloud, from its catalog entry, its longer explanation and its Python guide. */
 export function cloudLessons(area: Area, p: Platform, sdk: PlatformSdk): LessonDoc[] {
-  const kinds = (Object.keys(p.catalog) as Kind[]).filter((k) => k !== 'client')
+  const kinds = (Object.keys(p.catalog) as Kind[]).filter((k) => k !== 'client' && !TAUGHT_ELSEWHERE.includes(k))
   return kinds.map((kind) => {
     const c = p.catalog[kind]
     const detail = p.details[kind]

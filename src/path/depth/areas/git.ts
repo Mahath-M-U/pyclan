@@ -2,6 +2,10 @@ import { STORIES } from '../../../git/stories'
 import type { PathLesson } from '../../tasks/types'
 import { DEPTH } from '../content/git'
 import type { Depth, Link } from '../types'
+import { depthIn } from '../../more/kit'
+import { GIT } from '../../more/git'
+
+const more = depthIn(GIT)
 
 /** The manual page of every command the story of a lesson types, from the story itself. */
 function manuals(hints: string[]): Link[] {
@@ -11,6 +15,8 @@ function manuals(hints: string[]): Link[] {
 
 /** What was written for a lesson, then the manual pages of its commands. Without written text the steps of the story stand in. */
 export function depthOf(lesson: PathLesson): Depth | undefined {
+  const own = more(lesson.id)
+  if (own) return own
   const story = STORIES.find((s) => `git/${s.id}` === lesson.id)
   const written = DEPTH[lesson.id]
   if (!written && !story) return undefined

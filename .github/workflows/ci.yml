@@ -26,8 +26,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The oldest version every example supports, and the current one.
-        python-version: ['3.12', '3.14']
+        # The version the pages teach. Some examples use syntax that is new in it.
+        python-version: ['3.15']
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6

@@ -1,10 +1,14 @@
 import {
+  AlarmClock,
   Binary,
   Bot,
   Boxes,
+  BrickWall,
+  ChartColumn,
   Container,
   Database,
   FileStack,
+  Flame,
   FolderTree,
   Globe,
   HardDrive,
@@ -17,6 +21,7 @@ import {
   Search,
   Server,
   ShieldCheck,
+  Signpost,
   Sparkles,
   Split,
   Table,
@@ -57,6 +62,11 @@ const ICONS: Record<Kind, LucideIcon> = {
   vectorsearch: Search,
   agent: Bot,
   docai: ScanText,
+  dns: Signpost,
+  waf: BrickWall,
+  scheduler: AlarmClock,
+  spark: Flame,
+  bi: ChartColumn,
 }
 
 export function KindIcon({ kind, size = 18 }: { kind: Kind; size?: number }) {

@@ -30,13 +30,15 @@ export interface Guide {
   /** It is done now. */
   done: boolean
   paused: boolean
+  /** Lets a paused lesson go on. */
+  resume: () => void
   /** Counts up each time the reader asks to see the step again. */
   replay: number
   solve: (why?: string) => void
   /** Says why something did not work, and what to try. Nothing clears it. */
   say: (text: string | undefined) => void
   cue: (cue: Cue | undefined) => void
-  /** The bench is showing something, so the guide waits before it goes on. */
+  /** The bench is showing something, so the guide steps aside until it is over. */
   busy: (on: boolean) => void
   /** The reader had one try. The task comes back at the end. */
   miss: () => void
@@ -65,6 +67,10 @@ export function useCue(cue: Cue | undefined) {
 /** Where the page starts, under the site header. The header is two rows tall on a phone. */
 export const pageTop = () => (document.querySelector('.masthead')?.getBoundingClientRect().bottom ?? 68) + 16
 
+/** Something the reader can press. A click on anything else, such as a text or an empty place, changes nothing. */
+export const pressed = (e: { target: EventTarget | null; isTrusted: boolean }) =>
+  e.isTrusted && e.target instanceof Element ? e.target.closest<HTMLElement>('button, a[href], summary, [role="tab"], [role="button"]') : null
+
 export function useReducedMotion(): boolean {
   return useSyncExternalStore(
     (on) => {
@@ -84,7 +90,7 @@ export function useReducedMotion(): boolean {
  * still be walked through by hand.
  */
 export function usePlayer(count: number, ms: number, onEnd?: () => void) {
-  const { paused, busy, usual } = useGuide()
+  const { paused, resume, busy, usual } = useGuide()
   const [speed] = useFlowSpeed(usual)
   const reduced = useReducedMotion()
   const [at, setAt] = useState(-1)
@@ -117,7 +123,10 @@ export function usePlayer(count: number, ms: number, onEnd?: () => void) {
   return {
     /** The step on show, or -1 before the first one. */
     at: Math.min(at, count - 1),
+    /** It is under way, also while the lesson is paused. */
     playing,
+    /** It moves right now. */
+    running: playing && !paused,
     play: () => {
       setAt(-1)
       setPlaying(true)
@@ -129,6 +138,8 @@ export function usePlayer(count: number, ms: number, onEnd?: () => void) {
     },
     /** Goes on from where it stands, or from the start when it is at its end. */
     toggle: () => {
+      if (paused) resume()
+      if (paused && playing) return
       if (!playing && at >= count - 1) setAt(-1)
       setPlaying(!playing)
     },

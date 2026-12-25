@@ -56,6 +56,11 @@ const CATEGORY_OF: Record<Exclude<Kind, 'client'>, DesignCategory> = {
   firestore: 'Databases and caching',
   memorystore: 'Databases and caching',
   bigquery: 'Data and analytics',
+  spark: 'Data and analytics',
+  bi: 'Data and analytics',
+  scheduler: 'Events and workflows',
+  dns: 'Web apps and sites',
+  waf: 'Security and access',
   secret: 'Security and access',
   iam: 'Security and access',
 }
@@ -109,7 +114,9 @@ function auth(p: Base, part: Part): NodeConfig {
 function neededGrants(p: Platform, nodes: SimNode[], edges: Graph['edges']): Binding[] {
   const refused = (bindings: Binding[]) => {
     const iam: SimNode = { id: 'iam', kind: 'iam', x: 0, y: 0, config: { bindings } }
-    return runSimulation(p, { nodes: [...nodes, iam], edges }, { startId: nodes[0].id, runAs: 'user:asha', userContinent: 'Americas', zoneOutage: null, question: '' }).denied
+    // A design can begin in more than one place: people open a page, and a clock starts a job.
+    const starts = nodes.filter((n, i) => i === 0 || n.kind === 'client' || n.kind === 'scheduler')
+    return starts.flatMap((n) => runSimulation(p, { nodes: [...nodes, iam], edges }, { startId: n.id, runAs: 'user:asha', userContinent: 'Americas', zoneOutage: null, question: '' }).denied)
   }
   const found: Binding[] = []
   for (let denied = refused(found), tries = 0; denied.length && tries < 40; denied = refused(found), tries++) {

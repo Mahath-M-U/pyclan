@@ -1,4 +1,4 @@
-import { STORIES } from '../git/stories'
+import { LESSON_STORIES } from '../git/stories'
 import { question, termsIn, termsOfArea } from './kit'
 import type { LessonDoc } from './types'
 
@@ -8,7 +8,7 @@ const isCommand = (hint: string) => /^git /.test(hint)
 const verb = (hint: string) => hint.split(' ')[1]
 
 export const all = (): LessonDoc[] =>
-  STORIES.map((s) => {
+  LESSON_STORIES.map((s) => {
     const commands = s.steps.filter((x) => isCommand(x.hint))
     const seen = new Set<string>()
     const asked = commands.filter((x) => !seen.has(verb(x.hint)) && seen.add(verb(x.hint))).slice(0, 3)

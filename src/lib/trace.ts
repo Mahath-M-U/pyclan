@@ -1,3 +1,4 @@
+import type { CodeNote } from '../components/CodeTip'
 import type { DocLink } from '../explorer/types'
 
 /**
@@ -37,7 +38,8 @@ export interface TraceStep {
   /** It runs after the caller already has an answer. */
   background?: boolean
   wires: Wire[]
-  facts: [string, string][]
+  /** Name, value and, where the value needs one, a note behind an icon. */
+  facts: [string, string, CodeNote?][]
   docs?: DocLink[]
   /** Another way to do the same step, such as the API call for a screen. It is not part of the run. */
   also?: { title: string; parts: Payload[] }

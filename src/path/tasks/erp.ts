@@ -119,7 +119,8 @@ export function erpTasks(e: ErpSource): PathLesson[] {
       ...edgeLessons(e, p, r.title),
     ]
   })
-  const used = new Set(e.processes.map((r) => r.title))
+  // Challenges about a process whose lesson is written by hand stay on their page.
+  const used = new Set([...e.processes.map((r) => r.title), ...e.defs.map((d) => d.name), ...e.challenges.filter((c) => c.kind === 'case' && !e.processes.some((r) => r.id === c.process)).map((c) => c.group)])
   const loose = e.challenges.filter((c) => c.kind === 'question' && !used.has(c.group))
   const modules = e.modules.map((m): PathLesson => {
     const others = e.modules.filter((x) => x.group !== m.group)

@@ -93,7 +93,7 @@ fieldset > .lb-label {
 }
 
 .lb-field.is-switch input:checked {
-  border-color: var(--coral);
+  border-color: var(--coral-border);
   background: var(--coral);
 }
 
@@ -126,7 +126,7 @@ fieldset > .lb-label {
 }
 
 .lb-options label.is-on {
-  border-color: var(--coral);
+  border-color: var(--coral-border);
   background: var(--coral-wash);
 }
 
@@ -265,16 +265,16 @@ fieldset > .lb-label {
 }
 
 .lb-chips .is-good {
-  border-color: var(--green);
+  border-color: var(--green-border);
 }
 
 .lb-chips .is-main {
-  border-color: var(--coral);
+  border-color: var(--coral-border);
   background: var(--coral-wash);
 }
 
 .lb-chips .is-bad {
-  border-color: var(--coral-text);
+  border-color: var(--coral-text-border);
   border-style: dashed;
 }
 
@@ -302,12 +302,12 @@ fieldset > .lb-label {
 }
 
 .lb-log .is-good {
-  border-color: var(--green);
+  border-color: var(--green-border);
   background: color-mix(in srgb, var(--green) 10%, transparent);
 }
 
 .lb-log :is(.is-main, .is-bad) {
-  border-color: var(--coral);
+  border-color: var(--coral-border);
   background: var(--coral-wash);
 }
 
@@ -353,17 +353,17 @@ fieldset > .lb-label {
 }
 
 .lb-lane > .is-good {
-  border-color: var(--green);
+  border-color: var(--green-border);
   background: color-mix(in srgb, var(--green) 18%, var(--surface));
 }
 
 .lb-lane > .is-main {
-  border-color: var(--coral);
+  border-color: var(--coral-border);
   background: var(--coral-wash);
 }
 
 .lb-lane > .is-bad {
-  border-color: var(--coral-text);
+  border-color: var(--coral-text-border);
   border-style: dashed;
   background: var(--coral-wash);
   color: var(--coral-text);
@@ -442,7 +442,7 @@ fieldset > .lb-label {
   align-items: flex-start;
   margin: 0;
   padding: 10px 12px;
-  border: 1px dashed var(--coral);
+  border: 1px dashed var(--coral-border);
   border-radius: var(--radius-sm);
   background: var(--coral-wash);
   font-size: 14px;
@@ -489,7 +489,7 @@ fieldset > .lb-label {
 }
 
 .lb-goal.is-met {
-  border-color: var(--green);
+  border-color: var(--green-border);
   background: color-mix(in srgb, var(--green) 10%, transparent);
 }
 

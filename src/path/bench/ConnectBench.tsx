@@ -53,7 +53,7 @@ function Answer({ playing, stop, ok, undecided }: { playing: boolean; stop?: Cal
 
 /** Two platforms, the layers between them, and a call that has to get through all of them. */
 function Route({ lesson, work, choice }: { lesson: PathLesson; work: Work; choice: BenchProps['choice'] }) {
-  const { task, before, done, solve, say } = useGuide()
+  const { task, before, done, solve, say, paused } = useGuide()
   const c = CONNECT_CASES.find((x) => x.id === lesson.connect)!
   const p = useMemo(() => planFor(c.from, c.to, c.options)!, [c])
   const path = pathOf(p)
@@ -118,7 +118,9 @@ function Route({ lesson, work, choice }: { lesson: PathLesson; work: Work; choic
   const stoppedAt = ran && stop >= 0 && player.at >= stop ? path[stop].id : undefined
   // Until the broken layer of a case is found, nothing here points at it.
   const searching = work.kind === 'fault' && !done && !before
-  const shownLayer = searching ? undefined : player.playing ? path[Math.min(Math.max(player.at, 0), path.length - 1)].id : (selected ?? (ran ? path[stop >= 0 ? stop : path.length - 1].id : work.kind === 'fault' ? work.answer : undefined))
+  /** The call waits, and the reader clicked a layer meanwhile. */
+  const looking = player.playing && paused && !!selected
+  const shownLayer = searching ? undefined : player.playing && !looking ? path[Math.min(Math.max(player.at, 0), path.length - 1)].id : (selected ?? (ran ? path[stop >= 0 ? stop : path.length - 1].id : work.kind === 'fault' ? work.answer : undefined))
   const stopHere = shownLayer && (shownLayer === stoppedAt || (!cut && shownLayer === broken)) ? stopOf(shownLayer) : undefined
   const firstOpen = path.findIndex((l) => open.includes(l.id))
   const unreached = stoppedAt && path.findIndex((l) => l.id === shownLayer) > stop
@@ -229,7 +231,7 @@ function Route({ lesson, work, choice }: { lesson: PathLesson; work: Work; choic
               }
             }}
           />
-          {selected && !open.includes(selected) && !player.playing && (
+          {selected && !open.includes(selected) && (!player.playing || looking) && (
             <p className="cn-about mo-swap">
               <strong>{role(selected).name}.</strong> {role(selected).what}
             </p>

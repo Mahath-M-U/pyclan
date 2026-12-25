@@ -56,6 +56,18 @@
   --cat-oop: #b99cf0;
   --cat-projects: #5ccfc0;
 
+  --accent-border-opacity: 52%;
+  --coral-border: color-mix(in srgb, var(--coral) var(--accent-border-opacity), transparent);
+  --coral-text-border: color-mix(in srgb, var(--coral-text) var(--accent-border-opacity), transparent);
+  --green-border: color-mix(in srgb, var(--green) var(--accent-border-opacity), transparent);
+  --amber-border: color-mix(in srgb, var(--cat-functions) var(--accent-border-opacity), transparent);
+
+  /* The PyXP meter and the bubbles behind it: the blue and yellow of the Python logo. */
+  --pyxp-blue: #387eb8;
+  --pyxp-yellow: #ffc331;
+  --pyxp-score-text: color-mix(in srgb, var(--ink) 72%, var(--pyxp-blue));
+  --pyxp-label-text: var(--pyxp-yellow);
+
   /* "Start here" banner. */
   --band-border: var(--line);
   --band-bg: var(--surface);
@@ -67,7 +79,14 @@
   --space-section: 48px;
   --learning-content-width: 112rem;
   --learning-panel-padding: clamp(20px, 3vw, 28px);
-  --pyxp-orb-size: 144px;
+  --pyxp-orb-size: 187px;
+  /* The halo's look, shared by the meter and its loading skeleton. */
+  --pyxp-halo-line: 1px solid color-mix(in srgb, var(--pyxp-blue) 52%, transparent);
+  --pyxp-halo-shape: 47% 53% 50% 50% / 51% 47% 53% 49%;
+  --pyxp-halo-fill:
+    radial-gradient(circle closest-side, transparent 50%, color-mix(in srgb, var(--pyxp-blue) 16%, transparent) 82%, color-mix(in srgb, var(--pyxp-blue) 35.2%, transparent) 100%),
+    radial-gradient(ellipse at 28% 100%, color-mix(in srgb, var(--pyxp-yellow) 10.4%, transparent), transparent 60%);
+  --pyxp-halo-glow: 0 0 16px color-mix(in srgb, var(--pyxp-blue) 17.6%, transparent), inset 0 0 12px color-mix(in srgb, var(--pyxp-blue) 11.2%, transparent);
   --shadow-soft: 0 4px 16px rgb(0 0 0 / 30%);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --dur-press: 120ms;   /* press, hover, colour */
@@ -108,6 +127,9 @@
   --cat-files: #a3472f;
   --cat-oop: #6a4c93;
   --cat-projects: #0f6b6b;
+
+  /* The gold has to be deeper to be readable as text on white. */
+  --pyxp-label-text: #8f6200;
 
   --band-border: var(--line);
   --band-bg: var(--surface);
@@ -199,6 +221,11 @@ body {
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
+}
+
+/* Browsers default these to 700. Inter 700 is loaded only for the PyXP label. */
+:where(h1, h2, h3, h4, h5, h6, th, strong, b) {
+  font-weight: 600;
 }
 
 button,

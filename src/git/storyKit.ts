@@ -41,6 +41,8 @@ export interface Story {
   skills: string[]
   /** Where the story sits in the story list. */
   topic?: StoryTopic
+  /** The lesson in the learning path that this story practises, when it has one of its own. */
+  lesson?: { label: string; href: string }
 }
 
 export type StoryTopic = 'Everyday flow' | 'Undo and fix' | 'Work with a team' | 'History and releases'

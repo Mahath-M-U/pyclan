@@ -29,6 +29,8 @@ function requiredRoles(node: SimNode, upload: boolean): RoleId[][] | null {
       return [['rds-db:connect']]
     case 'firestore':
       return [['dynamodb:Query'], ['dynamodb:PutItem']]
+    case 'spark':
+      return [['emr-serverless:StartJobRun'], ['iam:PassRole']]
     case 'bigquery':
       return [['athena:StartQueryExecution'], ['glue:GetTable'], ['s3:GetObject']]
     case 'pubsub':
@@ -79,6 +81,11 @@ const RESOURCE: Record<Kind, string> = {
   vectorsearch: 'AWS::OpenSearchServerless::Collection',
   agent: 'AWS::BedrockAgentCore::Runtime',
   docai: 'AWS::Textract',
+  dns: 'AWS::Route53::HostedZone',
+  waf: 'AWS::WAFv2::WebACL',
+  scheduler: 'AWS::Scheduler::Schedule',
+  spark: 'AWS::EMRServerless::Application',
+  bi: 'AWS::QuickSight::Dashboard',
 }
 
 const IAM_DOC: Partial<Record<Kind, DocLink>> = {
@@ -87,6 +94,7 @@ const IAM_DOC: Partial<Record<Kind, DocLink>> = {
   files: DOCS.efsIam,
   sql: DOCS.rdsIamAuth,
   bigquery: DOCS.athenaAccess,
+  spark: DOCS.emrRole,
   gemini: DOCS.bedrockIam,
   embeddings: DOCS.bedrockIam,
   vectorsearch: DOCS.aossAccess,
@@ -132,6 +140,24 @@ const COPY: Record<string, CopyOverride> = {
     why: 'A presigned URL carries the signer’s permissions, so S3 checks what the app role may do, not the person who opens the link. Signed with a role’s temporary credentials, the URL stops working when the role session ends.',
     doc: DOCS.s3Presigned,
   },
+  dns: { doc: DOCS.route53Alias },
+  'waf.count': {
+    title: 'A rule matched, and the action is Count',
+    why: 'The search field contains a piece of SQL. With Count, AWS WAF records the match and lets the request go on, so the attack reaches your app. Use it to test new rules, and then switch to Block.',
+    doc: DOCS.wafTesting,
+  },
+  'scheduler.start': {
+    why: 'The schedule cron(0 2 * * ? *) means 02:00 every day, in the time zone you set. EventBridge Scheduler assumes the execution role you named and calls the target, up to 59 seconds after the full minute.',
+    doc: DOCS.schedulerTypes,
+    simplified: 'The execution role is shown as the app role. It also needs lambda:InvokeFunction or ecs:RunTask for a function or a container, which the simulator does not check.',
+  },
+  'scheduler.fail': {
+    why: 'No person saw an error. EventBridge Scheduler repeats calls that could not be delivered, up to 185 times within 24 hours. An error inside your own code is not seen by it, so set an alarm for the run that is missing.',
+    doc: DOCS.schedulerRole,
+  },
+  'spark.submit': { why: 'StartJobRun answers with the ID of the job run. The caller must be allowed to start jobs, and to pass the runtime role that the job will use.', doc: DOCS.emrRole },
+  'bi.copy': { title: 'Draws the charts from SPICE', why: 'SPICE keeps the rows in memory since the last refresh. That is fast and asks the source nothing, but the numbers are only as new as that refresh.', doc: DOCS.spice },
+  'bi.live': { simplified: 'One query stands for all the charts on the page. Quick Sight uses a service role of its own, shown here as the app role.' },
   'fail.generic': {
     title: '503 Service Unavailable: the service returned an error',
   },
@@ -355,10 +381,23 @@ const base: Omit<Platform, 'challenges'> = withSharedDesigns({
     files: 'EFS read (NFS)',
     firestore: 'DynamoDB.Query',
     agent: 'AgentCore.InvokeAgentRuntime',
+    dns: 'DNS lookup',
+    waf: 'WAF rules',
+    scheduler: 'Scheduled run',
+    spark: 'EMRServerless.StartJobRun',
+    bi: 'Open dashboard',
   },
   standingNote,
   ui: {
     options: {
+      onMatch: [
+        ['block', 'Block with 403'],
+        ['count', 'Count: only record the match'],
+      ],
+      board: [
+        ['miss', 'Direct query: ask the source each time'],
+        ['hit', 'SPICE: the copy from the last refresh'],
+      ],
       auth: [
         ['iam', 'Function URL auth: AWS_IAM'],
         ['public', 'No IAM check (NONE, or invoked by an AWS service)'],

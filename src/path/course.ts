@@ -25,5 +25,7 @@ export const platformOf = (l: PathEntry): Topic | undefined => (l.needs.length =
 
 /** The last part of a lesson's address: "gcp/storage" is "gcp-storage". */
 const slugOf = (id: string) => id.replace('/', '-')
-export const lessonBySlug = (module: string, slug: string | undefined) => (slug ? index.find((l) => l.module === module && slugOf(l.id) === slug) : undefined)
+/** Some lessons moved to another module. Their old address still finds them, whatever module it names. */
+export const lessonBySlug = (module: string, slug: string | undefined) =>
+  slug ? (index.find((l) => l.module === module && slugOf(l.id) === slug) ?? index.find((l) => slugOf(l.id) === slug)) : undefined
 export const hrefOf = (l: PathEntry) => `/learning-path/${l.module}/${slugOf(l.id)}`

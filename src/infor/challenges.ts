@@ -1,7 +1,7 @@
 import type { DocLink } from '../explorer/types'
 import { LN_DOCS } from './docs'
-import { DEFAULT_O2C, DEFAULT_P2P, DEFAULT_R2R, DEFAULT_S2P } from './engine'
-import type { O2CSettings, P2PSettings, ProcessId, ProcessResult, R2RSettings, S2PSettings } from './engine'
+import { DEFAULT_MAKE, DEFAULT_O2C, DEFAULT_P2P, DEFAULT_R2R, DEFAULT_S2P } from './engine'
+import type { MakeSettings, O2CSettings, P2PSettings, ProcessId, ProcessResult, R2RSettings, S2PSettings } from './engine'
 
 /**
  * Infor LN challenges: a case, where the learner changes the decisions they
@@ -23,7 +23,7 @@ export interface CaseChallenge {
   title: string
   brief: string
   process: ProcessId
-  start: O2CSettings | P2PSettings | S2PSettings | R2RSettings
+  start: O2CSettings | P2PSettings | S2PSettings | R2RSettings | MakeSettings
   editable: string[]
   checks: Check[]
   learn: DocLink[]
@@ -48,6 +48,7 @@ const SALES = 'Sales orders'
 const PURCHASE = 'Purchase orders'
 const SOURCING = 'Quotations and contracts'
 const CLOSING = 'Closing a period'
+const MAKE = 'Production orders'
 const BASICS = 'LN basics'
 const D = LN_DOCS
 
@@ -269,6 +270,52 @@ export const LN_CHALLENGES: LnChallenge[] = [
     answer: 1,
     explain: 'The other modules still post to the ledger while they are open. LN therefore closes the General Ledger last.',
     learn: [D.closePeriods],
+  },
+  {
+    kind: 'case',
+    id: 'plan-start',
+    group: MAKE,
+    level: 'Beginner',
+    title: 'Ten pumps that nobody can start',
+    brief: 'The production order for 10 pumps cannot be released, and the warehouse says that seals are missing. A supplier can deliver them today. Get the pumps made, without going round any step.',
+    process: 'plan',
+    start: { ...DEFAULT_MAKE, papers: 'forgotten', material: 'short' },
+    editable: ['papers', 'material'],
+    checks: [
+      { label: 'The documents were printed, and then the order was released', hint: 'In this company an order must have the status Printed first.', test: (r) => r.steps.some((s) => s.at === 'noPapers') && r.steps.some((s) => s.at === 'release') },
+      { label: 'The missing seals were delivered', hint: 'The shortage is in Warehousing, not in production.', test: (r) => r.steps.some((s) => s.at === 'short') && r.steps.some((s) => s.at === 'issue') },
+      { label: 'All pumps are in the warehouse', hint: 'After that everything goes its usual way.', test: (r) => r.steps.some((s) => s.at === 'receive' && s.title.startsWith('10')) },
+    ],
+    learn: [D.orderStatus, D.materialIssue],
+  },
+  {
+    kind: 'case',
+    id: 'plan-close',
+    group: MAKE,
+    level: 'Intermediate',
+    title: 'An order that cannot be closed',
+    brief: 'Testing is blocked because the test bench failed, and the time sheets of the week are missing. The bench has been repaired. Get the order closed, with its real costs.',
+    process: 'plan',
+    start: { ...DEFAULT_MAKE, operation: 'blocked', hours: 'missing' },
+    editable: ['operation', 'hours'],
+    checks: [
+      { label: 'The block was removed after the repair', hint: 'A blocked operation cannot be reported as completed.', test: (r) => r.steps.some((s) => s.at === 'blocked' && s.status === 'done') },
+      { label: 'The hours were entered before closing', hint: 'A completed order still takes hours. A closed one does not.', test: (r) => r.steps.some((s) => s.at === 'noHours') && r.steps.some((s) => s.at === 'hours') },
+      { label: 'The order is closed', hint: 'Closing compares the actual costs with the estimate.', test: (r) => r.steps.some((s) => s.at === 'close') },
+    ],
+    learn: [D.reportOperations, D.closeProduction],
+  },
+  {
+    kind: 'question',
+    id: 'plan-where',
+    group: MAKE,
+    level: 'Beginner',
+    title: 'Released, and no material',
+    question: 'A production order is released, and its material has not reached the work centre. Where do you look first?',
+    options: ['At the routing of the item', 'At the warehousing order that the release created', 'At the sales order of the customer'],
+    answer: 1,
+    explain: 'The release creates warehousing orders, and the warehouse issues the material by its own procedure. Whether it was picked can be seen there.',
+    learn: [D.releaseProduction, D.materialIssue],
   },
   {
     kind: 'question',

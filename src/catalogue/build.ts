@@ -9,6 +9,7 @@ import { AGENTS } from '../agents/data'
 import { METHODS } from '../auth/methods'
 import { BLUEPRINTS } from '../blueprints/data'
 import { AGENT_SKILLS } from '../data/agentSkills'
+import { OFFICIAL_AGENTS, OFFICIAL_SKILLS } from '../data/official'
 import { cheatSections } from '../data/cheatsheet'
 import { courseHref, categories, courses } from '../data/courses'
 import type { Level } from '../data/courses'
@@ -24,7 +25,9 @@ import { CONNECT_CASES } from '../integration/connectCases'
 import { CONNECT_DESIGNS } from '../integration/connectDesigns'
 import { STYLES } from '../integration/data'
 import { FLOW_DESIGNS } from '../integration/designs'
-import { MODULES } from '../path/modules'
+import { MODULES, moduleById } from '../path/modules'
+import { DEFS } from '../path/more/all'
+import { lessonHref } from '../path/more/href'
 import { LESSONS as AWS_CERT } from '../path/tasks/certs/aws'
 import { LESSONS as AZURE_CERT } from '../path/tasks/certs/azure'
 import { EXAMS } from '../path/tasks/certs/exams'
@@ -137,6 +140,16 @@ export const catalogue: CatalogueGroup[] = [
     items: MODULES.map((x) => item(x.track, 'course', `/learning-path/${x.id}`, x.title, x.goal, { level: PATH_LEVELS[x.level], words: x.terms.map((t) => t.term).join(' ') })),
   },
   {
+    id: 'lessons',
+    title: 'Learning path lessons',
+    href: '/learning-path',
+    // The other lessons practise a page that is listed here already. These have no page but their own.
+    items: DEFS.map((d) => {
+      const m = moduleById(d.module)!
+      return item(m.track, 'practice', lessonHref(d), d.title, d.summary, { level: PATH_LEVELS[m.level], words: words('lesson', m.title, ...d.terms.map(([term]) => term)) })
+    }),
+  },
+  {
     id: 'git',
     title: 'Git practice',
     href: '/git',
@@ -173,13 +186,19 @@ export const catalogue: CatalogueGroup[] = [
     id: 'agents',
     title: 'Ready-made agents',
     href: '/agents',
-    items: AGENTS.map((a) => item('ai', 'download', `/agents/${a.id}`, a.title, a.summary, { words: `${a.group} agent` })),
+    items: [
+      ...AGENTS.map((a) => item('ai', 'download', `/agents/${a.id}`, a.title, a.summary, { words: `${a.group} agent` })),
+      ...OFFICIAL_AGENTS.map((o) => item('ai', 'download', `/agents/${o.id}`, o.title, o.summary, { words: `${o.publisher} official agent` })),
+    ],
   },
   {
     id: 'skills',
     title: 'Agent skills',
     href: '/skills',
-    items: AGENT_SKILLS.map((s) => item('ai', 'download', `/skills/${s.id}`, s.title, s.summary, { words: `${s.group} SKILL.md` })),
+    items: [
+      ...AGENT_SKILLS.map((s) => item('ai', 'download', `/skills/${s.id}`, s.title, s.summary, { words: `${s.group} SKILL.md` })),
+      ...OFFICIAL_SKILLS.map((o) => item('ai', 'download', `/skills/${o.id}`, o.title, o.summary, { words: `${o.publisher} official SKILL.md` })),
+    ],
   },
   erp('sap', 'SAP S/4HANA', SAP_PROCESSES, SAP_MODULES, [
     ...SDK_BY_PLATFORM.sap.guides.map((g) => item('erp', 'code', `/sap/sdk/${g.kind}`, `${g.title ?? g.kind} with Python`, g.summary, { words: 'SAP SDK' })),
@@ -210,7 +229,7 @@ export const catalogue: CatalogueGroup[] = [
     title: 'Auth explorer',
     href: '/auth',
     items: [
-      item('design', 'explainer', '/auth', 'Sign-in and access methods', `${METHODS.map((x) => x.name).join(', ')}: what each is for.`, { words: 'login OAuth OIDC JWT token password passkey authentication authorization' }),
+      item('design', 'explainer', '/auth', 'Sign-in and access methods', `${METHODS.map((x) => x.name).join(', ')}: what each is for.`, { words: 'login OAuth OIDC JWT token password passkey authentication authorization SAML SCIM CORS SSO' }),
       tab('design', 'practice', 'auth/simulator', 'Sign-in flow simulator', 'OAuth OIDC'),
       tab('design', 'practice', 'auth/challenges', 'Sign-in security challenges', 'OAuth'),
     ],

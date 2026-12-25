@@ -58,7 +58,7 @@
 }
 
 .as.is-build .as-chain > .is-full + .is-full::after {
-  border-top-color: var(--green);
+  border-top-color: var(--green-border);
 }
 
 .as-end {
@@ -94,17 +94,17 @@
 
 .as-slot.is-next,
 .as-slot.is-drop {
-  border-color: var(--coral);
+  border-color: var(--coral-border);
   background: var(--coral-wash);
 }
 
 .as-slot.is-here {
-  border-color: var(--green);
+  border-color: var(--green-border);
   background: color-mix(in srgb, var(--green) 10%, var(--surface));
 }
 
 .as-slot.is-out {
-  border-color: var(--coral-text);
+  border-color: var(--coral-text-border);
   background: var(--coral-wash);
 }
 
@@ -123,13 +123,13 @@
 
 .as-slot.is-next .as-n,
 .as-slot.is-out .as-n {
-  border-color: var(--coral);
+  border-color: var(--coral-border);
   background: var(--coral);
   color: #ffffff;
 }
 
 .as-slot.is-full:not(.is-out) .as-n {
-  border-color: var(--green);
+  border-color: var(--green-border);
   color: var(--green);
 }
 
@@ -197,7 +197,7 @@
 
 .as-drop:hover,
 .as-slot.is-next .as-drop {
-  border-color: var(--coral-text);
+  border-color: var(--coral-text-border);
   color: var(--coral-text);
 }
 
@@ -279,7 +279,7 @@
 }
 
 .as-card:hover {
-  border-color: var(--coral-text);
+  border-color: var(--coral-text-border);
   background: var(--surface-hover);
 }
 
@@ -293,7 +293,7 @@
 }
 
 .as-card.is-refused {
-  border-color: var(--coral-text);
+  border-color: var(--coral-text-border);
 }
 
 /* How the last try went, said where the cards are. */
@@ -315,7 +315,7 @@
 }
 
 .as-mark.is-right {
-  border-color: var(--green);
+  border-color: var(--green-border);
   background: color-mix(in srgb, var(--green) 10%, transparent);
 }
 
@@ -324,7 +324,7 @@
 }
 
 .as-mark.is-wrong {
-  border-color: var(--coral-text);
+  border-color: var(--coral-text-border);
   background: var(--coral-wash);
 }
 
@@ -360,7 +360,7 @@
 }
 
 .as-line.is-pick .as-slot:not(.is-here, .is-out):hover {
-  border-color: var(--coral-text);
+  border-color: var(--coral-text-border);
   background: var(--surface-hover);
 }
 
@@ -471,7 +471,7 @@
     }
 
     .as.is-build .as-chain.as-line:not(.is-split) > .is-full + .is-full::after {
-      border-left-color: var(--green);
+      border-left-color: var(--green-border);
     }
 
     .as-slot strong,

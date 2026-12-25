@@ -2,6 +2,7 @@
  * Runs Python in the browser with Pyodide, in the worker at public/py/worker.js.
  * Nothing loads until the first run, and the code never leaves the device.
  */
+import { useSyncExternalStore } from 'react'
 
 export type RunResult = 'ok' | 'error' | 'stopped' | 'timeout' | 'failed'
 
@@ -21,7 +22,8 @@ interface RunOptions {
 
 type WorkerMessage =
   | { type: 'progress'; share: number }
-  | { type: 'ready' }
+  /** `version` is missing when the browser still has an older worker file. */
+  | { type: 'ready'; version?: string }
   | { type: 'running' }
   | { type: 'output'; text: string }
   | { type: 'value'; text: string }
@@ -86,13 +88,13 @@ function load(again = true): Python {
   let timer = 0
   const fail = (text: string) => {
     window.clearTimeout(timer)
-    const waiting = p.onMessage
+    const run = p.onMessage
     drop(p)
     // One more try by itself: a short break in the connection is the usual cause.
     if (!p.ready && again && !/stalled|unsafe-eval/.test(text) && typeof WebAssembly !== 'undefined') {
       python = load(false)
-      python.onMessage = waiting
-    } else waiting?.({ type: 'failed', text })
+      python.onMessage = run
+    } else run?.({ type: 'failed', text })
   }
   const watch = () => {
     window.clearTimeout(timer)
@@ -106,6 +108,8 @@ function load(again = true): Python {
       watch()
     } else if (data.type === 'ready') {
       p.ready = ready = true
+      version = data.version ?? ''
+      for (const tell of waiting) tell()
       window.clearTimeout(timer)
     }
     p.onMessage?.(data)
@@ -117,6 +121,16 @@ function load(again = true): Python {
 /** Whether Python has been downloaded, so another run starts at once. */
 export const pythonReady = () => ready
 let ready = false
+
+let version = ''
+const waiting = new Set<() => void>()
+const subscribe = (tell: () => void) => {
+  waiting.add(tell)
+  return () => void waiting.delete(tell)
+}
+
+/** The Python that runs the code, as it names itself, such as "Python 3.14.2". Empty until it has loaded, and then it shows at once. */
+export const usePythonName = () => useSyncExternalStore(subscribe, () => version && `Python ${version}`, () => '')
 
 let endCurrent: ((result: RunResult) => void) | null = null
 

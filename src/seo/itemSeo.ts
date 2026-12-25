@@ -14,8 +14,9 @@ function title(...versions: string[]): string {
   return full.find((t) => t.length <= TITLE_LIMIT) ?? full[full.length - 1]
 }
 
-/** Names such as "IAM" need their platform; "Amazon S3" already says it. */
-const withPlatform = (name: string, platform: string) => (/amazon|aws|azure|google|microsoft|entra|bedrock|sap/i.test(name) ? name : `${platform} ${name}`)
+/** Names such as "IAM" need their platform; "Amazon S3" already says it, and "Cloud Run" needs only "Google". */
+const withPlatform = (name: string, platform: string) =>
+  /amazon|aws|azure|google|microsoft|entra|bedrock|sap/i.test(name) ? name : `${name.startsWith('Cloud ') ? platform.replace(/ Cloud$/, '') : platform} ${name}`
 
 export const moduleSeo = (m: { title: string; goal: string }, track: string): PageSeo => ({
   title: title(`${track}: ${m.title}`),
@@ -64,7 +65,12 @@ export const skillSeo = (s: { title: string; summary: string }): PageSeo => ({
   description: clip(s.summary),
 })
 
+export const officialSeo = (o: { title: string; summary: string; publisher: string; kind: 'skill' | 'agent' }): PageSeo => {
+  const from = o.title.includes(o.publisher) ? o.title : `${o.title} by ${o.publisher}`
+  return { title: title(`${from}: official agent${o.kind === 'skill' ? ' skill' : ''}`, from, o.title), description: clip(`${o.summary} Licence, security check and how to install it.`) }
+}
+
 export const storySeo = (s: { title: string; skills: string[] }): PageSeo => ({
-  title: title(`Git practice: ${s.title}`),
+  title: title(`Git practice: ${s.title}`, `Git: ${s.title}`),
   description: clip(`Practise Git in your browser: ${s.title.charAt(0).toLowerCase()}${s.title.slice(1)}. Commands you use: ${s.skills.join(', ')}.`),
 })

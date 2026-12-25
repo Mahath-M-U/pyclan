@@ -376,7 +376,7 @@ export const AZURE_SDK: PlatformSdk = {
       summary: 'Call a model deployed in Microsoft Foundry with Entra sign-in.',
       note: 'azure-ai-projects is Microsoft’s own library. It returns a ready, signed-in client and installs what that client needs.',
       steps: [
-        { title: 'Install', body: 'The Foundry projects library, version 2, and azure-identity.', code: 'pip install azure-identity "azure-ai-projects>=2.3.0"', shell: true },
+        { title: 'Install', body: 'The Foundry projects library, version 2, and azure-identity.', code: 'pip install azure-identity "azure-ai-projects>=2.12"', shell: true },
         {
           title: 'Create the client from your project',
           body: 'The client fetches and refreshes Entra tokens itself, so no API key is stored. Copy the endpoint from the project’s overview page.',
@@ -404,7 +404,7 @@ export const AZURE_SDK: PlatformSdk = {
       summary: 'Embed documents and questions with an Azure OpenAI embedding deployment.',
       note: 'azure-ai-projects is Microsoft’s own library. It returns a ready, signed-in client and installs what that client needs.',
       steps: [
-        { title: 'Install', body: 'The Foundry projects library, version 2, and azure-identity.', code: 'pip install azure-identity "azure-ai-projects>=2.3.0"', shell: true },
+        { title: 'Install', body: 'The Foundry projects library, version 2, and azure-identity.', code: 'pip install azure-identity "azure-ai-projects>=2.12"', shell: true },
         {
           title: 'Embed text',
           body: 'The project endpoint does not take embedding requests, so base_url points the client at the resource itself. Embed documents and questions with the same deployment.',
@@ -452,7 +452,7 @@ export const AZURE_SDK: PlatformSdk = {
       summary: 'Create a prompt agent in a Foundry project and ask it a question.',
       note: 'azure-ai-projects changes often between versions. Check the linked guide for the version you install.',
       steps: [
-        { title: 'Install', body: 'Version 2 of the Foundry projects library; 1.x code does not work with it.', code: 'pip install azure-identity "azure-ai-projects>=2.3.0"', shell: true },
+        { title: 'Install', body: 'Version 2 of the Foundry projects library; 1.x code does not work with it.', code: 'pip install azure-identity "azure-ai-projects>=2.12"', shell: true },
         {
           title: 'Create an agent version',
           body: 'An agent is instructions plus a model deployment, saved in the project as a version.',

@@ -110,6 +110,12 @@ def _trace(src, typed, limit=240):
     import ast, builtins, dis, io, json, sys, traceback
     # Every run starts with the same file to read, whatever the last one did to it.
     with open('notes.txt', 'w', encoding='utf-8') as f: f.write('one\ntwo\nthree\n')
+    # Nor does it see modules an earlier run wrote and loaded, or the log settings it made.
+    import importlib, os
+    for name, m in list(sys.modules.items()):
+        if (getattr(m, '__file__', None) or '').startswith(os.getcwd() + '/'): del sys.modules[name]
+    importlib.invalidate_caches()
+    if 'logging' in sys.modules: sys.modules['logging'].root.handlers.clear()
     # Not the worker's own file name: the tracer runs under that one, and would trace itself.
     FILE = 'hello.py'
     moments, out, info, how, code_of = [], [], {}, {}, {}

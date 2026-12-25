@@ -32,7 +32,9 @@ function requiredRoles(node: SimNode, upload: boolean): RoleId[][] | null {
     case 'firestore':
       return [['Cosmos DB Built-in Data Contributor']]
     case 'bigquery':
-      return [['Fabric workspace Viewer']]
+      return upload ? [['Fabric workspace Contributor']] : [['Fabric workspace Viewer', 'Fabric workspace Contributor']]
+    case 'spark':
+      return [['Fabric workspace Contributor']]
     case 'pubsub':
       return [['EventGrid Data Sender']]
     case 'tasks':
@@ -79,6 +81,11 @@ const RESOURCE: Record<Kind, string> = {
   vectorsearch: 'Microsoft.Search/searchServices',
   agent: 'Microsoft.CognitiveServices/accounts/projects (agents)',
   docai: 'Microsoft.CognitiveServices/accounts (FormRecognizer)',
+  dns: 'Microsoft.Network/dnsZones',
+  waf: 'Microsoft.Network/frontdoorWebApplicationFirewallPolicies',
+  scheduler: 'Microsoft.App/jobs',
+  spark: 'Fabric Spark job',
+  bi: 'Power BI report',
 }
 
 const IAM_DOC: Partial<Record<Kind, DocLink>> = {
@@ -88,6 +95,7 @@ const IAM_DOC: Partial<Record<Kind, DocLink>> = {
   files: DOCS.filesRoles,
   firestore: DOCS.cosmosRbac,
   bigquery: DOCS.fabricRoles,
+  spark: DOCS.fabricWorkspaces,
   secret: DOCS.keyVaultRbac,
   gemini: DOCS.foundryRbac,
   embeddings: DOCS.foundryRbac,
@@ -142,6 +150,26 @@ const COPY: Record<string, CopyOverride> = {
     why: 'The app asks Blob Storage for a user delegation key as its managed identity, then signs the SAS URL with it. Anyone holding the URL gets the intersection of the app’s data access and the SAS’s permissions until it expires; the key lasts at most 7 days.',
     doc: DOCS.userDelegationSas,
   },
+  dns: { doc: DOCS.dnsAlias },
+  'waf.block': { doc: DOCS.wafModes },
+  'waf.count': {
+    title: 'A rule matched, and the policy only detects',
+    why: 'The search field contains a piece of SQL. In detection mode the match is written to the log and the request goes on, so the attack reaches your app. Use it to test the rules, and then switch to prevention.',
+    doc: DOCS.wafModes,
+  },
+  'scheduler.start': {
+    title: 'It is 02:00 UTC: the job starts its container',
+    why: 'The cron expression “0 2 * * *” is always read in UTC. A container with your code starts, does its work and ends. It calls other services with its managed identity, and no person has to be signed in.',
+    doc: DOCS.jobs,
+  },
+  'scheduler.fail': {
+    why: 'No person saw an error. The retry limit of the job says how often the container starts again. After that, the next attempt is tomorrow. Set an alarm for the run that is missing.',
+    doc: DOCS.jobs,
+  },
+  'spark.submit': { why: 'Fabric accepts the job and answers with an address where its state can be read. Running it needs the workspace role Contributor. The caller does not wait.', doc: DOCS.fabricWorkspaces },
+  'spark.start': { why: 'The job asks the Fabric capacity for machines. A starter pool is often ready in 5 to 10 seconds, and a custom pool takes longer.', doc: DOCS.fabricSparkCompute },
+  'bi.copy': { title: 'Draws the charts from the imported model', why: 'The model keeps the rows in memory since the last refresh. That is fast and asks the source nothing, but the numbers are only as new as that refresh.', doc: DOCS.powerBiModes },
+  'bi.live': { why: 'With DirectQuery, the report asks the source each time somebody opens it. The numbers are current, and every reader causes queries.', doc: DOCS.powerBiModes, simplified: 'One query stands for all the charts on the page. It runs with stored credentials, shown here as the app’s identity.' },
   'fail.generic': {
     title: '503 Service Unavailable: the service returned an error',
   },
@@ -374,10 +402,24 @@ const base: Omit<Platform, 'challenges'> = withSharedDesigns({
     files: 'Azure Files read (SMB)',
     firestore: 'Cosmos.QueryItems',
     agent: 'Foundry.Agents.Run',
+    dns: 'DNS lookup',
+    waf: 'WAF policy',
+    scheduler: 'Job execution',
+    spark: 'Fabric.RunSparkJob',
+    bi: 'Open report',
+    'bigquery.load': 'Fabric warehouse load',
   },
   standingNote,
   ui: {
     options: {
+      onMatch: [
+        ['block', 'Prevention: block with 403'],
+        ['count', 'Detection: only write it to the log'],
+      ],
+      board: [
+        ['miss', 'DirectQuery: ask the source each time'],
+        ['hit', 'Import: the copy from the last refresh'],
+      ],
       auth: [
         ['iam', 'Require sign-in, assigned users only'],
         ['public', 'No sign-in required'],

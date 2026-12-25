@@ -5,7 +5,7 @@ import { CodeLine } from '../../components/CodeLine'
 import { PythonLoading } from '../../components/PythonLoading'
 import { LIMITS, cleanText } from '../../lib/input'
 import { useDraft } from '../../lib/storage/drafts'
-import { pythonReady } from '../../lib/pythonRunner'
+import { pythonReady, usePythonName } from '../../lib/pythonRunner'
 import type { BenchProps } from '../guide/Lesson'
 import { Placeholder } from '../guide/Placeholder'
 import { useCue, useGuide, usePlayer, useReplay } from '../guide/guide'
@@ -57,6 +57,7 @@ function Program({ lesson, work, choice, startOver }: { lesson: string; work: Wo
     drop.current = undefined
   }, [])
   const [traced, setTraced] = useState<Traced>()
+  const pythonName = usePythonName()
   const [state, setState] = useState<RunState>('idle')
   const [reason, setReason] = useState<string>()
   const [share, setShare] = useState(0)
@@ -118,7 +119,7 @@ function Program({ lesson, work, choice, startOver }: { lesson: string; work: Wo
       compare(t, changed(work), (theirs) => {
         if (t.error && !theirs.error) say(mishap(t))
         else if (value(t) === value(theirs) && text.trim() !== work.code.join('\n').trim()) solve()
-        else say(value(t) === undefined ? `${work.watch} is gone. Reset brings the program back.` : `${work.watch} is ${value(t)} now. ${text.trim() === work.code.join('\n').trim() ? 'Nothing is changed yet.' : 'That works too, but try the exact change.'}`)
+        else say(value(t) === undefined ? `\`${work.watch}\` is gone. Reset brings the program back.` : text.trim() === work.code.join('\n').trim() ? `It ran, and \`${work.watch}\` is still ${value(t)}. Nothing in the code has changed yet.` : `\`${work.watch}\` is ${value(t)} now. That works too, but try the exact change.`)
       })
     }
   }
@@ -176,6 +177,8 @@ function Program({ lesson, work, choice, startOver }: { lesson: string; work: Wo
 
   const guessing = on && work.kind === 'type' && !done && !before && !traced
   const options = on && !done && !before && (work.kind === 'gap' || (work.kind === 'outcome' && !choice)) ? work.options.map((label) => ({ label, code: work.kind === 'gap' })) : undefined
+  /** An answer comes before the run that would give it away. */
+  const locked = guessing || !!(options && work.kind === 'outcome')
   const unrun = work.kind === 'write' || (work.kind === 'change' && code !== work.code.join('\n') && code !== ran)
   useCue(
     !on
@@ -183,7 +186,7 @@ function Program({ lesson, work, choice, startOver }: { lesson: string; work: Wo
       : work.kind === 'write'
         ? { above: true, target: 'code', text: 'Write it in the editor and run it. The lines it should print stand under the terminal.', hints: [work.hint, `It has to print \`${work.expect[work.expect.length - 1]}\` in the end. Print what you have so far to see how close you are.`] }
         : work.kind === 'change'
-          ? { above: true, target: unrun && !busy ? 'run' : 'line', text: `Then run it and watch ${work.watch}.` }
+          ? { above: true, target: unrun && !busy ? 'run' : 'line', text: `Then run it and watch \`${work.watch}\`.` }
           : { above: true, target: work.target, options, text: work.kind === 'type' ? 'Type it exactly as the terminal would show it.' : work.kind === 'gap' ? 'Try a line and see what Python makes of it. You can also type your own.' : undefined },
   )
 
@@ -221,7 +224,7 @@ function Program({ lesson, work, choice, startOver }: { lesson: string; work: Wo
               <Square size={13} aria-hidden="true" /> Stop
             </button>
           ) : (
-            <button type="button" className="console-run is-main" data-guide="run" disabled={!code.trim() || guessing || !!(options && work.kind === 'outcome')} onClick={runMine}>
+            <button type="button" className="console-run is-main" data-guide="run" disabled={!code.trim() || locked} onClick={runMine}>
               <Play size={13} aria-hidden="true" /> Run
             </button>
           )}
@@ -241,12 +244,12 @@ function Program({ lesson, work, choice, startOver }: { lesson: string; work: Wo
         </div>
       </section>
       <div className="pb-right">
-        <Interpreter traced={traced} player={player} watch={work.kind === 'change' ? work.watch : undefined} source={code} same={ran === code} loading={busy && !traced} waiting={guessing} />
+        <Interpreter traced={traced} player={player} watch={work.kind === 'change' ? work.watch : undefined} source={code} same={ran === code} loading={busy && !traced} waiting={locked} onRun={runMine} />
         <section className="pb-term" aria-label="Terminal" data-guide="terminal" data-guide-clear>
           <header className="bn-head is-code">
             <h3>Terminal</h3>
             <span role="status" className={state === 'failed' || state === 'timeout' ? 'is-bad' : undefined}>
-              {(state === 'loading' && !pythonReady() ? 'Loading' : state === 'failed' || state === 'timeout' ? 'Did not run' : STATE[state]) || (traced && !player.playing ? (traced.error ? 'Stopped by an error' : 'Ran') : '')}
+              {[(state === 'loading' && !pythonReady() ? 'Loading' : state === 'failed' || state === 'timeout' ? 'Did not run' : STATE[state]) || (traced && !player.playing ? (traced.error ? 'Stopped by an error' : 'Ran') : ''), pythonName].filter(Boolean).join(' · ')}
             </span>
           </header>
           {guessing ? (

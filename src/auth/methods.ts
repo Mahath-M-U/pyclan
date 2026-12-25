@@ -1,4 +1,5 @@
 import type { DocLink } from '../explorer/types'
+import { cors, saml } from './methodsWeb'
 
 /**
  * Authentication and authorization methods, each with a small simulation:
@@ -65,12 +66,14 @@ export interface Field {
 export interface AuthMethod {
   id: string
   name: string
-  kind: 'Authentication' | 'Authorization' | 'Both'
+  kind: 'Authentication' | 'Authorization' | 'Both' | 'Browser rule'
   summary: string
   useFor: string[]
   avoidFor: string[]
   watchFor: string[]
   docs: DocLink[]
+  /** A lesson in the learning path that was written for it. The others get a lesson made from this file. */
+  lesson?: string
   fields: Field[]
   defaults: Settings
   run: (s: Settings) => Flow
@@ -452,5 +455,7 @@ const passkey: AuthMethod = {
   },
 }
 
-export const METHODS: AuthMethod[] = [basic, apikey, session, jwt, oauth, oidc, mtls, passkey]
+export const METHODS: AuthMethod[] = [basic, apikey, session, jwt, oauth, oidc, saml, mtls, passkey, cors]
+/** The methods whose lesson is made from this file. */
+export const LESSON_METHODS = METHODS.filter((m) => !m.lesson)
 export const methodById = (id: string) => METHODS.find((m) => m.id === id)!

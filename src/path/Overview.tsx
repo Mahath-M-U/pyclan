@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { CSSProperties } from 'react'
-import { ArrowRight, Pause, Play, SlidersHorizontal } from 'lucide-react'
+import { ArrowRight, SlidersHorizontal } from 'lucide-react'
+import { HeroAmbient } from '../components/HeroAmbient'
 import { PageMeta } from '../components/PageMeta'
 import { CountChip } from '../layout/ItemLayout'
 import { hrefOf, lessonsFor, modulesFor, trackOf } from './course'
@@ -55,29 +56,6 @@ function Clear() {
     <button type="button" className="text-button" onClick={() => setSure(true)}>
       Clear my progress
     </button>
-  )
-}
-
-function HeroAmbient() {
-  const [paused, setPaused] = useState(false)
-  const label = paused ? 'Resume background animation' : 'Pause background animation'
-  return (
-    <>
-      <div className="path-hero-ambient" data-paused={paused || undefined} aria-hidden="true">
-        <span />
-        <span />
-        <span />
-      </div>
-      <button
-        type="button"
-        className="path-hero-motion"
-        aria-label={label}
-        title={label}
-        onClick={() => setPaused((previous) => !previous)}
-      >
-        {paused ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}
-      </button>
-    </>
   )
 }
 
@@ -159,11 +137,13 @@ export function Overview({ journey, onPlan }: { journey: Journey; onPlan: () => 
             aria-labelledby={`track-${track.id}`}
           >
             <header className="lp-track-head">
-              <TrackTile id={track.id} />
-              <h2 id={`track-${track.id}`}>{track.label}</h2>
-              <span className="chip-count">
-                {inside.length} {inside.length === 1 ? 'module' : 'modules'}
-              </span>
+              <div className="lp-track-title">
+                <TrackTile id={track.id} />
+                <h2 id={`track-${track.id}`}>{track.label}</h2>
+                <span className="chip-count">
+                  {inside.length} {inside.length === 1 ? 'module' : 'modules'}
+                </span>
+              </div>
               <p>{track.why}</p>
             </header>
             <PathMap className="lp-modules" links={linksOf(inside, journey)}>

@@ -2,7 +2,7 @@ import { ActiveMark, Reveal, TabPanel } from '../motion/Motion'
 import { onNavigate, pathParts, usePath } from '../lib/router'
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
-import { X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, X } from 'lucide-react'
 import { courseHref, courses } from '../data/courses'
 import { lessonFor } from '../data/lessons'
 import { lessonMarkdown } from '../lib/markdown'
@@ -20,6 +20,7 @@ import { sectionsOf } from '../lesson/types'
 import type { Area, LessonDoc, LessonId, SectionId } from '../lesson/types'
 import { clip, withBrand } from '../seo/pageSeo'
 import { useItemSeo } from '../seo/useItemSeo'
+import './lesson-page.css'
 
 type Tab = 'model' | 'walkthrough' | 'mistakes' | 'practice' | 'check'
 const TABS: { id: Tab; label: string }[] = [
@@ -29,6 +30,39 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'practice', label: 'Practice' },
   { id: 'check', label: 'Check yourself' },
 ]
+
+/** The way on to the next part, the same under every one. */
+function NextPart({ label, onOpen }: { label: string; onOpen: () => void }) {
+  return (
+    <div className="lesson-next">
+      <button type="button" className="button button-accent" onClick={onOpen}>
+        Next: {label}
+        <ArrowRight aria-hidden="true" />
+      </button>
+    </div>
+  )
+}
+
+function Pager({ prev, next }: { prev?: { href: string; title: string }; next?: { href: string; title: string } }) {
+  return (
+    <nav className="lesson-pager" aria-label="Other courses">
+      {prev ? (
+        <a href={prev.href}>
+          <ArrowLeft size={16} aria-hidden="true" />
+          {prev.title}
+        </a>
+      ) : (
+        <span />
+      )}
+      {next && (
+        <a href={next.href}>
+          {next.title}
+          <ArrowRight size={16} aria-hidden="true" />
+        </a>
+      )}
+    </nav>
+  )
+}
 
 function slugFromPath(): string {
   return pathParts()[1] ?? ''
@@ -75,6 +109,7 @@ function PythonCourse() {
 
   const prev = courses[index - 1]
   const next = courses[index + 1]
+  const after = TABS[TABS.findIndex((t) => t.id === tab) + 1]
   const score = lesson.quiz.filter((q, i) => answers[i] === q.answer).length
 
   const panels: Record<Tab, ReactNode> = {
@@ -89,19 +124,18 @@ function PythonCourse() {
             </li>
           ))}
         </ol>
-        <button type="button" className="button button-accent" onClick={() => setTab('walkthrough')}>
-          Walk through it
-        </button>
       </section>
     ),
     walkthrough: (
       <section className="lesson-panel" aria-label="Walkthrough">
         {lesson.sections.map((s, i) => (
           <div key={s.title} className="lesson-step">
-            <h2>
-              <span className="lesson-step-n">{i + 1}</span> {s.title}
-            </h2>
-            <p>{s.text}</p>
+            <div className="lesson-step-say">
+              <h2>
+                <span className="lesson-step-n">{i + 1}</span> {s.title}
+              </h2>
+              <p>{s.text}</p>
+            </div>
             <RunExample code={s.code} output={/\binput\s*\(/.test(s.code.join('\n')) ? undefined : (s.output ?? [])} />
           </div>
         ))}
@@ -125,30 +159,31 @@ function PythonCourse() {
             </li>
           ))}
         </ul>
-        <button type="button" className="button button-accent" onClick={() => setTab('practice')}>
-          Try the practice
-        </button>
       </section>
     ),
     practice: (
       <section className="lesson-panel" aria-label="Practice">
-        <p className="sim-note">Try each one in the console below or in your own editor first, then compare with a solution.</p>
+        <p className="sim-note">Try each one here or in your own editor first, then compare with a solution.</p>
         {lesson.exercises.map((e, i) => (
           <div key={e.task} className="lesson-step">
-            <h2>
-              <span className="lesson-step-n">{i + 1}</span> {e.task}
-            </h2>
-            <p className="lesson-hint">Hint: {e.hint}</p>
-            <PythonRunner key={`${slug}-${i}`} starter={e.starter} task={e.task} />
-            {shownSolutions.has(i) ? (
-              <Reveal>
-                <CodeBlock code={e.solution} label="One solution" />
-              </Reveal>
-            ) : (
-              <button type="button" className="button button-outline" onClick={() => setShownSolutions((s) => new Set(s).add(i))}>
-                Show a solution
-              </button>
-            )}
+            <div className="lesson-step-say">
+              <h2>
+                <span className="lesson-step-n">{i + 1}</span> {e.task}
+              </h2>
+              <p className="lesson-hint">Hint: {e.hint}</p>
+            </div>
+            <div className="lesson-step-try">
+              <PythonRunner key={`${slug}-${i}`} starter={e.starter} task={e.task} />
+              {shownSolutions.has(i) ? (
+                <Reveal>
+                  <CodeBlock code={e.solution} label="One solution" />
+                </Reveal>
+              ) : (
+                <button type="button" className="button button-outline" onClick={() => setShownSolutions((s) => new Set(s).add(i))}>
+                  Show a solution
+                </button>
+              )}
+            </div>
           </div>
         ))}
       </section>
@@ -222,6 +257,7 @@ function PythonCourse() {
 
       <TabPanel id={tab}>
         {panels[tab]}
+        {after && <NextPart label={after.label} onOpen={() => setTab(after.id)} />}
       </TabPanel>
       {/* The other parts stay in the page, hidden, so search engines read the whole tutorial. */}
       {TABS.filter((t) => t.id !== tab).map((t) => (
@@ -230,10 +266,7 @@ function PythonCourse() {
         </div>
       ))}
 
-      <nav className="lesson-pager" aria-label="Other courses">
-        {prev ? <a href={courseHref(prev.slug)}>← {prev.title}</a> : <span />}
-        {next && <a href={courseHref(next.slug)}>{next.title} →</a>}
-      </nav>
+      <Pager prev={prev && { href: courseHref(prev.slug), title: prev.title }} next={next && { href: courseHref(next.slug), title: next.title }} />
     </article>
   )
 }
@@ -287,11 +320,6 @@ function ComponentCourse({ doc }: { doc: LessonDoc }) {
       <TabPanel id={tab}>
         <section className="lesson-panel" aria-label={tabs.find((t) => t.id === tab)?.label}>
           <LessonPart part={tab} doc={doc} level={2} />
-          {after && (
-            <button type="button" className="button button-accent" onClick={() => setTab(after.id)}>
-              Next: {after.label}
-            </button>
-          )}
           {tab === 'guide' && doc.docs.length > 0 && (
             <p className="sim-note">
               Read more:{' '}
@@ -306,11 +334,9 @@ function ComponentCourse({ doc }: { doc: LessonDoc }) {
             </p>
           )}
         </section>
+        {after && <NextPart label={after.label} onOpen={() => setTab(after.id)} />}
       </TabPanel>
-      <nav className="lesson-pager" aria-label="Other courses">
-        {prev ? <a href={lessonHref(prev.id)}>← {prev.title}</a> : <span />}
-        {next && <a href={lessonHref(next.id)}>{next.title} →</a>}
-      </nav>
+      <Pager prev={prev && { href: lessonHref(prev.id), title: prev.title }} next={next && { href: lessonHref(next.id), title: next.title }} />
     </article>
   )
 }

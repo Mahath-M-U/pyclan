@@ -28,9 +28,22 @@ function ThemedImage({ name, suffix, width, height }: ThemedImageProps) {
   )
 }
 
-/** The small crest beside the masthead wordmark. */
-export function BrandMark() {
-  return <img className="brand-crest" src="/brand/pyclan-header-crest.png" width={40} height={40} alt="" decoding="async" />
+/** The shared crest beside the site wordmark. */
+export function BrandMark({ placement = 'header' }: { placement?: 'header' | 'footer' }) {
+  const inFooter = placement === 'footer'
+  const size = inFooter ? 120 : 60
+
+  return (
+    <img
+      className={inFooter ? 'brand-crest' : 'brand-header-mark'}
+      src="/brand/pyclan-crest-on-dark-240.webp"
+      width={size}
+      height={size}
+      alt=""
+      loading={inFooter ? 'lazy' : undefined}
+      decoding="async"
+    />
+  )
 }
 
 /** The full crest: snakes, shield and name ribbon. */

@@ -28,6 +28,18 @@ export const S2P_ROWS = [
   ['Supplier evaluation', 'Category manager', 'ME61', 'Scores', 'Nothing'],
 ]
 
+export const MAKE_ROWS = [
+  ['Planning run', 'System', 'MD01N', 'Planned orders, purchase requisitions', 'Nothing'],
+  ['Convert the planned order', 'Production planner', 'CO40', 'Production order', 'Nothing'],
+  ['Check the parts, release', 'Production planner', 'CO02', 'Released order, list of missing parts', 'Nothing'],
+  ['Goods issue', 'Warehouse clerk', 'MIGO', 'Material document, movement 261', 'Material consumption to raw materials'],
+  ['Confirmation', 'Shop floor worker', 'CO11N', 'Confirmation of quantity and time', 'Hours, from the work centre to the order'],
+  ['Work in process', 'Cost accountant', 'KKAX', 'Only if a month ends before the goods receipt', 'Work in process to its change account'],
+  ['Goods receipt', 'Warehouse clerk', 'MIGO', 'Material document, movement 101', 'Finished goods to factory output, at standard cost'],
+  ['Complete technically', 'Production planner', 'CO02', 'Status TECO', 'Nothing'],
+  ['Settlement', 'Cost accountant', 'KO88', 'An order without a balance', 'The variance to factory output'],
+]
+
 export const R2R_ROWS = [
   ['Journal entry', 'Accountant', 'FB50', 'Journal entry', 'Any accounts, debit equals credit'],
   ['Reversal', 'Accountant', 'FB08', 'Journal entry with the opposite lines', 'The original, turned round'],

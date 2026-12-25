@@ -1,14 +1,20 @@
-import { BookOpen, Bot, Download, FileInput, FileOutput, FlaskConical, ShieldCheck, TriangleAlert, Wrench } from 'lucide-react'
+import { BadgeCheck, Bot, Download, FileInput, FileOutput, FlaskConical, ShieldCheck, TriangleAlert, Wrench } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { PageMeta } from '../components/PageMeta'
 import { CodeBlock } from '../components/CodeBlock'
+import { OfficialView } from '../components/OfficialView'
+import { OwnCredits } from '../components/Credits'
+import { SkillInstall } from '../components/SkillInstall'
+import { AGENTS_ON_GITHUB, agentFilePath, agentInstall, docsFor } from '../data/agentLinks'
+import { OFFICIAL_AGENTS } from '../data/official'
+import { MarkdownView } from '../components/MarkdownView'
 import { CountChip, ItemLayout } from '../layout/ItemLayout'
 import { ItemIcon } from '../layout/ItemIcon'
 import { AGENT_ICONS } from './icons'
 import { groupBy, pickSelected } from '../layout/items'
 import { downloadText } from '../lib/markdown'
 import { useSubRoute } from '../lib/useSubRoute'
-import { agentSeo } from '../seo/itemSeo'
+import { agentSeo, officialSeo } from '../seo/itemSeo'
 import { useItemSeo } from '../seo/useItemSeo'
 import { TOPICS } from '../agentic/topics'
 import { ACCESS_LABEL, AGENTS, AGENT_GROUPS, agentFile } from './data'
@@ -40,7 +46,7 @@ function AgentView({ a }: { a: Agent }) {
           <h2 className="skill-title">{a.title}</h2>
         </div>
         {a.claudeTools ? (
-          <button type="button" className="button button-accent" onClick={() => downloadText(`${a.id}.md`, file)}>
+          <button type="button" className="button button-outline" onClick={() => downloadText(`${a.id}.md`, file)}>
             <Download aria-hidden="true" />
             Download {a.id}.md
           </button>
@@ -56,6 +62,12 @@ function AgentView({ a }: { a: Agent }) {
         <div>
           <dt>Hand work to it when</dt>
           <dd>{a.description}</dd>
+        </div>
+        <div>
+          <dt>Reference</dt>
+          <dd>
+            <a href="/agentic/learn/what-is-an-agent">What an agent is</a>
+          </dd>
         </div>
         <div>
           <dt>Patterns it uses</dt>
@@ -99,11 +111,12 @@ function AgentView({ a }: { a: Agent }) {
 
       {a.claudeTools ? (
         <>
-          <h3 className="ag-h3">As a Claude Code subagent</h3>
+          <SkillInstall item={agentInstall(a)} />
+          <h3 className="ag-h3">What is in the file</h3>
           <p className="ag-body">
-            Save it as <code>.claude/agents/{a.id}.md</code> in your project. The front matter names the agent, tells the main agent when to hand work to it, and lists the only tools it may use; the rest is its instructions. Other agent tools use the same instructions with their own format.
+            The first lines (the front matter) name the agent, tell the main agent when to hand work to it, and list the only tools it may use. The rest is its instructions.
           </p>
-          <CodeBlock code={file.trimEnd().split('\n')} label={`.claude/agents/${a.id}.md`} plain />
+          <MarkdownView source={file.trimEnd()} label={`${a.id}.md`} />
         </>
       ) : (
         <>
@@ -114,23 +127,30 @@ function AgentView({ a }: { a: Agent }) {
           <CodeBlock code={a.prompt} label="Instructions" plain />
         </>
       )}
+      <OwnCredits kind="agent" file={a.claudeTools && agentFilePath(a.id)} github={AGENTS_ON_GITHUB} docs={docsFor('agent', a.id)} />
     </article>
   )
 }
 
 /**
  * Common agents: a code reviewer, test writer, debugger and others, each with
- * its tools, access, guardrails, tests and instructions. Nothing is stored.
+ * its tools, access, guardrails, tests and instructions, then official agents
+ * from their publishers, which we link to. Nothing is stored.
  */
 export function AgentsPage({ query }: { query: string }) {
   const [wanted, select] = useSubRoute('agents')
   const q = query.trim().toLowerCase()
   const shown = AGENTS.filter((a) => !q || JSON.stringify(a).toLowerCase().includes(q))
   const ordered = AGENT_GROUPS.flatMap((g) => shown.filter((a) => a.group === g))
-  const groups = groupBy(ordered, (a) => a.group, (a) => ({ id: a.id, label: a.title, icon: <ItemIcon icon={AGENT_ICONS[a.id] ?? Bot} /> }))
+  const official = OFFICIAL_AGENTS.filter((o) => !q || [o.title, o.summary, o.when, o.name, o.publisher, o.licence, 'official'].join('\n').toLowerCase().includes(q))
+  const groups = [
+    ...groupBy(ordered, (a) => a.group, (a) => ({ id: a.id, label: a.title, icon: <ItemIcon icon={AGENT_ICONS[a.id] ?? Bot} /> })),
+    ...groupBy(official, (o) => `From ${o.publisher}`, (o) => ({ id: o.id, label: o.title, icon: <ItemIcon icon={BadgeCheck} /> })),
+  ]
   const selected = pickSelected(groups, wanted)
   const a = shown.find((x) => x.id === selected)
-  useItemSeo(a && a.id === wanted ? agentSeo(a) : undefined)
+  const o = official.find((x) => x.id === selected)
+  useItemSeo(a && a.id === wanted ? agentSeo(a) : o && o.id === wanted ? officialSeo(o) : undefined)
 
   return (
     <article className="skills agents" aria-labelledby="agents-title">
@@ -138,27 +158,22 @@ export function AgentsPage({ query }: { query: string }) {
         <div>
           <p className="eyebrow">Agents</p>
           <h1 id="agents-title">
-            Common agents, ready to adapt <CountChip count={AGENTS.length} noun="agents" />
+            Common agents, ready to adapt <CountChip count={AGENTS.length + OFFICIAL_AGENTS.length} noun="agents" />
           </h1>
         </div>
         <div className="page-side">
-        <div className="page-actions">
-          <a className="button button-outline" href="/agentic/learn/what-is-an-agent">
-            <BookOpen aria-hidden="true" />
-            What an agent is
-          </a>
-        </div>
         <PageMeta topic="This page">
-          Each agent lists what it needs, the tools it uses and how much access each one gets, its guardrails, how to test it and its instructions. They are starting points: test each one on your own work before you rely on it, and keep a person in charge of anything that changes records, spends money or reaches other people.
+          Each agent lists what it needs, the tools it uses and how much access each one gets, its guardrails, how to test it and its instructions. They are starting points: test each one on your own work before you rely on it, and keep a person in charge of anything that changes records, spends money or reaches other people. The agents listed under a company’s name are its own Claude Code subagents: we credit and link to them, and each page shows the licence, the security check and the company’s own install guide.
         </PageMeta>
         </div>
       </header>
 
-      {!a ? (
+      {!a && !o ? (
         <p className="empty-state">No agents match “{query}”.</p>
       ) : (
         <ItemLayout listLabel="Agents" groups={groups} selected={selected} onSelect={select} hrefFor={(id) => `/agents/${id}`}>
-          <AgentView a={a} />
+          {o && <OfficialView item={o} />}
+          {a && <AgentView a={a} />}
         </ItemLayout>
       )}
     </article>

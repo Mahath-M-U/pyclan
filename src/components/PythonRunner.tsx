@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { Eraser, Play, RotateCcw, Square } from 'lucide-react'
-import { pythonReady, runPython } from '../lib/pythonRunner'
+import { pythonReady, runPython, usePythonName } from '../lib/pythonRunner'
 import { LIMITS, cleanText } from '../lib/input'
 import { useDraft } from '../lib/storage/drafts'
 import type { RunResult } from '../lib/pythonRunner'
@@ -108,6 +108,7 @@ export function PythonRunner({ starter = [], task, tail, typed, onDone }: Python
     document.execCommand('insertText', false, `\n${indent}`)
   }
 
+  const pythonName = usePythonName()
   const ended = state === 'ok' || state === 'error' || state === 'stopped' || state === 'timeout' || state === 'failed'
 
   return (
@@ -160,7 +161,7 @@ export function PythonRunner({ starter = [], task, tail, typed, onDone }: Python
       )}
       <div className="console-out pyrun-terminal" tabIndex={output ? 0 : undefined} aria-label="Terminal output">
         <div className="pyrun-terminal-bar">
-          <span>Terminal</span>
+          <span>Terminal{pythonName && ` · ${pythonName}`}</span>
           {(output || ended) && !busy && (
             <button type="button" className="console-clear" onClick={() => { setOutput(''); setState('idle') }}>
               <Eraser size={13} aria-hidden="true" /> Clear
@@ -168,7 +169,7 @@ export function PythonRunner({ starter = [], task, tail, typed, onDone }: Python
           )}
         </div>
         {state === 'idle' && !output ? (
-          <p className="console-hint">Press Run. Your code runs on your device, and the first run downloads Python (up to 14 MB).</p>
+          <p className="console-hint">{pythonName ? 'Press Run. Your code runs on your device.' : 'Press Run. Your code runs on your device, and the first run downloads Python (up to 14 MB).'}</p>
         ) : (
           <>
             <code className="console-cmd">

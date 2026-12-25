@@ -175,17 +175,17 @@
 }
 
 .st-code.is-ok {
-  border-color: var(--green);
+  border-color: var(--green-border);
   color: var(--green);
 }
 
 .st-code.is-warn {
-  border-color: var(--cat-functions);
+  border-color: var(--amber-border);
   color: var(--cat-functions);
 }
 
 .st-code.is-bad {
-  border-color: var(--coral);
+  border-color: var(--coral-border);
   color: var(--coral-text);
 }
 
@@ -319,17 +319,17 @@
 }
 
 .st-row.is-ok .st-num {
-  border-color: var(--green);
+  border-color: var(--green-border);
   color: var(--green);
 }
 
 .st-row.is-warn .st-num {
-  border-color: var(--cat-functions);
+  border-color: var(--amber-border);
   color: var(--cat-functions);
 }
 
 .st-row.is-bad .st-num {
-  border-color: var(--coral);
+  border-color: var(--coral-border);
   color: var(--coral-text);
 }
 
@@ -516,7 +516,7 @@
   max-width: 100%;
   overflow: hidden;
   padding: 3px 9px;
-  border: 1px solid var(--mark);
+  border: 1px solid color-mix(in srgb, var(--mark) var(--accent-border-opacity), transparent);
   border-radius: 6px;
   background: var(--surface);
   font-size: 12px;

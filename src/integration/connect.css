@@ -122,7 +122,7 @@
 
 .con-end-button:hover,
 .con-end-button[aria-expanded='true'] {
-  border-color: var(--cat);
+  border-color: color-mix(in srgb, var(--cat) var(--accent-border-opacity), transparent);
   background: var(--surface-hover);
 }
 
@@ -319,13 +319,13 @@
 }
 
 .picker-item:hover:not(:disabled) {
-  border-color: var(--cat);
+  border-color: color-mix(in srgb, var(--cat) var(--accent-border-opacity), transparent);
   background: var(--surface-hover);
 }
 
 .picker-item[aria-pressed='true'] {
-  border-color: var(--cat);
-  box-shadow: inset 0 0 0 1px var(--cat);
+  border-color: color-mix(in srgb, var(--cat) var(--accent-border-opacity), transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cat) var(--accent-border-opacity), transparent);
 }
 
 .picker-item:disabled {
@@ -535,7 +535,7 @@
 }
 
 .lm-end[data-state='ok'] {
-  box-shadow: 0 0 0 2px var(--green);
+  box-shadow: 0 0 0 2px var(--green-border);
 }
 
 .lm-end[data-state='ok'] > svg {
@@ -631,13 +631,13 @@
 }
 
 .lm-node[aria-pressed='true'] {
-  border-color: var(--coral);
+  border-color: var(--coral-border);
   border-style: solid;
-  box-shadow: 0 0 0 1px var(--coral);
+  box-shadow: 0 0 0 1px var(--coral-border);
 }
 
 .lm-node[data-state='now'] {
-  border-color: var(--green);
+  border-color: var(--green-border);
   border-style: solid;
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 30%, transparent);
 }
@@ -650,7 +650,7 @@
 
 .lm-node[data-state='failed'],
 .lm-node[data-mark='wrong'] {
-  border-color: var(--coral);
+  border-color: var(--coral-border);
   border-style: dashed;
 }
 
@@ -660,9 +660,9 @@
 }
 
 .lm-node[data-mark='right'] {
-  border-color: var(--green);
+  border-color: var(--green-border);
   border-style: solid;
-  box-shadow: 0 0 0 1px var(--green);
+  box-shadow: 0 0 0 1px var(--green-border);
 }
 
 .lm-node[data-mark='wrong'] {
@@ -900,7 +900,7 @@
 .layer-fail {
   margin-bottom: 12px;
   padding: 12px 14px;
-  border: 1px dashed var(--coral);
+  border: 1px dashed var(--coral-border);
   border-radius: 10px;
   background: var(--coral-wash);
 }
@@ -1265,7 +1265,7 @@
 .con-blocked {
   margin-top: 20px;
   padding: 18px 20px;
-  border: 1px dashed var(--coral);
+  border: 1px dashed var(--coral-border);
   border-radius: var(--radius-md);
   background: var(--coral-wash);
 }
@@ -1431,8 +1431,8 @@
 }
 
 .mx-cell[aria-pressed='true'] {
-  border-color: var(--coral);
-  box-shadow: 0 0 0 1px var(--coral);
+  border-color: var(--coral-border);
+  box-shadow: 0 0 0 1px var(--coral-border);
 }
 
 .mx-key {
@@ -1747,21 +1747,21 @@
 }
 
 .lc-choice[data-state='right'] {
-  border-color: var(--green);
+  border-color: var(--green-border);
 }
 
 .lc-choice[data-state='right'] .lc-mark {
-  border-color: var(--green);
+  border-color: var(--green-border);
   color: var(--green);
 }
 
 .lc-choice[data-state='wrong'] {
-  border-color: var(--coral);
+  border-color: var(--coral-border);
   border-style: dashed;
 }
 
 .lc-choice[data-state='wrong'] .lc-mark {
-  border-color: var(--coral);
+  border-color: var(--coral-border);
   color: var(--coral-text);
 }
 
@@ -1937,11 +1937,11 @@ button.lm-end:hover {
 }
 
 .lm-end[data-state='now'] {
-  box-shadow: 0 0 0 2px var(--coral);
+  box-shadow: 0 0 0 2px var(--coral-border);
 }
 
 .lm-end[data-state='failed'] {
-  box-shadow: 0 0 0 2px var(--coral);
+  box-shadow: 0 0 0 2px var(--coral-border);
 }
 
 .lm-end[data-state='failed'] > svg {
@@ -1949,7 +1949,7 @@ button.lm-end:hover {
 }
 
 .lm-end[data-state='warn'] {
-  box-shadow: 0 0 0 2px var(--cat-functions);
+  box-shadow: 0 0 0 2px var(--amber-border);
 }
 
 .lm-wait {
@@ -2002,15 +2002,15 @@ button.lm-end:hover {
 
 .lm-wait[data-state] {
   border-style: solid;
-  border-color: var(--green);
+  border-color: var(--green-border);
 }
 
 .lm-wait[aria-pressed='true'] {
-  box-shadow: 0 0 0 2px var(--coral);
+  box-shadow: 0 0 0 2px var(--coral-border);
 }
 
 .lm-wait[data-state='failed'] {
-  border-color: var(--coral);
+  border-color: var(--coral-border);
 }
 
 .lm-pile {
@@ -2037,7 +2037,7 @@ button.lm-end:hover {
 }
 
 .lm-node[data-state='warn'] {
-  border-color: var(--cat-functions);
+  border-color: var(--amber-border);
 }
 
 .lm-node[data-state='warn'] .lm-icon {

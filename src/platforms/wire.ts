@@ -8,7 +8,7 @@ import type { Kind } from '../explorer/types'
  */
 
 /** How a service words its errors. */
-export type Family = 'google' | 's3' | 'aws' | 'awsjson' | 'azure' | 'azureai' | 'sql' | 'redis' | 'odata' | 'http' | 'openai' | 'claude' | 'mongo' | 'slack' | 'file' | 'kafka'
+export type Family = 'google' | 's3' | 'aws' | 'awsjson' | 'azure' | 'azureai' | 'sql' | 'redis' | 'odata' | 'http' | 'openai' | 'claude' | 'mongo' | 'slack' | 'file' | 'kafka' | 'dns'
 
 export interface Exchange {
   /** The operation in a few words. */
@@ -57,6 +57,13 @@ const app = (host: string, what = 'Call your own API'): Op => (s) => ({
   code: '200 OK',
   res: answer(j({ answer: s.answer }), JSON_TYPE, 'X-Request-ID: 7f3c9a2e'),
 })
+
+/** What a name lookup, a web firewall and a dashboard exchange, whoever runs them. */
+const EDGE: Record<string, Op> = {
+  'dns.read': () => ({ what: 'Ask for an address', family: 'dns', req: ['shop.example.  IN  A  ?'], code: 'NOERROR', res: ['shop.example.  300  IN  A  203.0.113.10'], note: '300 is the lifetime (TTL) in seconds. Until then the answer is remembered, even if you change the record.' }),
+  'waf.read': app('shop.example', 'Call through the firewall'),
+  'bi.read': () => ({ what: 'Open a report', family: 'http', req: ['GET /reports/sales HTTP/1.1', 'Host: reports.example', 'Cookie: session=…'], code: '200 OK', res: ['Content-Type: application/json', '', ...j({ chart: 'Sales by region', rows: [['Asia', 418200], ['Europe', 391750]], updated: '2026-12-25T02:06:00Z' })] }),
+}
 
 const ORDER = { order: '1000123', status: 'open' }
 
@@ -149,6 +156,7 @@ const gcp: Record<string, Op> = {
   'apigw.read': app('orders-gateway-abc123.uc.gateway.dev', 'Call through the gateway'),
   'lb.read': app('app.example.com', 'Call through the load balancer'),
   'cdn.read': app('app.example.com', 'Call through the CDN'),
+  'spark.read': () => ({ what: 'Submit a Spark job', family: 'google', req: http(`POST /v1/${GP}/locations/us-central1/batches?batchId=sales-20261224`, 'dataproc.googleapis.com', j({ pysparkBatch: { mainPythonFileUri: 'gs://acme-orders/jobs/sales.py', args: ['--day=2026-12-24'] }, environmentConfig: { executionConfig: { serviceAccount: 'report@PROJECT_ID.iam.gserviceaccount.com' } } }), JSON_TYPE), code: '200 OK', res: j({ name: `${GP}/regions/us-central1/operations/OPERATION_ID` }), note: 'The answer is an operation, not the result. The API kept its address from the time when the service was called Dataproc.' }),
 }
 
 /* ------------------------------------------------------------------ AWS */
@@ -200,6 +208,7 @@ const aws: Record<string, Op> = {
   'apigw.read': app(`abc123.execute-api.${R}.amazonaws.com`, 'Call through the gateway'),
   'cdn.invalidate': () => ({ what: 'Clear a path from the cache', family: 'aws', req: http('POST /2020-05-31/distribution/DISTRIBUTION_ID/invalidation', 'cloudfront.amazonaws.com', ['<InvalidationBatch>', '  <Paths><Quantity>1</Quantity><Items><Path>/index.html</Path></Items></Paths>', '  <CallerReference>2026-12-23-1</CallerReference>', '</InvalidationBatch>']), code: '201 Created', res: ['<Invalidation><Id>I2J0I21PCUYOIK</Id><Status>InProgress</Status></Invalidation>'] }),
   'lb.read': app('app.example.com', 'Call through the load balancer'),
+  'spark.read': () => ({ what: 'Submit a Spark job', family: 'aws', req: http('POST /applications/APPLICATION_ID/jobruns', `emr-serverless.${R}.amazonaws.com`, j({ clientToken: 'sales-2026-12-24', executionRoleArn: 'arn:aws:iam::111122223333:role/sales-job', jobDriver: { sparkSubmit: { entryPoint: 's3://acme-orders/jobs/sales.py', entryPointArguments: ['--day=2026-12-24'] } } }), JSON_TYPE), code: '200 OK', res: j({ applicationId: 'APPLICATION_ID', jobRunId: 'JOB_RUN_ID', arn: arn('emr-serverless', '/applications/APPLICATION_ID/jobruns/JOB_RUN_ID') }), note: 'The answer is only an ID. Ask GetJobRun until the state is SUCCESS or FAILED.' }),
   'cdn.read': app('app.example.com', 'Call through the CDN'),
   'redshift.read': sql('Amazon Redshift')['sql.read'],
   'redshift.write': () => ({ what: 'Load files from S3', family: 'sql', req: ['COPY sales.orders', "FROM 's3://acme-orders/incoming/'", "IAM_ROLE 'arn:aws:iam::111122223333:role/redshift-load'", "FORMAT AS CSV IGNOREHEADER 1;"], code: 'COPY', res: ['INFO: Load into table \'orders\' completed, 41667 record(s) loaded successfully.'], note: 'COPY loads many rows at once. Single INSERT statements are slow in a warehouse.' }),
@@ -252,10 +261,11 @@ const azure: Record<string, Op> = {
   'agent.read': (s) => ({ what: 'Ask the agent', family: 'azure', req: http('POST /api/projects/YOUR_PROJECT/agents/YOUR_AGENT/endpoint/protocols/openai/responses?api-version=v1', 'YOUR_RESOURCE.services.ai.azure.com', j({ input: [{ role: 'user', content: s.question }] }), JSON_TYPE), code: '200 OK', res: j({ status: 'completed', output: [{ type: 'message', role: 'assistant', content: [{ type: 'output_text', text: s.answer }] }] }) }),
   'apigw.read': app('acme.azure-api.net', 'Call through the gateway'),
   'lb.read': app('app.example.com', 'Call through the gateway'),
+  'spark.read': () => ({ what: 'Run a Spark job definition', family: 'azure', req: http('POST /v1/workspaces/WORKSPACE_ID/items/ITEM_ID/jobs/instances?jobType=sparkjob', 'api.fabric.microsoft.com', j({ executionData: { commandLineArguments: '--day=2026-12-24' } }), JSON_TYPE), code: '202 Accepted', res: ['Location: https://api.fabric.microsoft.com/v1/workspaces/WORKSPACE_ID/items/ITEM_ID/jobs/instances/INSTANCE_ID', 'Retry-After: 60'], note: 'The result is not in this answer. Ask the Location address until the status is Completed.' }),
   'cdn.read': app('app.example.com', 'Call through the CDN'),
 }
 
-const TABLE = { gcp, aws, azure }
+const TABLE = { gcp: { ...gcp, ...EDGE }, aws: { ...aws, ...EDGE }, azure: { ...azure, ...EDGE } }
 export type Cloud = keyof typeof TABLE
 
 /** A call to a cloud service. Falls back to reading, then to writing, when a service has no such operation. */
@@ -369,4 +379,4 @@ export function failure(family: Family, trouble: Trouble, about = 'this resource
 }
 
 /** The way a call travels, for the line under a message. */
-export const carried = (f: Family) => ({ sql: 'SQL over TLS', redis: 'Redis protocol', mongo: 'MongoDB protocol over TLS', file: 'NFS or SMB file protocol', kafka: 'Kafka protocol over TLS' })[f as string] ?? 'HTTPS'
+export const carried = (f: Family) => ({ sql: 'SQL over TLS', redis: 'Redis protocol', mongo: 'MongoDB protocol over TLS', file: 'NFS or SMB file protocol', dns: 'DNS', kafka: 'Kafka protocol over TLS' })[f as string] ?? 'HTTPS'

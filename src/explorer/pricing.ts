@@ -58,6 +58,8 @@ export const ASSUMPTIONS = [
   'Caches are one node of 6 to 7 GB, all month, without a replica.',
   'Kubernetes is one cluster with two of those virtual machines as nodes.',
   'Each model call sends 1,000 tokens and gets 300 back, using a small, fast model. Each embedding call sends 500 tokens.',
+  'DNS is one zone, and one request in ten needs a lookup. A web firewall has one set of three rules.',
+  'A schedule fires once a night. A Spark job runs once a night, with 16 vCPUs and 64 GB for 15 minutes.',
   'Storage used by document databases is left out.',
   'Prices are list prices in US dollars before free tiers, discounts and taxes.',
 ]
@@ -101,6 +103,14 @@ const AWS_EKS = awsList('Amazon EKS', 'AmazonEKS')
 const AWS_CACHE = awsList('Amazon ElastiCache', 'AmazonElastiCache')
 const AWS_RDS = awsList('Amazon RDS, 30 MB', 'AmazonRDS')
 const AWS_BEDROCK = awsList('Amazon Bedrock', 'AmazonBedrock')
+const AWS_WAF = awsList('AWS WAF', 'awswaf')
+const AWS_EVENTS = awsList('Amazon EventBridge', 'AWSEvents')
+const AWS_EMR = awsList('Amazon EMR', 'ElasticMapReduce')
+const AWS_DNS = { label: 'Amazon Route 53 pricing', url: 'https://aws.amazon.com/route53/pricing/' }
+const GCP_DNS = { label: 'Cloud DNS pricing', url: 'https://cloud.google.com/dns/pricing' }
+const GCP_ARMOR = { label: 'Cloud Armor pricing', url: 'https://cloud.google.com/armor/pricing' }
+const GCP_SCHED = { label: 'Cloud Scheduler pricing', url: 'https://cloud.google.com/scheduler/pricing' }
+const GCP_SPARK = { label: 'Serverless Spark pricing', url: 'https://cloud.google.com/dataproc-serverless/pricing' }
 
 /** Where to look up a price that is not in the book. */
 export const CALCULATORS: Record<PlatformKey, DocLink> = {
@@ -153,8 +163,34 @@ const GCP_VM_2: Price = { usd: 0.0907, per: 1, unit: 'VM-hour', region: 'us-cent
 const AWS_VM_2: Price = { usd: 0.10584, per: 1, unit: 'VM-hour', region: 'US East (N. Virginia), m8i.large, Linux', source: AWS_EC2, checked: '2026-12-23' }
 const AZ_VM_2: Price = { usd: 0.132, per: 1, unit: 'VM-hour', region: 'East US, D2s v7, Linux', source: AZ_API, checked: '2026-12-23', note: 'The AMD version, D2as v7, and the older D2s v6 cost less.' }
 
+/** One zone, and a lookup for every tenth request. */
+const dnsDrivers = (zone: Price, zoneUnits: number, query: Price): Driver[] => [
+  { id: 'zone', label: 'One DNS zone', unit: zoneUnits === 1 ? 'zone-months' : 'zone-hours', quantity: () => zoneUnits, price: zone },
+  { id: 'queries', label: 'DNS queries', unit: 'queries', quantity: (t) => t.requests * 0.1, price: query },
+]
+/** One set of rules with three rules in it. */
+const wafDrivers = (policy: Price, rule: Price, units: number, request: Price): Driver[] => [
+  { id: 'policy', label: 'One set of rules', unit: policy.unit + 's', quantity: () => units, price: policy },
+  { id: 'rules', label: '3 rules', unit: rule.unit + 's', quantity: () => units * 3, price: rule },
+  { id: 'reqs', label: 'Requests checked', unit: 'requests', quantity: (t) => t.requests, price: request },
+]
+/** A job each night, with 16 vCPUs and 64 GB for 15 minutes. */
+const SPARK_CPU = 30 * 0.25 * 16
+const SPARK_GB = 30 * 0.25 * 64
+
 export const PRICE_BOOK: Record<PlatformKey, Partial<Record<Kind, Driver[]>>> = {
   gcp: {
+    dns: dnsDrivers(
+      { usd: 0.000273973, per: 1, unit: 'zone-hour', region: 'Global', source: GCP_DNS, checked: '2026-12-25', note: 'About $0.20 a month for each of the first 25 zones.' }, HOURS,
+      { usd: 0.4, per: 1_000_000, unit: 'queries', region: 'Global, regular queries', source: GCP_DNS, checked: '2026-12-25', note: 'Routing policies cost more for each query.' },
+    ),
+    waf: wafDrivers(
+      { usd: 0.006849315, per: 1, unit: 'policy-hour', region: 'Standard plan', source: GCP_ARMOR, checked: '2026-12-25', note: 'About $5 a month.' },
+      { usd: 0.001369863, per: 1, unit: 'rule-hour', region: 'Standard plan', source: GCP_ARMOR, checked: '2026-12-25', note: 'About $1 a month for each rule.' }, HOURS,
+      { usd: 0.75, per: 1_000_000, unit: 'requests', region: 'Standard plan, global policies', source: GCP_ARMOR, checked: '2026-12-25' },
+    ),
+    scheduler: [{ id: 'jobs', label: 'One scheduled job', unit: 'job-months', quantity: () => 1, price: { usd: 0.1, per: 1, unit: 'job-month', region: 'All regions', source: GCP_SCHED, checked: '2026-12-25', note: 'Billed for each job, not for each run. The first 3 jobs of a billing account are free and are not subtracted here.' } }],
+    spark: [{ id: 'dcu', label: 'Compute units of a nightly job', unit: 'DCU-hours', quantity: () => SPARK_CPU * 0.6 + SPARK_GB * 0.1, price: { usd: 0.06, per: 1, unit: 'DCU-hour', region: 'us-central1, serverless, standard tier', source: GCP_SPARK, checked: '2026-12-25', note: 'One vCPU counts as 0.6 units and one GiB of memory as 0.1. Shuffle storage is left out.' } }],
     run: computeDrivers(
       { usd: 0.000024, per: 1, unit: 'vCPU-second', region: 'Tier 1 regions such as us-central1', source: GCP_RUN, checked: '2026-12-23', note: 'Request-based billing, active time.' },
       { usd: 0.0000025, per: 1, unit: 'GiB-second', region: 'Tier 1 regions such as us-central1', source: GCP_RUN, checked: '2026-12-23' },
@@ -204,6 +240,20 @@ export const PRICE_BOOK: Record<PlatformKey, Partial<Record<Kind, Driver[]>>> = 
     embeddings: embeddingDrivers({ usd: 0.00015, per: 1000, unit: 'input tokens', region: 'Global endpoint, Gemini Embedding', source: GCP_AI, checked: '2026-12-23' }),
   },
   aws: {
+    dns: dnsDrivers(
+      { usd: 0.5, per: 1, unit: 'zone-month', region: 'All Regions', source: AWS_DNS, checked: '2026-12-25', note: 'For each of the first 25 hosted zones.' }, 1,
+      { usd: 0.4, per: 1_000_000, unit: 'queries', region: 'All Regions, standard queries', source: AWS_DNS, checked: '2026-12-25', note: 'Queries for alias records that point at many AWS resources are free.' },
+    ),
+    waf: wafDrivers(
+      { usd: 5, per: 1, unit: 'web-ACL-month', region: 'US East (N. Virginia)', source: AWS_WAF, checked: '2026-12-25', note: 'Valid until 31 January 2027. After that AWS charges $0.01 an hour for each protected resource instead.' },
+      { usd: 1, per: 1, unit: 'rule-month', region: 'US East (N. Virginia)', source: AWS_WAF, checked: '2026-12-25', note: 'Valid until 31 January 2027. After that rules have no price of their own.' }, 1,
+      { usd: 0.6, per: 1_000_000, unit: 'requests', region: 'US East (N. Virginia)', source: AWS_WAF, checked: '2026-12-25' },
+    ),
+    scheduler: [{ id: 'runs', label: 'Scheduled runs, one a night', unit: 'runs', quantity: () => 30, price: { usd: 1, per: 1_000_000, unit: 'runs', region: 'US East (N. Virginia)', source: AWS_EVENTS, checked: '2026-12-25', note: 'The first 14 million runs a month are free and are not subtracted here.' } }],
+    spark: [
+      { id: 'cpu', label: 'vCPU time of a nightly job', unit: 'vCPU-hours', quantity: () => SPARK_CPU, price: { usd: 0.052624, per: 1, unit: 'vCPU-hour', region: 'US East (N. Virginia), x86', source: AWS_EMR, checked: '2026-12-25' } },
+      { id: 'mem', label: 'Memory of a nightly job', unit: 'GB-hours', quantity: () => SPARK_GB, price: { usd: 0.0057785, per: 1, unit: 'GB-hour', region: 'US East (N. Virginia), x86', source: AWS_EMR, checked: '2026-12-25' } },
+    ],
     functions: [
       { id: 'req', label: 'Requests', unit: 'requests', quantity: req, price: { usd: 0.2, per: 1_000_000, unit: 'requests', region: 'US East (N. Virginia), x86', source: AWS_LAMBDA, checked: '2026-12-23' } },
       { id: 'mem', label: 'Duration', unit: 'GB-seconds', quantity: (t) => busySeconds(t) * 0.5, price: { usd: 0.0000166667, per: 1, unit: 'GB-second', region: 'US East (N. Virginia), x86, first tier', source: AWS_LAMBDA, checked: '2026-12-23' } },
@@ -246,6 +296,14 @@ export const PRICE_BOOK: Record<PlatformKey, Partial<Record<Kind, Driver[]>>> = 
     ],
   },
   azure: {
+    dns: dnsDrivers(
+      { usd: 0.5, per: 1, unit: 'zone-month', region: 'Zone 1, public', source: AZ_API, checked: '2026-12-25', note: 'For each of the first 25 zones.' }, 1,
+      { usd: 0.4, per: 1_000_000, unit: 'queries', region: 'Zone 1, public', source: AZ_API, checked: '2026-12-25' },
+    ),
+    scheduler: [
+      { id: 'cpu', label: 'vCPU time, 5 minutes a night', unit: 'vCPU-seconds', quantity: () => 30 * 300, price: { usd: 0.000024, per: 1, unit: 'vCPU-second', region: 'East US, Consumption plan', source: AZ_API, checked: '2026-12-25', note: 'A job is billed at the active rate while its container runs, here with 1 vCPU.' } },
+      { id: 'mem', label: 'Memory, 5 minutes a night', unit: 'GiB-seconds', quantity: () => 30 * 300 * 2, price: { usd: 0.000003, per: 1, unit: 'GiB-second', region: 'East US, Consumption plan', source: AZ_API, checked: '2026-12-25', note: 'Here with 2 GiB.' } },
+    ],
     functions: [
       { id: 'req', label: 'Executions', unit: 'executions', quantity: req, price: { usd: 0.4, per: 1_000_000, unit: 'executions', region: 'East US, Flex Consumption plan, on demand', source: AZ_API, checked: '2026-12-23', note: 'The API lists $0.000004 per 10 executions after the first 250,000 a month; the free grant is not subtracted here.' } },
       { id: 'mem', label: 'Execution time', unit: 'GB-seconds', quantity: (t) => flexSeconds(t) * 0.5, price: { usd: 0.000026, per: 1, unit: 'GB-second', region: 'East US, Flex Consumption plan, on demand', source: AZ_API, checked: '2026-12-23', note: 'After the first 100,000 GB-seconds a month, which are not subtracted here. Each time an instance runs, at least one second is billed. The older Consumption plan lists $0.000016, but Microsoft now calls it legacy.' } },

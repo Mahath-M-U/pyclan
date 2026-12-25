@@ -1,6 +1,6 @@
 import { hasDemo } from '../../agentic/demoTopics'
 import { PRACTICE } from '../../agentic/practice'
-import { TOPICS } from '../../agentic/topics'
+import { LESSON_TOPICS } from '../../agentic/topics'
 import type { Topic } from '../../agentic/topics'
 import type { Part } from '../../agentic/flowSpec'
 import { withoutHint } from '../../lesson/kit'
@@ -46,11 +46,11 @@ function compareTasks(t: Topic): Task[] {
 
 export const all = (): PathLesson[] => {
   const fresh = newTerms()
-  return TOPICS.map((t): PathLesson => {
+  return LESSON_TOPICS.map((t): PathLesson => {
     const p = PRACTICE[t.id]
     const stages = p.flow.stages
     const fixes = repairs(t)
-    const others = TOPICS.filter((x) => x.group !== t.group)
+    const others = LESSON_TOPICS.filter((x) => x.group !== t.group)
     const [lab, ...goals] = LAB_OF[t.id]
     const words = fresh(t.terms ?? [])
     const names = (list: Part[]) => list.map((x) => x[1]).join(', ')

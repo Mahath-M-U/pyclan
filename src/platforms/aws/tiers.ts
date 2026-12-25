@@ -619,4 +619,92 @@ export const AWS_TIERS: TierMap = {
       { label: 'Parameter Store tiers', url: `${D}/systems-manager/latest/userguide/parameter-store-advanced-parameters.html` },
     ],
   },
+  dns: {
+    settings: [
+      {
+        setting: 'Record type',
+        options: [
+          ['Alias to an AWS resource', 'Queries are free for many AWS targets', 'One step less than a CNAME', 'Works for the bare domain'],
+          ['CNAME', 'Billed per query', 'One more name to look up', 'Not allowed for the bare domain'],
+        ],
+      },
+      {
+        setting: 'Routing policy',
+        options: [
+          ['Simple', 'The lowest query price', 'One answer for everybody', 'No health check'],
+          ['Latency or location', 'A higher query price', 'Users reach a nearer Region', 'You need a copy of the app in each Region'],
+        ],
+      },
+    ],
+    docs: [{ label: 'Amazon Route 53 pricing', url: 'https://aws.amazon.com/route53/pricing/' }, { label: 'Routing policies', url: 'https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html' }],
+  },
+  waf: {
+    settings: [
+      {
+        setting: 'Rules',
+        options: [
+          ['Your own and basic managed rules', 'The base price per request', 'No difference you would notice', 'Known attacks, lists of addresses, rate limits'],
+          ['Premium protection', 'An extra price per request', 'No difference you would notice', 'Targeted bots, stolen accounts and attacks on APIs'],
+        ],
+      },
+      {
+        setting: 'When a rule matches',
+        options: [
+          ['Count', 'The same as blocking', 'The request goes on', 'For testing a rule'],
+          ['Block', 'Your app does no work', 'Answered with 403 at once', 'The normal setting after the test'],
+        ],
+      },
+    ],
+    docs: [{ label: 'AWS WAF pricing', url: 'https://aws.amazon.com/waf/pricing/' }, { label: 'Rule actions', url: 'https://docs.aws.amazon.com/waf/latest/developerguide/waf-rule-action.html' }],
+  },
+  scheduler: {
+    settings: [
+      {
+        setting: 'Kind of schedule',
+        options: [
+          ['Once', 'One run', 'Within the minute you name', 'A date and a time'],
+          ['Rate', 'Runs add up quickly at one a minute', 'Counted from the start date', '“Every 5 minutes”'],
+          ['Cron', 'One run each time', 'Within the minute you name', '“Weekdays at 02:00”, with a time zone'],
+        ],
+      },
+      {
+        setting: 'Retries',
+        options: [
+          ['Up to 185 attempts', 'Repeated runs of the target are billed', 'Pauses between attempts grow', 'For at most 24 hours'],
+        ],
+      },
+    ],
+    docs: [{ label: 'Amazon EventBridge pricing', url: 'https://aws.amazon.com/eventbridge/pricing/' }, { label: 'Retry policy', url: 'https://docs.aws.amazon.com/scheduler/latest/APIReference/API_RetryPolicy.html' }],
+  },
+  spark: {
+    settings: [
+      {
+        setting: 'Processor',
+        options: [
+          ['x86', 'The normal price', 'Runs every library', 'The default'],
+          ['Arm (Graviton)', 'About a fifth less for each hour', 'Depends on the job', 'Your own compiled libraries must support Arm'],
+        ],
+      },
+      {
+        setting: 'Workers kept ready',
+        options: [
+          ['None', 'Nothing between jobs', 'A job waits for its workers', 'Good for nightly jobs'],
+          ['Pre-initialised', 'Billed while they wait', 'Jobs answer within seconds', 'For people who wait at the screen'],
+        ],
+      },
+    ],
+    docs: [{ label: 'Amazon EMR pricing', url: 'https://aws.amazon.com/emr/pricing/' }, { label: 'Application capacity', url: 'https://docs.aws.amazon.com/emr/latest/EMR-Serverless-UserGuide/application-capacity.html' }],
+  },
+  bi: {
+    settings: [
+      {
+        setting: 'Where the numbers come from',
+        options: [
+          ['SPICE', 'Storage in memory, and few queries at the source', 'Fast', 'As old as the last refresh'],
+          ['Direct query', 'The source bills each query', 'As fast as the source', 'Always current'],
+        ],
+      },
+    ],
+    docs: [{ label: 'AWS Quick pricing', url: 'https://aws.amazon.com/quick/pricing/' }, { label: 'SPICE', url: 'https://docs.aws.amazon.com/quick/latest/userguide/spice.html' }],
+  },
 }

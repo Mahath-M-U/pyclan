@@ -185,4 +185,34 @@ export const GCP_DETAILS: Partial<Record<Kind, ComponentDetail>> = {
     useCases: ['Invoice and receipt processing for finance', 'Splitting and classifying mixed document batches'],
     examAngle: ['Choose a specialised processor when one exists for the document type; use human review for low-confidence fields.'],
   },
+  dns: {
+    overview:
+      'Cloud DNS answers the question which address belongs to a name. A managed zone holds the records of one domain: A for an IPv4 address, AAAA for IPv6, CNAME for another name, MX for mail. Every answer carries a lifetime, and until it is over, computers reuse the answer without asking again.',
+    useCases: ['Sending a tenth of the visitors to a new version, by weight', 'Letting on-premises servers and VPC networks find each other by name'],
+    examAngle: ['A private name for a VPC points to a private zone.', 'Before a move, lower the TTL first. Afterwards it is too late, because the old answer is already out.'],
+  },
+  waf: {
+    overview:
+      'Google Cloud Armor is a list of rules, called a security policy, that is attached to the backend service of a load balancer. Each rule has a condition, a priority and an action such as allow, deny(403) or rate limit. The lowest number is checked first, and a default rule decides about the rest.',
+    useCases: ['Allowing an admin page only from the office network', 'Finding unusual traffic with Adaptive Protection'],
+    examAngle: ['SQL injection, cross-site scripting or rate limits at a load balancer point to Cloud Armor. Sign-in for a page points to Identity-Aware Proxy.', 'Preview mode is the answer when a rule must be tested on real traffic without risk.'],
+  },
+  scheduler: {
+    overview:
+      'Cloud Scheduler is a managed cron service. A job has a schedule, a time zone and a target: a web address, a Pub/Sub topic or an App Engine app. For a private target it adds a token for the service account you name, and counts the run as done when the target answers with success.',
+    useCases: ['Refreshing a cached report every hour', 'Starting a Spark job through its web API'],
+    examAngle: ['Say “at least once” and “idempotent” in the same sentence: the target must cope with a second call.', 'It starts one thing at a time. Steps that wait for each other belong in Workflows.'],
+  },
+  spark: {
+    overview:
+      'Spark cuts a table into parts and gives each part to a worker. The workers calculate side by side, and only small results travel between them. The service brings the machines: for a serverless batch it scales up and down with the job, and on a cluster you choose machines and versions yourself.',
+    useCases: ['Cleaning a year of log files into Parquet', 'Preparing training data for a model'],
+    examAngle: ['Existing Spark or Hadoop code with little change points here. New pipelines without Spark code often point to Dataflow or BigQuery.', 'The job needs a service account that may read the source and write the target.'],
+  },
+  bi: {
+    overview:
+      'Data Studio connects to BigQuery, Cloud SQL, Google Sheets and many other sources. You draw charts on a page, and each chart becomes a query. It stores the page and its settings, and your data stays where it is, apart from answers that are reused for a while.',
+    useCases: ['A public page with open data', 'A first look at a new table'],
+    examAngle: ['Drag-and-drop reports without cost point to Data Studio. A governed model with defined metrics points to Looker.', 'Row rules belong in the data source, not in a filter on the page.'],
+  },
 }

@@ -26,6 +26,8 @@ const PERMISSION: Record<RoleId, string> = {
   'roles/workflows.invoker': 'workflows.executions.create',
   'roles/secretmanager.secretAccessor': 'secretmanager.versions.access',
   'roles/aiplatform.user': 'aiplatform.endpoints.predict',
+  'roles/bigquery.dataEditor': 'bigquery.tables.updateData',
+  'roles/dataproc.serverlessEditor': 'dataproc.batches.create',
 }
 
 const IAM_DOC: Partial<Record<Kind, DocLink>> = {
@@ -38,6 +40,7 @@ const IAM_DOC: Partial<Record<Kind, DocLink>> = {
   embeddings: DOCS.aiAccess,
   vectorsearch: DOCS.aiAccess,
   agent: DOCS.aiAccess,
+  spark: DOCS.sparkIam,
 }
 
 function requiredRoles(node: SimNode, upload: boolean): RoleId[][] | null {
@@ -54,7 +57,9 @@ function requiredRoles(node: SimNode, upload: boolean): RoleId[][] | null {
     case 'firestore':
       return [['roles/datastore.user']]
     case 'bigquery':
-      return [['roles/bigquery.jobUser'], ['roles/bigquery.dataViewer']]
+      return [['roles/bigquery.jobUser'], upload ? ['roles/bigquery.dataEditor'] : ['roles/bigquery.dataViewer', 'roles/bigquery.dataEditor']]
+    case 'spark':
+      return [['roles/dataproc.serverlessEditor']]
     case 'pubsub':
       return [['roles/pubsub.publisher']]
     case 'tasks':
@@ -100,6 +105,11 @@ const RESOURCE: Record<Kind, string> = {
   vectorsearch: 'aiplatform.googleapis.com/IndexEndpoint',
   agent: 'aiplatform.googleapis.com/ReasoningEngine',
   docai: 'documentai.googleapis.com/Processor',
+  dns: 'dns_managed_zone',
+  waf: 'http_load_balancer (Cloud Armor)',
+  scheduler: 'cloud_scheduler_job',
+  spark: 'cloud_dataproc_batch',
+  bi: 'Data Studio report',
 }
 
 const base: Omit<Platform, 'challenges'> = withSharedDesigns({
@@ -153,12 +163,26 @@ const base: Omit<Platform, 'challenges'> = withSharedDesigns({
     files: 'Filestore read (NFS)',
     firestore: 'documents.get',
     agent: 'agent.query',
+    dns: 'DNS lookup',
+    waf: 'Security policy',
+    scheduler: 'Scheduled run',
+    spark: 'batches.create',
+    bi: 'Open report',
+    'bigquery.load': 'jobs.insert (load)',
   },
   ui: {
     options: {
       fileZones: [
         ['on', 'Regional: kept in several zones'],
         ['off', 'Zonal: one zone, costs less'],
+      ],
+      onMatch: [
+        ['block', 'Block with 403'],
+        ['count', 'Preview: only write it to the log'],
+      ],
+      board: [
+        ['miss', 'Live: a query for each chart'],
+        ['hit', 'Reused: the answer from the last refresh'],
       ],
     },
     labels: { fileZones: 'Service tier' },
@@ -175,7 +199,22 @@ const base: Omit<Platform, 'challenges'> = withSharedDesigns({
   demos: GCP_DEMOS,
   actions: ACTIONS,
   patterns: PATTERNS,
-  copy: {},
+  copy: {
+    'waf.count': {
+      title: 'A rule matched, but it is in preview',
+      why: 'The search field contains a piece of SQL. In preview, the match is written to the log and the request goes on, so the attack reaches your app. Use it to test new rules, and then enforce them.',
+    },
+    'scheduler.start': {
+      why: 'The schedule “0 2 * * *” means 02:00 every day, in the time zone you set. Cloud Scheduler calls the target with a token for the service account you named, and no person has to be signed in.',
+      doc: DOCS.schedulerAuth,
+    },
+    'scheduler.fail': {
+      why: 'No person saw an error. Cloud Scheduler does not try again by default: the next attempt is tomorrow. Set up to 5 retries, and an alarm for the run that is missing.',
+      doc: DOCS.schedulerRetry,
+    },
+    'bi.copy': { title: 'Draws the charts from answers it has kept', why: 'Data Studio reuses answers until the data freshness time is over, 12 hours by default for BigQuery. That is fast and causes no query, but the numbers can be that old.', doc: DOCS.dataFreshness },
+    'bi.live': { doc: DOCS.dataCredentials, simplified: 'One query stands for all the charts on the page. It runs with the owner’s credentials, shown here as the app’s identity.' },
+  },
 })
 
 export const GCP: Platform = { ...base, challenges: withTaskChallenges(base, GCP_CHALLENGES) }

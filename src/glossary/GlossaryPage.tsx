@@ -5,7 +5,8 @@ import type { LucideIcon } from 'lucide-react'
 import { ItemIcon } from '../layout/ItemIcon'
 import { PageMeta } from '../components/PageMeta'
 import { CountChip } from '../layout/ItemLayout'
-import { AREAS, GLOSSARY, letterOf } from './data'
+import GLOSSARY from 'virtual:glossary'
+import { AREAS, letterOf } from './areas'
 import { BUSINESS_AREAS, BUSINESS_TERMS, DELIVERY_AREAS, DELIVERY_TERMS } from './workplace'
 
 /**

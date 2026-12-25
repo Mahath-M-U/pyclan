@@ -283,11 +283,11 @@
 }
 
 .fa-card:hover {
-  border-color: var(--coral-text);
+  border-color: var(--coral-text-border);
 }
 
 .fa-card.is-refused {
-  border-color: var(--coral-text);
+  border-color: var(--coral-text-border);
   background: var(--coral-wash);
 }
 
@@ -344,7 +344,7 @@
 }
 
 .fa-chain > li.is-wired::after {
-  border-top-color: var(--green);
+  border-top-color: var(--green-border);
 }
 
 .fa-chain > li.is-here::before {
@@ -353,7 +353,7 @@
 }
 
 .fa-chain > li.is-here::after {
-  border-top-color: var(--diagram-active);
+  border-top-color: color-mix(in srgb, var(--diagram-active) var(--accent-border-opacity), transparent);
 }
 
 .fa-end {
@@ -415,14 +415,14 @@ button.fa-body {
 }
 
 .fa-slot.is-next .fa-body {
-  border: 1px solid var(--coral);
+  border: 1px solid var(--coral-border);
   background: var(--coral-wash);
 }
 
 .fa-slot.is-drop .fa-body,
 .fa-slot.is-here .fa-body {
-  border-color: var(--coral);
-  box-shadow: 0 0 0 2px var(--coral);
+  border-color: var(--coral-border);
+  box-shadow: 0 0 0 2px var(--coral-border);
 }
 
 .fa-slot.is-here .fa-body {
@@ -443,7 +443,7 @@ button.fa-body {
 }
 
 .fa-slot.is-full .fa-n {
-  border-color: var(--green);
+  border-color: var(--green-border);
   background: var(--green);
   color: var(--page);
 }
@@ -746,11 +746,11 @@ button.fa-body {
   }
 
   .fa-chain > li.is-wired::after {
-    border-left-color: var(--green);
+    border-left-color: var(--green-border);
   }
 
   .fa-chain > li.is-here::after {
-    border-left-color: var(--coral);
+    border-left-color: var(--coral-border);
   }
 
   .fa:not(.is-done) > .fa-contract {
@@ -866,12 +866,12 @@ button.fa-body {
 }
 
 .fk-card.is-degraded {
-  border-color: var(--cat-functions);
+  border-color: var(--amber-border);
   background: color-mix(in srgb, var(--cat-functions) 9%, var(--surface));
 }
 
 .fk-card.is-error {
-  border-color: var(--coral-text);
+  border-color: var(--coral-text-border);
   background: var(--coral-wash);
 }
 
@@ -880,7 +880,7 @@ button.fa-body {
 }
 
 .fk-card.is-removed {
-  border: 1px dashed var(--coral-text);
+  border: 1px dashed var(--coral-text-border);
   background: var(--coral-wash);
 }
 
@@ -889,7 +889,7 @@ button.fa-body {
 }
 
 .fk-card.is-here {
-  box-shadow: 0 0 0 2px var(--coral);
+  box-shadow: 0 0 0 2px var(--coral-border);
 }
 
 .fk-open {
@@ -959,7 +959,7 @@ button.fa-body {
 }
 
 .fk-cut:hover:not(:disabled, [aria-disabled='true']) {
-  border-color: var(--coral-text);
+  border-color: var(--coral-text-border);
 }
 
 .fk-cut:is(:disabled, [aria-disabled='true']) {
@@ -968,7 +968,7 @@ button.fa-body {
 }
 
 .fk-card.is-removed .fk-cut {
-  border-color: var(--coral);
+  border-color: var(--coral-border);
   background: var(--coral);
   color: #ffffff;
 }
@@ -1215,18 +1215,18 @@ button.fa-body {
 
 .fs-node:hover .fs-icon,
 .fs-node[aria-pressed='true'] .fs-icon {
-  border-color: var(--coral-text);
+  border-color: var(--coral-text-border);
   color: var(--coral-text);
 }
 
 .fs-node.is-over .fs-icon {
-  border-color: var(--coral);
+  border-color: var(--coral-border);
   color: var(--coral-text);
 }
 
 .fs-node.is-here .fs-icon,
 .fs-node.is-next .fs-icon {
-  border-color: var(--coral);
+  border-color: var(--coral-border);
   background: var(--coral-wash);
   color: var(--coral-text);
 }
@@ -1273,7 +1273,7 @@ button.fa-body {
 
 .fs-end.is-over .fs-end-dot,
 .fs-end.is-here .fs-end-dot {
-  border-color: var(--coral);
+  border-color: var(--coral-border);
 }
 
 .fs-end.is-over,
@@ -1319,7 +1319,7 @@ button.fa-body {
 }
 
 .fs-stage.is-shown {
-  border-color: var(--coral);
+  border-color: var(--coral-border);
 }
 
 .fs-stage-head {
@@ -1400,7 +1400,7 @@ button.fa-body {
 }
 
 .fs-chips li:nth-child(odd) {
-  border-color: var(--coral);
+  border-color: var(--coral-border);
 }
 
 .fs-tip {

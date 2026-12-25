@@ -1,16 +1,17 @@
-import { Banknote, CalendarCheck, FileCheck2, FileSignature, HandCoins, PackageCheck, Receipt, ShieldAlert, ShoppingCart } from 'lucide-react'
+import { Banknote, CalendarCheck, Factory, FileCheck2, FileSignature, HandCoins, PackageCheck, Receipt, ShieldAlert, ShoppingCart } from 'lucide-react'
 import type { DesignCategoryInfo, ProcessDesign } from '../components/ProcessDesigns'
-import { DEFAULT_O2C, DEFAULT_P2P, DEFAULT_R2R, DEFAULT_S2P } from './engine'
-import type { O2CSettings, P2PSettings, R2RSettings, S2PSettings } from './engine'
+import { DEFAULT_MAKE, DEFAULT_O2C, DEFAULT_P2P, DEFAULT_R2R, DEFAULT_S2P } from './engine'
+import type { MakeSettings, O2CSettings, P2PSettings, R2RSettings, S2PSettings } from './engine'
 
 /** Starter designs for the Infor LN simulator, from one step on its own to a whole procedure. */
 
-export type LnStart = { process: 'o2c'; settings: O2CSettings } | { process: 'p2p'; settings: P2PSettings } | { process: 's2p'; settings: S2PSettings } | { process: 'r2r'; settings: R2RSettings }
+export type LnStart = { process: 'o2c'; settings: O2CSettings } | { process: 'p2p'; settings: P2PSettings } | { process: 's2p'; settings: S2PSettings } | { process: 'r2r'; settings: R2RSettings } | { process: 'plan'; settings: MakeSettings }
 export type LnDesign = ProcessDesign<LnStart>
 
 const sell = (s: Partial<O2CSettings> = {}): LnStart => ({ process: 'o2c', settings: { ...DEFAULT_O2C, ...s } })
 const buy = (s: Partial<P2PSettings> = {}): LnStart => ({ process: 'p2p', settings: { ...DEFAULT_P2P, ...s } })
 const source = (s: Partial<S2PSettings> = {}): LnStart => ({ process: 's2p', settings: { ...DEFAULT_S2P, ...s } })
+const make = (s: Partial<MakeSettings> = {}): LnStart => ({ process: 'plan', settings: { ...DEFAULT_MAKE, ...s } })
 const report = (s: Partial<R2RSettings> = {}): LnStart => ({ process: 'r2r', settings: { ...DEFAULT_R2R, ...s } })
 
 export const LN_DESIGN_CATEGORIES: DesignCategoryInfo[] = [
@@ -22,6 +23,7 @@ export const LN_DESIGN_CATEGORIES: DesignCategoryInfo[] = [
   { name: 'Receiving and matching', icon: PackageCheck, color: 'var(--cat-functions)' },
   { name: 'Price differences', icon: FileCheck2, color: 'var(--cat-files)' },
   { name: 'Payment approval', icon: Banknote, color: 'var(--cat-data)' },
+  { name: 'Production orders', icon: Factory, color: 'var(--cat-functions)' },
   { name: 'Closing a period', icon: CalendarCheck, color: 'var(--cat-projects)' },
 ]
 
@@ -508,5 +510,47 @@ export const LN_DESIGNS: LnDesign[] = [
     practices: ['Close the year provisionally as early as you can: new orders need opening balances.', 'Close finally only after the audit, because nobody can undo it.'],
     uses: ['grni-gap'],
     start: report({ integration: 'mappingFixed', bank: 'unmatchedFixed', grni: 'differsFixed', currency: 'differences', late: 'reopened', yearEnd: 'final', group: true }),
+  },
+
+  // Production orders
+  {
+    id: 'seals-missing',
+    title: 'Released, but the seals are missing',
+    category: 'Production orders',
+    size: 'single',
+    summary: 'The order is released and the warehouse has only 14 of 20 seals, so assembly cannot begin.',
+    tryThis: 'Let the seals arrive, and watch the rest of the order run.',
+    practices: ['Check for shortages when you release orders.', 'Look in Warehousing first: production can only ask for material.'],
+    start: make({ material: 'short' }),
+  },
+  {
+    id: 'one-rejected',
+    title: 'A rejected pump in quarantine',
+    category: 'Production orders',
+    size: 'group',
+    summary: 'One of 10 pumps leaks at testing. Nine go to the warehouse, and one waits in quarantine for a decision.',
+    tryThis: 'Change it to a plain rejection, and see which step disappears.',
+    practices: ['Give every rejection a reason, and look at the most frequent one each month.', 'Decide about quarantined goods within days, or the shelf fills up.'],
+    start: make({ operation: 'quarantine' }),
+  },
+  {
+    id: 'pumps-clean',
+    title: 'A production order from plan to close',
+    category: 'Production orders',
+    size: 'full',
+    summary: 'Enterprise Planning proposes, the job shop makes, the warehouse brings and takes, and closing shows what it cost.',
+    tryThis: 'Watch the status of the order change from Created to Closed.',
+    practices: ['Learn this clean run first.', 'Close orders soon after they are completed, while people still remember them.'],
+    start: make(),
+  },
+  {
+    id: 'pumps-hard',
+    title: 'A production order with every trouble',
+    category: 'Production orders',
+    size: 'full',
+    summary: 'Papers not printed, seals missing, a broken test bench, late hours and forgotten seals. The order is still closed in the end.',
+    tryThis: 'Remove one trouble at a time, and count the steps that are left.',
+    practices: ['Stop closing orders on the day of completion: hours often come a day later.', 'Count how often a closed order is opened again.'],
+    start: make({ papers: 'forgottenFixed', material: 'shortArrived', operation: 'blockedFixed', inspection: 'passed', hours: 'missingFixed', result: 'slower', late: 'reset' }),
   },
 ]

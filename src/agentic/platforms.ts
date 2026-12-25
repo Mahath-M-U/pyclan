@@ -46,6 +46,8 @@ export const ROLES = {
   rerank: 're-ranking',
   graph: 'knowledge graph',
   extract: 'reading documents',
+  hear: 'speech to text',
+  speak: 'text to speech',
   cache: 'prompt caching',
   count: 'counting tokens',
   schema: 'fixed output format',
@@ -77,6 +79,7 @@ export interface Service {
 
 const D22 = '2026-12-22'
 const D23 = '2026-12-23'
+const D25 = '2026-12-25'
 const s = (name: string, does: string, href: string, checked?: string): Service => ({ name, does, href, checked })
 
 /** Jobs that the cloud explorers already cover, by component. */
@@ -138,6 +141,8 @@ export const SERVICES: Record<PlatformId, Partial<Record<Role, Service>>> = {
     eval: s('Agent evaluation', 'Runs test cases against an agent and scores its answers and steps.', `${G}/gemini/platform/optimize/evaluation/agent-evaluation`, D23),
     trace: s('Agent observability', 'Shows metrics, traces and a map of your agents and MCP servers.', `${G}/gemini/platform/optimize/observability`, D22),
     memory: s('Memory Bank', 'Creates memories from conversations and brings them back in later sessions.', `${G}/gemini/platform/scale/memory-bank`, D22),
+    hear: s('Speech-to-Text', 'Turns speech into text, also while somebody is still speaking.', `${G}/speech-to-text/docs`, D25),
+    speak: s('Text-to-Speech', 'Turns text into natural-sounding speech.', `${G}/text-to-speech/docs`, D25),
     sandbox: s('Code Execution', 'Runs code that an agent wrote in an isolated sandbox.', `${G}/gemini/platform/scale/sandbox/code-execution-overview`, D23),
     inventory: s('Agent Registry', 'Registers and finds the agents and tools in your organisation.', `${G}/agent-registry/overview`, D23),
   },
@@ -163,6 +168,8 @@ export const SERVICES: Record<PlatformId, Partial<Record<Role, Service>>> = {
     eval: s('AgentCore Evaluations', 'Scores how well an agent does its tasks, in tests and on live traffic.', `${C}/evaluations.html`, D22),
     trace: s('AgentCore Observability', 'Traces each step of an agent and shows it in Amazon CloudWatch.', `${C}/observability.html`, D22),
     memory: s('AgentCore Memory', 'Keeps what an agent learned in earlier conversations.', `${C}/memory.html`, D22),
+    hear: s('Amazon Transcribe', 'Turns speech into text, live or from a recording.', 'https://docs.aws.amazon.com/transcribe/latest/dg/what-is.html', D25),
+    speak: s('Amazon Polly', 'Turns text into lifelike speech.', 'https://docs.aws.amazon.com/polly/latest/dg/what-is.html', D25),
     sandbox: s('AgentCore Code Interpreter', 'Runs code that an agent wrote in a sandbox.', `${C}/code-interpreter-tool.html`, D23),
     inventory: s('AWS Agent Registry', 'A catalogue where teams publish and find agents, tools and MCP servers.', `${C}/registry.html`, D23),
   },
@@ -188,6 +195,8 @@ export const SERVICES: Record<PlatformId, Partial<Record<Role, Service>>> = {
     eval: s('Foundry agent evaluation', 'Scores agents with ready-made checks for quality, safety and the right use of tools.', `${M}/foundry/observability/how-to/evaluate-agent`, D22),
     trace: s('Foundry agent tracing', 'Records inputs, outputs and tool calls with OpenTelemetry.', `${M}/foundry/observability/concepts/trace-agent-concept`, D23),
     memory: s('Foundry Agent Service memory', 'Keeps what an agent learned about a user across sessions.', `${M}/foundry/agents/concepts/what-is-memory`, D22),
+    hear: s('Azure Speech: speech to text', 'Turns speech into text, live or from a recording.', `${M}/ai-services/speech-service/speech-to-text`, D25),
+    speak: s('Azure Speech: text to speech', 'Turns text into speech with ready or custom voices.', `${M}/ai-services/speech-service/text-to-speech`, D25),
     sandbox: s('Code Interpreter', 'Runs Python that an agent wrote in a sandbox.', `${M}/foundry/agents/how-to/tools/code-interpreter`, D23),
     inventory: s('Foundry Control Plane', 'One view of your agents, with policies and links to Microsoft Agent 365, Purview and Defender.', `${M}/foundry/control-plane/overview`, D22),
   },
@@ -273,6 +282,12 @@ const NAMED: Record<string, Role | null> = {
   Lessons: 'memory',
   Notes: 'memory',
   Sandbox: 'sandbox',
+  'Speech to text': 'hear',
+  'Text to speech': 'speak',
+  'Attack tests': 'eval',
+  'Did it get through?': null,
+  'Only SELECT, one query': null,
+  'Read-only role': null,
   'Run script': 'sandbox',
   'Mask data': 'mask',
   Unmask: 'mask',

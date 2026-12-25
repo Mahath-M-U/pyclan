@@ -191,7 +191,7 @@ export const DEPTH: Record<string, Partial<Depth>> = {
     traps: [
       t('`for x in prices` gives prices.', 'It gives the keys. Use `.values()` or `.items()`.'),
       t('A list can be a dictionary key.', 'It cannot, because it can change. A tuple of hashable values can.'),
-      t('`dict` forgets the order of insertion.', 'It keeps it, a language guarantee since Python 3.7.'),
+      t('`dict` forgets the order of insertion.', 'It keeps it, and the language guarantees it.'),
     ],
     senior: [
       q('When does a list beat a dictionary?', 'When order or duplicates matter and you walk all of it anyway, or when there are only a handful of items.'),

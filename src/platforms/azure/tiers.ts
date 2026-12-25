@@ -594,4 +594,94 @@ export const AZURE_TIERS: TierMap = {
     ],
     docs: [{ label: 'Microsoft Entra licensing', url: 'https://learn.microsoft.com/en-us/entra/fundamentals/licensing' }],
   },
+  dns: {
+    settings: [
+      {
+        setting: 'Record type',
+        options: [
+          ['Alias to an Azure resource', 'No separate charge for the record', 'Follows the resource when its address changes', 'Works for the bare domain'],
+          ['CNAME', 'No separate charge for the record', 'One more name to look up', 'Not allowed for the bare domain'],
+        ],
+      },
+      {
+        setting: 'Lifetime (TTL)',
+        options: [
+          ['60 seconds', 'More queries to pay for', 'A changed address reaches everybody quickly', 'Good before a move'],
+          ['1 day', 'Few queries', 'Repeat visitors need no lookup', 'A mistake lasts a day'],
+        ],
+      },
+    ],
+    docs: [{ label: 'Azure DNS pricing', url: 'https://azure.microsoft.com/pricing/details/dns/' }, { label: 'Alias records', url: 'https://learn.microsoft.com/azure/dns/dns-alias' }],
+  },
+  waf: {
+    settings: [
+      {
+        setting: 'Where it runs',
+        options: [
+          ['Front Door Standard', 'Included in the base fee', 'At the edge, near the user', 'Only your own rules'],
+          ['Front Door Premium', 'A much higher base fee', 'At the edge, near the user', 'Adds managed rule sets and bot protection'],
+          ['Application Gateway WAF v2', 'Per hour and per capacity unit', 'In one region', 'Managed rule sets and your own rules'],
+        ],
+      },
+      {
+        setting: 'Mode',
+        options: [
+          ['Detection', 'The same price', 'The request goes on', 'For testing the rules'],
+          ['Prevention', 'Your app does no work', 'Answered with 403 at once', 'The normal setting after the test'],
+        ],
+      },
+    ],
+    docs: [{ label: 'Front Door pricing by tier', url: 'https://learn.microsoft.com/azure/frontdoor/understanding-pricing' }, { label: 'WAF on Front Door', url: 'https://learn.microsoft.com/azure/web-application-firewall/afds/afds-overview' }],
+  },
+  scheduler: {
+    settings: [
+      {
+        setting: 'Size of the container',
+        options: [
+          ['Small', 'Fewer CPU and memory seconds', 'May take longer', 'From a quarter of a CPU and half a GiB'],
+          ['Large', 'More for each second', 'Ends sooner when the work can use it', 'Worth it only if the job uses all of it'],
+        ],
+      },
+      {
+        setting: 'Copies side by side',
+        options: [
+          ['One', 'One container is billed', 'The work runs in order', 'The simplest choice'],
+          ['Several', 'Each copy is billed', 'Ends sooner', 'The code must share out the work'],
+        ],
+      },
+    ],
+    docs: [{ label: 'Billing in Azure Container Apps', url: 'https://learn.microsoft.com/azure/container-apps/billing' }, { label: 'Jobs', url: 'https://learn.microsoft.com/azure/container-apps/jobs' }],
+  },
+  spark: {
+    settings: [
+      {
+        setting: 'Pool',
+        options: [
+          ['Starter pool', 'Capacity units while a session runs', 'Usually ready in 5 to 10 seconds', 'Medium machines, chosen by Microsoft'],
+          ['Custom pool', 'Capacity units while a session runs', 'Takes longer to start', 'You choose the size and number of machines'],
+        ],
+      },
+    ],
+    docs: [{ label: 'Spark compute in Fabric', url: 'https://learn.microsoft.com/fabric/data-engineering/spark-compute' }],
+  },
+  bi: {
+    settings: [
+      {
+        setting: 'Licence',
+        options: [
+          ['Free', 'Nothing', 'No difference', 'Reports for yourself only'],
+          ['Pro', 'Per user a month', 'No difference', 'Sharing with other Pro users'],
+          ['Capacity (F64 or larger)', 'A fixed price for the capacity', 'Your own computing power', 'Free users may read what is shared there'],
+        ],
+      },
+      {
+        setting: 'Model mode',
+        options: [
+          ['Import', 'Few queries at the source', 'Fastest', 'As old as the last refresh'],
+          ['DirectQuery', 'The source answers each chart', 'As fast as the source', 'Always current'],
+        ],
+      },
+    ],
+    docs: [{ label: 'Power BI licences', url: 'https://learn.microsoft.com/power-bi/fundamentals/service-features-license-type' }, { label: 'Semantic model modes', url: 'https://learn.microsoft.com/power-bi/connect-data/service-dataset-modes-understand' }],
+  },
 }

@@ -2,7 +2,7 @@ import type { Outcome, RunStep, StepIO } from '../process/types'
 
 /** What every Infor LN run is made of. Accounts are left out: each company's mapping scheme decides them. */
 
-export type ProcessId = 'o2c' | 'p2p' | 's2p' | 'r2r'
+export type ProcessId = 'o2c' | 'p2p' | 's2p' | 'r2r' | 'plan'
 
 /** Something that reaches Financials. */
 export interface Integration {

@@ -1,7 +1,7 @@
 /**
  * Checks what Understand says in depth, and the recorded runs of the workflows.
  *
- * Usage: npx tsx scripts/check-depth.ts [--area agentic|cloud|cert|erp|systems|python|git|start] [--online]
+ * Usage: npx tsx scripts/check-depth.ts [--area agentic|cloud|cloudwork|aiwork|erpwork|cert|erp|systems|python|git|start] [--online]
  *        npx tsx scripts/check-depth.ts --sample [--area x]
  *
  * --sample prints one lesson of every kind of Understand screen, to take pictures of.
@@ -33,14 +33,16 @@ const AREA_IDS = Object.keys(AREAS) as Area[]
 
 /** Where a fact may be quoted from: makers of the products, standards bodies and first publications. */
 const DOMAINS = [
-  'cloud.google.com', 'ai.google.dev', 'developers.google.com', 'sre.google', 'google.github.io', 'adk.dev',
-  'aws.amazon.com', 'microsoft.com', 'sap.com', 'infor.com',
+  'cloud.google.com', 'ai.google.dev', 'developers.google.com', 'sre.google', 'pair.withgoogle.com', 'google.github.io', 'adk.dev',
+  'aws.amazon.com', 'microsoft.com', 'sap.com', 'cap.cloud.sap', 'infor.com',
   'python.org', 'pypi.org', 'git-scm.com', 'docs.github.com', 'github.blog',
   'anthropic.com', 'claude.com', 'openai.com', 'openai.github.io', 'huggingface.co', 'nvidia.com', 'arxiv.org', 'aclanthology.org',
   'ietf.org', 'rfc-editor.org', 'openid.net', 'oauth.net', 'owasp.org', 'w3.org', 'nist.gov', 'developer.mozilla.org',
   'modelcontextprotocol.io', 'a2a-protocol.org', 'opentelemetry.io', 'cloudevents.io', 'asyncapi.com', 'openapis.org', 'cncf.io',
   'kubernetes.io', 'apache.org', 'postgresql.org', 'redis.io', 'mongodb.com', 'developer.hashicorp.com',
   'databricks.com', 'snowflake.com', 'langchain.com', 'servicenow.com', 'salesforce.com', 'ibm.com', 'docs.slack.dev',
+  'docs.astral.sh', 'docs.pytest.org', 'mypy.readthedocs.io', 'www.python-httpx.org', 'sqlite.org', 'fastapi.tiangolo.com', 'docs.pydantic.dev', 'pandas.pydata.org', 'pydata.org', 'docs.sqlalchemy.org', 'pre-commit.com', 'dora.dev', 'semver.org',
+  'docker.com', 'helm.sh', 'argoproj.io', 'argo-cd.readthedocs.io', 'openfeature.dev', 'slsa.dev', 'opencontainers.org', 'trivy.dev', 'k6.io', 'grafana.com', 'locust.io', 'localstack.cloud', 'alembic.sqlalchemy.org', 'hhs.gov', 'ecfr.gov', 'ifrs.org', 'c2pa.org', 'copyright.gov', 'scikit-learn.org', 'langfuse.com', 'commonmark.org',
   'walkme.com', 'leanix.net', 'signavio.com', 'europa.eu', 'peppol.org', 'gs1.org', 'ghgprotocol.org', 'focus.finops.org', 'ofac.treasury.gov', 'bis.org', 'pcisecuritystandards.org',
 ]
 /** On GitHub anyone can write anything, so only these owners count. */
@@ -116,7 +118,7 @@ function minimums(l: PathLesson): Partial<Record<keyof Depth, number>> {
  */
 function needsBasics(l: PathLesson): boolean {
   const area = areaOf(l.id)
-  if (area === 'agentic' || area === 'python' || area === 'git' || area === 'start') return true
+  if (area === 'agentic' || area === 'python' || area === 'git' || area === 'start' || area === 'cloudwork' || area === 'aiwork' || area === 'erpwork') return true
   // The two "In the simulator" lessons are whole designs, not components.
   if (area === 'cloud') return l.group !== 'In the simulator'
   // ERP modules stand on the landscape bench. Of the ERP bench only the main lesson of a process has its chain of documents.

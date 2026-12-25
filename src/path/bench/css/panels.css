@@ -47,7 +47,7 @@
 }
 
 .console-run.is-main {
-  border-color: var(--coral);
+  border-color: var(--coral-border);
   background: var(--coral);
   color: #ffffff;
 }

@@ -35,12 +35,25 @@ export const SOURCING_ROWS = [
   ['Evaluate the contract', 'Buyer', 'tdpur3420m000', 'Agreed quantity against orders'],
 ]
 
+export const MAKE_ROWS = [
+  ['Generate order planning', 'LN', 'cprrp1210m000', 'Proposes production and purchase orders'],
+  ['Transfer the planned order', 'Planner', 'cppat1210m000', 'It becomes a real order in Job Shop Control'],
+  ['Print the documents', 'Shop floor planner', 'tisfc0408m000', 'Mandatory only if the parameters say so'],
+  ['Release the order', 'Shop floor planner', 'tisfc0204m000', 'Creates the warehousing orders and inspection orders'],
+  ['Issue the material', 'Warehouse', 'tisfc0207m000', 'Not needed for backflushed material and floor stock'],
+  ['Report the operations', 'Shop floor worker', 'tisfc0130m000', 'Completed and rejected quantities, with a reason'],
+  ['Book the hours', 'Shop floor worker', 'bptmm1100m000', 'On an order and an operation'],
+  ['Report the order complete', 'Shop floor planner', 'tisfc0520m000', 'Not while an operation is blocked or an inspection is open'],
+  ['Receive the products', 'Warehouse', '', 'The status becomes Completed after the inbound procedure'],
+  ['Close the order', 'Cost accountant', 'ticst0201m000', 'Calculates the variances and posts them to Financials'],
+]
+
 export const LEDGER_ROWS = [
   ['Enter journals', 'Accountant', 'tfgld1140m000', 'In batches, which are finalized later'],
   ['Reverse an entry', 'Accountant', 'tfgld1295m000', 'Only finalized entries, and only once'],
   ['Check integration transactions', 'Controller', 'tfgld4582m000', 'Mapping errors and posting errors'],
   ['Bank statement', 'Cash management', 'tfcmg5202m000, tfcmg5210m000', 'Convert, match, then post'],
-  ['Depreciation', 'Asset accountant', 'tffam1215m000', 'Per asset book'],
+  ['Depreciation', 'Asset accountant', 'tffam8230m000', 'For a range of assets, in each asset book'],
   ['Currency differences', 'Accountant', 'tfgld5201m000', 'On items that are still open'],
   ['Goods received, not invoiced', 'Accountant', 'tfgld4495m200', 'After the integration period is closed'],
   ['Close periods', 'Controller', 'tfgld1206m000', 'Payables, receivables and cash before the ledger'],

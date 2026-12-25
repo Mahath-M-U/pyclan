@@ -67,13 +67,30 @@ export const SIMILAR: Record<ComponentKind, { kind: ComponentKind; when: string 
     { kind: 'firestore', when: 'The data must survive a failure.' },
     { kind: 'cdn', when: 'You are caching web pages or files for users, not data for your app.' },
   ],
+  spark: [
+    { kind: 'bigquery', when: 'The work can be said in SQL. A warehouse needs no job to look after.' },
+    { kind: 'functions', when: 'Each file is small and can be handled by itself.' },
+    { kind: 'run', when: 'One machine is enough for the data.' },
+  ],
+  bi: [
+    { kind: 'bigquery', when: 'You write SQL yourself and need the rows, not a page of charts.' },
+    { kind: 'agent', when: 'People ask questions in their own words, and each question is different.' },
+    { kind: 'run', when: 'Customers use the charts inside your own app, with your own design.' },
+  ],
   bigquery: [
+    { kind: 'spark', when: 'The work needs code: complex rules, machine learning, or unusual file formats.' },
+    { kind: 'bi', when: 'People should read the numbers without writing SQL. It draws what the warehouse answers.' },
     { kind: 'sql', when: 'An app makes many small reads and writes.' },
     { kind: 'storage', when: 'You only need to keep the files, not query them.' },
   ],
   pubsub: [
     { kind: 'tasks', when: 'Each message is a job for one worker, done at a pace you control.' },
     { kind: 'workflows', when: 'The steps must run in a set order, and you want to see the state of each run.' },
+  ],
+  scheduler: [
+    { kind: 'tasks', when: 'Work should start when somebody asks for it, and wait its turn.' },
+    { kind: 'pubsub', when: 'Work should start because something happened, such as a new file.' },
+    { kind: 'workflows', when: 'Several steps depend on each other. A schedule can start the workflow.' },
   ],
   tasks: [
     { kind: 'pubsub', when: 'Several consumers each need their own copy of the event.' },
@@ -87,6 +104,14 @@ export const SIMILAR: Record<ComponentKind, { kind: ComponentKind; when: string 
   lb: [
     { kind: 'cdn', when: 'Users are far away and many of them read the same content.' },
     { kind: 'apigw', when: 'Callers need API keys, quotas or token checks.' },
+  ],
+  dns: [
+    { kind: 'lb', when: 'You want to spread requests over servers, or leave out a failed one at once. DNS answers are remembered for a while.' },
+    { kind: 'cdn', when: 'Users are far away. DNS only names the address, and the content still comes from there.' },
+  ],
+  waf: [
+    { kind: 'apigw', when: 'You want to check who the caller is and how often they may call.' },
+    { kind: 'iam', when: 'The question is who may use a service, not whether a web request looks like an attack.' },
   ],
   cdn: [{ kind: 'lb', when: 'Responses are personal or change on every request, so caching does not help.' }],
   apigw: [

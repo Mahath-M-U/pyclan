@@ -540,7 +540,7 @@ export const LESSONS: CertLessonDef[] = [
   {
     id: 'observe',
     area: 'aws',
-    module: 'cloud-design',
+    module: 'cloud-operate',
     group: 'Operations',
     title: 'Monitoring and audit: CloudWatch, CloudTrail, Config and X-Ray',
     summary: 'Know what is happening and who did what: metrics and alarms, logs, traces, API history and configuration history, and fixes that run themselves.',
@@ -631,7 +631,7 @@ export const LESSONS: CertLessonDef[] = [
   {
     id: 'dr',
     area: 'aws',
-    module: 'cloud-systems',
+    module: 'cloud-operate',
     group: 'Resilience',
     title: 'Disaster recovery: RPO, RTO and the four strategies',
     summary: 'Pick backup and restore, pilot light, warm standby or multi-site active-active from the recovery objectives and the budget, and know what each needs.',
@@ -951,7 +951,7 @@ export const LESSONS: CertLessonDef[] = [
   {
     id: 'ingest',
     area: 'aws',
-    module: 'cloud-design',
+    module: 'cloud-data',
     group: 'Data',
     title: 'Data ingestion and transformation: Kinesis, Glue and Athena',
     summary: 'Bring data in as streams or batches, transform it, catalogue it and query it where it lies.',
@@ -1030,7 +1030,7 @@ export const LESSONS: CertLessonDef[] = [
   {
     id: 'deploy',
     area: 'aws',
-    module: 'cloud-sdk',
+    module: 'cloud-deliver',
     group: 'Deployment',
     title: 'Deploying safely: CloudFormation, CDK and release strategies',
     summary: 'Describe infrastructure as code, roll out with blue/green or canary releases, and manage fleets with Systems Manager.',

@@ -4,6 +4,7 @@ import { SRC } from './sources'
 import type { Source } from './sources'
 import { COMPARE_TOPICS } from './topicsCompare'
 import { EXTRA_TOPICS } from './topicsExtra'
+import { LESSON_TOPICS_TEXT } from './topicsLessons'
 import { MODEL_TOPICS } from './topicsModels'
 import { TEAM_TOPICS } from './topicsTeams'
 
@@ -26,6 +27,8 @@ export interface Topic {
   pitfalls?: string[]
   code?: { label: string; lines: string[]; note?: string }
   sources: Source[]
+  /** The address of a lesson that was written for this topic. The others get one made from it. */
+  lesson?: string
 }
 
 /** A topic as written; the path below gives it its group and place. */
@@ -35,14 +38,14 @@ export type TopicText = Omit<Topic, 'group'>
 export const PATH: { group: string; topics: string[] }[] = [
   { group: '1. Which AI is which', topics: ['big-picture', 'ai-family', 'generative-vs-predictive', 'generative-vs-agentic', 'chatbot-vs-agent', 'agent-vs-automation'] },
   { group: '2. How models work', topics: ['tokenizer', 'transformer', 'next-token', 'hallucination', 'training', 'reasoning-models', 'context-and-tokens'] },
-  { group: '3. Talking to models', topics: ['prompting', 'structured-output', 'context-engineering'] },
-  { group: '4. Giving models knowledge', topics: ['long-context', 'prompt-caching', 'cag', 'embeddings', 'rag', 'hybrid-search', 'agentic-rag', 'graph-rag', 'fine-tuning'] },
-  { group: '5. One agent', topics: ['what-is-an-agent', 'tool-calling', 'tool-design', 'agent-loop', 'agent-traces', 'planning', 'memory', 'skills', 'computer-use'] },
+  { group: '3. Talking to models', topics: ['prompting', 'structured-output', 'context-engineering', 'image-input'] },
+  { group: '4. Giving models knowledge', topics: ['long-context', 'prompt-caching', 'cag', 'embeddings', 'rag', 'hybrid-search', 'agentic-rag', 'graph-rag', 'text-to-sql', 'fine-tuning'] },
+  { group: '5. One agent', topics: ['what-is-an-agent', 'tool-calling', 'tool-design', 'agent-loop', 'agent-traces', 'planning', 'memory', 'skills', 'computer-use', 'voice-agents'] },
   { group: '6. Workflow patterns', topics: ['prompt-chaining', 'routing', 'parallelization', 'orchestrator-workers', 'evaluator-optimizer', 'content-engine'] },
   { group: '7. Agent teams and swarms', topics: ['multi-agent', 'supervisor', 'hierarchy', 'handoffs', 'shared-state', 'debate', 'swarm', 'choosing-topology'] },
   { group: '8. Connecting agents', topics: ['api-vs-mcp', 'mcp', 'a2a', 'event-driven'] },
-  { group: '9. Cheaper, faster, better', topics: ['cost', 'latency', 'model-cascade', 'evaluation', 'improvement-loop', 'serving'] },
-  { group: '10. Running it in a company', topics: ['enterprise-platform', 'identity', 'guardrails', 'security-risks', 'data-privacy', 'governance', 'observability', 'reliability', 'rollout'] },
+  { group: '9. Cheaper, faster, better', topics: ['cost', 'latency', 'model-cascade', 'evaluation', 'retrieval-metrics', 'improvement-loop', 'serving'] },
+  { group: '10. Running it in a company', topics: ['enterprise-platform', 'identity', 'guardrails', 'security-risks', 'red-teaming', 'data-privacy', 'governance', 'observability', 'reliability', 'rollout'] },
 ]
 
 const MCP_SERVER = [
@@ -458,6 +461,8 @@ const CORE_TOPICS: TopicText[] = [
   },
 ]
 
-const WRITTEN = new Map([...COMPARE_TOPICS, ...CORE_TOPICS, ...MODEL_TOPICS, ...TEAM_TOPICS, ...EXTRA_TOPICS].map((t) => [t.id, t]))
+const WRITTEN = new Map([...COMPARE_TOPICS, ...CORE_TOPICS, ...MODEL_TOPICS, ...TEAM_TOPICS, ...EXTRA_TOPICS, ...LESSON_TOPICS_TEXT].map((t) => [t.id, t]))
 
 export const TOPICS: Topic[] = PATH.flatMap(({ group, topics }) => topics.map((id) => ({ ...WRITTEN.get(id)!, group })))
+/** The topics whose lesson is made from the topic itself. */
+export const LESSON_TOPICS = TOPICS.filter((t) => !t.lesson)

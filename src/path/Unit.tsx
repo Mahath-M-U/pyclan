@@ -32,15 +32,17 @@ function LessonCards({ lessons, all, next, progress }: { lessons: PathEntry[]; a
         return (
           <li key={l.id}>
             <a href={hrefOf(l)} className={`lp-card${l === next ? ' is-next' : ''}${over ? ' is-over' : ''}`} style={{ '--i': Math.min(i, 10) } as CSSProperties}>
-              <span className="lp-card-top">
-                <span className="lp-n" aria-hidden="true">
-                  {over ? <Check size={18} strokeWidth={3} /> : all.indexOf(l) + 1}
-                </span>
-                {l === next && <span className="card-new">Next</span>}
-                {l.id.startsWith('start/') && <span className="lp-tag">Project</span>}
-                <span className="lp-card-steps">{status(l, progress)}</span>
+              <span className="lp-n" aria-hidden="true">
+                {over ? <Check size={18} strokeWidth={3} /> : all.indexOf(l) + 1}
               </span>
-              <strong>{l.title}</strong>
+              <span className="lp-card-name">
+                <strong>{l.title}</strong>
+                <span className="lp-card-facts">
+                  {l === next && <span className="card-new">Next</span>}
+                  {l.id.startsWith('start/') && <span className="lp-tag">Project</span>}
+                  <span className="lp-card-steps">{status(l, progress)}</span>
+                </span>
+              </span>
               <span className="lp-card-text">{l.summary}</span>
             </a>
           </li>
@@ -78,8 +80,8 @@ export function Unit({ module, journey }: { module: PathModule; journey: Journey
       </a>
       <header className="lp-unit-head" data-track={track.id}>
         <div className="lp-unit-what">
+          <TrackTile id={track.id} />
           <p className="lp-unit-kicker">
-            <TrackTile id={track.id} />
             {track.label} · {module.level}
           </p>
           <h1 id="lp-title">{module.title}</h1>

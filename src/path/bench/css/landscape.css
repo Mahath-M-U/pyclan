@@ -29,7 +29,7 @@
 }
 
 .ld-work.is-refused {
-  border-color: var(--coral-text);
+  border-color: var(--coral-text-border);
   background: var(--coral-wash);
 }
 
@@ -208,8 +208,8 @@
 }
 
 .ld-module.is-here > button {
-  border-color: var(--coral);
-  box-shadow: 0 0 0 1px var(--coral);
+  border-color: var(--coral-border);
+  box-shadow: 0 0 0 1px var(--coral-border);
 }
 
 .ld-module.is-off > button {
@@ -297,7 +297,7 @@
 .ld-detail > .ld-moving {
   margin-top: 6px;
   padding: 8px 12px;
-  border: 1px solid var(--coral);
+  border: 1px solid var(--coral-border);
   border-radius: var(--radius-sm);
   background: var(--coral-wash);
   color: var(--ink);
@@ -402,22 +402,22 @@
 }
 
 .ld-queue .is-now {
-  border-color: var(--coral);
+  border-color: var(--coral-border);
   background: var(--coral-wash);
 }
 
 .ld-queue .is-done .ld-n {
-  border-color: var(--green);
+  border-color: var(--green-border);
   color: var(--green);
 }
 
 .ld-queue .is-lost {
   border-style: dashed;
-  border-color: var(--coral-text);
+  border-color: var(--coral-text-border);
 }
 
 .ld-queue .is-lost :is(.ld-n, small) {
-  border-color: var(--coral-text);
+  border-color: var(--coral-text-border);
   color: var(--coral-text);
 }
 

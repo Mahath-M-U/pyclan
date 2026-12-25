@@ -8,6 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 # The page's terminal shows what is typed after each prompt, so this does too.
 ECHO = '''import builtins, sys
+sys.path.insert(0, "")
 def _input(prompt=""):
     line = sys.stdin.readline()
     if not line: raise EOFError
@@ -32,7 +33,8 @@ def run(p):
     done = once(p['code'], p.get('input'), 'unlike' in p)
     out = done.stdout.rstrip('\n').split('\n')
     if 'error' in p:
-        ok = done.stderr.strip().split('\n')[-1].startswith(p['error'])
+        # The name without its module, as in sqlite3.OperationalError.
+        ok = done.stderr.strip().split('\n')[-1].split(':')[0].split('.')[-1] == p['error']
     elif 'unlike' in p:
         # Leaving out the right line, or making the change, has to show.
         other = once(p['unlike'], p.get('input'), True)

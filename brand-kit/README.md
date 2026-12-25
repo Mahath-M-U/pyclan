@@ -2,7 +2,7 @@
 
 ## The marks
 
-- **The crest** is for 96px and larger, and for the site header at 60px (46px on phones).
+- **The full crest** is for the website header, footer, and home page hero.
   A blue and a yellow snake guard a shield, with a wreath and a green PYCLAN ribbon. The shield carries the Sett, and each of its threads runs out to a
   network node: a clan of contributors, connected like a neural network.
 - **The compact crest** is for other small spots, 40 to 95px high, beside the name. It keeps
@@ -10,7 +10,7 @@
 - **The Sett** is for icons and anything smaller. A sett is the thread pattern that identifies a
   clan's tartan. Its strands pass over and under each other, with one coral thread.
 
-The same weave and coral thread run through all of them. None of them uses the Python logo.
+The Sett weave and coral thread appear in the full crest, compact crest, and Sett marks.
 
 ## Which file to use
 
@@ -18,6 +18,7 @@ The same weave and coral thread run through all of them. None of them uses the P
 |---|---|
 | Crest | `svg/pyclan-crest-on-dark.svg`, `-on-light.svg` |
 | Compact crest | `svg/pyclan-crest-compact-on-dark.svg`, `-on-light.svg` |
+| Website header and footer | `../public/brand/pyclan-crest-on-dark-240.webp` in both themes |
 | Sett with the name | `svg/pyclan-logo-on-dark.svg`, `-on-light.svg` |
 | Sett alone, 24px and up | `svg/pyclan-sett-on-dark.svg`, `-on-light.svg` |
 | Sett alone, 16 to 23px | `svg/pyclan-sett-small-*.svg` |
@@ -63,7 +64,8 @@ The ribbon folds are `#396323`, its lettering is `#223A18`, and the network node
 
 - **Newsreader Light (300):** the Sett wordmark and large titles, tracked at -0.02em.
 - **Newsreader Medium (500):** the name beside the compact crest, tracked at -0.015em.
-- **Inter (400, 500, 600):** everything else. ExtraBold (800) for the crest ribbon only.
+- **Inter (400, 500, 600):** body text, interface text, and the website wordmark (500).
+  ExtraBold (800) for the crest ribbon only.
 - **IBM Plex Mono (400, 500):** code.
 
 All three use the SIL Open Font License 1.1. The lettering is already converted to
@@ -73,13 +75,13 @@ outlines, so the logo files need no font. Don't retype it.
 
 - **Clear space:** keep one strand width free around the Sett (about one seventh of its
   height), and one tenth of the crest's width around the crest.
-- **Minimum size:** 96px for the crest (except in the site header), 40px for the compact crest, 24px for the Sett and the logo, 16px for the
-  small Sett.
+- **Minimum size:** 96px for the full crest outside the website header and footer, 40px for
+  the compact crest, 24px for the Sett and the logo, and 16px for the small Sett.
 - **Name:** write "PyClan" in text. "PYCLAN" in capitals is only for the ribbon.
 
 ## Don't
 
-- Use the full crest below 96px outside the site header, or put a crest and the Sett side by side as one logo.
+- Put a crest and the Sett side by side as one logo.
 - Recolour the snakes, the ribbon or the coral thread.
 - Use the crest in a way that suggests the Python Software Foundation runs or endorses
   PyClan. Blue and yellow are also the colours of the Python logo.

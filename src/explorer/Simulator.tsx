@@ -188,6 +188,10 @@ function nodeSubtitle(p: Platform, n: SimNode): string {
   if (n.kind === 'files') parts.push(c.ha ? 'several zones' : 'one zone')
   if (n.kind === 'memorystore') parts.push(c.tier === 'standard' ? 'Standard' : 'Basic', c.cache === 'hit' ? 'hit' : 'miss')
   if (n.kind === 'cdn') parts.push(c.cache === 'hit' ? 'hit' : 'miss')
+  if (n.kind === 'dns') parts.push(c.cache === 'hit' ? 'remembered' : 'first visit')
+  if (n.kind === 'waf') parts.push(c.onMatch === 'count' ? 'only counts' : 'blocks', c.traffic === 'attack' ? 'attack' : 'normal request')
+  if (n.kind === 'scheduler') parts.push('daily, 02:00')
+  if (n.kind === 'bi') parts.push(c.cache === 'hit' ? 'own copy' : 'live query')
   if (n.kind === 'gke') parts.push(c.clusterType === 'regional' ? 'regional' : 'zonal')
   if (n.kind === 'gemini') parts.push(c.model === 'pro' ? p.modelLabels.proShort : p.modelLabels.flashShort)
   if (n.kind === 'pubsub' && shows(p, 'pubsub', 'retry')) parts.push(c.retry === 'backoff' ? 'backoff' : 'retry now')
@@ -308,7 +312,7 @@ export function Simulator({ graph, onChange, title, canFix, challenge, scenarioC
   const hiddenCount = graph.nodes.length - nodes.length
   const byId = useMemo(() => new Map(graph.nodes.map((n) => [n.id, n])), [graph.nodes])
   const shownIds = new Set(nodes.map((n) => n.id))
-  const starts = graph.nodes.filter((n) => n.kind === 'client' || n.kind === 'storage')
+  const starts = graph.nodes.filter((n) => n.kind === 'client' || n.kind === 'storage' || n.kind === 'scheduler')
   const startId = starts.some((n) => n.id === startChoice) ? startChoice : (starts[0]?.id ?? '')
   const zones = outageZones(p, graph)
   const startNode = byId.get(startId)
@@ -1379,10 +1383,10 @@ export function Simulator({ graph, onChange, title, canFix, challenge, scenarioC
               <label className="sim-field">
                 <span>Start from</span>
                 <select value={startId} onChange={(e) => setStartChoice(e.target.value)} disabled={!starts.length}>
-                  {starts.length === 0 && <option value="">Add Users or a bucket</option>}
+                  {starts.length === 0 && <option value="">Add Users, a bucket or a schedule</option>}
                   {starts.map((n) => (
                     <option key={n.id} value={n.id}>
-                      {n.kind === 'client' ? 'Users send a question' : `Upload to ${n.id}`}
+                      {n.kind === 'client' ? 'Users send a request' : n.kind === 'scheduler' ? 'The clock: it is 02:00' : `Upload to ${n.id}`}
                     </option>
                   ))}
                 </select>
@@ -1430,7 +1434,7 @@ export function Simulator({ graph, onChange, title, canFix, challenge, scenarioC
             <p className="sim-summary-title">{playing ? 'Running…' : result.summary}</p>
             {!playing && (
               <p className="sim-summary-meta">
-                Response in {formatMs(result.responseMs)}
+                {startNode?.kind === 'scheduler' ? 'Started in' : 'Response in'} {formatMs(result.responseMs)}
                 {result.totalMs > result.responseMs && ` · background work finishes at ${formatMs(result.totalMs)}`}
               </p>
             )}
@@ -1780,6 +1784,14 @@ function Inspector({ node, graph, canCall, onConfig, onRemove, onRemoveEdge, onC
             {select('This request', c.cache ?? 'miss', [['miss', 'Cache miss'], ['hit', 'Cache hit (repeat question)']], (cache) => onConfig({ cache }))}
           </>
         )}
+        {node.kind === 'dns' && select('This visitor', c.cache ?? 'miss', [['miss', 'First visit: asks for the address'], ['hit', 'Back within the TTL: remembers it']], (cache) => onConfig({ cache }))}
+        {node.kind === 'waf' && (
+          <>
+            {select('This request', c.traffic ?? 'normal', [['normal', 'A customer’s search'], ['attack', 'An attack: SQL in the search field']], (traffic) => onConfig({ traffic }))}
+            {select(label('onMatch', 'When a rule matches'), c.onMatch ?? 'block', opt('onMatch', [['block', 'Block with 403'], ['count', 'Only count it in the log']]) as ['block' | 'count', string][], (onMatch) => onConfig({ onMatch }))}
+          </>
+        )}
+        {node.kind === 'bi' && select(label('board', 'Where the numbers come from'), c.cache ?? 'miss', opt('board', [['miss', 'Live: ask the data source each time'], ['hit', 'Copy: from the last refresh']]) as ['miss' | 'hit', string][], (cache) => onConfig({ cache }))}
         {node.kind === 'cdn' && select('This request', c.cache ?? 'miss', [['miss', 'Cache miss'], ['hit', 'Cache hit']], (cache) => onConfig({ cache }))}
         {node.kind === 'gke' && select(label('clusterType', 'Cluster type'), c.clusterType ?? 'zonal', opt('clusterType', [['zonal', 'Zonal'], ['regional', 'Regional']]) as ['zonal' | 'regional', string][], (clusterType) => onConfig({ clusterType, ...(clusterType === 'regional' ? {} : { zone: c.zone ?? p.zoneId(c.region ?? '', 0) }) }))}
         {node.kind === 'gemini' && select('Model size', c.model ?? 'flash', [['flash', `${p.modelLabels.flashShort}: faster, cheaper`], ['pro', `${p.modelLabels.proShort}: stronger reasoning, slower`]], (model) => onConfig({ model }))}

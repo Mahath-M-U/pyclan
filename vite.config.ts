@@ -6,6 +6,7 @@ import type { Plugin } from 'vite'
 const LISTS: Record<string, { file: string; name: string }> = {
   'virtual:catalogue': { file: 'src/catalogue/build.ts', name: 'catalogue' },
   'virtual:counts': { file: 'src/catalogue/build.ts', name: 'counts' },
+  'virtual:glossary': { file: 'src/glossary/data.ts', name: 'GLOSSARY' },
   'virtual:path': { file: 'src/path/tasks/build.ts', name: 'pathIndex' },
 }
 

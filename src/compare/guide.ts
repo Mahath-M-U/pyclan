@@ -5,9 +5,7 @@ import {
   Blocks,
   BookMarked,
   BrainCircuit,
-  BrickWall,
   Cable,
-  ChartColumn,
   Combine,
   DatabaseZap,
   Disc3,
@@ -20,7 +18,6 @@ import {
   Network,
   Package,
   Rocket,
-  Signpost,
   Waves,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
@@ -62,6 +59,11 @@ export const JOB: Record<JobKind, string> = {
   vectorsearch: 'Vector search',
   agent: 'Agent runtime',
   docai: 'Document extraction',
+  dns: 'DNS',
+  waf: 'Web application firewall',
+  scheduler: 'Scheduled jobs',
+  spark: 'Apache Spark',
+  bi: 'Dashboards and reports',
 }
 
 export const JOB_KINDS = Object.keys(JOB) as JobKind[]
@@ -259,6 +261,46 @@ export const GUIDE: Record<JobKind, Guide> = {
       azure: 'You want prebuilt invoice and receipt models, or to train your own.',
     },
   },
+  dns: {
+    difference: 'What comes with it differs: Route 53 also registers domains and checks health, Cloud DNS routes by weight, place or failover, and Azure DNS only hosts zones and leaves routing to Traffic Manager.',
+    choose: {
+      gcp: 'Your services run on Google Cloud and you want public and private zones, with simple routing rules.',
+      aws: 'You want the domain, its records, health checks and routing between Regions in one place.',
+      azure: 'You point names at Front Door or Application Gateway, or need private names inside a virtual network.',
+    },
+  },
+  waf: {
+    difference: 'Where the rules sit differs: Cloud Armor works at Google’s load balancer, AWS WAF at CloudFront, a load balancer or API Gateway, and Azure’s firewall at Front Door or Application Gateway.',
+    choose: {
+      gcp: 'Your traffic comes in through a Google load balancer.',
+      aws: 'You want to protect an API or a CDN directly, with many ready-made rule groups.',
+      azure: 'You already pay for Front Door Premium or the WAF tier of Application Gateway, which include it.',
+    },
+  },
+  scheduler: {
+    difference: 'What a schedule starts differs: Cloud Scheduler calls an address or a topic, EventBridge Scheduler calls AWS services directly, and on Azure the scheduled thing is your own container.',
+    choose: {
+      gcp: 'The target has a web address or listens to Pub/Sub. A job costs the same however often it runs.',
+      aws: 'You want to call an AWS service without code in between, or need one-time schedules in large numbers.',
+      azure: 'Your work already runs in a container, and UTC is fine for the schedule.',
+    },
+  },
+  spark: {
+    difference: 'How you pay differs: Google Cloud and EMR Serverless bill the seconds a job runs, while Fabric uses a capacity that you share with the warehouse and reports.',
+    choose: {
+      gcp: 'You have Spark code and data in Cloud Storage or BigQuery, and want no cluster to look after.',
+      aws: 'Your files are in S3, and you want Spark or Hive without a cluster.',
+      azure: 'You use Fabric and Power BI, and want the result to be there without a copy. For large Spark teams, look at Azure Databricks as well.',
+    },
+  },
+  bi: {
+    difference: 'The cost of a reader differs: Data Studio has no cost, Quick Sight charges for users, and Power BI needs a licence for each person or a large enough capacity.',
+    choose: {
+      gcp: 'You want quick reports on BigQuery that are easy to share. For one governed model, look at Looker.',
+      aws: 'You put charts into your own app, or many people read dashboards on data in AWS.',
+      azure: 'Your company works with Microsoft 365 and wants shared models with strong calculations.',
+    },
+  },
 }
 
 /** What to know when reading a job's monthly figures. */
@@ -267,6 +309,11 @@ export const COST_NOTES: Partial<Record<JobKind, string>> = {
   functions: 'Lambda and Azure Functions bill memory, while Google bills CPU and memory, so the figures depend on how much memory your function needs. Azure also bills at least one second each time an instance runs, so short requests that arrive one by one cost more there.',
   files: 'EFS bills only what is stored, plus each GB read. Azure Files bills the size you set. Filestore bills at least 100 GiB and 2,000 operations a second here, so it costs more for a small share.',
   tasks: 'Service Bus Standard has a monthly base charge that includes the first 13 million operations.',
+  dns: 'These figures assume that one request in ten needs a lookup, because the others remember the answer. The domain name itself is extra.',
+  waf: 'Azure has no separate price here: the firewall is part of the Front Door or Application Gateway tier. AWS changes to a price per protected resource on 1 February 2027.',
+  scheduler: 'Google bills each job, AWS each run, and Azure the seconds that your container works. What the schedule starts is billed on its own.',
+  spark: 'These figures are for one job each night and do not change with traffic. Fabric is billed for the capacity you set up, so it has no figure to set beside the other two.',
+  bi: 'Dashboards are billed by reader or capacity, not by request, so there are no figures to compare here.',
   bigquery: 'Fabric is billed for the capacity you set up, not by query, so it has no figure to set beside the other two.',
   gemini: 'Each figure uses that provider’s small, fast model. Models differ in quality, so test them on your own task before comparing price alone.',
   embeddings: 'The models differ in quality and vector size, so test them on your own documents before comparing price alone.',
@@ -297,6 +344,11 @@ export const ALSO: Partial<Record<JobKind, string>> = {
   vectorsearch: 'rag database',
   agent: 'agentic ai',
   docai: 'ocr pdf invoice',
+  dns: 'domain names zone records route 53',
+  waf: 'waf ddos attacks sql injection security',
+  scheduler: 'cron timer nightly job eventbridge',
+  spark: 'dataproc emr databricks fabric big data pyspark',
+  bi: 'bi business intelligence looker studio quicksight power bi charts',
 }
 
 /** One sentence on a service where the first sentence of its catalogue summary says too little. */
@@ -350,18 +402,6 @@ export const NOT_YET: NotYet[] = [
       gcp: 'Stores container images and language packages, such as Python and npm packages.',
       aws: 'Stores container images in private or public repositories.',
       azure: 'Stores container images and related artifacts in a private registry.',
-    },
-  },
-  {
-    job: 'DNS',
-    cat: 'Networking',
-    also: 'domain names',
-    icon: Signpost,
-    names: { gcp: 'Cloud DNS', aws: 'Amazon Route 53', azure: 'Azure DNS' },
-    about: {
-      gcp: 'Hosts public and private DNS zones on Google’s network.',
-      aws: 'Hosts DNS zones, registers domain names and can route traffic by health checks.',
-      azure: 'Hosts the DNS zones of your domains on Azure’s name servers.',
     },
   },
   {
@@ -521,18 +561,6 @@ export const NOT_YET: NotYet[] = [
     },
   },
   {
-    job: 'Web application firewall',
-    cat: 'Security',
-    also: 'waf ddos',
-    icon: BrickWall,
-    names: { gcp: 'Cloud Armor', aws: 'AWS WAF', azure: 'Azure Web Application Firewall' },
-    about: {
-      gcp: 'Protects apps behind a load balancer from DDoS and attacks such as SQL injection.',
-      aws: 'Inspects web requests and blocks the ones that match your rules.',
-      azure: 'Protects web apps behind Application Gateway or Front Door from common attacks.',
-    },
-  },
-  {
     job: 'Machine learning platform',
     cat: 'Data and analytics',
     also: 'train models mlops vertex sagemaker',
@@ -554,18 +582,6 @@ export const NOT_YET: NotYet[] = [
       gcp: 'Translates text and documents, with Basic and Advanced versions of its API.',
       aws: 'Translates text and documents between languages.',
       azure: 'Translates text and documents between languages, as part of Foundry Tools.',
-    },
-  },
-  {
-    job: 'Dashboards and reports',
-    cat: 'Data and analytics',
-    also: 'bi business intelligence',
-    icon: ChartColumn,
-    names: { gcp: 'Looker', aws: 'AWS Quick', azure: 'Power BI' },
-    about: {
-      gcp: 'Explores and visualises company data in dashboards that teams share.',
-      aws: 'Analyses data and builds dashboards, with AI agents that answer questions and automate tasks.',
-      azure: 'Connects to your data and turns it into interactive reports and dashboards.',
     },
   },
   {

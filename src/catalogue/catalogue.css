@@ -88,6 +88,33 @@
   border-color: var(--line-strong);
 }
 
+/* As the page loads, its heading, filters and first sections settle in, one after another.
+   It starts part visible: a prerendered page is already on screen when the app redraws it. */
+@media (prefers-reduced-motion: no-preference) {
+  .courses > :is(.page-head, .cat-filters, .cat-group) {
+    animation: learn-load var(--dur-load, 520ms) var(--ease-out) backwards;
+  }
+
+  .courses > .cat-filters {
+    animation-delay: 90ms;
+  }
+
+  .courses > .cat-group {
+    animation-delay: 180ms;
+  }
+
+  .courses > .cat-group ~ .cat-group {
+    animation-delay: 270ms;
+  }
+}
+
+@keyframes learn-load {
+  from {
+    opacity: 0.25;
+    translate: 0 16px;
+  }
+}
+
 .cat-bar {
   display: flex;
   flex-wrap: wrap;

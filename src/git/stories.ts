@@ -302,24 +302,30 @@ const CORE_STORIES: Story[] = [
   },
 ]
 
+import { DEEP_STORIES } from './deepStories'
 import { MORE_STORIES } from './moreStories'
 
 const LEVEL_RANK: Record<Story['level'], number> = { Beginner: 0, Intermediate: 1, Advanced: 2 }
 
 /** Every story, grouped by topic and ordered by level inside each topic. */
 export const STORIES: Story[] = TOPIC_ORDER.flatMap((t) =>
-  [...CORE_STORIES, ...MORE_STORIES].filter((st) => (st.topic ?? 'Everyday flow') === t).sort((x, y) => LEVEL_RANK[x.level] - LEVEL_RANK[y.level]),
+  [...CORE_STORIES, ...MORE_STORIES, ...DEEP_STORIES].filter((st) => (st.topic ?? 'Everyday flow') === t).sort((x, y) => LEVEL_RANK[x.level] - LEVEL_RANK[y.level]),
 )
+
+/** The stories whose lesson is made from the story itself. The others practise a lesson that was written for them. */
+export const LESSON_STORIES = STORIES.filter((s) => !s.lesson)
 
 /** Runs a line of input, which may chain commands with &&. */
 export function runLine(r: Repo, line: string): { repo: Repo; output: string[] } {
+  // An answer to a question, or a list saved in the editor, is not a command.
+  if (r.asking || r.todo) return run(r, line)
   let repo = r
   const output: string[] = []
   for (const part of line.split('&&')) {
     const res = run(repo, part)
     output.push(...res.output)
     repo = res.repo
-    if (!res.ok) break
+    if (!res.ok || repo.asking || repo.todo) break
   }
   return { repo, output }
 }

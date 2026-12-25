@@ -1,4 +1,4 @@
-import { currentBranch, makeCommit, mergePR, openPR, prFor } from '../../git/model'
+import { currentBranch, makeCommit, mergePR, openPR, prFor, resolveRef } from '../../git/model'
 import type { Repo } from '../../git/model'
 import { clone } from '../../git/model'
 import { promptFor } from '../../git/state'
@@ -10,6 +10,7 @@ import type { GitTry } from '../tasks/gitTries'
 /** What the button says for a line that is not a command. */
 export function actionLabel(line: string): string {
   const [what, file] = line.split(' ')
+  if (what === '!do') return line.slice(4)
   return what === '!edit' ? `Save a change in ${file}` : what === '!settle' ? 'Keep the rate from main' : what === '!pr' ? 'Open a pull request' : 'Approve and merge it'
 }
 
@@ -25,6 +26,9 @@ export function act(r: Repo, line: string): Repo {
     return out
   }
   switch (what) {
+    // Something on another screen, such as a setting on GitHub. The repository stays as it is.
+    case '!do':
+      return out
     case '!edit':
       out.work[file] = add(out.work[file], text)
       return out
@@ -59,9 +63,10 @@ export function act(r: Repo, line: string): Repo {
   throw new Error(`Unknown line: ${line}`)
 }
 
+const quietly = (from: Repo, lines: string[]) => lines.reduce((repo, line) => (line.startsWith('!') ? act(repo, line) : runLine(repo, line).repo), from)
+
 export function prepare(t: GitTry): StoryState {
-  let repo = t.from ? STORIES.find((s) => s.id === t.from)!.setup() : base()
-  for (const line of t.quiet ?? []) repo = line.startsWith('!') ? act(repo, line) : runLine(repo, line).repo
+  let repo = quietly(t.from ? STORIES.find((s) => s.id === t.from)!.setup() : base(), t.quiet ?? [])
   repo = { ...repo, history: [] }
   return { repo, index: 0, notes: [], lines: [{ kind: 'note', text: 'This is a copy to try things in. Nothing here can break your ticket.' }] }
 }
@@ -71,11 +76,17 @@ const plain = (line: string) => line.replace(/"[^"]*"|'[^']*'/g, '""').replace(/
 
 /** One step of a try: runs the line, and says whether it was the one that was asked for. */
 export function tryLine(t: GitTry, state: StoryState, line: string): { state: StoryState; hit: boolean } {
-  const [want, note] = t.lines[state.index] ?? []
+  const [want, note, real, then = []] = t.lines[state.index] ?? []
   const hit = want !== undefined && plain(line) === plain(want)
   let repo = state.repo
   const said: StoryState['lines'] = []
-  if (line.startsWith('!')) {
+  if (hit && real) {
+    if (line.startsWith('!')) said.push({ kind: 'note', text: `(${actionLabel(line)})` })
+    else said.push({ kind: 'in', text: `${promptFor(repo)} ${line}` })
+    const now = repo
+    said.push(...real.map((text) => ({ kind: 'out' as const, text: text.replace(/\{([\w/-]+[~^\d]*)\}/g, (all, ref: string) => resolveRef(now, ref) ?? all) })))
+    repo = quietly(repo, then)
+  } else if (line.startsWith('!')) {
     repo = act(repo, line)
     said.push({ kind: 'note', text: `(${actionLabel(line)})` })
   } else {

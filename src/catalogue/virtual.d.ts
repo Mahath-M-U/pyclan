@@ -4,6 +4,11 @@ declare module 'virtual:catalogue' {
   export default groups
 }
 
+declare module 'virtual:glossary' {
+  const entries: import('../glossary/areas').GlossaryEntry[]
+  export default entries
+}
+
 declare module 'virtual:counts' {
   const counts: typeof import('./build').counts
   export default counts

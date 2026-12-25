@@ -23,6 +23,11 @@ export type Kind =
   | 'vectorsearch'
   | 'agent'
   | 'docai'
+  | 'dns'
+  | 'waf'
+  | 'scheduler'
+  | 'spark'
+  | 'bi'
 
 export type Category =
   | 'Agentic AI'
@@ -64,6 +69,9 @@ export interface NodeConfig {
   model?: 'flash' | 'pro'
   bindings?: Binding[]
   retry?: 'immediate' | 'backoff'
+  /** On a web firewall: what arrives, and what happens when a rule matches. */
+  traffic?: 'normal' | 'attack'
+  onMatch?: 'block' | 'count'
   /** On Users: what the user does. Omitted means asking the app a question. */
   action?: ActionId
   fail?: boolean

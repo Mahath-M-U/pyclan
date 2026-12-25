@@ -1,15 +1,15 @@
 import { PRACTICE } from '../agentic/practice'
-import { TOPICS } from '../agentic/topics'
+import { LESSON_TOPICS } from '../agentic/topics'
 import { pick, question, withoutHint } from './kit'
 import type { LessonDoc } from './types'
 
 /** Its last stages go round until the work passes, so more than one answer would be right. */
 const LOOPS = new Set(['evaluator-optimizer'])
 
-const ALL_TERMS = [...new Map(TOPICS.flatMap((t) => t.terms ?? []).map((t) => [t[0], t])).values()]
+const ALL_TERMS = [...new Map(LESSON_TOPICS.flatMap((t) => t.terms ?? []).map((t) => [t[0], t])).values()]
 
 export const all = (): LessonDoc[] =>
-  TOPICS.map((t) => {
+  LESSON_TOPICS.map((t) => {
     const p = PRACTICE[t.id]
     const terms = t.terms ?? []
     const own = new Set(terms.map(([term]) => term))

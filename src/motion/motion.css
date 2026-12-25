@@ -9,9 +9,9 @@
 @keyframes mo-yes   { from { opacity: 0.4; scale: 0.94; } }
 @keyframes mo-no    { 25% { translate: -4px 0; } 60% { translate: 3px 0; } }
 @keyframes mo-sidebar-stretch {
-  from { scale: 1 0.82; }
-  38% { scale: 1 1.24; }
-  72% { scale: 1 0.96; }
+  from { scale: 1 var(--sidebar-stretch-from, 1); }
+  36% { scale: 1 1.11; }
+  72% { scale: 1 0.985; }
   to { scale: 1; }
 }
 

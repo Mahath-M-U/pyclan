@@ -158,7 +158,7 @@ function holds(p: Platform, result: RunResult, node: SimNode, steps: Step[]): Om
   const failed = steps.some((s) => s.status === 'failed')
   const ingest = result.facts.ingested > 0 || result.steps[0]?.call?.op === 'write'
   const written = steps.some((s) => s.call?.op === 'write' && s.status === 'ok')
-  if (failed && !['run', 'functions', 'gke', 'gce', 'agent', 'pubsub', 'tasks'].includes(node.kind)) return bad('Unavailable or returned an error')
+  if (failed && !['run', 'functions', 'gke', 'gce', 'agent', 'pubsub', 'tasks', 'dns', 'scheduler', 'spark'].includes(node.kind)) return bad('Unavailable or returned an error')
   switch (node.kind) {
     case 'run':
     case 'functions': {
@@ -203,6 +203,16 @@ function holds(p: Platform, result: RunResult, node: SimNode, steps: Step[]): Om
       return is(`${steps.length} model call${steps.length === 1 ? '' : 's'}. It keeps nothing between calls`)
     case 'agent':
       return failed ? bad('The run stopped') : is('Agent run in progress or done')
+    case 'dns':
+      return failed ? bad('No record for this name') : is(node.config.cache === 'hit' ? 'Not asked: the answer is still remembered' : 'Answered with the address and a TTL of 300 seconds')
+    case 'waf':
+      return is(node.config.traffic === 'attack' ? 'A rule matched. It only counts, so the request went on' : 'No rule matched')
+    case 'scheduler':
+      return failed ? bad('This run failed. The next one is tomorrow') : is('Fired at 02:00. The next run is tomorrow')
+    case 'spark':
+      return failed ? bad('The job failed') : is('Job accepted. The workers run in the background')
+    case 'bi':
+      return is(node.config.cache === 'hit' ? 'Drew the charts from its own copy' : 'Asked the data source for each chart')
     case 'cdn':
       return is(node.config.cache === 'hit' ? 'Served from the edge copy' : 'No copy at the edge, so it asked the origin')
     case 'lb':

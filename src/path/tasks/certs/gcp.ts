@@ -185,7 +185,7 @@ export const LESSONS: CertLessonDef[] = [
   {
     id: 'cli',
     area: 'gcp',
-    module: 'cloud-sdk',
+    module: 'cloud-deliver',
     group: 'Tooling',
     title: 'Working from the command line: gcloud, gcloud storage, bq and kubectl',
     summary: 'Use the Google Cloud CLI with named configurations, run the everyday commands for compute, storage, BigQuery and GKE, and read their output.',
@@ -274,7 +274,7 @@ export const LESSONS: CertLessonDef[] = [
   {
     id: 'terraform',
     area: 'gcp',
-    module: 'cloud-sdk',
+    module: 'cloud-deliver',
     group: 'Tooling',
     title: 'Infrastructure as code on Google Cloud with Terraform',
     summary: 'Describe projects, networks and services in Terraform, keep state safe in Cloud Storage, review a plan before applying, and know the other IaC options.',
@@ -780,7 +780,7 @@ export const LESSONS: CertLessonDef[] = [
   {
     id: 'ops',
     area: 'gcp',
-    module: 'cloud-design',
+    module: 'cloud-operate',
     group: 'Operations',
     title: 'Monitoring and logging: alerts, uptime checks, sinks and the Ops Agent',
     summary: 'Watch services with metrics, alerts and uptime checks, route logs where they need to go, and find slow code with Trace and Profiler.',
@@ -1035,7 +1035,7 @@ export const LESSONS: CertLessonDef[] = [
   {
     id: 'reliability',
     area: 'gcp',
-    module: 'cloud-systems',
+    module: 'cloud-operate',
     group: 'Resilience',
     title: 'Reliability: SLOs, error budgets and disaster recovery',
     summary: 'Set service level objectives, spend error budgets on purpose, and choose cold, warm or hot disaster recovery from the RTO and RPO.',

@@ -236,12 +236,13 @@ interface InterpreterProps {
   same: boolean
   /** Python is on its way, and there is no earlier run to show meanwhile. */
   loading: boolean
-  /** The reader has to predict the output before it can run. */
+  /** The reader has to predict the output, or choose an answer, before it can run. */
   waiting: boolean
+  onRun: () => void
 }
 
 /** The program from the inside, at one moment. One view at a time, each with the whole card. */
-export function Interpreter({ traced, player, watch, source, same, loading, waiting }: InterpreterProps) {
+export function Interpreter({ traced, player, watch, source, same, loading, waiting, onRun }: InterpreterProps) {
   const { task } = useGuide()
   const uid = useId()
   const [picked, setPicked] = useSessionState<View | ''>(`py-view:${window.location.pathname}`, '')
@@ -265,43 +266,59 @@ export function Interpreter({ traced, player, watch, source, same, loading, wait
     e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')[to]?.focus()
   }
 
-  /** What stands in a view before there is a run to show. */
-  const wait = (shape: 'canvas' | 'cards' | 'rows' | 'table', text: string) => (
-    <Placeholder state={loading ? 'loading' : 'idle'} shape={shape} title={loading ? 'Tracing the program' : undefined} text={loading ? undefined : waiting ? `Predict the output first. Then ${text}` : `Press Run. Then ${text}`} />
+  /** What stands in a view before there is a run to show: what it is for, and the way to it. */
+  const empty = (title: string, text: string) => (
+    <div className="pb-start">
+      <span aria-hidden="true">
+        <Play size={20} />
+      </span>
+      <h4>{title}</h4>
+      <p>{text}</p>
+      {waiting ? (
+        <p>Predict the output first.</p>
+      ) : (
+        <button type="button" className="button button-outline" data-plays="" onClick={onRun}>
+          Run the program
+        </button>
+      )}
+    </div>
   )
+  const wait = (shape: 'canvas' | 'cards' | 'table') => <Placeholder state="loading" shape={shape} title="Tracing the program" />
 
   return (
     <section className="pb-inside" aria-label="Visual interpreter">
-      <header className="bn-head">
+      <header className="bn-head pb-head">
         <h3>Visual interpreter</h3>
-        {count > 0 && (
-          <span>
-            {at < 0 ? 'Ready' : `Line ${line}`} · step {at + 1} of {count}
-            {traced!.cut && '+'}
-          </span>
-        )}
+        <div className="sim-tabs pb-views" role="tablist" aria-label="Views of the run" onKeyDown={onKeyDown}>
+          {VIEWS.map(([key, label]) => (
+            <button key={key} type="button" role="tab" id={`${uid}-${key}`} className="sim-tab" aria-selected={key === view} aria-controls={`${uid}-view`} tabIndex={key === view ? 0 : -1} onClick={() => setPicked(key)}>
+              {label}
+              <ActiveMark on={key === view} group={`${uid}-views`} className="tab-mark" />
+            </button>
+          ))}
+        </div>
       </header>
-      <div className="sim-tabs pb-views" role="tablist" aria-label="Views of the run" onKeyDown={onKeyDown}>
-        {VIEWS.map(([key, label]) => (
-          <button key={key} type="button" role="tab" id={`${uid}-${key}`} className="sim-tab" aria-selected={key === view} aria-controls={`${uid}-view`} tabIndex={key === view ? 0 : -1} onClick={() => setPicked(key)}>
-            {label}
-            <ActiveMark on={key === view} group={`${uid}-views`} className="tab-mark" />
-          </button>
-        ))}
-      </div>
       {/* The same scrubber for every view, so that they can be compared at one step. */}
-      <div className="pb-time" data-guide="time">
-        <button type="button" disabled={!count} onClick={player.toggle} aria-label={player.playing ? 'Pause the run' : 'Play the run'}>
-          {player.playing ? <Pause size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}
-        </button>
-        <button type="button" disabled={at <= 0} onClick={() => player.open(at - 1)} aria-label="One line back">
-          <ChevronLeft size={16} aria-hidden="true" />
-        </button>
-        <input type="range" min={0} max={Math.max(0, count - 1)} value={Math.max(0, at)} disabled={!count} onChange={(e) => player.open(Number(e.target.value))} aria-label="Step of the run" aria-valuetext={line ? `Step ${at + 1} of ${count}, line ${line}` : 'Not started'} />
-        <button type="button" disabled={!count || at >= count - 1} onClick={() => player.open(at + 1)} aria-label="One line on">
-          <ChevronRight size={16} aria-hidden="true" />
-        </button>
-      </div>
+      {(count > 0 || loading) && (
+        <div className="pb-time" data-guide="time" data-plays="">
+          <button type="button" disabled={!count} onClick={player.toggle} aria-label={player.running ? 'Pause the run' : 'Play the run'}>
+            {player.running ? <Pause size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}
+          </button>
+          <button type="button" disabled={at <= 0} onClick={() => player.open(at - 1)} aria-label="One line back">
+            <ChevronLeft size={16} aria-hidden="true" />
+          </button>
+          <input type="range" min={0} max={Math.max(0, count - 1)} value={Math.max(0, at)} disabled={!count} onChange={(e) => player.open(Number(e.target.value))} aria-label="Step of the run" aria-valuetext={line ? `Step ${at + 1} of ${count}, line ${line}` : 'Not started'} />
+          <button type="button" disabled={!count || at >= count - 1} onClick={() => player.open(at + 1)} aria-label="One line on">
+            <ChevronRight size={16} aria-hidden="true" />
+          </button>
+          {count > 0 && (
+            <span>
+              {at < 0 ? 'Ready' : `Line ${line}`} · step {at + 1} of {count}
+              {traced!.cut && '+'}
+            </span>
+          )}
+        </div>
+      )}
       <div key={view} className={`pb-view pb-hood-body is-${view}${picked ? ' mo-swap' : ''}`} role="tabpanel" id={`${uid}-view`} aria-labelledby={`${uid}-${view}`} tabIndex={0}>
         {view === 'algo' ? (
           <Fit of={source} base={360} max={900}>
@@ -316,28 +333,34 @@ export function Interpreter({ traced, player, watch, source, same, loading, wait
             <Fit of={`${line}`} base={400} max={820}>
               <Bytecode t={ran} at={at} />
             </Fit>
+          ) : loading ? (
+            wait('table')
           ) : (
-            wait('table', "CPython's own instructions for each line show here.")
+            empty('See Python’s own instructions', 'The small steps that Python turns each line into.')
           )
         ) : view === 'memory' ? (
           ran ? (
             <Memory t={ran} at={at} now={now} watch={watch} />
+          ) : loading ? (
+            wait('cards')
           ) : (
-            wait('cards', 'the call stack, the objects and what each line reads and writes show here.')
+            empty('See what is in memory', 'The call stack, the objects, and what each line reads and writes.')
           )
+        ) : !ran && !loading ? (
+          empty('Watch each line as it runs', 'What it reads, what it does and what comes out.')
         ) : (
           <div className="pb-runview">
             <div className="pb-picture" data-guide="picture">
-              {ran ? <LinePicture t={ran} at={at} /> : wait('canvas', 'each line shows here as it runs: what it reads, what it does and what comes out.')}
+              {ran ? <LinePicture t={ran} at={at} /> : wait('canvas')}
             </div>
             <div className="pb-runcols">
               <section aria-label="What Python does">
                 <h4>What Python does</h4>
-                {ran ? <Steps t={ran} at={at} now={now} output={output} /> : <Placeholder state={loading ? 'loading' : 'idle'} shape="rows" />}
+                {ran ? <Steps t={ran} at={at} now={now} output={output} /> : <Placeholder state="loading" shape="rows" />}
               </section>
               <section aria-label="Names and their values" data-guide="names">
                 <h4>Names</h4>
-                {ran ? <Names t={ran} at={at} watch={watch} /> : <Placeholder state={loading ? 'loading' : 'idle'} shape="table" />}
+                {ran ? <Names t={ran} at={at} watch={watch} /> : <Placeholder state="loading" shape="table" />}
               </section>
             </div>
           </div>

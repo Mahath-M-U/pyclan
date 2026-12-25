@@ -55,9 +55,8 @@ export function SiteHeader({
 
   return (
     <header className="masthead">
-      <a className="brand" href="/learn" aria-label="PyClan, all topics">
-        {/* The landing page shows the crest larger, above its headline. */}
-        {route !== 'home' && <BrandMark />}
+      <a className="brand" href="/learning-path" aria-label="PyClan, learning path">
+        <BrandMark />
         <span className="brand-word">PyClan</span>
       </a>
 

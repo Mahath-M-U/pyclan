@@ -19,7 +19,7 @@ const TONE: Record<Step['status'], Tone> = { ok: 'ok', denied: 'bad', failed: 'b
 /** The step where a component gives up because something behind it failed. */
 const passesBack = (s: Step) => s.title.startsWith('Returns an error') || s.title.startsWith('Agent stops')
 /** They pass the call on, so their answer comes only after everything behind them is done. */
-const PASSES_ON: Kind[] = ['lb', 'cdn', 'apigw', 'run', 'functions', 'gke', 'gce', 'agent']
+const PASSES_ON: Kind[] = ['waf', 'lb', 'cdn', 'apigw', 'run', 'functions', 'gke', 'gce', 'agent']
 
 /**
  * The same run as messages: for each step of the engine the request with its
@@ -34,7 +34,16 @@ export function runTrace(p: Platform, graph: Graph, r: RunResult, sent: Sent): T
     return same.length > 1 ? `${p.catalog[n.kind].name} ${same.indexOf(n) + 1}` : p.catalog[n.kind].name
   }
   const start = node(sent.startId)
-  const asks = start.kind === 'client' && sent.action === 'ask'
+  const firstKind = graph.edges.filter((e) => e.from === start.id).map((e) => node(e.to)?.kind)
+  /** Opening a dashboard or starting a job is a request too, but not a question. */
+  const opens = start.kind === 'client' && sent.action === 'ask' ? (firstKind.includes('bi') ? 'Open the sales dashboard' : firstKind.includes('spark') ? 'Submit the job “sales by region”' : undefined) : undefined
+  const asks = start.kind === 'client' && sent.action === 'ask' && !opens
+  const clock = start.kind === 'scheduler'
+  /** DNS only names the address. The request itself comes from whoever asked for the name. */
+  const sender = (id?: string): string | undefined => {
+    if (!id || node(id).kind !== 'dns') return id
+    return sender(r.steps.find((s) => s.nodeId === id && s.call?.from)?.call?.from)
+  }
   const file = 'handbook.pdf'
   const sample: Sample = asks ? { question: sent.question, answer: r.answer ?? 'An answer.', file } : { ...SAMPLE, file }
   const passages = ['Items can be returned within 30 days with a receipt (handbook.pdf, page 4).']
@@ -53,9 +62,10 @@ export function runTrace(p: Platform, graph: Graph, r: RunResult, sent: Sent): T
     const n = node(s.nodeId)
     const c = s.call!
     const from = c.from ? node(c.from).kind : undefined
-    if (p.computeKinds.includes(n.kind) && from && ['storage', 'pubsub', 'tasks'].includes(from)) return delivery(p, n, from, name(n.id))
+    if (p.computeKinds.includes(n.kind) && from && ['storage', 'pubsub', 'tasks', 'scheduler'].includes(from)) return delivery(p, n, from, name(n.id))
     const op = c.action ? actionOp(p.id, c.action, n.kind) : cloudOp(p.id, n.kind, c.op)
     const x = op?.({ ...sample, ...(seenPassages && asks ? { passages } : {}) })
+    if (x && n.kind === 'waf' && n.config.traffic === 'attack') return { ...x, req: ["GET /search?q=' OR 1=1 -- HTTP/1.1", ...x.req.slice(1).filter((l) => l.startsWith('Host:'))] }
     return x && withMethod(x, sent.action)
   }
 
@@ -66,7 +76,7 @@ export function runTrace(p: Platform, graph: Graph, r: RunResult, sent: Sent): T
     const region = n.config.region
     const base = { title: s.title, sub: who, text: s.why, tone: TONE[s.status], time: s.realLabel, background: s.async, docs: s.doc ? [s.doc] : undefined, simplified: s.simplified, at: s.nodeId }
     const facts: [string, string][] = []
-    const from = s.call?.from ?? s.fromId
+    const from = sender(s.call?.from ?? s.fromId)
     const inside = (tag: string, lines: string[], code?: string, tone: Tone = TONE[s.status]): Wire => ({ tag, from: who, to: who, lines, code, tone })
     const between = (tag: string, a: string, b: string, lines: string[], family: Family, more: Partial<Wire> = {}): Wire => ({ tag, from: a, to: b, lines: lines.length ? lines : ['(no body)'], tone: 'info', sealed: family !== 'file', how: carried(family), ...more })
     const done = (wires: Wire[], code?: string): TraceStep => {
@@ -83,7 +93,7 @@ export function runTrace(p: Platform, graph: Graph, r: RunResult, sent: Sent): T
     if (i === r.steps.length - 1 && s.nodeId === start.id && n.kind === 'client' && s.status === 'ok') {
       const chain = [start.id]
       for (;;) {
-        const next = r.steps.find((x) => x.call?.from === chain.at(-1) && !x.async && PASSES_ON.includes(node(x.nodeId).kind) && !chain.includes(x.nodeId))
+        const next = r.steps.find((x) => sender(x.call?.from) === chain.at(-1) && !x.async && PASSES_ON.includes(node(x.nodeId).kind) && !chain.includes(x.nodeId))
         if (!next) break
         chain.push(next.nodeId)
       }
@@ -98,7 +108,9 @@ export function runTrace(p: Platform, graph: Graph, r: RunResult, sent: Sent): T
     }
 
     // Where the run begins, and notes about how the parts are joined.
-    if (n.kind === 'client') return done([inside('Request', asks ? [`“${sent.question}”`] : [p.actions[sent.action]?.title ?? sent.action], s.status === 'info' ? 'Start' : 'Not connected')], s.status === 'info' ? undefined : 'Not connected')
+    if (n.kind === 'client') return done([inside('Request', asks ? [`“${sent.question}”`] : [opens ?? p.actions[sent.action]?.title ?? sent.action], s.status === 'info' ? 'Start' : 'Not connected')], s.status === 'info' ? undefined : 'Not connected')
+
+    if (n.kind === 'scheduler' && s.status === 'info') return done([inside('Clock', CLOCK, 'Fires', 'info')], 'Start')
 
     const c = s.call
     if (!c) {
@@ -122,9 +134,9 @@ export function runTrace(p: Platform, graph: Graph, r: RunResult, sent: Sent): T
       return done([between('Answer', who, caller, f.res, 'http', { code: f.code, tone: 'bad' })], f.code)
     }
     if (s.status === 'denied' || s.status === 'failed') {
-      const trouble: Trouble = s.status === 'denied' ? 'refused' : s.title.includes('429') ? 'busy' : s.title.includes('No vector') || s.title.includes('no model') ? 'invalid' : 'down'
-      const f = failure(family, trouble, s.status === 'denied' ? `this ${p.catalog[n.kind].name} resource` : undefined)
-      facts.push(['Try again?', { refused: 'No. Grant the role first.', busy: 'Yes, with growing pauses', invalid: 'No. Fix the design first.', down: 'Yes, with growing pauses', signin: 'No' }[trouble]])
+      const trouble: Trouble = s.status === 'denied' || n.kind === 'waf' ? 'refused' : s.title.includes('429') ? 'busy' : s.title.includes('No vector') || s.title.includes('no model') ? 'invalid' : 'down'
+      const f = n.kind === 'dns' ? { code: 'NXDOMAIN', res: ['shop.example. has no address record'] } : n.kind === 'waf' && s.title.startsWith('403') ? { code: '403 Forbidden', res: ['Content-Type: text/html', '', 'The request is blocked.'] } : failure(family, trouble, s.status === 'denied' ? `this ${p.catalog[n.kind].name} resource` : undefined)
+      facts.push(['Try again?', n.kind === 'waf' ? 'No. The same request matches the same rule.' : { refused: 'No. Grant the role first.', busy: 'Yes, with growing pauses', invalid: 'No. Fix the design first.', down: 'Yes, with growing pauses', signin: 'No' }[trouble]])
       return done([...(request ? [request] : []), ...(check ? [check] : []), between('Answer', who, caller, f.res, family, { code: f.code, tone: 'bad' })], f.code)
     }
     // A remark before or after the call itself, such as a failover or a signature.
@@ -142,14 +154,19 @@ export function runTrace(p: Platform, graph: Graph, r: RunResult, sent: Sent): T
   const last = steps.findLast((s) => s.tone === 'bad' && !s.background)
   const facts: [string, string][] = [['Runs as', `${sent.runAs}, ${sent.continent}`], ...(sent.outage ? [['Zone down', sent.outage] as [string, string]] : [])]
   const settings = [`Runs as: ${sent.runAs}`, `Users in: ${sent.continent}`, ...(sent.outage ? [`Zone down: ${sent.outage}`] : [])]
-  const input = { label: start.kind === 'storage' ? 'A new file' : asks ? 'A question' : 'One operation', lines: [start.kind === 'storage' ? `${file}, 12 pages` : asks ? sent.question : (p.actions[sent.action]?.title ?? sent.action), '', ...settings], facts }
+  const input = clock
+    ? { label: 'The time', lines: CLOCK, facts: facts.slice(1) }
+    : { label: start.kind === 'storage' ? 'A new file' : asks ? 'A question' : opens ? 'A click' : 'One operation', lines: [start.kind === 'storage' ? `${file}, 12 pages` : asks ? sent.question : (opens ?? p.actions[sent.action]?.title ?? sent.action), '', ...settings], facts }
   const code = r.responseOk ? (steps.at(-1)?.code === '200 OK' || asks ? '200 OK' : (steps.findLast((s) => s.code && /^\d/.test(s.code) && !s.background)?.code ?? 'Done')) : (last?.code ?? 'Not sent')
   return {
     input,
-    output: { label: r.responseOk ? 'What comes back' : 'What the user sees', lines: [...(r.responseOk && r.answer ? [r.answer, ''] : []), r.summary], code, tone: !r.responseOk ? 'bad' : r.outcome === 'success' ? 'ok' : 'warn' },
+    output: { label: clock ? 'What the run log says' : r.responseOk ? 'What comes back' : 'What the user sees', lines: [...(r.responseOk && r.answer ? [r.answer, ''] : []), r.summary], code, tone: !r.responseOk ? 'bad' : r.outcome === 'success' ? 'ok' : 'warn' },
     steps,
   }
 }
+
+/** A schedule as it is written down. */
+const CLOCK = ['schedule:  0 2 * * *', 'meaning:   02:00, every day', 'time zone: Etc/UTC', 'day:       2026-12-24']
 
 /** What storage says about a new object, in each platform’s own form. */
 function objectEvent(cloud: Platform['id'], file: string): string[] {
@@ -161,14 +178,14 @@ function objectEvent(cloud: Platform['id'], file: string): string[] {
 
 /** A message or event that arrives at your code. */
 function delivery(p: Platform, n: SimNode, from: Kind, who: string): Exchange {
-  const body = from === 'storage' ? objectEvent(p.id, 'handbook.pdf') : from === 'tasks' ? ['{ "order": "1000123" }'] : p.id === 'gcp' ? ['{ "message": {', '    "data": "eyJvcmRlciI6IjEwMDAxMjMifQ==",', '    "messageId": "13280042119930" },', '  "subscription": "projects/PROJECT_ID/subscriptions/orders-push" }'] : p.id === 'aws' ? ['{ "Records": [{', from === 'pubsub' ? '    "EventSource": "aws:sns",' : '    "eventSource": "aws:sqs",', '    "Sns": { "Message": "{\\"order\\":\\"1000123\\"}" } }] }'] : ['[{ "eventType": "order.created",', '   "data": { "order": "1000123" } }]']
+  const body = from === 'storage' ? objectEvent(p.id, 'handbook.pdf') : from === 'scheduler' ? ['{ "day": "2026-12-24" }'] : from === 'tasks' ? ['{ "order": "1000123" }'] : p.id === 'gcp' ? ['{ "message": {', '    "data": "eyJvcmRlciI6IjEwMDAxMjMifQ==",', '    "messageId": "13280042119930" },', '  "subscription": "projects/PROJECT_ID/subscriptions/orders-push" }'] : p.id === 'aws' ? ['{ "Records": [{', from === 'pubsub' ? '    "EventSource": "aws:sns",' : '    "eventSource": "aws:sqs",', '    "Sns": { "Message": "{\\"order\\":\\"1000123\\"}" } }] }'] : ['[{ "eventType": "order.created",', '   "data": { "order": "1000123" } }]']
   const direct = p.id === 'aws' && n.kind === 'functions'
   return {
-    what: 'Deliver the message',
+    what: from === 'scheduler' ? 'Start the job' : 'Deliver the message',
     family: 'http',
-    req: direct ? ['Invoke function: orders', '{auth}', '', ...body] : ['POST /events HTTP/1.1', `Host: ${who.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.internal`, '{auth}', 'Content-Type: application/json', '', ...body],
+    req: direct ? [`Invoke function: ${from === 'scheduler' ? 'report' : 'orders'}`, '{auth}', '', ...body] : [`POST /${from === 'scheduler' ? 'report' : 'events'} HTTP/1.1`, `Host: ${who.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.internal`, '{auth}', 'Content-Type: application/json', '', ...body],
     code: direct ? 'Success' : '204 No Content',
     res: [],
-    note: 'Any success means “I have it”. An error, or no answer in time, and it is delivered again.',
+    note: from === 'scheduler' ? 'The day comes with the call, so a run that is repeated later still reports the right day.' : 'Any success means “I have it”. An error, or no answer in time, and it is delivered again.',
   }
 }

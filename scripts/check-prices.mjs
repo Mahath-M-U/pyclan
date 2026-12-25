@@ -129,9 +129,16 @@ const rdsStorage = () => awsPage('rds/USD/current/rds-storage.json')
 const rdsList = () => awsPage('rds/USD/current/rds-postgresql-ondemand.json')
 const fromPage = (list, match) => async () => one((await list()).filter(([name, v]) => match(name, v)).map(([, v]) => Number(v.price)), String(match))
 
-const azureList = async (filter) => {
+/** AWS lists Route 53 in no regional file, so its pricing page is read as text. */
+const awsText = (path, pattern, per = 1) => async () => {
+  const found = (await read(`https://aws.amazon.com/${path}`, pageText)).match(pattern)
+  if (!found) throw new Error(`the text around the price has changed on ${path}`)
+  return Number(found[1]) / per
+}
+
+const azureList = async (filter, region = 'eastus') => {
   const items = []
-  let url = `https://prices.azure.com/api/retail/prices?$filter=${encodeURIComponent(`armRegionName eq 'eastus' and priceType eq 'Consumption' and ${filter}`)}`
+  let url = `https://prices.azure.com/api/retail/prices?$filter=${encodeURIComponent(`armRegionName eq '${region}' and priceType eq 'Consumption' and ${filter}`)}`
   while (url) {
     const page = await read(url, JSON.parse)
     items.push(...page.Items)
@@ -146,9 +153,9 @@ const unitCount = (u) => {
   return Number(m[1]) * (SCALE[m[2]] ?? 1)
 }
 /** The price for one unit of the meter whose "product | sku | meter" name matches. */
-const azure = (filter, match) => async () => {
+const azure = (filter, match, region) => async () => {
   const meters = new Map()
-  for (const i of await azureList(filter)) {
+  for (const i of await azureList(filter, region)) {
     const name = `${i.productName} | ${i.skuName} | ${i.meterName}`
     if (match.test(name)) meters.set(name, [...(meters.get(name) ?? []), { from: i.tierMinimumUnits, usd: i.retailPrice / unitCount(i.unitOfMeasure) }])
   }
@@ -175,6 +182,17 @@ const LUNA = "contains(meterName,'luna')"
 
 const LIVE = {
   gcp: {
+    dns: {
+      zone: google('dns/pricing', /Managed zones 0 month to 25 month \$([\d.]+) \/ 1 hour/),
+      queries: google('dns/pricing', /Regular queries 0 count to 1,000,000,000 count \$([\d.]+) \/ 1,000,000 count/, 1e6),
+    },
+    waf: {
+      policy: google('armor/pricing', /Security policies \$([\d.]+) \/ 1 hour/),
+      rules: google('armor/pricing', / Rules \$([\d.]+) \/ 1 hour/),
+      reqs: google('armor/pricing', /Requests \(globally scoped security policies\) \$([\d.]+) \/ 1,000,000 count/, 1e6),
+    },
+    scheduler: { jobs: google('scheduler/pricing', /93 count and above \$([\d.]+) \/ 31 count/) },
+    spark: { dcu: google('dataproc-serverless/pricing', /Data Compute Unit \(standard\) \$([\d.]+)/) },
     run: cloudRun,
     functions: cloudRun,
     storage: {
@@ -216,6 +234,14 @@ const LIVE = {
     embeddings: { in: google(AI, /Gemini Embedding \(price\/1,000 token\) Input Global Online requests \$([\d.]+)/, 1000) },
   },
   aws: {
+    dns: {
+      zone: awsText('route53/pricing/', /\$([\d.]+) per hosted zone per month for the first 25/),
+      queries: awsText('route53/pricing/', /Standard Queries \$([\d.]+) per million queries/, 1e6),
+    },
+    // From 1 February 2027 AWS bills protected resources, not web ACLs and rules. These two then need new drivers in the book.
+    waf: { policy: aws('awswaf', 'USE1-WebACLV2'), rules: aws('awswaf', 'USE1-RuleV2'), reqs: aws('awswaf', 'USE1-RequestV2-Tier1') },
+    scheduler: { runs: aws('AWSEvents', 'USE1-ScheduledInvocation') },
+    spark: { cpu: aws('ElasticMapReduce', 'USE1-EMR-SERVERLESS-vCPUHours'), mem: aws('ElasticMapReduce', 'USE1-EMR-SERVERLESS-MemoryGBHours') },
     functions: { req: aws('AWSLambda', 'Request'), mem: aws('AWSLambda', 'Lambda-GB-Second') },
     run: {
       cpu: async () => (await aws('AmazonECS', 'USE1-Fargate-vCPU-Hours:perCPU')()) / 3600,
@@ -236,6 +262,8 @@ const LIVE = {
     secret: { secrets: aws('AWSSecretsManager', 'USE1-AWSSecretsManager-Secrets'), calls: aws('AWSSecretsManager', 'USE1-AWSSecretsManagerAPIRequest') },
   },
   azure: {
+    dns: { zone: azure("serviceName eq 'Azure DNS' and skuName eq 'Public'", /\| Public Zone$/, 'Zone 1'), queries: azure("serviceName eq 'Azure DNS' and skuName eq 'Public'", /\| Public Queries$/, 'Zone 1') },
+    scheduler: { cpu: azure(AZ_APPS, /Standard vCPU Active Usage$/), mem: azure(AZ_APPS, /Standard Memory Active Usage$/) },
     functions: { req: azure(AZ_FUNCTIONS, /On Demand Total Executions$/), mem: azure(AZ_FUNCTIONS, /On Demand Execution Time$/) },
     run: { cpu: azure(AZ_APPS, /Standard vCPU Active Usage$/), mem: azure(AZ_APPS, /Standard Memory Active Usage$/), req: azure(AZ_APPS, /\| Standard Requests$/) },
     storage: { stored: azure(AZ_BLOB, /Hot LRS Data Stored$/), reads: azure(AZ_BLOB, /Hot Read Operations$/) },

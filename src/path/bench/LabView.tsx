@@ -347,7 +347,7 @@ export function LabView({ id, goal, on }: { id: LabId; goal: number; on: boolean
     const timer = window.setTimeout(() => land.current(), reduced ? 0 : (RUN_MS * usual) / speed)
     return () => window.clearTimeout(timer)
   }, [flight, paused, reduced, speed, usual])
-  // After the goal is reached the lesson goes on by itself, so a further run holds it back until it is over.
+  // After the goal is reached, a further run puts the guide's result aside until it is over.
   const holds = !!flight && done
   useEffect(() => {
     busy(holds)

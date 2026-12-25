@@ -12,6 +12,7 @@
  */
 import type { BenchId, ErpId, FlowDef, PathLesson, Task } from './types'
 import { GIT_PROJECTS } from './gitTries'
+import { startOf } from '../more/starts'
 
 export interface Project extends Pick<PathLesson, 'title' | 'summary' | 'flow' | 'modules'> {
   bench: BenchId
@@ -442,4 +443,4 @@ const erp = (area: ErpId): Record<string, Project> => {
 }
 
 /** The part of its project that a module opens with. */
-export const projectOf = (module: string, area: ErpId): Project => PYTHON[module] ?? (GIT_PROJECTS[module] ? git(module) : undefined) ?? CLOUD[module] ?? AI[module] ?? erp(area)[module]
+export const projectOf = (module: string, area: ErpId): Project => startOf(module) ?? PYTHON[module] ?? (GIT_PROJECTS[module] ? git(module) : undefined) ?? CLOUD[module] ?? AI[module] ?? erp(area)[module]

@@ -238,7 +238,7 @@ function BlueprintDetail({ b, cloud, onCloud }: { b: Blueprint; cloud: Cloud; on
 
       <div className="bp-diagram-head">
         <h3 className="gcp-h2">How it flows on {platform.name}</h3>
-        <ToggleGroup label="Run it on" options={CLOUDS.map((c) => ({ id: c.id, label: c.name, icon: <PlatformIcon id={c.id} /> }))} on={[cloud]} onToggle={onCloud} />
+        <ToggleGroup label="Run it on" options={CLOUDS.map((c) => ({ id: c.id, label: c.name, icon: <PlatformIcon id={c.id} /> }))} on={[cloud]} onToggle={onCloud} animateSelection="rubber" />
       </div>
       <FlowDiagram b={b} cloud={cloud} platformName={platform.name} catalog={platform.catalog} />
 

@@ -9,6 +9,8 @@
  * Content was generated with AI; check the linked pages and docs before relying on it.
  */
 
+import { MORE } from './more/modules'
+
 export type TrackId = 'python' | 'git' | 'cloud' | 'ai' | 'erp'
 /** What a reader can put in their plan. Cloud and ERP are split by platform, because few people need them all. */
 export type Topic = 'python' | 'git' | 'gcp' | 'aws' | 'azure' | 'ai' | 'sap' | 'infor'
@@ -298,7 +300,12 @@ export const MODULES: PathModule[] = [
     ],
   },
 
+  MORE.tools,
+  MORE.dataWeb,
+  MORE.larger,
+
   // ---------------------------------------------------------------- Git
+  MORE.setup,
   {
     id: 'git-first-commit',
     track: 'git',
@@ -424,19 +431,19 @@ export const MODULES: PathModule[] = [
     id: 'git-undo',
     track: 'git',
     level: 'Advanced',
-    title: 'Undo safely and ship a hotfix',
+    title: 'Undo safely, and find what broke',
     minutes: 50,
-    goal: 'Undo a bad change on a shared branch without rewriting history, and ship an urgent fix.',
+    goal: 'Undo a bad change on a shared branch without rewriting history, and find the commit that caused it.',
     steps: [
       'On a shared branch, undo with git revert: it adds a new commit that reverses the old one.',
       'Keep reset and force-push for your own unshared branches.',
-      'For an urgent fix, branch from the released version, fix, review and merge back.',
-      'Tag releases, so you always know what is running.',
+      'Find the commit that broke something with git bisect, by halving.',
+      'When a secret was committed, revoke it first and clean up second.',
     ],
     terms: [
       { term: 'Revert', meaning: 'A new commit that undoes an earlier one, keeping history intact.' },
       { term: 'Reset', meaning: 'Move a branch back to an older commit; rewrites history.' },
-      { term: 'Hotfix', meaning: 'An urgent fix to released code, made on its own branch.' },
+      { term: 'Reflog', meaning: 'Where your branches and HEAD have been. It finds commits that seem lost.' },
     ],
     example: {
       kind: 'shell',
@@ -452,9 +459,11 @@ export const MODULES: PathModule[] = [
     },
     practice: [
       { label: 'Revert a bad change', href: '/git/revert', what: 'Undo a commit on a shared branch.' },
-      { label: 'Ship a hotfix', href: '/git/hotfix', what: 'An urgent fix under pressure.' },
     ],
   },
+
+  MORE.release,
+  MORE.team,
 
   // ---------------------------------------------------------------- Cloud
   {
@@ -582,23 +591,24 @@ export const MODULES: PathModule[] = [
       { label: 'Azure challenges', href: '/azure/challenges', what: 'Broken designs to fix.', topic: 'azure' },
     ],
   },
+  MORE.cloudPython,
   {
     id: 'cloud-sdk',
     track: 'cloud',
-    level: 'Advanced',
-    title: 'Use the cloud from Python',
+    level: 'Practitioner',
+    title: 'Use AI services on the cloud',
     minutes: 60,
-    goal: 'Call cloud services from Python with the official SDKs, signed in without keys.',
+    goal: 'Call models, search by meaning, read documents and run agents as services of your cloud.',
     steps: [
-      'Sign in with Application Default Credentials, AWS SSO or DefaultAzureCredential.',
-      'Create one client per service and reuse it.',
-      'Pass values as parameters, never pasted into SQL or queries.',
+      'Call a model with the identity of your service, not with a key.',
+      'Turn texts into vectors, and search them by meaning.',
+      'Let a document service read forms and invoices.',
       'Grant the app’s identity only the roles its calls need.',
     ],
     terms: [
-      { term: 'SDK', meaning: 'Software development kit: the vendor’s library for calling its services.' },
-      { term: 'Credential chain', meaning: 'The order in which an SDK looks for credentials: environment, files, the machine’s identity.' },
-      { term: 'Client', meaning: 'An object that holds connections and credentials for one service.' },
+      { term: 'Managed model', meaning: 'A model the provider runs. You send a request and pay for what you use.' },
+      { term: 'Embedding', meaning: 'A list of numbers that stands for the meaning of a text.' },
+      { term: 'Document AI', meaning: 'A service that reads forms and invoices and gives back fields.' },
     ],
     check: {
       question: 'Where should a production app on Cloud Run get its credentials?',
@@ -641,6 +651,9 @@ export const MODULES: PathModule[] = [
       { label: 'Sign-in challenges', href: '/auth/challenges', what: 'Repair a sign-in that leaks.' },
     ],
   },
+  MORE.deliver,
+  MORE.cloudData,
+  MORE.operate,
   {
     id: 'cloud-systems',
     track: 'cloud',
@@ -751,6 +764,7 @@ export const MODULES: PathModule[] = [
       { label: 'Common agents', href: '/agents', what: 'Read the tools, limits and instructions of ready-made agents.' },
     ],
   },
+  MORE.aiBuild,
   {
     id: 'ai-rag',
     track: 'ai',
@@ -828,6 +842,8 @@ export const MODULES: PathModule[] = [
       { label: 'Use cases', href: '/agentic/scenarios', what: 'Real enterprise scenarios to practise on.' },
     ],
   },
+  MORE.aiMeasure,
+  MORE.aiMedia,
   {
     id: 'ai-safe',
     track: 'ai',
@@ -913,8 +929,8 @@ export const MODULES: PathModule[] = [
       why: 'Goods arrive and are received against the purchase order before the invoice is checked.',
     },
     practice: [
-      { label: 'SAP processes', href: '/sap/learn', what: 'O2C, P2P, S2P and R2R step by step, with diagrams.', topic: 'sap' },
-      { label: 'Infor LN processes', href: '/infor/learn', what: 'O2C, P2P, S2P and R2R step by step, with diagrams.', topic: 'infor' },
+      { label: 'SAP processes', href: '/sap/learn', what: 'Selling, buying, making and closing the books step by step, with diagrams.', topic: 'sap' },
+      { label: 'Infor LN processes', href: '/infor/learn', what: 'Selling, buying, making and closing the books step by step, with diagrams.', topic: 'infor' },
     ],
   },
   {
@@ -1023,6 +1039,8 @@ export const MODULES: PathModule[] = [
       { label: 'Infor LN modules', href: '/infor', what: 'Manufacturing, projects and warehousing.', topic: 'infor' },
     ],
   },
+  MORE.produce,
+  MORE.people,
   {
     id: 'erp-platform',
     track: 'erp',

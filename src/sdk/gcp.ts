@@ -507,7 +507,7 @@ export const GCP_SDK: PlatformSdk = {
       summary: 'Wrap an Agent Development Kit agent, try it locally, then deploy it to Agent Runtime.',
       note: 'This uses the Vertex AI SDK’s agent_engines module. Its API changes often, so check the linked guide for your version.',
       steps: [
-        { title: 'Install', body: 'The Vertex AI SDK with the agent and ADK extras.', code: 'pip install "google-cloud-aiplatform[agent_engines,adk]"', shell: true },
+        { title: 'Install', body: 'The Vertex AI SDK with the agent and ADK extras. It needs google-genai 2, and the Gemini API guide here uses version 3, so give this project its own virtual environment.', code: 'pip install "google-cloud-aiplatform[agent_engines,adk]"', shell: true },
         {
           title: 'Try the agent locally',
           body: 'AdkApp wraps an ADK agent with sessions. stream_query yields events as the agent thinks and calls tools.',

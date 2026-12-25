@@ -87,4 +87,82 @@ export const AWS_DEMOS: Scenario[] = [
       edges: edges(['users', 'fn']),
     }),
   },
+  {
+    id: 'demo:dns',
+    group: 'Amazon Route 53',
+    title: 'Give your app a name',
+    summary: 'Amazon Route 53 turns the name in the browser into the address of the load balancer.',
+    tryThis: 'Set the answer to “still remembered” and compare the network time.',
+    graph: () => ({
+      nodes: [
+        makeNode('users', 'client', 40, 180),
+        makeNode('names', 'dns', 240, 180),
+        makeNode('lb', 'lb', 460, 180),
+        makeNode('app', 'run', 680, 180, { auth: 'public', minInstances: 1 }),
+      ],
+      edges: edges(['users', 'names'], ['names', 'lb'], ['lb', 'app']),
+    }),
+  },
+  {
+    id: 'demo:waf',
+    group: 'AWS WAF',
+    title: 'Stop an attack before it reaches the app',
+    summary: 'AWS WAF compares each request with its rules. Here one carries a piece of SQL in the search field.',
+    tryThis: 'Set the rule to only count the match, and see how far the request gets.',
+    graph: () => ({
+      nodes: [
+        makeNode('users', 'client', 40, 180),
+        makeNode('wall', 'waf', 240, 180, { traffic: 'attack', onMatch: 'block' }),
+        makeNode('lb', 'lb', 460, 180),
+        makeNode('app', 'run', 680, 180, { auth: 'public', minInstances: 1 }),
+      ],
+      edges: edges(['users', 'wall'], ['wall', 'lb'], ['lb', 'app']),
+    }),
+  },
+  {
+    id: 'demo:scheduler',
+    group: 'EventBridge Scheduler',
+    title: 'Run a function every night',
+    summary: 'EventBridge Scheduler starts a Lambda function at 02:00 through the role of the schedule. No person is signed in.',
+    tryThis: 'Switch on failure for the function and run it again: who would notice?',
+    graph: () => ({
+      nodes: [
+        makeNode('clock', 'scheduler', 40, 180),
+        makeNode('fn', 'functions', 280, 180),
+      ],
+      edges: edges(['clock', 'fn']),
+    }),
+  },
+  {
+    id: 'demo:spark',
+    group: 'Amazon EMR Serverless',
+    title: 'Add up files on many machines',
+    summary: 'Asha starts a job on Amazon EMR Serverless. It reads the sales files, adds them up on many workers and stores the result.',
+    tryThis: 'Take away the app’s access to the files. The job still starts, and fails later.',
+    graph: () => ({
+      nodes: [
+        makeNode('users', 'client', 40, 180),
+        makeNode('job', 'spark', 280, 180),
+        makeNode('files', 'storage', 520, 180),
+        makeNode('iam', 'iam', 280, 360, { bindings: [...grant('user:asha', 'emr-serverless:StartJobRun', 'iam:PassRole'), ...grant('sa:app', 's3:GetObject', 's3:PutObject')] }),
+      ],
+      edges: edges(['users', 'job'], ['job', 'files']),
+    }),
+  },
+  {
+    id: 'demo:bi',
+    group: 'AWS Quick Sight',
+    title: 'Open a sales report',
+    summary: 'AWS Quick Sight turns each chart into SQL and asks Athena for the numbers.',
+    tryThis: 'Switch between live data and the copy from the last refresh. Compare the time and the cost.',
+    graph: () => ({
+      nodes: [
+        makeNode('users', 'client', 40, 180),
+        makeNode('board', 'bi', 280, 180, { cache: 'miss' }),
+        makeNode('warehouse', 'bigquery', 520, 180),
+        makeNode('iam', 'iam', 280, 360, { bindings: grant('sa:app', 'athena:StartQueryExecution', 'glue:GetTable', 's3:GetObject') }),
+      ],
+      edges: edges(['users', 'board'], ['board', 'warehouse']),
+    }),
+  },
 ]

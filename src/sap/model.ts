@@ -3,7 +3,7 @@ import type { Outcome, RunStep, StepIO } from '../process/types'
 
 /** What every SAP process run is made of, and the book it is written in. */
 
-export type ProcessId = 'o2c' | 'p2p' | 's2p' | 'r2r'
+export type ProcessId = 'o2c' | 'p2p' | 's2p' | 'r2r' | 'plan'
 
 export type Account =
   | 'Receivables (customer)'
@@ -15,6 +15,15 @@ export type Account =
   | 'Bad debt expense'
   | 'Scrap loss'
   | 'Inventory'
+  | 'Raw materials'
+  | 'Finished goods'
+  | 'Work in process'
+  | 'Material consumption'
+  | 'Hours charged to the order'
+  | 'Hours of the work centre'
+  | 'Factory output'
+  | 'Change in work in process'
+  | 'Production variance'
   | 'GR/IR clearing'
   | 'Payables (supplier)'
   | 'Supplier down payments'
@@ -49,6 +58,9 @@ export const ACCOUNT_ORDER: Account[] = [
   'Intercompany receivables',
   'Supplier down payments',
   'Inventory',
+  'Raw materials',
+  'Work in process',
+  'Finished goods',
   'Office equipment',
   'Accumulated depreciation',
   'GR/IR clearing',
@@ -59,6 +71,12 @@ export const ACCOUNT_ORDER: Account[] = [
   'Sales revenue',
   'Intercompany revenue',
   'Cost of goods sold',
+  'Material consumption',
+  'Hours charged to the order',
+  'Hours of the work centre',
+  'Factory output',
+  'Change in work in process',
+  'Production variance',
   'Cost centre expense',
   'Operating expenses',
   'Depreciation expense',

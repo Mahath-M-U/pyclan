@@ -711,6 +711,36 @@ const SYSTEMS: DesignSpec[] = [
     columns: [users, [part('lb', 'lb')], [code('app', 'behind', 'run')], [part('queue', 'tasks')], [code('confirm', 'internal')], [part('db', 'sql', { ha: true })]],
     links: 'users>lb lb>app app>queue queue>confirm confirm>db',
   },
+  {
+    id: 'guarded-shop',
+    title: 'Shop with a name and a firewall',
+    category: 'Security and access',
+    size: 'system',
+    summary: 'The name of the shop leads to a load balancer. Every request passes the rules of {waf} before the app sees it, and the app keeps its orders in {sql}.',
+    tryThis: 'Select {waf}, let the request carry an attack, and see where it stops. Then set the rule to only count.',
+    bestPractices: [
+      'Let new rules only count at first, read which real visitors they would have stopped, and then switch to blocking.',
+      'Close every other way in: an app that also answers on its own address can be attacked without the firewall.',
+      'A firewall catches known patterns. Keep checking input and using query parameters in your own code.',
+    ],
+    columns: [users, [part('names', 'dns')], [part('wall', 'waf')], [part('lb', 'lb')], [code('app', 'behind', 'run')], [part('db', 'sql', { ha: true })]],
+    links: 'users>names names>wall wall>lb lb>app app>db',
+  },
+  {
+    id: 'nightly-report',
+    title: 'Sales report that is ready each morning',
+    category: 'Data and analytics',
+    size: 'system',
+    summary: 'At night a schedule in {scheduler} starts a job on {spark}. It adds up the sales files in {storage}. In the morning people open {bi}, which asks {bigquery} for the numbers.',
+    tryThis: 'Start the run from the clock, and then from the users. Remove one grant of the app and see which of the two notices.',
+    bestPractices: [
+      'Let a second run replace the result of the first, so that you can always run it again.',
+      'Set an alarm for the run that did not happen: nobody is looking at 02:00.',
+      'Show the date of the data on the report, so that readers see when a night was missed.',
+    ],
+    columns: [[part('clock', 'scheduler'), part('users', 'client')], [part('job', 'spark'), part('board', 'bi', { cache: 'miss' })], [part('files', 'storage'), part('warehouse', 'bigquery')]],
+    links: 'clock>job job>files users>board board>warehouse',
+  },
 ]
 
 export const DESIGN_SPECS: DesignSpec[] = [...GROUPS, ...SYSTEMS]

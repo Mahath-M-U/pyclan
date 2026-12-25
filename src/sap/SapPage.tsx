@@ -2,13 +2,13 @@ import { CertLabs } from '../components/CertLabs'
 import { ActiveMark, SidebarMark, TabPanel } from '../motion/Motion'
 import * as m from 'motion/react-m'
 import { navigate, onNavigate, pathParts } from '../lib/router'
-import { O2C_ROWS, P2P_ROWS, S2P_ROWS, R2R_ROWS } from './rows'
+import { O2C_ROWS, P2P_ROWS, S2P_ROWS, MAKE_ROWS, R2R_ROWS } from './rows'
 import { useEffect, useId, useState } from 'react'
 import { PageMeta } from '../components/PageMeta'
 import { CountChip, ItemLayout } from '../layout/ItemLayout'
 import { ItemIcon } from '../layout/ItemIcon'
 import { PROCESS_ICONS, challengeIcon } from '../process/icons'
-import { ArrowRightLeft, CalendarCheck, CalendarPlus, FileSignature, Landmark, Link2, LockOpen, PackageSearch, Scale, ShieldCheck, Sparkles } from 'lucide-react'
+import { ArrowRightLeft, Boxes, Building, CalendarCheck, CalendarPlus, FileSignature, Factory, Landmark, Link2, LockOpen, PackageSearch, Percent, PiggyBank, Scale, ShieldCheck, Sparkles } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { LayoutGroup } from '../layout/items'
 import type { DocLink } from '../explorer/types'
@@ -59,10 +59,11 @@ function DocLinkView({ doc }: { doc?: DocLink }) {
 }
 
 /** The processes on the Learn page: what each is, step by step. */
-const PROCESSES: { id: string; body: string; rows: string[][] }[] = [
+const PROCESSES: { id: string; body: string; rows: string[][]; lesson?: string }[] = [
   { id: 'o2c', body: 'From a customer’s order to the money in the bank. For a service there is no shipping, and billing starts from the order.', rows: O2C_ROWS },
   { id: 'p2p', body: 'From a department’s request to paying the supplier. The invoice is paid by the payment program only if nothing blocks it.', rows: P2P_ROWS },
   { id: 's2p', body: 'Procure to pay with the work before and after it: finding suppliers, comparing quotations, agreeing a contract, and judging how the supplier did. A saving is won in the negotiation and lost again if people buy outside the contract.', rows: S2P_ROWS },
+  { id: 'plan', body: 'From a forecast or an order to finished goods in stock. Three postings tell finance what happened: parts go out, hours are confirmed, products come in. What is left on the order at the end is the variance.', rows: MAKE_ROWS, lesson: '/learning-path/erp-produce/erp-plan-to-produce' },
   { id: 'r2r', body: 'From a single journal entry to a closed month, financial statements and the figures of the group. Closing is mostly a hunt for what is missing, counted twice or in the wrong month.', rows: R2R_ROWS },
 ]
 
@@ -96,7 +97,47 @@ function ProcessTable({ rows, caption }: { rows: string[][]; caption: string }) 
   )
 }
 
-const IDEAS: { title: string; icon: LucideIcon; body: string; doc: DocLink }[] = [
+/** A small example of what goes to accounting, one moment per line. */
+function PostingTable({ of, rows }: { of: string; rows: [when: string, debit: string, credit: string][] }) {
+  return (
+    <>
+      <h3 className="sap-h3">Example: {of}</h3>
+      <div className="gcp-table-wrap">
+        <table className="gcp-table">
+          <caption className="visually-hidden">What is posted for {of}</caption>
+          <thead>
+            <tr>
+              <th scope="col">When</th>
+              <th scope="col">Debit</th>
+              <th scope="col">Credit</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(([when, debit, credit]) => (
+              <tr key={when}>
+                <th scope="row">{when}</th>
+                <td>{debit}</td>
+                <td>{credit}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  )
+}
+
+interface Idea {
+  title: string
+  icon: LucideIcon
+  body: string
+  doc: DocLink
+  /** What is posted and when, in a small example. */
+  example?: { of: string; rows: [when: string, debit: string, credit: string][] }
+  lesson?: string
+}
+
+const IDEAS: Idea[] = [
   { title: 'Logistics posts to finance', icon: Landmark, body: 'Goods issue and billing create accounting documents automatically: goods issue debits cost of goods sold and credits stock; billing debits the customer and credits revenue.', doc: SAP_DOCS.sdIntegration },
   { title: 'Credit check', icon: ShieldCheck, body: 'An order that takes a customer over the limit in their credit segment is blocked, and a credit case goes to a credit analyst, who releases, rejects or rechecks it.', doc: SAP_DOCS.credit },
   { title: 'Available to promise', icon: PackageSearch, body: 'When stock is short on the requested date, ATP proposes later dates. Whether the customer gets part now depends on the order’s delivery agreements.', doc: SAP_DOCS.atp },
@@ -106,6 +147,46 @@ const IDEAS: { title: string; icon: LucideIcon; body: string; doc: DocLink }[] =
   { title: 'Posting periods', icon: CalendarCheck, body: 'Every entry belongs to a period, and periods are opened and closed for each account type. Subledgers such as customers and suppliers close first, the general ledger last. Special periods 13 to 16 hold year-end corrections.', doc: SAP_DOCS.periods },
   { title: 'Accruals', icon: CalendarPlus, body: 'A cost belongs to the month in which it arises, not the month of the bill. An accrual posts an estimate now and is reversed when the next month starts, so the real invoice does not count twice.', doc: SAP_DOCS.accruals },
   { title: 'Releasing blocked invoices', icon: LockOpen, body: 'Automatic release deletes blocking reasons that are no longer valid, such as after a later delivery, a credit memo or a PO price change. A manual header block always needs a separate release.', doc: SAP_DOCS.release },
+  {
+    title: 'Standard cost and variance',
+    icon: Factory,
+    body: 'Finished goods go into stock at a fixed standard cost, whatever they really cost. The production order collects the real costs, and settlement moves the difference to a variance account. So a dear month shows up as a variance, and not as a new price in the stock.',
+    doc: SAP_DOCS.settleOrder,
+    example: { of: '100 laptops started, 98 finished, at a standard cost of 520', rows: [['Parts are issued', 'Material consumption 46,000', 'Raw materials 46,000'], ['Hours are confirmed', 'Hours on the order 6,900', 'Hours of the work centre 6,900'], ['98 go into stock', 'Finished goods 50,960', 'Factory output 50,960'], ['The order is settled', 'Production variance 1,940', 'Factory output 1,940']] },
+    lesson: '/learning-path/erp-produce/erp-product-cost',
+  },
+  {
+    title: 'Consignment stock',
+    icon: Boxes,
+    body: 'The supplier’s goods lie in your warehouse and still belong to the supplier. The purchase order uses item category K, and the goods receipt goes into a special stock without a value. The debt arises when you use something. Withdrawals are settled at regular intervals, without an invoice from the supplier.',
+    doc: SAP_DOCS.consignment,
+    example: { of: '100 filters at 12 are delivered, and 30 are used', rows: [['100 arrive', 'Nothing', 'Nothing'], ['30 are used', 'Material consumption 360', 'Consignment liabilities 360'], ['The month is settled', 'Consignment liabilities 360', 'Payables (supplier) 360']] },
+    lesson: '/learning-path/erp-trade/erp-consignment',
+  },
+  {
+    title: 'Rebates with condition contracts',
+    icon: PiggyBank,
+    body: 'A rebate is paid later, when a customer has bought enough. Each invoice already sets the expected share aside as an accrual, so the month of the sale carries the cost. The settlement of the condition contract pays the customer and dissolves the accrual.',
+    doc: SAP_DOCS.settlementManagement,
+    example: { of: '3 percent back on sales of 10,000', rows: [['Billing', 'Rebates granted 300', 'Accrued rebates 300'], ['Settlement', 'Accrued rebates 300', 'Receivables (customer) 300']] },
+    lesson: '/learning-path/erp-trade/erp-rebates',
+  },
+  {
+    title: 'Tax codes and VAT',
+    icon: Percent,
+    body: 'The tax code on each line decides the rate, the account and the box in the tax return. Tax on sales is a debt to the tax office, and tax on purchases is a claim against it. Only the difference is paid, so VAT is not a cost for the company. The simulator leaves taxes out.',
+    doc: SAP_DOCS.taxReporting,
+    example: { of: 'A sale of 1,000 and a purchase of 600, both at 18 percent', rows: [['Sale', 'Receivables 1,180', 'Revenue 1,000, output tax 180'], ['Purchase', 'Inventory 600, input tax 108', 'Payables 708'], ['Tax return', 'Output tax 180', 'Input tax 108, tax office 72']] },
+    lesson: '/learning-path/erp-trade/erp-tax',
+  },
+  {
+    title: 'Leases in the balance sheet',
+    icon: Building,
+    body: 'Under IFRS 16 a rented office is an asset, the right to use it, and a debt, the payments still to come. The debt is their value of today. Each payment is split into interest and repayment, and the right of use is written off evenly. SAP calculates and posts this from the lease contract.',
+    doc: SAP_DOCS.leases,
+    example: { of: 'Three yearly payments of 10,000 at 5 percent', rows: [['The lease begins', 'Right of use 27,232', 'Lease liability 27,232'], ['First payment', 'Interest 1,362, lease liability 8,638', 'Bank 10,000'], ['Each year', 'Depreciation expense 9,077', 'Accumulated depreciation 9,077']] },
+    lesson: '/learning-path/erp-trade/erp-leases',
+  },
 ]
 
 const CHAIN = {
@@ -161,6 +242,8 @@ function Learn({ onRun }: { onRun: (s: ProcessStart) => void }) {
               <p className="sim-inspect-cat">Key idea</p>
               <h3>{idea.title}</h3>
               <p className="comp-overview">{idea.body}</p>
+              {idea.lesson && <LessonLink href={idea.lesson} />}
+              {idea.example && <PostingTable of={idea.example.of} rows={idea.example.rows} />}
               <DocLinkView doc={idea.doc} />
             </>
           )}
@@ -169,7 +252,7 @@ function Learn({ onRun }: { onRun: (s: ProcessStart) => void }) {
               <p className="sim-inspect-cat">Process</p>
               <h3>{sapProcess(process.id).name}</h3>
               <p className="comp-overview">{process.body}</p>
-              <LessonLink href={`/learn/sap/${process.id}`} />
+              <LessonLink href={process.lesson ?? `/learn/sap/${process.id}`} />
               <ProcessGuide kit={SAP_KIT} id={process.id} onRun={onRun} />
               <h3 className="sap-h3">Step by step</h3>
               <ProcessTable rows={process.rows} caption={`${sapProcess(process.id).name} steps`} />
@@ -209,7 +292,7 @@ function Learn({ onRun }: { onRun: (s: ProcessStart) => void }) {
 function TcodeNote() {
   return (
     <p className="sim-note">
-      Transaction codes are the classic SAP GUI ones. MRBR is named by SAP Learning, and ME21N and ME22N appear in the title of an SAP Help page. The others are long-established codes that could not be checked line by line against SAP documentation, so confirm them in your own system. Some, above all in purchasing and closing, are replaced by apps in newer releases. In SAP Fiori the same steps have apps, such as Manage Documented Credit Decisions and Release Blocked Invoices.
+      Transaction codes are the classic SAP GUI ones. Each was looked up in SAP’s own documentation in December 2026. Your role may not have all of them, and some, above all in purchasing and closing, are replaced by apps in newer releases. In SAP Fiori the same steps have apps, such as Manage Documented Credit Decisions and Release Blocked Invoices.
     </p>
   )
 }

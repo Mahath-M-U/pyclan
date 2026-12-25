@@ -184,7 +184,7 @@ export const LESSONS: CertLessonDef[] = [
   {
     id: 'shell',
     area: 'azure',
-    module: 'cloud-sdk',
+    module: 'cloud-deliver',
     group: 'Tooling',
     title: 'Azure CLI and Azure PowerShell for everyday administration',
     summary: 'Run the same tasks with az and the Az PowerShell module, from Cloud Shell or your machine, and script them safely.',
@@ -273,7 +273,7 @@ export const LESSONS: CertLessonDef[] = [
   {
     id: 'bicep',
     area: 'azure',
-    module: 'cloud-sdk',
+    module: 'cloud-deliver',
     group: 'Tooling',
     title: 'ARM templates and Bicep: read, change, preview and deploy',
     summary: 'Read and modify ARM templates and Bicep files, preview with what-if, choose the deployment mode, and export or convert existing deployments.',
@@ -718,7 +718,7 @@ export const LESSONS: CertLessonDef[] = [
   {
     id: 'monitor',
     area: 'azure',
-    module: 'cloud-design',
+    module: 'cloud-operate',
     group: 'Operations',
     title: 'Azure Monitor: metrics, logs, KQL, alerts and Network Watcher',
     summary: 'Collect metrics and logs, route them with diagnostic settings, query with KQL, alert through action groups, and troubleshoot networks with Network Watcher.',
@@ -808,7 +808,7 @@ export const LESSONS: CertLessonDef[] = [
   {
     id: 'backup',
     area: 'azure',
-    module: 'cloud-systems',
+    module: 'cloud-operate',
     group: 'Resilience',
     title: 'Backup and Site Recovery: vaults, policies and failover',
     summary: 'Back up VMs, files and databases with Recovery Services and Backup vaults, set policies, restore, and fail over a workload to another Region with Site Recovery.',

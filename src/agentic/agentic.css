@@ -443,7 +443,7 @@ section.ag-card {
 }
 
 .ag-topic .ag-source:hover {
-  border-color: var(--coral);
+  border-color: var(--coral-border);
 }
 
 .ag-source:hover :is(.ag-source-name, svg) {

@@ -82,17 +82,17 @@
 }
 
 .gb-item:is(.is-modified, .is-untracked, .is-both) {
-  border-color: var(--coral);
+  border-color: var(--coral-border);
   background: var(--coral-wash);
 }
 
 .gb-item:is(.is-staged, .is-commit, .is-merged) {
-  border-color: var(--green);
+  border-color: var(--green-border);
   background: color-mix(in srgb, var(--green) 10%, var(--page));
 }
 
 .gb-item:is(.is-conflict, .is-deleted) {
-  border-color: var(--coral-text);
+  border-color: var(--coral-text-border);
   border-style: dashed;
   background: var(--coral-wash);
 }

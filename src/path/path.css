@@ -52,7 +52,7 @@
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 188px;
+  grid-template-columns: minmax(0, 1fr) calc(var(--pyxp-orb-size) + 24px);
   gap: clamp(24px, 4vw, 40px);
   align-items: center;
   padding: var(--learning-panel-padding);
@@ -62,107 +62,13 @@
   background: var(--surface);
 }
 
-.path-hero-ambient {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  overflow: hidden;
-  border-radius: inherit;
-  background: radial-gradient(ellipse at 60% 50%, color-mix(in srgb, var(--cat-data) 8%, transparent), transparent 63%);
-  pointer-events: none;
-}
-
-.path-hero-ambient span {
-  --orb-color: var(--cat-data);
-  --orb-x: 56px;
-  --orb-y: 52px;
-  --orb-delay: 0s;
-  --dur-orb: 17s;
-  position: absolute;
-  inset-block-start: -68%;
-  inset-inline-start: 34%;
-  inline-size: clamp(170px, 24%, 380px);
-  aspect-ratio: 1;
-  border: 1px solid color-mix(in srgb, var(--orb-color) 32%, transparent);
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 28% 28%, color-mix(in srgb, var(--orb-color) 28%, transparent), transparent 55%),
-    radial-gradient(circle at 75% 76%, color-mix(in srgb, var(--orb-color) 18%, transparent), transparent 60%);
-  box-shadow: inset 0 0 24px color-mix(in srgb, var(--orb-color) 12%, transparent);
-}
-
-.path-hero-ambient span:nth-child(2) {
-  --orb-color: var(--cat-functions);
-  --orb-x: -56px;
-  --orb-y: -44px;
-  --orb-delay: -8s;
-  --dur-orb: 19s;
-  inset-block-start: 54%;
-  inset-inline-start: 60%;
-  inline-size: clamp(160px, 19%, 300px);
-}
-
-.path-hero-ambient span:nth-child(3) {
-  --orb-color: var(--cat-projects);
-  --orb-x: 72px;
-  --orb-y: -25px;
-  --orb-delay: -4s;
-  --dur-orb: 14s;
-  inset-block-start: 37%;
-  inset-inline-start: 52%;
-  inline-size: clamp(64px, 7%, 124px);
-}
-
-.path-hero-motion {
-  position: absolute;
-  inset-block-start: 8px;
-  inset-inline-end: 8px;
-  display: none;
-  place-items: center;
-  inline-size: 30px;
-  block-size: 30px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--ink-soft);
-  cursor: pointer;
-}
-
-.path-hero-motion:hover {
-  border-color: var(--line-strong);
-  color: var(--ink);
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  .path-hero-motion {
-    display: grid;
-  }
-
-  .path-hero-ambient span {
-    animation: path-orb-drift var(--dur-orb) ease-in-out var(--orb-delay) infinite alternate;
-  }
-
-  .path-hero:has(> .path-hero-ambient[data-paused]) :is(.path-hero-ambient > span, .pyxp-halo, .pyxp-particle-field) {
+  .path-hero:has(> .hero-ambient[data-paused]) :is(.pyxp-halo, .pyxp-particle-field, .pyxp-particle-field > span) {
     animation-play-state: paused;
   }
 }
 
-@keyframes path-orb-drift {
-  from { transform: translate(0, 0) scale(0.96); }
-  55% { transform: translate(calc(var(--orb-x) * 0.45), var(--orb-y)) scale(1.12); }
-  to { transform: translate(var(--orb-x), calc(var(--orb-y) * 0.3)) scale(1); }
-}
-
-@media print, (forced-colors: active) {
-  .path-hero-ambient,
-  .path-hero-motion {
-    display: none;
-  }
-}
-
 .path-hero-score {
-  --pyxp-accent: var(--cat-projects);
-  --pyxp-caption: color-mix(in srgb, var(--ink-soft) 75%, var(--pyxp-accent));
   display: grid;
   justify-items: center;
   padding: 8px 12px;
@@ -199,33 +105,46 @@
   max-width: var(--pyxp-orb-size);
   aspect-ratio: 1;
   container-type: inline-size;
+  --dur-pyxp-breathe: 8.75s;
+  --dur-pyxp-morph: 11.25s;
+  --dur-pyxp-drift: 25s;
+  --dur-pyxp-swell: 6.25s;
+  --dur-pyxp-twinkle: 3.75s;
 }
 
 .pyxp-halo {
-  --dur-pyxp-breathe: 9s;
-  --dur-pyxp-drift: 37s;
   position: absolute;
   inset: 3px;
   z-index: -1;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--pyxp-accent) 28%, transparent);
-  border-radius: 47% 53% 50% 50% / 51% 47% 53% 49%;
-  background:
-    radial-gradient(circle closest-side, transparent 50%, color-mix(in srgb, var(--pyxp-accent) 12%, transparent) 82%, color-mix(in srgb, var(--pyxp-accent) 24%, transparent) 100%),
-    radial-gradient(ellipse at 28% 100%, color-mix(in srgb, var(--cat-data) 23%, transparent), transparent 60%);
-  box-shadow: 0 0 16px color-mix(in srgb, var(--pyxp-accent) 12%, transparent), inset 0 0 12px color-mix(in srgb, var(--cat-data) 12%, transparent);
+  border: var(--pyxp-halo-line);
+  border-radius: var(--pyxp-halo-shape);
+  background: var(--pyxp-halo-fill);
+  box-shadow: var(--pyxp-halo-glow);
   pointer-events: none;
 }
 
 .pyxp-particle-field {
   position: absolute;
   inset: 0;
-  color: color-mix(in srgb, var(--pyxp-accent) 80%, var(--ink));
+  color: var(--pyxp-blue);
 }
 
 .pyxp-particle-field:last-child {
-  --dur-pyxp-drift: 53s;
-  color: color-mix(in srgb, var(--cat-data) 84%, var(--ink));
+  --dur-pyxp-drift: 36.25s;
+  --dur-pyxp-swell: 8.125s;
+  color: var(--pyxp-yellow);
+}
+
+/* These float around the halo and slip under its edge now and then. */
+.pyxp-particles-outside {
+  --dur-pyxp-drift: 45s;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.pyxp-particles-outside > span:nth-child(even) {
+  color: var(--pyxp-yellow);
 }
 
 .pyxp-particle-field span {
@@ -239,15 +158,28 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .pyxp-halo {
-    animation: pyxp-halo-breathe var(--dur-pyxp-breathe) ease-in-out infinite;
+    animation:
+      pyxp-halo-breathe var(--dur-pyxp-breathe) ease-in-out infinite,
+      pyxp-halo-morph var(--dur-pyxp-morph) ease-in-out infinite;
   }
 
   .pyxp-particle-field {
-    animation: pyxp-particle-drift var(--dur-pyxp-drift) linear infinite;
+    animation:
+      pyxp-particle-drift var(--dur-pyxp-drift) linear infinite,
+      pyxp-particle-swell var(--dur-pyxp-swell) ease-in-out infinite alternate;
   }
 
   .pyxp-particle-field:last-child {
-    animation-direction: reverse;
+    animation-direction: reverse, alternate-reverse;
+  }
+
+  /* A third of the particles twinkle, in two groups that take turns. */
+  .pyxp-particle-field > span:nth-child(3n) {
+    animation: pyxp-particle-twinkle var(--dur-pyxp-twinkle) ease-in-out infinite alternate;
+  }
+
+  .pyxp-particle-field > span:nth-child(6n) {
+    animation-delay: calc(var(--dur-pyxp-twinkle) * -1);
   }
 
   .pyxp-orb-value {
@@ -256,12 +188,31 @@
 }
 
 @keyframes pyxp-halo-breathe {
-  0%, 100% { scale: 0.97; }
-  50% { scale: 1.03; }
+  0%, 100% { scale: 0.97; rotate: 0deg; }
+  35% { scale: 1.04; rotate: 8deg; }
+  70% { scale: 0.99; rotate: -7deg; }
+}
+
+/* The edge bulges and dents, then returns to its resting shape. */
+@keyframes pyxp-halo-morph {
+  0%, 100% { border-radius: var(--pyxp-halo-shape); }
+  20% { border-radius: 56% 44% 48% 52% / 49% 55% 45% 51%; }
+  40% { border-radius: 46% 54% 56% 44% / 55% 46% 54% 45%; }
+  60% { border-radius: 53% 47% 43% 57% / 45% 53% 47% 55%; }
+  80% { border-radius: 44% 56% 52% 48% / 52% 44% 56% 48%; }
 }
 
 @keyframes pyxp-particle-drift {
   to { rotate: 1turn; }
+}
+
+@keyframes pyxp-particle-swell {
+  from { scale: 0.9; }
+  to { scale: 1.02; }
+}
+
+@keyframes pyxp-particle-twinkle {
+  to { opacity: 1; scale: 1.5; }
 }
 
 @keyframes pyxp-score-in {
@@ -269,7 +220,8 @@
 }
 
 @media (forced-colors: active) {
-  .pyxp-halo {
+  .pyxp-halo,
+  .pyxp-particles-outside {
     display: none;
   }
 }
@@ -281,18 +233,18 @@
 }
 
 .pyxp-orb-value strong {
-  color: var(--ink);
-  font-size: clamp(22px, 24cqi, 32px);
+  color: var(--pyxp-score-text);
+  font-size: clamp(22px, 24cqi, 42px);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   line-height: 1;
 }
 
 .pyxp-orb-label {
-  margin-top: 3px;
-  color: var(--pyxp-caption);
-  font-size: 11px;
-  font-weight: 500;
+  margin-top: 4px;
+  color: var(--pyxp-label-text);
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .lp-actions {
@@ -359,23 +311,66 @@
 }
 
 .lp-track {
-  --module-max-width: 340px;
-  --module-gap: clamp(36px, 4vw, 48px);
-  max-inline-size: calc(var(--module-count) * var(--module-max-width) + (var(--module-count) - 1) * var(--module-gap));
+  --module-columns: min(var(--module-count), 4);
+  --module-column-width: 360px;
+  --module-gap: clamp(48px, 4.25vw, 76px);
+  --path-connector-color: color-mix(in srgb, var(--cat) 68%, var(--diagram-line));
+  max-inline-size: calc(var(--module-columns) * var(--module-column-width) + (var(--module-columns) - 1) * var(--module-gap));
   margin-inline: auto;
   margin-top: 48px;
 }
 
-.lp-track-head {
-  display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr);
-  align-items: center;
-  column-gap: 12px;
-  margin-bottom: 16px;
+.path-hero + .lp-track {
+  margin-top: 24px;
 }
 
-.lp-track-head .lp-tile {
-  grid-row: span 2;
+.lp-track-head {
+  display: grid;
+  grid-template-columns: minmax(8px, 1fr) minmax(0, auto) minmax(8px, 1fr);
+  align-items: center;
+  gap: 8px clamp(8px, 1.5vw, 24px);
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.lp-track-head::before,
+.lp-track-head::after {
+  content: '';
+  grid-row: 1;
+  block-size: 1px;
+  background: var(--line-strong);
+}
+
+.lp-track-head::before {
+  grid-column: 1;
+}
+
+.lp-track-head::after {
+  grid-column: 3;
+}
+
+@media (forced-colors: active) {
+  .lp-track-head::before,
+  .lp-track-head::after {
+    border-block-start: 1px solid CanvasText;
+  }
+}
+
+.lp-track-title {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 2;
+  grid-row: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 10px;
+}
+
+.path-overview .lp-track-head .lp-tile {
+  width: 32px;
+  height: 32px;
+  background: var(--surface-hover);
+  color: var(--ink-soft);
 }
 
 .lp-track-head h2 {
@@ -386,8 +381,18 @@
   letter-spacing: -0.01em;
 }
 
+.lp-track-title .chip-count {
+  padding: 2px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--pill);
+  background: var(--surface);
+  white-space: nowrap;
+}
+
 .lp-track-head p {
-  grid-column: 2 / -1;
+  grid-column: 1 / -1;
+  justify-self: center;
+  max-inline-size: 64ch;
   margin: 0;
   color: var(--ink-soft);
   font-size: 14px;
@@ -408,17 +413,14 @@
 }
 
 .lp-map > .lp-modules {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--module-gap);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  /* Rows stand further apart than columns, so the line back to the start of a row has room. */
+  gap: calc((var(--module-gap) + 36px) * 1.2) var(--module-gap);
 }
 
 .lp-modules > li {
   display: grid;
-  flex: 1 1 300px;
   min-inline-size: 0;
-  max-inline-size: var(--module-max-width);
 }
 
 .lp-wires {
@@ -432,8 +434,18 @@
 
 .lp-wires g {
   fill: none;
-  stroke: var(--line-strong);
+  stroke: var(--path-connector-color, var(--line-strong));
   stroke-width: 2;
+}
+
+.lp-track .lp-wires g {
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.lp-track .diagram-connector {
+  stroke-dasharray: 4 6;
 }
 
 .lp-wires g.is-done {
@@ -463,18 +475,29 @@
   --accent: var(--cat);
 }
 
+@media (min-width: 641px) {
+  .lp-card.course-card {
+    min-block-size: 368px;
+  }
+}
+
 /* Coral marks the one to do next, hovered or not. */
 .lp-card.course-card.is-next,
 .lp-map .lp-card.is-next {
-  border-color: var(--coral);
-  box-shadow: 0 0 0 1px var(--coral);
+  border-color: var(--coral-border);
+  box-shadow: 0 0 0 1px var(--coral-border);
 }
 
 .lp-card.course-card.is-next:hover,
 .lp-card.course-card.is-next:focus-within {
   box-shadow:
-    0 0 0 1px var(--coral),
+    0 0 0 1px var(--coral-border),
     var(--shadow-lift);
+}
+
+.lp-card .editor-tab {
+  padding-inline: 14px;
+  font-size: 11px;
 }
 
 /* One height for every window, code or graph. */
@@ -482,6 +505,11 @@
   box-sizing: border-box;
   height: 96px;
   min-height: 0;
+}
+
+.lp-card pre.editor-code {
+  padding-block: 8px;
+  font-size: 12px;
 }
 
 .lp-card .editor-line code {
@@ -494,7 +522,7 @@
   justify-content: center;
   gap: 8px;
   padding: 0 16px;
-  font-size: 12px;
+  font-size: 11px;
 }
 
 .lp-graph > span {
@@ -513,7 +541,7 @@
 }
 
 .lp-graph > span:first-child {
-  border-color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) var(--accent-border-opacity), transparent);
 }
 
 .lp-graph > span:nth-child(2) {
@@ -547,20 +575,51 @@
   content: '';
 }
 
+.lp-card .card-body {
+  padding: 16px;
+}
+
+.lp-card .card-title {
+  font-size: 16px;
+}
+
 /* A goal is one sentence, so it gets a third line, and the facts line up at the foot of the row. */
 .lp-card .card-summary {
   flex: none;
+  margin-bottom: 12px;
+  font-size: 13px;
   -webkit-line-clamp: 3;
   line-clamp: 3;
 }
 
 .lp-card .card-facts {
-  grid-template-columns: 1.6fr 1fr 1fr;
+  grid-template-columns: minmax(0, 1.2fr) repeat(2, minmax(0, 1fr));
   margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  text-align: center;
+}
+
+.lp-card .card-facts dt {
+  margin-bottom: 4px;
+  font-size: 11px;
+}
+
+.lp-card .card-facts dd {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.lp-card .card-facts .level {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px 4px;
 }
 
 .lp-card .card-topic {
   color: var(--ink);
+  font-size: 11px;
 }
 
 .lp-card .card-kicker {
@@ -660,44 +719,56 @@
 .lp-unit-head {
   display: flex;
   flex-wrap: wrap;
-  gap: 24px 48px;
+  gap: 20px 48px;
   align-items: center;
-  margin-bottom: 32px;
-  padding: 24px;
+  margin-bottom: 24px;
+  padding: 16px 20px;
 }
 
+/* The tile stands beside the words, so the head is as low as its text. */
 .lp-unit-what {
+  display: grid;
   flex: 999 1 420px;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 16px;
   min-width: 0;
 }
 
+.lp-unit-what > .lp-tile {
+  grid-row: span 3;
+}
+
+.lp-unit-what > :not(.lp-tile) {
+  grid-column: 2;
+}
+
 .lp-unit-kicker {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  margin: 0 0 16px;
+  margin: 0 0 4px;
   color: var(--ink-soft);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 500;
 }
 
 .lp-unit-head h1 {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(32px, 4vw, 44px);
+  font-size: clamp(28px, 3vw, 36px);
   font-weight: 300;
   line-height: 1.12;
   letter-spacing: -0.02em;
 }
 
 .lp-unit-head .page-lede {
-  font-size: 16px;
+  max-width: 90ch;
+  margin-top: 6px;
+  font-size: 15px;
+  text-wrap: pretty;
 }
 
 .lp-unit-now {
   display: grid;
-  flex: 0 1 440px;
-  gap: 12px;
+  flex: 0 1 400px;
+  gap: 8px;
   color: var(--ink-soft);
   font-size: 14px;
 }
@@ -708,7 +779,7 @@
 
 .lp-unit-now strong {
   color: var(--ink);
-  font-size: 24px;
+  font-size: 18px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
@@ -721,7 +792,7 @@
 .lp-unit-now .button {
   justify-content: space-between;
   width: 100%;
-  min-height: 44px;
+  min-height: 40px;
   margin-top: 4px;
 }
 
@@ -756,12 +827,12 @@
 
 /* Lessons: cards of the same family, joined from number to number. */
 .lp-group + .lp-group {
-  margin-top: 32px;
+  margin-top: 28px;
 }
 
 .lp-group h2 {
-  margin: 0 0 16px;
-  font-size: 20px;
+  margin: 0 0 12px;
+  font-size: 18px;
   font-weight: 600;
   letter-spacing: -0.01em;
 }
@@ -774,14 +845,26 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
 }
 
+/* Several groups share the same columns, so a short group does not get wider cards than a long one. */
+.lp-group:not(:only-child) .lp-lessons {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+}
+
+/* A lesson on its own is one low row from side to side. */
+.lp-group .lp-lessons > li:only-child {
+  grid-column: 1 / -1;
+}
+
 .lp-lessons > li {
   display: grid;
 }
 
+/* The number and the name share a line, and the text stands under both. */
 .lp-lessons .lp-card {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px 12px;
+  align-content: start;
   padding: 16px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -804,11 +887,18 @@
   outline-offset: 2px;
 }
 
-.lp-card-top {
+.lp-card-name {
+  display: grid;
+  gap: 2px;
+  align-content: center;
+  min-width: 0;
+}
+
+.lp-card-facts {
   display: flex;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 4px 8px;
   align-items: center;
-  margin-bottom: 4px;
 }
 
 /* The node the lines lead to: its centre is 32px in from the card's corner (LessonCards in Unit.tsx). */
@@ -827,12 +917,12 @@
 }
 
 .lp-card.is-next .lp-n {
-  border-color: var(--coral);
+  border-color: var(--coral-border);
   background: var(--coral-wash);
 }
 
 .lp-card.is-over .lp-n {
-  border-color: var(--green);
+  border-color: var(--green-border);
   color: var(--green);
 }
 
@@ -847,7 +937,6 @@
 }
 
 .lp-card-steps {
-  margin-left: auto;
   color: var(--ink-soft);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
@@ -859,15 +948,29 @@
 }
 
 .lp-lessons strong {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
   line-height: 1.35;
 }
 
 .lp-card-text {
+  grid-column: 1 / -1;
   color: var(--ink-soft);
   font-size: 14px;
   line-height: 1.5;
+}
+
+@media (min-width: 900px) {
+  .lp-lessons > li:only-child > .lp-card {
+    grid-template-columns: auto auto minmax(0, 1fr);
+    column-gap: 12px;
+    align-items: center;
+  }
+
+  .lp-lessons > li:only-child .lp-card-text {
+    grid-column: 3;
+    padding-left: 20px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -886,11 +989,11 @@
 }
 
 .lp-more > section {
-  padding: 20px;
+  padding: 16px;
 }
 
 .lp-more h2 {
-  margin: 0 0 16px;
+  margin: 0 0 12px;
   font-size: 16px;
   font-weight: 600;
 }
@@ -936,7 +1039,7 @@
 .lp-more .lp-notes > div + div,
 .lp-more .lp-links li + li {
   padding-top: 12px;
-  border-top: 1px dashed var(--line-strong);
+  border-top: 1px solid var(--line);
 }
 
 .lp-links {
@@ -1150,13 +1253,13 @@
 
 .lp-option.is-right,
 .lp-options.is-code .lp-option.is-right {
-  border-color: var(--green);
+  border-color: var(--green-border);
   cursor: default;
 }
 
 .lp-option.is-wrong,
 .lp-options.is-code .lp-option.is-wrong {
-  border-color: var(--coral);
+  border-color: var(--coral-border);
   cursor: default;
 }
 
@@ -1274,7 +1377,7 @@
 }
 
 .lp-slot.is-next {
-  border-color: var(--coral);
+  border-color: var(--coral-border);
 }
 
 .lp-slot.is-full {
@@ -1283,7 +1386,7 @@
 }
 
 .lp-slot.is-right {
-  border-color: var(--green);
+  border-color: var(--green-border);
   cursor: default;
 }
 
@@ -1347,7 +1450,7 @@
 .lp-sides label.is-on {
   background: var(--coral-wash);
   color: var(--ink);
-  box-shadow: inset 0 0 0 1px var(--coral);
+  box-shadow: inset 0 0 0 1px var(--coral-border);
 }
 
 .lp-sides label:has(:focus-visible) {
@@ -1566,7 +1669,7 @@
 }
 
 .path-plan li.is-on {
-  border: 1px solid var(--coral);
+  border: 1px solid var(--coral-border);
   background: var(--coral-wash);
   color: var(--ink);
   font-weight: 500;
@@ -1717,9 +1820,9 @@ html:has(.plan-dialog[open]) {
 
 /* The highlight is the only sign of a choice, so the edge gets thicker as well as changing colour. */
 .plan-option.is-on {
-  border-color: var(--coral);
+  border-color: var(--coral-border);
   background: var(--coral-wash);
-  box-shadow: inset 0 0 0 1px var(--coral);
+  box-shadow: inset 0 0 0 1px var(--coral-border);
 }
 
 @media (forced-colors: active) {
@@ -1792,6 +1895,12 @@ html:has(.plan-dialog[open]) {
   }
 }
 
+@media (max-width: 640px) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .path-hero-body > :is(.path-hero-kicker, h2) {
+    padding-inline-end: 40px;
+  }
+}
+
 @media (max-width: 640px) {
   .path-hero {
     grid-template-columns: minmax(0, 1fr);
@@ -1799,13 +1908,35 @@ html:has(.plan-dialog[open]) {
     padding-inline-end: var(--learning-panel-padding);
   }
 
-  .path-hero-ambient span:first-child {
+  .path-hero .hero-ambient span:first-child {
     inset-block-start: -64px;
     inset-inline-start: 55%;
   }
 
   .lp-unit-head {
-    padding: 20px;
+    padding: 16px;
+  }
+
+  .lp-unit-what {
+    column-gap: 12px;
+  }
+
+  /* The words use the whole width, under the tile. */
+  .lp-unit-what > .lp-tile {
+    grid-row: auto;
+  }
+
+  .lp-unit-kicker {
+    align-self: center;
+    margin: 0;
+  }
+
+  .lp-unit-what > :is(h1, .page-lede) {
+    grid-column: 1 / -1;
+  }
+
+  .lp-unit-head h1 {
+    margin-top: 10px;
   }
 
   /* Big enough to hit with a thumb. */

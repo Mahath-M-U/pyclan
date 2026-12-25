@@ -626,4 +626,87 @@ export const GCP_TIERS: TierMap = {
     settings: [],
     docs: [],
   },
+  dns: {
+    settings: [
+      {
+        setting: 'Lifetime (TTL)',
+        options: [
+          ['60 seconds', 'More queries to pay for', 'A changed address reaches everybody quickly', 'Good before a move'],
+          ['1 day', 'Few queries', 'Repeat visitors need no lookup', 'A mistake lasts a day'],
+        ],
+      },
+      {
+        setting: 'Routing policy',
+        options: [
+          ['None', 'The normal query price', 'One answer for everybody', 'Enough for one address'],
+          ['Weight, place or failover', 'A higher query price, and health checks cost extra', 'Visitors can get a nearer address', 'Changes arrive when the TTL is over'],
+        ],
+      },
+    ],
+    docs: [{ label: 'Cloud DNS pricing', url: 'https://cloud.google.com/dns/pricing' }, { label: 'DNS routing policies', url: 'https://docs.cloud.google.com/dns/docs/routing-policies-overview' }],
+  },
+  waf: {
+    settings: [
+      {
+        setting: 'Plan',
+        options: [
+          ['Standard', 'Per policy, rule and request', 'No difference', 'Rules, rate limits and basic protection against floods'],
+          ['Enterprise', 'A price per protected resource, with policies, rules and requests included', 'No difference', 'Adds full Adaptive Protection and threat intelligence'],
+        ],
+      },
+      {
+        setting: 'Policy type',
+        options: [
+          ['Backend policy', 'Per request that reaches it', 'Checks only what the cache did not answer', 'All rule types'],
+          ['Edge policy', 'Per request', 'Refuses before the cache answers', 'Fewer kinds of conditions'],
+        ],
+      },
+    ],
+    docs: [{ label: 'Cloud Armor pricing', url: 'https://cloud.google.com/armor/pricing' }, { label: 'Security policy types', url: 'https://docs.cloud.google.com/armor/docs/security-policy-overview' }],
+  },
+  scheduler: {
+    note: 'Cloud Scheduler has one price per job and no tiers. How often a job runs does not change its price.',
+    settings: [
+      {
+        setting: 'Retries',
+        options: [
+          ['0 (default)', 'No extra calls', 'A failed run waits for the next time', 'Fine for jobs that run every few minutes'],
+          ['1 to 5', 'The target runs again and is billed again', 'Repeated after a pause that grows', 'Set it for daily jobs'],
+        ],
+      },
+    ],
+    docs: [{ label: 'Cloud Scheduler pricing', url: 'https://cloud.google.com/scheduler/pricing' }, { label: 'Retry jobs', url: 'https://docs.cloud.google.com/scheduler/docs/configuring/retry-jobs' }],
+  },
+  spark: {
+    settings: [
+      {
+        setting: 'How it runs',
+        options: [
+          ['Serverless, standard', 'Per second while the job runs', 'Starts without a cluster', 'The usual choice for batch jobs'],
+          ['Serverless, premium', 'A higher price per compute unit', 'Faster engine and disks', 'Notebooks are always billed at this tier'],
+          ['Cluster', 'Machines plus a fee, for as long as they exist', 'A waiting cluster starts jobs at once', 'Delete it after the job, or set a time when it stops'],
+        ],
+      },
+    ],
+    docs: [{ label: 'Serverless pricing', url: 'https://cloud.google.com/dataproc-serverless/pricing' }, { label: 'Documentation', url: 'https://docs.cloud.google.com/managed-spark/docs' }],
+  },
+  bi: {
+    settings: [
+      {
+        setting: 'Edition',
+        options: [
+          ['Data Studio', 'No cost', 'No difference', 'Reports belong to a person'],
+          ['Data Studio Pro', 'Paid', 'No difference', 'Adds team workspaces and support'],
+        ],
+      },
+      {
+        setting: 'Where answers come from',
+        options: [
+          ['Live query', 'The source bills each query', 'As fast as the source', 'Always current'],
+          ['Reused answer or extract', 'Few queries', 'Fast', 'As old as the last refresh'],
+        ],
+      },
+    ],
+    docs: [{ label: 'About Data Studio', url: 'https://cloud.google.com/looker-studio' }, { label: 'Data freshness', url: 'https://docs.cloud.google.com/data-studio/manage-data-freshness' }],
+  },
 }

@@ -44,9 +44,9 @@ export const cheatSections: CheatSection[] = [
     "id": "getting-started",
     "title": "Getting started",
     "group": "Foundations",
-    "python_version": "3.10+",
+    "python_version": "3.15",
     "verified": true,
-    "last_reviewed": "2026-12-23",
+    "last_reviewed": "2026-12-25",
     "intro": "Python runs a file from top to bottom, one statement at a time. Run a file with python3 app.py, or type python3 alone for an interactive prompt (the REPL) where each line runs as you press Enter.",
     "blocks": [
       {
@@ -70,7 +70,7 @@ export const cheatSections: CheatSection[] = [
       {
         "label": "Run it (terminal)",
         "code": [
-          "python3 --version        # check which Python you have",
+          "python3 --version        # check which Python you have; these pages use 3.15",
           "python3 hello.py         # run a file",
           "python3                  # open the interactive prompt; exit() to leave",
           "python3 -c \"print(2 + 2)\"  # run one line",
@@ -116,9 +116,9 @@ export const cheatSections: CheatSection[] = [
     "id": "variables-types",
     "title": "Variables and types",
     "group": "Foundations",
-    "python_version": "3.10+",
+    "python_version": "3.15",
     "verified": true,
-    "last_reviewed": "2026-12-23",
+    "last_reviewed": "2026-12-25",
     "intro": "A variable is a name that points to a value. Python is dynamically typed: the value has a type, the name does not, so the same name can later point to a value of another type.",
     "blocks": [
       {
@@ -189,9 +189,9 @@ export const cheatSections: CheatSection[] = [
     "id": "operators",
     "title": "Operators and math",
     "group": "Foundations",
-    "python_version": "3.10+",
+    "python_version": "3.15",
     "verified": true,
-    "last_reviewed": "2026-12-23",
+    "last_reviewed": "2026-12-25",
     "intro": "Arithmetic works as you expect, with separate operators for true division and whole-number (floor) division.",
     "blocks": [
       {
@@ -264,7 +264,7 @@ export const cheatSections: CheatSection[] = [
       ],
       [
         ":=",
-        "assign inside an expression (walrus, 3.8+)"
+        "assign inside an expression (the walrus operator)"
       ],
       [
         "& | ^ ~ << >>",
@@ -294,9 +294,9 @@ export const cheatSections: CheatSection[] = [
     "id": "strings",
     "title": "Strings",
     "group": "Foundations",
-    "python_version": "3.10+",
+    "python_version": "3.15",
     "verified": true,
-    "last_reviewed": "2026-12-23",
+    "last_reviewed": "2026-12-25",
     "intro": "Text in quotes. Strings are immutable: every method returns a new string and leaves the original unchanged.",
     "blocks": [
       {
@@ -332,7 +332,7 @@ export const cheatSections: CheatSection[] = [
           "\"hello\".replace(\"l\", \"L\")     # 'heLLo'",
           "\"report.pdf\".endswith(\".pdf\") # True",
           "\"42\".isdigit()                # True",
-          "\"invoice-7\".removeprefix(\"invoice-\")  # '7' (3.9+)"
+          "\"invoice-7\".removeprefix(\"invoice-\")  # '7'"
         ]
       },
       {
@@ -365,6 +365,15 @@ export const cheatSections: CheatSection[] = [
           "Second line\"\"\"",
           "path = r\"C:\\new\\table\"   # raw: backslashes stay as typed",
           "len(text.splitlines())   # 2"
+        ]
+      },
+      {
+        "label": "Template strings: keep text and values apart (3.14+)",
+        "code": [
+          "city = \"Kochi\"",
+          "page = t\"Hello {city}!\"        # a Template, not finished text",
+          "page.strings                   # ('Hello ', '!')",
+          "page.values                    # ('Kochi',): escape these before you build HTML or SQL"
         ]
       },
       {
@@ -435,9 +444,9 @@ export const cheatSections: CheatSection[] = [
     "id": "conditionals",
     "title": "Conditionals",
     "group": "Foundations",
-    "python_version": "3.10+",
+    "python_version": "3.15",
     "verified": true,
-    "last_reviewed": "2026-12-23",
+    "last_reviewed": "2026-12-25",
     "intro": "Run code only when a condition is true. Any value can be tested: empty and zero values count as false.",
     "blocks": [
       {
@@ -474,7 +483,7 @@ export const cheatSections: CheatSection[] = [
         ]
       },
       {
-        "label": "match (Python 3.10+)",
+        "label": "match",
         "code": [
           "command = \"quit\"",
           "match command:",
@@ -522,9 +531,9 @@ export const cheatSections: CheatSection[] = [
     "id": "loops",
     "title": "Loops",
     "group": "Foundations",
-    "python_version": "3.10+",
+    "python_version": "3.15",
     "verified": true,
-    "last_reviewed": "2026-12-23",
+    "last_reviewed": "2026-12-25",
     "intro": "for walks through any iterable (list, string, file, range, dict). while repeats until a condition becomes false.",
     "blocks": [
       {
@@ -590,7 +599,7 @@ export const cheatSections: CheatSection[] = [
           "students, marks = [\"Asha\", \"Ben\"], [88]",
           "list(zip(students, marks))   # [('Asha', 88)]: Ben is lost without a warning",
           "try:",
-          "    list(zip(students, marks, strict=True))   # 3.10+",
+          "    list(zip(students, marks, strict=True))   # stops with an error",
           "except ValueError:",
           "    print(\"One list is shorter\")"
         ]
@@ -619,9 +628,9 @@ export const cheatSections: CheatSection[] = [
     "id": "lists",
     "title": "Lists",
     "group": "Collections",
-    "python_version": "3.10+",
+    "python_version": "3.15",
     "verified": true,
-    "last_reviewed": "2026-12-23",
+    "last_reviewed": "2026-12-25",
     "intro": "An ordered, changeable sequence. The most used collection in Python; it can hold values of any type.",
     "blocks": [
       {
@@ -717,9 +726,9 @@ export const cheatSections: CheatSection[] = [
     "id": "tuples-sets",
     "title": "Tuples and sets",
     "group": "Collections",
-    "python_version": "3.10+",
+    "python_version": "3.15",
     "verified": true,
-    "last_reviewed": "2026-12-23",
+    "last_reviewed": "2026-12-25",
     "intro": "Tuples are fixed sequences, often a small record. Sets hold unique items with no order and make membership tests fast.",
     "blocks": [
       {
@@ -796,10 +805,10 @@ export const cheatSections: CheatSection[] = [
     "id": "dicts",
     "title": "Dictionaries",
     "group": "Collections",
-    "python_version": "3.10+",
+    "python_version": "3.15",
     "verified": true,
-    "last_reviewed": "2026-12-23",
-    "intro": "Maps keys to values with fast lookup by key. Keys must be unique and hashable. Since Python 3.7 a dict keeps the order keys were added.",
+    "last_reviewed": "2026-12-25",
+    "intro": "Maps keys to values with fast lookup by key. Keys must be unique and hashable. A dict keeps the order in which keys were added.",
     "blocks": [
       {
         "label": "Read and write",
@@ -832,9 +841,23 @@ export const cheatSections: CheatSection[] = [
           "for item, price in prices.items():",
           "    print(item, price)",
           "list(prices.keys()), list(prices.values())",
-          "merged = {\"a\": 1} | {\"b\": 2}       # 3.9+",
+          "merged = {\"a\": 1} | {\"b\": 2}       # a new dict",
           "prices.update(pads=40)",
           "by_price = dict(sorted(prices.items(), key=lambda kv: kv[1]))"
+        ]
+      },
+      {
+        "label": "A dict nobody can change (3.15)",
+        "code": [
+          "limits = frozendict(daily=500, weekly=2000)   # built in, no import",
+          "limits[\"daily\"]                  # 500",
+          "raised = limits | {\"daily\": 800}   # a new frozendict; limits stays as it was",
+          "raised[\"daily\"], limits[\"daily\"]   # (800, 500)",
+          "plans = {limits: \"basic\"}        # hashable, so it can be a key",
+          "try:",
+          "    limits[\"daily\"] = 800",
+          "except TypeError:",
+          "    print(\"Read only\")"
         ]
       },
       {
@@ -881,9 +904,9 @@ export const cheatSections: CheatSection[] = [
     "id": "comprehensions",
     "title": "Comprehensions",
     "group": "Collections",
-    "python_version": "3.10+",
+    "python_version": "3.15",
     "verified": true,
-    "last_reviewed": "2026-12-22",
+    "last_reviewed": "2026-12-25",
     "intro": "Build a new list, set or dict from another iterable in one readable expression. A generator expression does the same lazily, one item at a time.",
     "blocks": [
       {
@@ -905,6 +928,15 @@ export const cheatSections: CheatSection[] = [
           "flat = [x for row in grid for x in row]   # [1, 2, 3, 4]",
           "cart = [(2, 10.0), (1, 4.5)]",
           "total = sum(qty * price for qty, price in cart)   # no list built"
+        ]
+      },
+      {
+        "label": "Unpack while you build (3.15)",
+        "code": [
+          "rows = [[1, 2], [3], []]",
+          "[*row for row in rows]              # [1, 2, 3]",
+          "layers = [{\"theme\": \"light\", \"size\": 12}, {\"theme\": \"dark\"}]",
+          "{**layer for layer in layers}       # {'theme': 'dark', 'size': 12}: the last one wins"
         ]
       }
     ],
@@ -928,9 +960,9 @@ export const cheatSections: CheatSection[] = [
     "id": "functions",
     "title": "Functions",
     "group": "Structure",
-    "python_version": "3.10+",
+    "python_version": "3.15",
     "verified": true,
-    "last_reviewed": "2026-12-23",
+    "last_reviewed": "2026-12-25",
     "intro": "Name a piece of work, give it inputs (parameters) and return a result. Functions are values too: you can pass them to other functions.",
     "blocks": [
       {
@@ -975,6 +1007,22 @@ export const cheatSections: CheatSection[] = [
           "apply(str.upper, [\"a\", \"b\"])   # ['A', 'B']",
           "double = lambda x: x * 2",
           "sorted([\"pear\", \"fig\"], key=len)   # ['fig', 'pear']"
+        ]
+      },
+      {
+        "label": "Tell “not given” from None (3.15)",
+        "code": [
+          "MISSING = sentinel(\"MISSING\")   # built in; shows its own name",
+          "",
+          "def find(stock, item, default=MISSING):",
+          "    if item in stock:",
+          "        return stock[item]",
+          "    if default is MISSING:",
+          "        raise KeyError(item)",
+          "    return default",
+          "",
+          "find({\"pens\": 12}, \"pens\")      # 12",
+          "find({\"pens\": 12}, \"ink\", 0)    # 0"
         ]
       },
       {
@@ -1046,9 +1094,9 @@ export const cheatSections: CheatSection[] = [
     "id": "classes",
     "title": "Classes",
     "group": "Structure",
-    "python_version": "3.10+",
+    "python_version": "3.15",
     "verified": true,
-    "last_reviewed": "2026-12-23",
+    "last_reviewed": "2026-12-25",
     "intro": "A class bundles data (attributes) and behaviour (methods). Each object made from it is an instance with its own data.",
     "blocks": [
       {
@@ -1163,9 +1211,9 @@ export const cheatSections: CheatSection[] = [
     "id": "exceptions",
     "title": "Errors and exceptions",
     "group": "Structure",
-    "python_version": "3.11+",
+    "python_version": "3.15",
     "verified": true,
-    "last_reviewed": "2026-12-23",
+    "last_reviewed": "2026-12-25",
     "intro": "An exception stops normal flow and travels up the call stack until something handles it. Catch only the errors you expect and can do something about.",
     "blocks": [
       {
@@ -1197,6 +1245,18 @@ export const cheatSections: CheatSection[] = [
         ]
       },
       {
+        "label": "Without brackets (3.14+)",
+        "code": [
+          "def to_int(text):",
+          "    try:",
+          "        return int(text)",
+          "    except ValueError, TypeError:   # with “as err” the brackets must stay",
+          "        return None",
+          "",
+          "to_int(\"7\"), to_int(\"ten\"), to_int(None)   # (7, None, None)"
+        ]
+      },
+      {
         "label": "Raise and chain",
         "code": [
           "class PaymentError(Exception):",
@@ -1212,7 +1272,7 @@ export const cheatSections: CheatSection[] = [
         ]
       },
       {
-        "label": "Several at once (3.11+)",
+        "label": "Several at once",
         "code": [
           "try:",
           "    raise ExceptionGroup(\"batch\", [ValueError(\"a\"), TypeError(\"b\")])",
@@ -1274,9 +1334,9 @@ export const cheatSections: CheatSection[] = [
     "id": "type-hints",
     "title": "Type hints",
     "group": "Advanced Python",
-    "python_version": "3.12+",
+    "python_version": "3.15",
     "verified": true,
-    "last_reviewed": "2026-12-22",
+    "last_reviewed": "2026-12-25",
     "intro": "Type hints describe what a function takes and returns. Python does not enforce them at run time; a type checker (mypy, pyright) and your editor use them to catch mistakes before the code runs.",
     "blocks": [
       {
@@ -1288,13 +1348,14 @@ export const cheatSections: CheatSection[] = [
           "names: list[str] = []",
           "scores: dict[str, int] = {\"asha\": 90}",
           "point: tuple[int, int] = (3, 4)",
-          "maybe: int | None = None        # 3.10+; Optional[int] before"
+          "maybe: int | None = None        # older code writes Optional[int]"
         ]
       },
       {
         "label": "Useful typing tools",
         "code": [
-          "from typing import Literal, TypedDict, Protocol, Callable, Any",
+          "from collections.abc import Callable",
+          "from typing import Literal, Protocol, TypedDict",
           "",
           "Mode = Literal[\"read\", \"write\"]",
           "",
@@ -1309,7 +1370,7 @@ export const cheatSections: CheatSection[] = [
         ]
       },
       {
-        "label": "Generics (3.12+ syntax)",
+        "label": "Generics",
         "code": [
           "def first[T](items: list[T]) -> T:",
           "    return items[0]",
@@ -1354,9 +1415,9 @@ export const cheatSections: CheatSection[] = [
     "id": "dataclasses",
     "title": "Dataclasses",
     "group": "Advanced Python",
-    "python_version": "3.10+",
+    "python_version": "3.15",
     "verified": true,
-    "last_reviewed": "2026-12-22",
+    "last_reviewed": "2026-12-25",
     "intro": "@dataclass writes __init__, __repr__ and __eq__ for classes that mainly hold data, from their annotated fields.",
     "blocks": [
       {
@@ -1417,9 +1478,9 @@ export const cheatSections: CheatSection[] = [
     "id": "enums",
     "title": "Enums",
     "group": "Advanced Python",
-    "python_version": "3.11+",
+    "python_version": "3.15",
     "verified": true,
-    "last_reviewed": "2026-12-22",
+    "last_reviewed": "2026-12-25",
     "intro": "An Enum is a fixed set of named values, such as order states. It replaces magic strings, so a typo becomes an error instead of a silent bug.",
     "blocks": [
       {
@@ -1427,7 +1488,7 @@ export const cheatSections: CheatSection[] = [
         "code": [
           "from enum import Enum, StrEnum, auto",
           "",
-          "class Status(StrEnum):         # 3.11+: members are also strings",
+          "class Status(StrEnum):         # members are also strings",
           "    PENDING = auto()            # value 'pending'",
           "    PAID = auto()",
           "    SHIPPED = auto()",
@@ -1455,9 +1516,9 @@ export const cheatSections: CheatSection[] = [
     "id": "iterators-generators",
     "title": "Iterators and generators",
     "group": "Advanced Python",
-    "python_version": "3.10+",
+    "python_version": "3.15",
     "verified": true,
-    "last_reviewed": "2026-12-22",
+    "last_reviewed": "2026-12-25",
     "intro": "A generator function uses yield to produce values one at a time, pausing between them. It handles large or endless data without loading everything into memory.",
     "blocks": [
       {
@@ -1517,9 +1578,9 @@ export const cheatSections: CheatSection[] = [
     "id": "decorators",
     "title": "Decorators",
     "group": "Advanced Python",
-    "python_version": "3.10+",
+    "python_version": "3.15",
     "verified": true,
-    "last_reviewed": "2026-12-22",
+    "last_reviewed": "2026-12-25",
     "intro": "A decorator wraps a function to add behaviour (timing, retries, caching, access checks) without changing the function's code. @name above def is shorthand for func = name(func).",
     "blocks": [
       {
@@ -1605,9 +1666,9 @@ export const cheatSections: CheatSection[] = [
     "id": "context-managers",
     "title": "Context managers",
     "group": "Advanced Python",
-    "python_version": "3.10+",
+    "python_version": "3.15",
     "verified": true,
-    "last_reviewed": "2026-12-22",
+    "last_reviewed": "2026-12-25",
     "intro": "with runs set-up code, your block, then clean-up code, even if the block raises an error. Files, locks, database transactions and timers all use it.",
     "blocks": [
       {
@@ -1665,9 +1726,9 @@ export const cheatSections: CheatSection[] = [
     "id": "functional-tools",
     "title": "Sorting, lambda and functools",
     "group": "Advanced Python",
-    "python_version": "3.10+",
+    "python_version": "3.15",
     "verified": true,
-    "last_reviewed": "2026-12-22",
+    "last_reviewed": "2026-12-25",
     "intro": "Small tools for working with functions: sort by any key, transform and filter, and build new functions from old ones.",
     "blocks": [
       {
@@ -1706,9 +1767,9 @@ export const cheatSections: CheatSection[] = [
     "id": "collections-itertools",
     "title": "collections and itertools",
     "group": "Advanced Python",
-    "python_version": "3.12+",
+    "python_version": "3.15",
     "verified": true,
-    "last_reviewed": "2026-12-22",
+    "last_reviewed": "2026-12-25",
     "intro": "Standard-library containers and iterator tools that save you from writing common loops by hand.",
     "blocks": [
       {
@@ -1732,7 +1793,7 @@ export const cheatSections: CheatSection[] = [
           "list(chain([1, 2], [3]))           # [1, 2, 3]",
           "list(islice(range(100), 3))        # [0, 1, 2]",
           "list(product(\"ab\", [1, 2]))        # [('a', 1), ('a', 2), ('b', 1), ('b', 2)]",
-          "list(batched(range(5), 2))         # [(0, 1), (2, 3), (4,)]  (3.12+)",
+          "list(batched(range(5), 2))         # [(0, 1), (2, 3), (4,)]",
           "words = sorted([\"apple\", \"avocado\", \"fig\"])",
           "{k: list(g) for k, g in groupby(words, key=lambda w: w[0])}"
         ]
@@ -1750,9 +1811,9 @@ export const cheatSections: CheatSection[] = [
     "id": "async",
     "title": "Async and await",
     "group": "Advanced Python",
-    "python_version": "3.11+",
+    "python_version": "3.15",
     "verified": true,
-    "last_reviewed": "2026-12-22",
+    "last_reviewed": "2026-12-25",
     "intro": "asyncio runs many waiting tasks (network calls, database queries) on one thread. While one task waits, another runs. It speeds up I/O-bound work, not heavy calculations.",
     "blocks": [
       {
@@ -1772,7 +1833,7 @@ export const cheatSections: CheatSection[] = [
         ]
       },
       {
-        "label": "Timeouts and task groups (3.11+)",
+        "label": "Timeouts and task groups",
         "code": [
           "async def main2():",
           "    async with asyncio.timeout(1):",
@@ -1782,6 +1843,22 @@ export const cheatSections: CheatSection[] = [
           "    return t1.result(), t2.result()",
           "",
           "asyncio.run(main2())"
+        ]
+      },
+      {
+        "label": "Take the first answer, stop the rest (3.15)",
+        "code": [
+          "async def first_answer():",
+          "    answers = []",
+          "    async with asyncio.TaskGroup() as tg:",
+          "        async def ask(name, delay):",
+          "            answers.append(await fetch(name, delay))",
+          "            tg.cancel()                  # ends the group quietly, no error",
+          "        tg.create_task(ask(\"near\", 0.1))",
+          "        tg.create_task(ask(\"far\", 5))",
+          "    return answers",
+          "",
+          "asyncio.run(first_answer())   # ['near done']"
         ]
       }
     ],
@@ -1813,9 +1890,9 @@ export const cheatSections: CheatSection[] = [
     "id": "concurrency",
     "title": "Threads and processes",
     "group": "Advanced Python",
-    "python_version": "3.10+",
+    "python_version": "3.15",
     "verified": true,
-    "last_reviewed": "2026-12-22",
+    "last_reviewed": "2026-12-25",
     "intro": "concurrent.futures runs work in parallel with a thread pool (for I/O) or a process pool (for CPU-heavy work that must use several cores).",
     "blocks": [
       {
@@ -1829,7 +1906,7 @@ export const cheatSections: CheatSection[] = [
           "with ThreadPoolExecutor(max_workers=4) as pool:",
           "    results = list(pool.map(square, range(5)))   # [0, 1, 4, 9, 16]",
           "",
-          "if __name__ == \"__main__\":                 # required for processes on Windows and macOS",
+          "if __name__ == \"__main__\":                 # required for processes",
           "    with ProcessPoolExecutor() as pool:",
           "        print(sum(pool.map(square, range(1000))))"
         ]
@@ -1857,9 +1934,9 @@ export const cheatSections: CheatSection[] = [
     "id": "files",
     "title": "Files and paths",
     "group": "Working with code",
-    "python_version": "3.10+",
+    "python_version": "3.15",
     "verified": true,
-    "last_reviewed": "2026-12-23",
+    "last_reviewed": "2026-12-25",
     "intro": "with open(...) reads or writes a file and always closes it. pathlib.Path handles file paths the same way on Windows, macOS and Linux.",
     "blocks": [
       {
@@ -1943,7 +2020,7 @@ export const cheatSections: CheatSection[] = [
       ]
     ],
     "mistakes": [
-      "Leaving out encoding=\"utf-8\": before Python 3.15 the default differs between operating systems, which can break non-English text.",
+      "Relying on the default encoding in code that others run. It is UTF-8 since Python 3.15, but older versions use the one of the operating system, which can break non-English text. encoding=\"utf-8\" is right on all of them.",
       "Building paths with string + \"/\": use Path and /."
     ],
     "docs": {
@@ -1955,9 +2032,9 @@ export const cheatSections: CheatSection[] = [
     "id": "json-csv",
     "title": "JSON and CSV",
     "group": "Working with code",
-    "python_version": "3.10+",
+    "python_version": "3.15",
     "verified": true,
-    "last_reviewed": "2026-12-22",
+    "last_reviewed": "2026-12-25",
     "intro": "json turns Python dicts and lists into text and back; csv reads and writes spreadsheet-style rows.",
     "blocks": [
       {
@@ -2005,12 +2082,106 @@ export const cheatSections: CheatSection[] = [
     }
   },
   {
+    "id": "sqlite",
+    "title": "SQLite databases",
+    "group": "Working with code",
+    "python_version": "3.15",
+    "verified": true,
+    "last_reviewed": "2026-12-25",
+    "intro": "SQLite is a whole database in one file, and Python brings it along. Use it when a CSV file is no longer enough: you can ask questions, change single rows, and save several changes together or not at all.",
+    "blocks": [
+      {
+        "label": "Create, insert, ask",
+        "code": [
+          "import sqlite3",
+          "",
+          "db = sqlite3.connect(\":memory:\")   # or a file such as \"shop.db\"",
+          "db.execute(\"CREATE TABLE products (name TEXT PRIMARY KEY, price REAL NOT NULL)\")",
+          "db.executemany(\"INSERT INTO products VALUES (?, ?)\", [(\"kettle\", 32.5), (\"mug\", 8.0)])",
+          "db.commit()                        # without it, the changes are lost",
+          "",
+          "db.execute(\"SELECT name FROM products WHERE price < ?\", (10,)).fetchall()   # [('mug',)]",
+          "db.execute(\"SELECT COUNT(*) FROM products\").fetchone()[0]                    # 2"
+        ]
+      },
+      {
+        "label": "Read columns by name",
+        "code": [
+          "db.row_factory = sqlite3.Row",
+          "",
+          "for row in db.execute(\"SELECT name, price FROM products ORDER BY price\"):",
+          "    print(row[\"name\"], row[\"price\"])"
+        ]
+      },
+      {
+        "label": "All or nothing",
+        "code": [
+          "try:",
+          "    with db:                       # commits at the end, or undoes everything after an error",
+          "        db.execute(\"UPDATE products SET price = 9.0 WHERE name = 'mug'\")",
+          "        db.execute(\"INSERT INTO products VALUES ('mug', 7.0)\")   # the name exists already",
+          "except sqlite3.IntegrityError:",
+          "    print(\"nothing was changed\")",
+          "",
+          "db.execute(\"SELECT price FROM products WHERE name = 'mug'\").fetchone()[0]    # 8.0",
+          "db.close()                         # with db: does not close it"
+        ]
+      }
+    ],
+    "table": [
+      [
+        "?",
+        "A place for a value. Pass the values as a tuple or list"
+      ],
+      [
+        ":name",
+        "A named place. Pass a dict"
+      ],
+      [
+        "fetchone()",
+        "The next row, or None"
+      ],
+      [
+        "fetchall()",
+        "All rows that are left, as a list"
+      ],
+      [
+        "lastrowid",
+        "The number of the row just inserted, on the cursor that execute returns"
+      ]
+    ],
+    "terms": [
+      [
+        "SQL injection",
+        "Text from a user that becomes part of the command. Placeholders prevent it, because values never mix with the SQL."
+      ],
+      [
+        "Transaction",
+        "Changes that are saved together, or not at all."
+      ],
+      [
+        "Primary key",
+        "The column that identifies a row. No value may appear twice."
+      ]
+    ],
+    "mistakes": [
+      "Building SQL with an f-string. Always use ? and pass the values separately.",
+      "Forgetting the comma in (10,): without it, that is a number and not a tuple.",
+      "Forgetting commit(), so the data is gone the next time the program runs."
+    ],
+    "inPractice": "SQLite suits one program on one machine: tools, tests, desktop and phone apps. When several servers write at the same time, use PostgreSQL. The SQL stays nearly the same, and most of its drivers write %s where sqlite3 writes ?.",
+    "docs": {
+      "label": "sqlite3: databases in one file",
+      "url": "https://docs.python.org/3/library/sqlite3.html"
+    }
+  },
+  {
     "id": "dates",
     "title": "Dates and times",
     "group": "Working with code",
-    "python_version": "3.10+",
+    "python_version": "3.15",
     "verified": true,
-    "last_reviewed": "2026-12-22",
+    "last_reviewed": "2026-12-25",
     "intro": "datetime handles dates, times and durations. Store and compare times in UTC with a time zone attached; convert to local time only for display.",
     "blocks": [
       {
@@ -2049,12 +2220,133 @@ export const cheatSections: CheatSection[] = [
     }
   },
   {
+    "id": "command-line",
+    "title": "Command-line programs",
+    "group": "Working with code",
+    "python_version": "3.15",
+    "verified": true,
+    "last_reviewed": "2026-12-25",
+    "intro": "argparse turns the words after your program's name into values. It checks them, writes the --help text for you, and stops with a clear message when something is wrong.",
+    "blocks": [
+      {
+        "label": "Arguments and options",
+        "code": [
+          "import argparse",
+          "from pathlib import Path",
+          "",
+          "parser = argparse.ArgumentParser(description=\"Add up the sales in a file.\")",
+          "parser.add_argument(\"file\", type=Path, help=\"the CSV file to read\")",
+          "parser.add_argument(\"-c\", \"--currency\", default=\"EUR\", choices=[\"EUR\", \"INR\", \"USD\"])",
+          "parser.add_argument(\"-n\", \"--limit\", type=int, default=10, help=\"rows to show\")",
+          "parser.add_argument(\"-v\", \"--verbose\", action=\"store_true\")",
+          "",
+          "args = parser.parse_args([\"sales.csv\", \"-n\", \"3\", \"-v\"])   # parse_args() reads the real command line",
+          "args.limit      # 3",
+          "args.verbose    # True",
+          "args.currency   # 'EUR'"
+        ]
+      },
+      {
+        "label": "One program, several commands",
+        "code": [
+          "parser = argparse.ArgumentParser(prog=\"shop\")",
+          "commands = parser.add_subparsers(dest=\"command\", required=True)",
+          "add = commands.add_parser(\"add\", help=\"add a product\")",
+          "add.add_argument(\"name\")",
+          "commands.add_parser(\"list\", help=\"show all products\")",
+          "",
+          "args = parser.parse_args([\"add\", \"kettle\"])",
+          "args.command, args.name   # ('add', 'kettle')"
+        ]
+      },
+      {
+        "label": "The shape of a program",
+        "code": [
+          "import sys",
+          "",
+          "def main(argv: list[str] | None = None) -> int:",
+          "    parser = argparse.ArgumentParser()",
+          "    parser.add_argument(\"number\", type=int)",
+          "    args = parser.parse_args(argv)   # None means the real command line",
+          "    if args.number < 0:",
+          "        print(\"the number must not be negative\", file=sys.stderr)",
+          "        return 1                     # anything but 0 tells the shell that it failed",
+          "    print(args.number * 2)",
+          "    return 0",
+          "",
+          "main([\"21\"])     # 0",
+          "# At the end of a real file:  if __name__ == \"__main__\": raise SystemExit(main())"
+        ]
+      },
+      {
+        "label": "Use it (terminal)",
+        "shell": true,
+        "code": [
+          "python3 sales.py --help                 # written for you",
+          "python3 sales.py sales.csv --limit 3",
+          "python3 sales.py sales.csv > out.txt    # errors still show, because they go to stderr",
+          "echo $?                                 # the exit code of the last command: 0 means fine"
+        ]
+      }
+    ],
+    "table": [
+      [
+        "\"file\"",
+        "Must be given, found by its place"
+      ],
+      [
+        "\"--limit\"",
+        "May be given, found by its name"
+      ],
+      [
+        "type=int",
+        "Converts the text, and refuses what does not fit"
+      ],
+      [
+        "action=\"store_true\"",
+        "False, or True when the option is there"
+      ],
+      [
+        "nargs=\"*\"",
+        "Any number of values, as a list"
+      ],
+      [
+        "required=True",
+        "An option that must be given"
+      ]
+    ],
+    "terms": [
+      [
+        "Exit code",
+        "The number a program leaves behind. 0 means it went well, and scripts and pipelines rely on it."
+      ],
+      [
+        "stderr",
+        "A second way out for messages, so that they do not end up in the result."
+      ],
+      [
+        "Subcommand",
+        "A word that chooses what to do, as in git commit."
+      ]
+    ],
+    "mistakes": [
+      "type=bool: every text is true, even \"False\". Use action=\"store_true\".",
+      "Reading a password from an option. It shows up in the history of the shell and in the list of running programs. Use an environment variable or getpass.",
+      "Printing errors with a plain print, so they land in the output file."
+    ],
+    "inPractice": "Give main() its arguments as a parameter, and a test can call it without a terminal. For bigger tools many teams use Typer or Click, which read the options from function parameters.",
+    "docs": {
+      "label": "argparse tutorial",
+      "url": "https://docs.python.org/3/howto/argparse.html"
+    }
+  },
+  {
     "id": "modules",
     "title": "Modules and packages",
     "group": "Working with code",
-    "python_version": "3.10+",
+    "python_version": "3.15",
     "verified": true,
-    "last_reviewed": "2026-12-23",
+    "last_reviewed": "2026-12-25",
     "intro": "A module is one .py file; a package is a folder of modules. import runs a module once and gives you its names.",
     "blocks": [
       {
@@ -2066,6 +2358,17 @@ export const cheatSections: CheatSection[] = [
           "",
           "math.sqrt(16)                  # 4.0",
           "randint(1, 6)                  # a dice roll"
+        ]
+      },
+      {
+        "label": "Load a module only when it is used (3.15)",
+        "code": [
+          "lazy import json                 # quick: nothing is loaded yet",
+          "lazy from decimal import Decimal",
+          "",
+          "json.dumps([1, 2])               # '[1, 2]': json is loaded here",
+          "Decimal(\"0.10\") * 3              # Decimal('0.30')",
+          "# Only at the top level of a file, not inside a function or a try."
         ]
       },
       {
@@ -2104,7 +2407,7 @@ export const cheatSections: CheatSection[] = [
         "file paths; copy and move files"
       ],
       [
-        "json, csv, tomllib (3.11+)",
+        "json, csv, tomllib",
         "read common data formats"
       ],
       [
@@ -2144,9 +2447,9 @@ export const cheatSections: CheatSection[] = [
     "id": "logging",
     "title": "Logging",
     "group": "Working with code",
-    "python_version": "3.10+",
+    "python_version": "3.15",
     "verified": true,
-    "last_reviewed": "2026-12-22",
+    "last_reviewed": "2026-12-25",
     "intro": "The logging module records what a program does, with levels, timestamps and destinations, so you can switch detail on or off without editing code.",
     "blocks": [
       {
@@ -2205,9 +2508,9 @@ export const cheatSections: CheatSection[] = [
     "id": "regex",
     "title": "Regular expressions",
     "group": "Working with code",
-    "python_version": "3.10+",
+    "python_version": "3.15",
     "verified": true,
-    "last_reviewed": "2026-12-22",
+    "last_reviewed": "2026-12-25",
     "intro": "The re module matches text patterns. Write patterns as raw strings (r\"...\") so backslashes reach the regex engine unchanged.",
     "blocks": [
       {
@@ -2227,6 +2530,14 @@ export const cheatSections: CheatSection[] = [
         "code": [
           "DATE = re.compile(r\"(?P<year>\\d{4})-(?P<month>\\d{2})\")",
           "DATE.search(\"due 2026-12\").group(\"year\")   # '2026'"
+        ]
+      },
+      {
+        "label": "Match only at the start (3.15)",
+        "code": [
+          "re.prefixmatch(r\"\\d+\", \"42 apples\").group()     # '42'",
+          "re.prefixmatch(r\"\\d+\", \"apples 42\") is None     # True",
+          "# The older name re.match does the same and still works."
         ]
       }
     ],
@@ -2269,9 +2580,9 @@ export const cheatSections: CheatSection[] = [
     "id": "builtins",
     "title": "Handy built-ins",
     "group": "Working with code",
-    "python_version": "3.10+",
+    "python_version": "3.15",
     "verified": true,
-    "last_reviewed": "2026-12-23",
+    "last_reviewed": "2026-12-25",
     "intro": "Functions that are always available, no import needed.",
     "blocks": [
       {
@@ -2357,9 +2668,9 @@ export const cheatSections: CheatSection[] = [
     "id": "debugging",
     "title": "Debugging",
     "group": "Working with code",
-    "python_version": "3.10+",
+    "python_version": "3.15",
     "verified": true,
-    "last_reviewed": "2026-12-22",
+    "last_reviewed": "2026-12-25",
     "intro": "Read the last line of a traceback first: it names the error. The lines above it show the path through your code, newest call at the bottom.",
     "blocks": [
       {
@@ -2380,6 +2691,22 @@ export const cheatSections: CheatSection[] = [
           "# c  continue       p x  print x",
           "# l  show code      q  quit"
         ]
+      },
+      {
+        "label": "Python often names the fix",
+        "code": [
+          "# [1, 2].push(3)",
+          "# AttributeError: 'list' object has no attribute 'push'. Did you mean '.append'?",
+          "# {}.put(\"a\", 1)",
+          "# AttributeError: 'dict' object has no attribute 'put'. Use d[k] = v."
+        ]
+      },
+      {
+        "label": "Look into a running program (terminal, 3.14+)",
+        "code": [
+          "python -m pdb -p 1234      # 1234 is its process id; may need administrator rights"
+        ],
+        "shell": true
       }
     ],
     "terms": [
@@ -2406,13 +2733,13 @@ export const cheatSections: CheatSection[] = [
     "title": "Virtual environments and packages",
     "group": "Tooling and practice",
     "verified": true,
-    "last_reviewed": "2026-12-23",
+    "last_reviewed": "2026-12-25",
     "intro": "A virtual environment is a private folder of installed packages for one project, so projects with different versions do not clash.",
     "blocks": [
       {
         "label": "venv and pip (built in)",
         "code": [
-          "python3 -m venv .venv",
+          "python3 -m venv .venv            # uses the Python you call it with",
           "source .venv/bin/activate        # Windows: .venv\\Scripts\\activate",
           "python -c \"import sys; print(sys.executable)\"   # should be inside .venv",
           "python -m pip install requests",
@@ -2424,7 +2751,8 @@ export const cheatSections: CheatSection[] = [
       {
         "label": "uv (fast, one tool)",
         "code": [
-          "uv init shop && cd shop          # creates pyproject.toml",
+          "uv init --python 3.15 shop       # creates the folder and pyproject.toml",
+          "cd shop",
           "uv add fastapi                   # installs and records the dependency",
           "uv add --dev pytest ruff",
           "uv run pytest                    # runs inside the project environment",
@@ -2458,12 +2786,103 @@ export const cheatSections: CheatSection[] = [
     }
   },
   {
+    "id": "publishing",
+    "title": "Build and publish a package",
+    "group": "Tooling and practice",
+    "python_version": "3.15",
+    "verified": true,
+    "last_reviewed": "2026-12-25",
+    "intro": "A package lets others install your code with one command. You describe it in pyproject.toml, build two files from it, and upload them to PyPI or to your company's own index.",
+    "blocks": [
+      {
+        "label": "pyproject.toml",
+        "lang": "toml",
+        "code": [
+          "[project]",
+          "name = \"pocket-till\"            # must be free on PyPI",
+          "version = \"0.1.0\"",
+          "description = \"Add up a till roll\"",
+          "readme = \"README.md\"",
+          "requires-python = \">=3.12\"       # the oldest version you test",
+          "dependencies = [\"rich>=14\"]",
+          "",
+          "[project.scripts]",
+          "till = \"pocket_till.main:main\"  # installs a command named till",
+          "",
+          "[build-system]",
+          "requires = [\"uv_build>=0.14,<0.15\"]",
+          "build-backend = \"uv_build\""
+        ]
+      },
+      {
+        "label": "Build and try it (terminal)",
+        "shell": true,
+        "code": [
+          "uv init --package pocket-till   # makes the folders src/pocket_till and the file above",
+          "uv build                        # writes a wheel and an sdist into dist/",
+          "uv run --isolated --no-project --with dist/*.whl python -c \"import pocket_till\"",
+          "uv version --bump minor         # 0.1.0 => 0.2.0"
+        ]
+      },
+      {
+        "label": "Upload (terminal)",
+        "shell": true,
+        "code": [
+          "uv publish --index testpypi     # a rehearsal; set the index up in pyproject.toml first",
+          "uv publish                      # the real thing. A version can never be uploaded twice"
+        ]
+      }
+    ],
+    "table": [
+      [
+        "1.4.2 to 1.4.3",
+        "A repair. Nothing changes for users"
+      ],
+      [
+        "1.4.2 to 1.5.0",
+        "Something new. Old code still works"
+      ],
+      [
+        "1.4.2 to 2.0.0",
+        "Old code may break. Say how to change it"
+      ]
+    ],
+    "terms": [
+      [
+        "Wheel",
+        "The built package (.whl). It is only unpacked, so it installs fast."
+      ],
+      [
+        "sdist",
+        "The source as an archive (.tar.gz), from which a wheel can be built."
+      ],
+      [
+        "PyPI",
+        "The Python Package Index, where pip and uv look for packages."
+      ],
+      [
+        "Trusted publishing",
+        "PyPI accepts uploads from one GitHub workflow that you name, so there is no password to steal."
+      ]
+    ],
+    "mistakes": [
+      "Uploading before installing the wheel in an empty environment. A forgotten file shows up only there.",
+      "Pinning exact versions in dependencies. An application does that in its lock file; a library gives a range.",
+      "Uploading internal code to PyPI by mistake. Add the classifier \"Private :: Do Not Upload\", and PyPI refuses it."
+    ],
+    "inPractice": "Let CI publish when a version tag is pushed, with trusted publishing and an approval step. A bad release is not deleted but yanked: new installs skip it, and those who pinned it can still get it.",
+    "docs": {
+      "label": "Packaging Python projects",
+      "url": "https://packaging.python.org/en/latest/tutorials/packaging-projects/"
+    }
+  },
+  {
     "id": "testing",
     "title": "Testing with pytest",
     "group": "Tooling and practice",
-    "python_version": "3.10+",
+    "python_version": "3.15",
     "verified": true,
-    "last_reviewed": "2026-12-22",
+    "last_reviewed": "2026-12-25",
     "intro": "A test is code that checks other code. pytest finds files named test_*.py, runs functions named test_*, and shows exactly what differed when an assert fails.",
     "blocks": [
       {
@@ -2550,7 +2969,7 @@ export const cheatSections: CheatSection[] = [
     "title": "Style, linting and formatting",
     "group": "Tooling and practice",
     "verified": true,
-    "last_reviewed": "2026-12-22",
+    "last_reviewed": "2026-12-25",
     "intro": "PEP 8 is Python's style guide. A formatter applies layout automatically; a linter flags likely bugs and bad patterns. Together they end style arguments in code review.",
     "blocks": [
       {
@@ -2569,6 +2988,7 @@ export const cheatSections: CheatSection[] = [
         "code": [
           "[tool.ruff]",
           "line-length = 100",
+          "target-version = \"py315\"   # suggest syntax up to this version",
           "",
           "[tool.ruff.lint]",
           "select = [\"E\", \"F\", \"I\", \"B\", \"UP\"]   # errors, pyflakes, imports, bugbear, upgrades"
@@ -2621,9 +3041,9 @@ export const cheatSections: CheatSection[] = [
     "id": "performance",
     "title": "Performance and profiling",
     "group": "Tooling and practice",
-    "python_version": "3.10+",
+    "python_version": "3.15",
     "verified": true,
-    "last_reviewed": "2026-12-22",
+    "last_reviewed": "2026-12-25",
     "intro": "Measure before you optimise. Most speed-ups come from a better data structure or algorithm, or from not doing work twice, not from clever tricks.",
     "blocks": [
       {
@@ -2641,8 +3061,9 @@ export const cheatSections: CheatSection[] = [
       {
         "label": "Profile (terminal)",
         "code": [
-          "python -m cProfile -s cumtime app.py   # which functions take the time",
-          "python -X importtime app.py            # slow imports at start-up"
+          "python -m profiling.tracing -s cumtime app.py   # every call counted; cProfile is its older name",
+          "python -m profiling.sampling run --flamegraph -o profile.html app.py   # looks in from outside, hardly slows it",
+          "python -X importtime app.py                      # slow imports at start-up: try lazy import"
         ],
         "shell": true
       }
@@ -2659,12 +3080,13 @@ export const cheatSections: CheatSection[] = [
     ],
     "mistakes": [
       "Optimising code that is not the bottleneck.",
+      "Expecting the sampling profiler to run as a normal user everywhere: macOS wants sudo, because it reads the memory of another process.",
       "Repeating the same database or API call inside a loop instead of fetching once."
     ],
     "inPractice": "For numeric work, vectorised libraries (NumPy, pandas, Polars) are often 10 to 100 times faster than Python loops because the loop runs in compiled code.",
     "docs": {
       "label": "The Python profilers",
-      "url": "https://docs.python.org/3/library/profile.html"
+      "url": "https://docs.python.org/3/library/profiling.html"
     }
   }
 ]

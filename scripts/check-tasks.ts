@@ -10,7 +10,7 @@ import { methodById } from '../src/auth/methods'
 import { lessonFor } from '../src/data/lessons'
 import { evaluate } from '../src/explorer/evaluate'
 import type { Kind } from '../src/explorer/types'
-import { STORIES, advance, runLine } from '../src/git/stories'
+import { LESSON_STORIES, STORIES, advance, runLine } from '../src/git/stories'
 import { LN_CHALLENGES } from '../src/infor/challenges'
 import { LN_KIT } from '../src/infor/kit'
 import { AWS } from '../src/platforms/aws'
@@ -25,6 +25,8 @@ import { startLessons } from '../src/path/tasks/modules'
 import { changed } from '../src/path/tasks/python'
 import { partsFor, sceneFor } from '../src/path/tasks/cloudLabs'
 import { TRIES } from '../src/path/tasks/gitTries'
+import { DEFS } from '../src/path/more/all'
+import { STARTS } from '../src/path/more/starts'
 import type { GitTry } from '../src/path/tasks/gitTries'
 import { LABS } from '../src/path/bench/labs'
 import { prepare, tryLine } from '../src/path/bench/gitSandbox'
@@ -171,7 +173,7 @@ function bench(l: PathLesson) {
 
 const slugs = new Set<string>()
 const LN_PROJECTS = startLessons('infor').filter((l) => JSON.stringify(l) !== JSON.stringify(startLessons('sap').find((x) => x.id === l.id)))
-for (const s of STORIES) if (!TRIES[s.id]) fail(s.id, 'has nothing to try')
+for (const s of LESSON_STORIES) if (!TRIES[s.id]) fail(s.id, 'has nothing to try')
 for (const l of LN_PROJECTS) {
   const other = startLessons('sap').find((x) => x.id === l.id)!
   if (JSON.stringify(l.tasks.map((t) => [t.id, weightOf(t)])) !== JSON.stringify(other.tasks.map((t) => [t.id, weightOf(t)]))) fail(l.id, 'has other tasks in Infor LN than in SAP')
@@ -218,6 +220,11 @@ interface Program {
   answer?: string[]
 }
 const programs: Program[] = []
+/** Lessons written in src/path/more bring their solutions along. */
+const WRITTEN = new Map<string, string[]>([
+  ...DEFS.flatMap((d) => (d.kind === 'code' ? d.write.map((w, i): [string, string[]] => [`${d.id} write${i + 1}`, w.answer]) : [])),
+  ...Object.entries(STARTS).flatMap(([id, s]): [string, string[]][] => ('make' in s ? [[`start/${id} make`, s.make.answer]] : [])),
+])
 for (const l of allLessons()) {
   for (const t of l.tasks) {
     const id = `${l.id} ${t.id}`
@@ -239,7 +246,7 @@ for (const l of allLessons()) {
     }
     if (t.kind === 'write') {
       const [area, slug] = l.id.split('/')
-      const answer = ANSWERS()[`${slug} ${t.id.replace('write', '')}`] ?? (area === 'python' ? lessonFor(slug)!.exercises[+t.id.slice(5) - 1].solution : undefined)
+      const answer = WRITTEN.get(id) ?? ANSWERS()[`${slug} ${t.id.replace('write', '')}`] ?? (area === 'python' ? lessonFor(slug)!.exercises[+t.id.slice(5) - 1].solution : undefined)
       if (!answer) fail(id, 'has no solution to check it with')
       else add({ code: [...t.starter, ...answer, ...(t.tail ?? [])].join('\n'), input: t.input, expect: t.expect, answer })
     }

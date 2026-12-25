@@ -1,5 +1,6 @@
 import type { Payload, Tone, Trace, TraceStep, Wire } from '../lib/trace'
 import type { StepIO } from '../process/types'
+import { codeNote } from './codeNotes'
 import { lnProcess } from './engine'
 import type { ProcessResult, ProcessStep } from './engine'
 import { INV, NOTHING, PINV, PO, SO } from './model'
@@ -92,7 +93,7 @@ export function inforTrace(r: ProcessResult, settings: string[]): Trace {
       tone,
       code: x.code,
       wires,
-      facts: [['Done by', s.role], ['Works in', x.module], ...(s.session ? [['Session', s.session] as [string, string]] : []), ...(sent ? [['Financials', sent.what] as [string, string]] : (x.facts ?? []))],
+      facts: [['Done by', s.role], ['Works in', x.module], ...(s.session ? [['Session', s.session, codeNote(s.session)] as TraceStep['facts'][number]] : []), ...(sent ? [['Financials', sent.what] as [string, string]] : (x.facts ?? []))],
       docs: s.doc ? [s.doc] : undefined,
       simplified: s.simplified,
       at: s.at,

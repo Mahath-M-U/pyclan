@@ -3,6 +3,7 @@ import { StaggerItem } from '../motion/Motion'
 import { useEffect, useState } from 'react'
 import { navigate, onNavigate, pathParts } from '../lib/router'
 import { KindIcon } from './KindIcon'
+import { lessonFor } from './lessons'
 import { usePlatform } from './platform'
 import { componentSeo } from '../seo/itemSeo'
 import { useItemSeo } from '../seo/useItemSeo'
@@ -47,6 +48,7 @@ export function Learn() {
   const selected = (sel === ALL ? kinds[0] : sel) as ComponentKind
   const info = CATALOG[selected]
   const detail = DETAILS[selected]
+  const lesson = lessonFor(p.route, selected as Kind)
   const docs = [...new Map([...info.docs, ...p.tiers[selected].docs].map((d) => [d.url, d])).values()]
   const useCases = [...info.bestFor, ...(detail?.useCases ?? [])]
 
@@ -99,7 +101,7 @@ export function Learn() {
             </div>
             <p className="gcp-detail-summary">{info.summary}</p>
             {detail && <p className="comp-overview">{detail.overview}</p>}
-            <LessonLink href={`/learn/${p.route}/${selected}`} />
+            {lesson && <LessonLink href={lesson} />}
             <dl className="gcp-facts">
               <div>
                 <dt>Where it runs</dt>

@@ -162,4 +162,34 @@ export const AZURE_DETAILS: Partial<Record<Kind, ComponentDetail>> = {
     useCases: ['Invoice processing for accounts payable', 'Digitising forms into structured data'],
     examAngle: ['Prebuilt model when one fits; custom template or neural model for your own forms.'],
   },
+  dns: {
+    overview:
+      'Azure DNS answers the question which address belongs to a name. A zone holds the records of one domain: A for an IPv4 address, AAAA for IPv6, CNAME for another name, MX for mail. Every answer carries a lifetime, and until it is over, computers reuse the answer without asking again.',
+    useCases: ['Giving private endpoints a name inside a virtual network', 'Letting on-premises servers resolve Azure names, with a private resolver'],
+    examAngle: ['The bare domain on Front Door points to an alias record.', 'Azure DNS hosts zones. Sending users to different regions by DNS is the job of Traffic Manager.'],
+  },
+  waf: {
+    overview:
+      'Azure Web Application Firewall is a policy with your own rules and managed rule sets, attached to Front Door or Application Gateway. Your own rules are checked first. In prevention mode a match is refused with the status 403, and in detection mode it is only written to the log.',
+    useCases: ['Allowing an admin page only from the office network', 'Refusing known bad bots with the Bot Manager rule set'],
+    examAngle: ['SQL injection or cross-site scripting points to WAF. A flood of network traffic points to Azure DDoS Protection.', 'Global app: WAF on Front Door. One region and private networks: WAF on Application Gateway.'],
+  },
+  scheduler: {
+    overview:
+      'A Container Apps job is a container that starts, works and ends. With the trigger type Schedule, a cron expression says when. Azure has no separate clock service here: the job contains your code and calls the other services itself, with its managed identity.',
+    useCases: ['Starting a Spark job in Fabric through its web API', 'Several copies of a job side by side, each with its share of the work'],
+    examAngle: ['A container that runs every night and ends points to a job. A container that answers requests points to an app.', 'The managed identity of the job needs a role on each service that the code calls.'],
+  },
+  spark: {
+    overview:
+      'Spark cuts a table into parts and gives each part to a worker. The workers calculate side by side, and only small results travel between them. In Fabric the files live in OneLake, notebooks and job definitions hold the code, and the result can be read by a warehouse or by Power BI without a copy.',
+    useCases: ['Cleaning a year of log files into Delta tables', 'Preparing training data for a model'],
+    examAngle: ['One platform with warehouse and Power BI points to Fabric. Large Spark teams with their own clusters often choose Azure Databricks.', 'Running a notebook needs the workspace role Contributor. Viewer can only read.'],
+  },
+  bi: {
+    overview:
+      'Power BI has two parts. In Power BI Desktop you build a semantic model, with tables, joins and measures, and the pages of a report. In the Power BI service you publish it, share it and refresh it. A model either imports its rows into memory or asks the source for each chart.',
+    useCases: ['A finance report with one definition of revenue', 'Reports inside Microsoft Teams'],
+    examAngle: ['Fast charts and data that may be some hours old point to Import. Data that must be current points to DirectQuery or Direct Lake.', 'Each reader sees only their own rows: row-level security in the model, not a filter on the page.'],
+  },
 }

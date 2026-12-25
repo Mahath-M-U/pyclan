@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode, RefObject } from 'react'
-import { ArrowRight, Check, ChevronDown, ChevronUp, Lightbulb, X } from 'lucide-react'
+import { ArrowRight, Check, ChevronDown, ChevronUp, Info, Lightbulb, LocateFixed, X } from 'lucide-react'
 import { CodeLine } from '../../components/CodeLine'
 import { CodeText } from '../../components/CodeText'
 import { pageTop, useReducedMotion } from './guide'
@@ -36,12 +36,13 @@ interface CoachProps {
   done?: string
   /** That try did not work out, so what it shows is not a success. */
   wrong?: boolean
-  /** Seconds until it goes on by itself, or undefined when it waits for the reader. */
-  auto?: number
+  /** What the button that goes on says, such as "Go to Build". */
+  nextLabel: string
+  /** The page is there to be read: the guide only says what for, and the foot of the lesson leads on. */
+  plain?: boolean
   onNext: () => void
   /** There is only something to read, so this goes on. */
   onRead?: () => void
-  onHold: (on: boolean) => void
   onHide: () => void
   titleRef: RefObject<HTMLHeadingElement | null>
 }
@@ -167,20 +168,22 @@ function useTarget(frame: RefObject<HTMLDivElement | null>, name: string | undef
 }
 
 /** The callout that leads through a lesson: it points at one part of the bench and says what to do there. */
-export function Coach({ frame, target, above = false, step, title, text, hints, feedback, options, onOption, quiet, done, wrong = false, auto, onNext, onRead, onHold, onHide, titleRef }: CoachProps) {
+export function Coach({ frame, target, above = false, step, title, text, hints, feedback, options, onOption, quiet, done, wrong = false, nextLabel, plain = false, onNext, onRead, onHide, titleRef }: CoachProps) {
   const { rect, wide, crowd } = useTarget(frame, target)
   const reduced = useReducedMotion()
   const card = useRef<HTMLDivElement>(null)
   const tall = useRef(0)
   const [placed, setPlaced] = useState<Spot>()
   const [shown, setShown] = useState(0)
+  /** Goes up when the reader asks where it is, so the ring pulses again. */
+  const [asked, setAsked] = useState(0)
   const inline = above && wide
   const docked = inline || !wide || !rect
   // On a phone the card lies on the lower end of the bench, so the reader can fold it to its title. A new step opens it again.
   const page = `${step} ${title} ${done !== undefined}`
   const [foldedOn, setFoldedOn] = useState<string>()
   // A step that is only read stands in the page and hides nothing, so it has nothing to fold.
-  const foldable = !wide && !quiet && !onRead
+  const foldable = !wide && !quiet && !onRead && !plain
   const folded = foldable && foldedOn === page
 
   useLayoutEffect(() => {
@@ -263,6 +266,7 @@ export function Coach({ frame, target, above = false, step, title, text, hints, 
     const el = frame.current?.querySelector<HTMLElement>(`[data-guide~="${CSS.escape(target!)}"]`)
     const inside = el?.matches('button, input, select, textarea, a, [tabindex]') ? el : el?.querySelector<HTMLElement>('button:not(:disabled), input, select, textarea, a[href], [tabindex="0"]')
     inside?.focus()
+    setAsked((n) => n + 1)
   }
 
   // Above the bench it keeps its height while something runs, so the bench does not jump.
@@ -278,35 +282,62 @@ export function Coach({ frame, target, above = false, step, title, text, hints, 
     if (inline && !quiet) tall.current = card.current?.offsetHeight ?? 0
   })
 
+  /** What stands beside the title: above a wide bench they share one row. */
+  let words: ReactNode
   let body: ReactNode
   if (quiet) {
-    body = <p>Watch what happens below.</p>
+    words = <p>Watch what happens below.</p>
   } else if (done) {
+    words = (
+      <p className={wrong ? 'gd-hint' : 'gd-done'} role="status">
+        {wrong ? <Lightbulb size={16} aria-hidden="true" /> : <Check size={16} strokeWidth={2.6} aria-hidden="true" />}
+        <span>
+          <CodeText text={done} />
+        </span>
+      </p>
+    )
     body = (
-      <>
-        <p className={wrong ? 'gd-hint' : 'gd-done'} role="status">
-          {wrong ? <Lightbulb size={16} aria-hidden="true" /> : <Check size={16} strokeWidth={2.6} aria-hidden="true" />}
-          <span>
-            <CodeText text={done} />
-          </span>
-        </p>
-        <div className="gd-actions">
-          <button type="button" className="button button-accent gd-next" onClick={onNext}>
-            Continue
-            <ArrowRight aria-hidden="true" />
-            {auto !== undefined && <span key={auto} className="gd-timer" style={{ animationDuration: `${auto}s` }} aria-hidden="true" />}
-          </button>
-        </div>
-      </>
+      <div className="gd-actions">
+        <button type="button" className="button button-accent gd-next" onClick={onNext}>
+          {nextLabel}
+          <ArrowRight aria-hidden="true" />
+        </button>
+      </div>
     )
   } else {
-    body = (
+    // Under the answers when there are some, so that they stay where they were pressed.
+    const said = (
+      <div className="gd-said" aria-live="polite">
+        {feedback && (
+          <p className="gd-feedback">
+            <Info size={16} aria-hidden="true" />
+            <span>
+              <CodeText text={feedback} />
+            </span>
+          </p>
+        )}
+        {hints.slice(0, shown).map((h) => (
+          <p key={h} className="gd-hint">
+            <Lightbulb size={15} aria-hidden="true" />
+            <span>
+              <CodeText text={h} />
+            </span>
+          </p>
+        ))}
+      </div>
+    )
+    words = (
       <>
         {text && (
           <p>
             <CodeText text={text} />
           </p>
         )}
+        {!options && said}
+      </>
+    )
+    body = (
+      <>
         {options && (
           <ul className={options.some((o) => o.code) ? 'gd-options is-code' : 'gd-options'}>
             {options.map((o, i) => (
@@ -319,25 +350,11 @@ export function Coach({ frame, target, above = false, step, title, text, hints, 
             ))}
           </ul>
         )}
-        <div aria-live="polite">
-          {feedback && (
-            <p className="gd-feedback">
-              <CodeText text={feedback} />
-            </p>
-          )}
-          {hints.slice(0, shown).map((h) => (
-            <p key={h} className="gd-hint">
-              <Lightbulb size={15} aria-hidden="true" />
-              <span>
-                <CodeText text={h} />
-              </span>
-            </p>
-          ))}
-        </div>
+        {options && said}
         <div className="gd-actions">
           {onRead && (
             <button type="button" className="button button-accent" onClick={onRead}>
-              Go on
+              {nextLabel}
               <ArrowRight aria-hidden="true" />
             </button>
           )}
@@ -349,7 +366,8 @@ export function Coach({ frame, target, above = false, step, title, text, hints, 
           )}
           {target && !onRead && (
             <button type="button" className="gd-there" onClick={goThere}>
-              Go to it
+              <LocateFixed size={16} aria-hidden="true" />
+              Show me where
             </button>
           )}
         </div>
@@ -360,37 +378,40 @@ export function Coach({ frame, target, above = false, step, title, text, hints, 
   if (quiet && !inline) return null
   return (
     <>
-      {rect && !done && !quiet && <div className="gd-ring" aria-hidden="true" style={{ left: rect.x - 5, top: rect.y - 5, width: rect.w + 10, height: rect.h + 10 }} />}
+      {rect && !done && !quiet && <div key={asked} className="gd-ring" aria-hidden="true" style={{ left: rect.x - 5, top: rect.y - 5, width: rect.w + 10, height: rect.h + 10 }} />}
       <section
         ref={card}
-        className={`gd-card${inline ? ' is-inline' : docked ? ' is-docked' : ` is-${placed?.side ?? 'bottom'}`}${done && !wrong ? ' is-done' : ''}${options?.some((o) => o.code) ? ' is-wide' : ''}${folded ? ' is-folded' : ''}`}
+        className={`gd-card${inline ? ' is-inline' : docked ? ' is-docked' : ` is-${placed?.side ?? 'bottom'}`}${done && !wrong ? ' is-done' : ''}${options?.some((o) => o.code) ? ' is-wide' : ''}${folded ? ' is-folded' : ''}${plain ? ' is-plain' : ''}`}
         aria-label="Guide"
         style={docked ? undefined : { left: placed?.x ?? 0, top: placed?.y ?? 0, visibility: placed ? undefined : 'hidden' }}
-        onPointerEnter={() => onHold(true)}
-        onPointerLeave={() => onHold(false)}
-        onFocus={(e) => {
+        onFocus={() => {
           inside.current = true
-          if (e.target.matches(':focus-visible')) onHold(true)
         }}
         onBlur={() => {
           inside.current = false
-          onHold(false)
         }}
       >
         {!docked && placed && placed.side !== 'free' && <span className="gd-tip" aria-hidden="true" style={placed.side === 'top' || placed.side === 'bottom' ? { left: placed.tip } : { top: placed.tip }} />}
-        <p className="gd-step">{step}</p>
+        <div className="gd-words">
+          <p className="gd-step">{step}</p>
+          <h2 ref={titleRef} tabIndex={-1}>
+            <CodeText text={title} />
+          </h2>
+          {words}
+        </div>
         {foldable && (
           <button type="button" className="gd-fold" onClick={() => setFoldedOn(folded ? undefined : page)} aria-expanded={!folded} aria-label="Guide text">
             {folded ? <ChevronUp size={18} aria-hidden="true" /> : <ChevronDown size={18} aria-hidden="true" />}
           </button>
         )}
-        <button type="button" className="gd-close" onClick={onHide} aria-label="Hide the guide">
-          <X size={16} aria-hidden="true" />
-        </button>
-        <h2 ref={titleRef} tabIndex={-1}>
-          <CodeText text={title} />
-        </h2>
-        {body}
+        {!plain && (
+          <>
+            <button type="button" className="gd-close" onClick={onHide} aria-label="Hide the guide">
+              <X size={16} aria-hidden="true" />
+            </button>
+            {body}
+          </>
+        )}
       </section>
     </>
   )

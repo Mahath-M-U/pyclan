@@ -175,7 +175,7 @@ export const LESSONS: CertLessonDef[] = [
   {
     id: 'bom-routing',
     area: 'infor',
-    module: 'erp-supply',
+    module: 'erp-produce',
     group: 'Engineering data',
     title: 'Bills of material and routings: what to make it from and how',
     summary: 'Build a BOM with quantities, scrap, effectivity dates and phantoms, and a routing with operations, work centres, set-up and run times.',
@@ -254,7 +254,7 @@ export const LESSONS: CertLessonDef[] = [
   {
     id: 'prod-order',
     area: 'infor',
-    module: 'erp-supply',
+    module: 'erp-produce',
     group: 'Shop floor',
     title: 'Production orders: from planned to closed',
     summary: 'Create and release a production order, print its documents, report operations and the order as completed, and close it so costs are settled.',
@@ -333,7 +333,7 @@ export const LESSONS: CertLessonDef[] = [
   {
     id: 'material-issue',
     area: 'infor',
-    module: 'erp-supply',
+    module: 'erp-produce',
     group: 'Shop floor',
     title: 'Material issue and backflushing',
     summary: 'Issue materials to production orders through warehousing, or backflush them and hours automatically when operations or orders are reported completed.',

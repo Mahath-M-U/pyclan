@@ -1,7 +1,7 @@
 import type { DocLink } from '../explorer/types'
 import { SAP_DOCS } from './docs'
-import { DEFAULT_O2C, DEFAULT_P2P, DEFAULT_R2R, DEFAULT_S2P } from './engine'
-import type { O2CSettings, P2PSettings, ProcessId, ProcessResult, R2RSettings, S2PSettings } from './engine'
+import { DEFAULT_MAKE, DEFAULT_O2C, DEFAULT_P2P, DEFAULT_R2R, DEFAULT_S2P } from './engine'
+import type { MakeSettings, O2CSettings, P2PSettings, ProcessId, ProcessResult, R2RSettings, S2PSettings } from './engine'
 
 /**
  * Two kinds of SAP challenge: a process case, where the learner changes
@@ -23,7 +23,7 @@ export interface CaseChallenge {
   title: string
   brief: string
   process: ProcessId
-  start: O2CSettings | P2PSettings | S2PSettings | R2RSettings
+  start: O2CSettings | P2PSettings | S2PSettings | R2RSettings | MakeSettings
   /** Settings the learner may change; the rest are the facts of the case. */
   editable: string[]
   checks: Check[]
@@ -49,6 +49,7 @@ const O2C = 'Order to cash'
 const P2P = 'Procure to pay'
 const S2P = 'Source to pay'
 const R2R = 'Record to report'
+const MAKE = 'Plan to produce'
 const AI = 'Business AI and agents'
 
 const grirZero = (r: ProcessResult) => Math.abs(r.balances['GR/IR clearing'] ?? 0) < 0.001
@@ -378,6 +379,52 @@ export const SAP_CHALLENGES: SapChallenge[] = [
     answer: 2,
     explain: 'A posted entry stays as it is. A reversal posts the opposite lines and names a reason, and the correct entry gets its own number. An auditor can follow all three.',
     learn: [SAP_DOCS.r2r],
+  },
+  {
+    kind: 'case',
+    id: 'plan-missing',
+    group: MAKE,
+    level: 'Beginner',
+    title: 'Forty screens are missing',
+    brief: '100 laptops should be made today, but only 60 screens are there. The other 40 come next week. Sales would be glad about any laptop this week. Get as many as possible into stock.',
+    process: 'plan',
+    start: { ...DEFAULT_MAKE, screens: 'late' },
+    editable: ['screens'],
+    checks: [
+      { label: 'The shortage was found before the release', hint: 'The delivery does not come sooner because you wish it. Work with the 60 that are there.', test: (r) => r.steps.some((s) => s.at === 'missing' && s.status === 'blocked') },
+      { label: '60 laptops are in stock', hint: 'An order for 60 has all its parts.', test: (r) => r.facts.deliveredQty === 60 },
+      { label: 'The other 40 are not forgotten', hint: 'They need an order of their own.', test: (r) => r.documents.some((d) => d.type === 'Planned order' && d.note.startsWith('40')) },
+    ],
+    learn: [SAP_DOCS.missingParts],
+  },
+  {
+    kind: 'case',
+    id: 'plan-cheap',
+    group: MAKE,
+    level: 'Advanced',
+    title: 'An order that was too cheap',
+    brief: 'A controller is surprised: the order for 100 laptops cost 250 less than planned, although nobody saved anything. At the same time the stock shows five batteries that nobody can find. Correct the cause, so that stock and costs are right.',
+    process: 'plan',
+    start: { ...DEFAULT_MAKE, issue: 'backflushError' },
+    editable: ['issue', 'finish'],
+    checks: [
+      { label: 'The failed posting was repeated', hint: 'Automatic goods issues that fail wait in a list. Look there first.', test: (r) => r.steps.some((s) => s.at === 'cogi' && s.status === 'done') },
+      { label: 'All parts are charged to the order', hint: '100 sets at 460.', test: (r) => r.balances['Material consumption'] === 46000 },
+      { label: 'The order is settled without a variance', hint: 'Complete and settle it after the correction.', test: (r) => r.outcome === 'complete' && !r.balances['Production variance'] },
+    ],
+    learn: [SAP_DOCS.issueParts, SAP_DOCS.settleOrder],
+  },
+  {
+    kind: 'question',
+    id: 'plan-bom',
+    group: MAKE,
+    level: 'Intermediate',
+    title: 'A new board, and an order from yesterday',
+    question: 'Engineering replaced a part in the bill of materials. A production order created yesterday has not been started. What does the order do?',
+    options: ['It takes the new part by itself', 'It keeps the old part, until somebody lets it read the master data again', 'It is deleted, and planning creates a new one'],
+    answer: 1,
+    explain: 'The order works with its own copy of the bill of materials. Reading the master data again is possible as long as nothing was issued and nothing confirmed.',
+    learn: [SAP_DOCS.masterData],
   },
   {
     kind: 'question',

@@ -1,4 +1,5 @@
 import { outageZones } from '../../explorer/engine'
+import { TAUGHT_ELSEWHERE } from '../../explorer/lessons'
 import type { Platform } from '../../explorer/platform'
 import { AGENTIC_GROUP, CORE_GROUP, actionsFor, minimalRoles } from '../../explorer/scenarios'
 import { SIMILAR } from '../../explorer/similar'
@@ -93,14 +94,15 @@ export const lab = (p: Platform, cloud: CloudId, id: string): Task => {
 
 /** Every component of a cloud, then the bigger designs that use several. */
 export function cloudTasks(cloud: CloudId, p: Platform, sdk: PlatformSdk): PathLesson[] {
-  const kinds = (Object.keys(p.catalog) as Kind[]).filter((k) => k !== 'client')
+  const kinds = (Object.keys(p.catalog) as Kind[]).filter((k) => k !== 'client' && !TAUGHT_ELSEWHERE.includes(k))
   const lessons = kinds.map((kind): PathLesson => {
     const c = p.catalog[kind]
     const detail = p.details[kind]
     const use = [...c.bestFor, ...(detail?.useCases ?? [])]
     const avoid = c.avoidWhen.filter(isJob).map(withoutHint)
-    const near = (SIMILAR[kind as ComponentKind] ?? []).map((s): [string, string] => [p.catalog[s.kind].name, s.when])
-    const others = kinds.filter((k) => k !== kind && !SIMILAR[kind as ComponentKind]?.some((s) => s.kind === k))
+    const alike = (SIMILAR[kind as ComponentKind] ?? []).filter((s) => kinds.includes(s.kind))
+    const near = alike.map((s): [string, string] => [p.catalog[s.kind].name, s.when])
+    const others = kinds.filter((k) => k !== kind && !alike.some((s) => s.kind === k))
     const traps = pick(others, 3, `${kind}trap`).map((k) => p.catalog[k].gotchas[0]).filter(Boolean)
     const own = p.challenges.filter((x) => x.group === c.name && !x.id.startsWith('task-'))
     const labs = own.length ? own.map((x) => x.id) : hasRebuild(p, kind) ? [`rebuild-${kind}`] : p.challenges.filter((x) => x.group === c.name).slice(0, 1).map((x) => x.id)

@@ -1,4 +1,4 @@
-/** Python examples for the Agentic AI section. The first ones ran on Python 3.13 as shown, those from EX_BPE on ran on Python 3.14. */
+/** Python examples for the Agentic AI section. All of them ran on Python 3.15 as shown. */
 
 export const EX_TOOLS: string[] = [
   "import json",

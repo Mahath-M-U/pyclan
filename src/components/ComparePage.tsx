@@ -519,7 +519,7 @@ function Within({ view, go }: { view: View; go: (v: Partial<View>) => void }) {
       <h2 className="gcp-h2">Compare services within one cloud</h2>
       <p className="gcp-section-lede">Choose a cloud, then up to three of its services to see side by side.</p>
       <div className="cmp-within">
-        <ToggleGroup label="Cloud" options={PLATFORMS.map((p) => ({ id: p.id, label: p.name, icon: <PlatformIcon id={p.id} /> }))} on={[platform]} onToggle={(v) => go({ platform: v })} />
+        <ToggleGroup label="Cloud" options={PLATFORMS.map((p) => ({ id: p.id, label: p.name, icon: <PlatformIcon id={p.id} /> }))} on={[platform]} onToggle={(v) => go({ platform: v })} animateSelection="rubber" />
         <div className="cmp-chosen-row">
           <Picked catalog={current.catalog} picked={picked} onRemove={toggle} />
           <button type="button" className="button button-outline" aria-haspopup="dialog" onClick={choose}>

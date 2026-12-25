@@ -159,7 +159,7 @@ button.pm-node:hover {
 .pm-node.is-seen {
   --mark: var(--ink-soft);
 
-  border-color: var(--mark);
+  border-color: color-mix(in srgb, var(--mark) var(--accent-border-opacity), transparent);
   color: var(--ink);
   font-weight: 600;
 }
@@ -214,7 +214,7 @@ button.pm-node:hover {
 .pm-num {
   left: 8px;
   padding: 0 5px;
-  border: 1px solid var(--mark);
+  border: 1px solid color-mix(in srgb, var(--mark) var(--accent-border-opacity), transparent);
   background: var(--page);
   color: var(--ink);
   font-size: 11px;
@@ -319,7 +319,8 @@ button.pm-node:hover {
 
 .pp {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  /* 200px lets the five processes share one row on a laptop. */
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 12px;
   margin: 0 0 16px;
 }
@@ -328,7 +329,7 @@ button.pm-node:hover {
   display: grid;
   align-content: start;
   gap: 4px;
-  padding: 14px 16px;
+  padding: 14px 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   background: var(--surface);
@@ -345,7 +346,7 @@ button.pm-node:hover {
 }
 
 .pp-item[aria-pressed='true'] {
-  border-color: var(--coral);
+  border-color: var(--coral-border);
   background: var(--coral-wash);
 }
 
@@ -380,8 +381,8 @@ button.pm-node:hover {
   position: relative;
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   border: 1px solid var(--line-strong);
   border-radius: 9px;
   background: var(--page);
@@ -442,7 +443,7 @@ button.pm-node:hover {
 }
 
 .pc-item[aria-pressed='true'] {
-  border-color: var(--coral);
+  border-color: var(--coral-border);
   background: var(--coral-wash);
 }
 

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import type { CloudId, ErpId, PathLesson } from '../tasks/types'
 import type { Depth } from './types'
 
-export type Area = 'agentic' | 'cloud' | 'cert' | 'erp' | 'systems' | 'python' | 'git' | 'start'
+export type Area = 'agentic' | 'cloud' | 'cloudwork' | 'aiwork' | 'erpwork' | 'cert' | 'erp' | 'systems' | 'python' | 'git' | 'start'
 
 type DepthOf = (lesson: PathLesson) => Depth | undefined
 
@@ -10,6 +10,9 @@ type DepthOf = (lesson: PathLesson) => Depth | undefined
 export const AREAS: Record<Area, () => Promise<{ depthOf: DepthOf }>> = {
   agentic: () => import('./areas/agentic'),
   cloud: () => import('./areas/cloud'),
+  cloudwork: () => import('./areas/cloudwork'),
+  aiwork: () => import('./areas/aiwork'),
+  erpwork: () => import('./areas/erpwork'),
   cert: () => import('./areas/cert'),
   erp: () => import('./areas/erp'),
   systems: () => import('./areas/systems'),
@@ -23,6 +26,10 @@ export function areaOf(id: string): Area {
   const first = id.slice(0, id.indexOf('/'))
   if (first.endsWith('-cert')) return 'cert'
   if (first === 'gcp' || first === 'aws' || first === 'azure') return 'cloud'
+  // Lessons for any cloud or any ERP have an area of their own, so they are not mixed up with the components.
+  if (first === 'cloud') return 'cloudwork'
+  if (first === 'ai') return 'aiwork'
+  if (first === 'erp') return 'erpwork'
   if (first === 'sap' || first === 'infor') return 'erp'
   if (first === 'agentic' || first === 'python' || first === 'git' || first === 'start') return first
   return 'systems'

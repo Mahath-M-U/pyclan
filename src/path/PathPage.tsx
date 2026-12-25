@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { pathParts, usePath } from '../lib/router'
 import { moduleSeo } from '../seo/itemSeo'
 import { useItemSeo } from '../seo/useItemSeo'
@@ -16,13 +16,15 @@ const CLOUDS: CloudId[] = ['gcp', 'aws', 'azure']
 
 /** "Learning path": the reader's own route through Python, Git, cloud, AI and ERP, as lessons to work through. */
 export function PathPage() {
-  const path = usePath()
+  usePath()
   const progress = useProgress()
   const [editing, setEditing] = useState(false)
   const [, part = '', slug] = pathParts()
-  const module = moduleById(part)
+  const asked = moduleById(part)
   // An unknown lesson, such as an address from an earlier version, shows its module.
-  const entry = module && lessonBySlug(module.id, slug)
+  const entry = asked && lessonBySlug(asked.id, slug)
+  // A lesson that has moved is shown in the module it belongs to now.
+  const module = entry ? moduleById(entry.module) : asked
   const journey = journeyOf(progress)
   // Lessons that suit every cloud use the names of the first one in the plan.
   const own = entry && platformOf(entry)
@@ -30,23 +32,6 @@ export function PathPage() {
 
   useItemSeo(module && moduleSeo(module, trackOf(module).label), slug)
   useEffect(dropOldKey, [])
-
-  // A lesson opened from a link starts at its top. Back and Forward keep the place the browser remembers.
-  // The time of the last Back or Forward: a flag could stay set after a popstate that changed nothing here, and the next link would keep the old place.
-  const shown = useRef(path)
-  const backAt = useRef(-Infinity)
-  useEffect(() => {
-    const onBack = () => {
-      backAt.current = performance.now()
-    }
-    window.addEventListener('popstate', onBack, true)
-    return () => window.removeEventListener('popstate', onBack, true)
-  }, [])
-  useEffect(() => {
-    if (shown.current === path) return
-    shown.current = path
-    if (performance.now() - backAt.current > 500) window.scrollTo({ top: 0, behavior: 'instant' })
-  }, [path])
 
   return (
     <>

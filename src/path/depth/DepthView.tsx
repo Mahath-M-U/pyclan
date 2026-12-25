@@ -1,6 +1,6 @@
-import { use, useEffect, useId, useState } from 'react'
+import { Fragment, use, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties, KeyboardEvent, ReactNode } from 'react'
-import { ArrowRight, Ban, ChevronLeft, ChevronRight, Coins, ExternalLink, Lightbulb, Pause, Play, RotateCcw, Search, ShieldCheck, TriangleAlert, Wrench } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Ban, Check, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, CircleX, Coins, ExternalLink, Lightbulb, Minus, Pause, Play, Plus, RotateCcw, Search, ShieldCheck, TriangleAlert, Wrench, X } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import lessons from 'virtual:path'
 import { CodeText } from '../../components/CodeText'
@@ -8,7 +8,7 @@ import { useFlowSpeed } from '../../lib/flowSpeed'
 import { useSessionState } from '../../lib/storage/session'
 import { ActiveMark } from '../../motion/Motion'
 import { hrefOf } from '../course'
-import { GuideContext, useReducedMotion } from '../guide/guide'
+import { GuideContext, pageTop, pressed, useReducedMotion } from '../guide/guide'
 import { Placeholder } from '../guide/Placeholder'
 import type { Basics, Beat, Depth, ExampleStep } from './types'
 import './depth.css'
@@ -19,10 +19,31 @@ export interface DepthViewProps {
   loading?: boolean
   /** The diagram of the lesson, as one of the tabs. */
   picture?: ReactNode
+  /** The Next button in here is the main button of the page. Without it, something outside leads. */
+  leads?: boolean
+  /** What is on show, so that the lesson around it knows which of its own buttons are of use. */
+  onView?: (view: DepthShown) => void
+}
+
+export interface DepthShown {
+  /** There is more of the idea to read after this. */
+  more: boolean
+  /** Something on show plays, so it can be paused and played again. */
+  plays: boolean
 }
 
 type TabId = 'idea' | 'inside' | 'numbers' | 'breaks' | 'choose' | 'deeper'
 const TAB_NAMES: Record<TabId, string> = { idea: 'The idea', inside: 'How it works', numbers: 'Numbers', breaks: 'When it breaks', choose: 'Choose well', deeper: 'Go deeper' }
+/** What a tab is good for, said once at its top. The idea speaks for itself. */
+const TAB_LEADS: Partial<Record<TabId, string>> = {
+  inside: 'What happens, one step after the other.',
+  numbers: 'Sizes and limits worth knowing.',
+  breaks: 'Find what you see. Then read why it happens, and how to fix it.',
+  choose: 'What each choice gives you, and what it costs.',
+  deeper: 'Answer in your head first. Then open the row to check.',
+}
+/** Worth knowing at work, and not needed to go on with the lesson. */
+const EXTRA: TabId[] = ['numbers', 'breaks', 'choose', 'deeper']
 
 /** The step of a list or of a set of tabs that an arrow key goes to, or nothing for another key. */
 function stepTo(key: string, at: number, count: number): number | undefined {
@@ -33,11 +54,8 @@ function stepTo(key: string, at: number, count: number): number | undefined {
   return undefined
 }
 
-/** A beat, or a step of the worked example. */
-type Step = Beat | ExampleStep
-
 /** Time to read a step, and to watch what it shows arrive, before the next one comes. */
-const dwell = (b: Step) => Math.min(9000, Math.max(3200, 1800 + b.text.length * 30 + ('pieces' in b ? (b.pieces?.length ?? 0) * 150 : 0) + ('bar' in b && b.bar ? 1500 : 0)))
+const dwell = (b: ExampleStep) => Math.min(9000, Math.max(3200, 1800 + b.text.length * 30 + (b.pieces?.length ?? 0) * 150 + (b.bar ? 1500 : 0)))
 
 const order = (i: number) => ({ '--i': i }) as CSSProperties
 
@@ -48,7 +66,7 @@ const viewKey = (name: string) => `depth-${name}:${window.location.pathname}`
  * Plays the steps once, as soon as they are on screen. It lives above the tabs,
  * so looking at another one does not start it over.
  */
-function usePlay(beats: Step[], active: boolean) {
+function usePlay(beats: ExampleStep[], active: boolean) {
   const guide = use(GuideContext)
   const usual = guide?.usual ?? 1
   const [speed] = useFlowSpeed(usual)
@@ -81,6 +99,18 @@ function usePlay(beats: Step[], active: boolean) {
     return () => window.clearTimeout(timer)
   }, [running, at, count, ms])
 
+  // Pressing a button or a tab outside these steps stops them where they are. Play goes on from there.
+  useEffect(() => {
+    const lesson = stage?.closest('.gd-frame')
+    if (!running || !lesson) return
+    const onClick = (e: Event) => {
+      const hit = pressed(e)
+      if (hit && !stage?.contains(hit) && !hit.closest('.gd-tools, .gd-card')) setMode('stop')
+    }
+    lesson.addEventListener('click', onClick, true)
+    return () => lesson.removeEventListener('click', onClick, true)
+  }, [running, stage])
+
   const replay = () => {
     setSaid('')
     setStep(0)
@@ -99,7 +129,6 @@ function usePlay(beats: Step[], active: boolean) {
 
   return {
     at,
-    ms,
     running,
     reduced,
     said,
@@ -172,100 +201,54 @@ function Controls({ player, count }: { player: Player; count: number }) {
   )
 }
 
-function Steps({ beats, player }: { beats: Beat[]; player: Player }) {
-  const { at, running } = player
-  const count = beats.length
-
-  // With less motion asked for, nothing has to be waited for or clicked.
-  if (player.reduced) {
-    return (
-      <ol className="dv-all">
-        {beats.map((b, i) => (
-          <li key={i}>
-            <span className="dv-num" aria-hidden="true">
-              {i + 1}
-            </span>
-            <div>
-              <h4>{b.title}</h4>
-              <p>
-                <CodeText text={b.text} />
-              </p>
-              <Shows of={b.shows} />
-            </div>
-          </li>
-        ))}
-      </ol>
-    )
-  }
-
+/** Every step at once, in full, so the reader sets the pace. */
+function Steps({ beats }: { beats: Beat[] }) {
   return (
-    <div className="dv-steps" ref={player.ref}>
-      <div className="dv-line" style={{ '--dv-n': count, '--dv-at': at, '--dv-done': at / Math.max(1, count - 1), '--dv-dwell': `${player.ms}ms` } as CSSProperties}>
-        <span className="dv-rail" aria-hidden="true">
-          <i />
-        </span>
-        {/* Fills towards the next beat while it waits, so the reader sees that more is coming. */}
-        {running && at < count - 1 && <span key={at} className="dv-next" aria-hidden="true" />}
-        <span className="dv-marker" aria-hidden="true">
-          <i />
-        </span>
-        <ol aria-label="Steps, in order" onKeyDown={walk(player, count)}>
-          {beats.map((b, i) => (
-            <li key={i}>
-              <button type="button" data-step="" className={i === at ? 'is-on' : i < at ? 'is-past' : undefined} aria-current={i === at ? 'step' : undefined} tabIndex={i === at ? 0 : -1} onClick={() => player.pick(i)}>
-                <span className="dv-num">{i + 1}</span>
-                <span className="dv-name">{b.title}</span>
-              </button>
-            </li>
-          ))}
-        </ol>
-      </div>
-
-      {/* All cards lie on each other, so the tallest one sets the height and nothing below jumps. */}
-      <div className="dv-cards" style={{ '--dv-n': count } as CSSProperties}>
-        {beats.map((b, i) => (
-          <div key={i} className={`dv-card${i === at ? ' is-on mo-swap' : ''}${b.shows?.length ? ' has-shows' : ''}`}>
-            <div>
-              <h4>{b.title}</h4>
-              <p>
-                <CodeText text={b.text} />
-              </p>
-            </div>
+    <ol className="dv-steps">
+      {beats.map((b, i) => (
+        <li key={i}>
+          <span className="dv-num" aria-hidden="true">
+            {i + 1}
+          </span>
+          <div>
+            <h4>{b.title}</h4>
+            <p>
+              <CodeText text={b.text} />
+            </p>
             <Shows of={b.shows} />
           </div>
-        ))}
-      </div>
-      <Controls player={player} count={count} />
-    </div>
+        </li>
+      ))}
+    </ol>
   )
 }
 
-function How({ beats, player, picture }: { beats: Beat[]; player: Player; picture?: ReactNode }) {
-  const [drawn, setDrawn] = useSessionState(viewKey('picture'), false)
+function How({ beats, picture, drawn, onDrawn }: { beats: Beat[]; picture?: ReactNode; drawn: boolean; onDrawn: (on: boolean) => void }) {
   /** The diagram is set up when it is first asked for, and then stays, so it keeps what was done on it. */
   const [asked, setAsked] = useState(drawn)
-  if (!picture) return <Steps beats={beats} player={player} />
   if (!beats.length) return picture
   return (
     <>
-      <div className="dv-views" role="group" aria-label="Show as">
-        {['Steps', 'Picture'].map((name, i) => (
-          <button
-            key={name}
-            type="button"
-            className="mo-press"
-            aria-pressed={drawn === !!i}
-            onClick={() => {
-              setDrawn(!!i)
-              if (i) setAsked(true)
-            }}
-          >
-            {name}
-          </button>
-        ))}
-      </div>
-      {!drawn && <Steps beats={beats} player={player} />}
-      {asked && (
+      {picture && (
+        <div className="dv-views" role="group" aria-label="Show as">
+          {['Steps', 'Picture'].map((name, i) => (
+            <button
+              key={name}
+              type="button"
+              className="mo-press"
+              aria-pressed={drawn === !!i}
+              onClick={() => {
+                onDrawn(!!i)
+                if (i) setAsked(true)
+              }}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+      )}
+      {(!drawn || !picture) && <Steps beats={beats} />}
+      {picture && asked && (
         <div className="dv-picture" hidden={!drawn}>
           {picture}
         </div>
@@ -349,12 +332,18 @@ function Choose({ depth }: { depth: Depth }) {
                   <CodeText text={t.choice} />
                 </h4>
                 <p>
-                  <span className="dv-tag is-good">You get</span>
-                  <CodeText text={t.gain} />
+                  <Plus size={16} aria-hidden="true" />
+                  <span>
+                    <span>You get</span>
+                    <CodeText text={t.gain} />
+                  </span>
                 </p>
-                <p>
-                  <span className="dv-tag is-bad">You give up</span>
-                  <CodeText text={t.cost} />
+                <p className="is-cost">
+                  <Minus size={16} aria-hidden="true" />
+                  <span>
+                    <span>You give up</span>
+                    <CodeText text={t.cost} />
+                  </span>
                 </p>
               </li>
             ))}
@@ -385,20 +374,25 @@ function Choose({ depth }: { depth: Depth }) {
   )
 }
 
-/** A question to answer in your head first, and then open. */
-function Ask({ tag, ask, lead, answer }: { tag?: string; ask: string; lead?: string; answer: string }) {
+/** Something to answer in your head first, and then open: a question, or a common mistake. */
+function Ask({ myth = false, ask, answer }: { myth?: boolean; ask: string; answer: string }) {
+  const Icon = myth ? CircleX : CircleHelp
   return (
-    <details>
+    <details className={myth ? 'is-myth' : undefined}>
       <summary>
-        <ChevronRight size={16} aria-hidden="true" />
+        <Icon size={18} aria-hidden="true" />
         <span>
-          {tag && <span className="dv-tag is-bad">{tag}</span>}
+          {myth && <span className="visually-hidden">Wrong: </span>}
           <CodeText text={ask} />
         </span>
+        <ChevronDown size={16} aria-hidden="true" />
       </summary>
       <p className="mo-swap">
-        {lead && <strong>{lead} </strong>}
-        <CodeText text={answer} />
+        <Check size={18} aria-hidden="true" />
+        <span>
+          {myth && <span className="visually-hidden">Right: </span>}
+          <CodeText text={answer} />
+        </span>
       </p>
     </details>
   )
@@ -410,25 +404,32 @@ function Deeper({ depth }: { depth: Depth }) {
       <div className="dv-asks">
         {depth.traps.length > 0 && (
           <section>
-            <h3>Easy to get wrong</h3>
-            <p className="dv-hint">Decide what is wrong with it, then open it.</p>
-            {depth.traps.map((t) => (
-              <Ask key={t.trap} tag="Check" ask={t.trap} lead="What is true:" answer={t.truth} />
-            ))}
+            <div className="dv-asks-head">
+              <h3>Easy to get wrong</h3>
+              <p>{depth.traps.length > 1 ? 'Each of these is wrong. Why?' : 'This is wrong. Why?'}</p>
+            </div>
+            <div className="dv-rows">
+              {depth.traps.map((t) => (
+                <Ask key={t.trap} myth ask={t.trap} answer={t.truth} />
+              ))}
+            </div>
           </section>
         )}
         {depth.senior.length > 0 && (
           <section>
-            <h3>Think it through</h3>
-            <p className="dv-hint">Say your answer first, then open it.</p>
-            {depth.senior.map((s) => (
-              <Ask key={s.ask} ask={s.ask} answer={s.answer} />
-            ))}
+            <div className="dv-asks-head">
+              <h3>Think it through</h3>
+            </div>
+            <div className="dv-rows">
+              {depth.senior.map((s) => (
+                <Ask key={s.ask} ask={s.ask} answer={s.answer} />
+              ))}
+            </div>
           </section>
         )}
       </div>
       {depth.links.length > 0 && (
-        <section>
+        <section className="dv-more">
           <h3>Read more</h3>
           <ul className="dv-links">
             {depth.links.map((l) => (
@@ -493,153 +494,198 @@ function Fill({ of }: { of: NonNullable<ExampleStep['bar']> }) {
   )
 }
 
-/** The worked example: one case, step under step, so that what came before stays in sight. */
-function Walk({ steps, player }: { steps: ExampleStep[]; player: Player }) {
-  const { reduced } = player
-  const count = steps.length
+/** What a step of the example shows: the thing in pieces, how something fills up, or names with their values. */
+function Things({ of }: { of: ExampleStep }) {
   return (
-    <div className="dv-walk" ref={player.ref}>
-      <ol aria-label="The example, step by step" onKeyDown={reduced ? undefined : walk(player, count)}>
+    <>
+      {!!of.pieces?.length && (
+        <ul className="dv-pieces" aria-label="In pieces">
+          {of.pieces.map((piece, k) => (
+            <li key={k} style={order(Math.min(k, 20))}>
+              <Piece of={piece} />
+            </li>
+          ))}
+        </ul>
+      )}
+      {of.bar && <Fill of={of.bar} />}
+      <Shows of={of.shows} />
+    </>
+  )
+}
+
+/** What earlier steps showed and this one does not show again, each name with its latest value. */
+function before(steps: ExampleStep[], at: number): [string, string][] {
+  const seen = new Map(steps.slice(0, at).flatMap((s) => s.shows ?? []))
+  for (const [name] of steps[at].shows ?? []) seen.delete(name)
+  return [...seen]
+}
+
+/** The worked example: the steps on one side, and on the other a stage that shows one of them, large. */
+function Walk({ steps, player }: { steps: ExampleStep[]; player: Player }) {
+  const { at } = player
+  const count = steps.length
+
+  // With less motion asked for, the whole case is there at once.
+  if (player.reduced) {
+    return (
+      <ol className="dv-all">
+        {steps.map((x, i) => (
+          <li key={i}>
+            <span className="dv-num" aria-hidden="true">
+              {i + 1}
+            </span>
+            <div>
+              <h4>{x.title}</h4>
+              <p>
+                <CodeText text={x.text} />
+              </p>
+              <Things of={x} />
+            </div>
+          </li>
+        ))}
+      </ol>
+    )
+  }
+
+  return (
+    <div className="dv-watch" ref={player.ref}>
+      <ol className="dv-track" aria-label="The example, step by step" onKeyDown={walk(player, count)}>
+        {steps.map((x, i) => (
+          <li key={i} className={i === at ? 'is-on' : i < at ? 'is-past' : undefined}>
+            <button type="button" data-step="" aria-current={i === at ? 'step' : undefined} tabIndex={i === at ? 0 : -1} onClick={() => player.pick(i)}>
+              <span className="dv-num">{i < at ? <Check size={15} strokeWidth={2.6} aria-hidden="true" /> : i + 1}</span>
+              <span className="dv-track-name">{x.title}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
+      {/* All frames lie on each other, so the tallest one sets the height and nothing below jumps. */}
+      <div className="dv-stage">
         {steps.map((x, i) => {
-          // With less motion asked for, the whole case is there at once.
-          const reached = reduced || i <= player.at
-          const on = !reduced && i === player.at
+          const earlier = before(steps, i)
           return (
-            <li key={i} className={`${reached ? 'is-shown' : ''}${on ? ' is-on' : ''}`}>
-              <h4>
-                {reduced ? (
-                  <span className="dv-walk-head">
-                    <span className="dv-num" aria-hidden="true">
-                      {i + 1}
-                    </span>
-                    {x.title}
-                  </span>
-                ) : (
-                  <button type="button" data-step="" className="dv-walk-head" aria-current={on ? 'step' : undefined} tabIndex={on ? 0 : -1} onClick={() => player.pick(i)}>
-                    <span className="dv-num">{i + 1}</span>
-                    {x.title}
-                  </button>
-                )}
-              </h4>
-              {/* It keeps its room before it is reached, so nothing below jumps while it plays. */}
-              <div className={`dv-walk-body${x.pieces?.length || x.bar || x.shows?.length ? ' has-thing' : ''}`}>
+            <div key={i} className={`dv-frame${i === at ? ' is-on' : ''}`}>
+              <div>
+                <h4>{x.title}</h4>
                 <p>
                   <CodeText text={x.text} />
                 </p>
-                <div>
-                  {!!x.pieces?.length && (
-                    <ul className="dv-pieces" aria-label="In pieces">
-                      {x.pieces.map((piece, k) => (
-                        <li key={k} style={order(Math.min(k, 20))}>
-                          <Piece of={piece} />
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  {x.bar && <Fill of={x.bar} />}
-                  <Shows of={x.shows} />
-                </div>
               </div>
-            </li>
+              <div className="dv-things">
+                <Things of={x} />
+              </div>
+              {earlier.length > 0 && (
+                <div className="dv-earlier">
+                  <span>From earlier steps</span>
+                  <Shows of={earlier} />
+                </div>
+              )}
+            </div>
           )
         })}
-      </ol>
-      {!reduced && <Controls player={player} count={count} />}
+      </div>
+      <Controls player={player} count={count} />
     </div>
   )
 }
 
-/** The mental model, for a reader who has never met the topic: in words, as a comparison, and as one case followed through. */
-function Idea({ basics, player }: { basics: Basics; player: Player }) {
+const SCENES = ['Meet it', 'Watch it', 'Get it right']
+const LAST = SCENES.length - 1
+
+/** The first sentence says what it is, so it stands large. A full stop inside a name, such as hello.py, does not end it. */
+const headline = (text: string) => text.match(/^[\s\S]+?[.!?](?=\s+["`(A-Z])/)?.[0] ?? text
+
+/** What it is, and something from daily life held against it, part for part. */
+function Meet({ basics }: { basics: Basics }) {
   const first = (basics.first ?? []).flatMap((id) => lessons.filter((l) => l.id === id))
+  const lead = headline(basics.plain)
+  const rest = basics.plain.slice(lead.length).trim()
   return (
     <>
-      {/* Side by side where there is room, so neither leaves half the panel empty. */}
-      <div className="dv-intro">
-        <div>
-          <p className="dv-plain">
-            <CodeText text={basics.plain} />
+      <div className="dv-say">
+        <p className={`dv-headline${lead.length > 130 ? ' is-long' : ''}`}>
+          <CodeText text={lead} />
+        </p>
+        {rest && (
+          <p className="dv-rest">
+            <CodeText text={rest} />
           </p>
-          {first.length > 0 && (
-            <section>
-              <h3>Read first</h3>
-              <ul className="dv-links">
-                {first.map((l) => (
-                  <li key={l.id}>
-                    <a className="mo-press" href={hrefOf(l)}>
-                      {l.title}
-                      <ArrowRight size={13} aria-hidden="true" />
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-        </div>
-
-        <section>
-          <h3>Think of it like this</h3>
-          <p>
-            <CodeText text={basics.like.picture} />
+        )}
+        {first.length > 0 && (
+          <p className="dv-first">
+            New to this? Read first:{' '}
+            {first.map((l) => (
+              <a key={l.id} href={hrefOf(l)}>
+                {l.title}
+              </a>
+            ))}
           </p>
-          <table className="dv-like">
-            <thead>
-              <tr>
-                <th scope="col">In daily life</th>
-                <th scope="col">Here</th>
-              </tr>
-            </thead>
-            <tbody className="mo-list">
-              {basics.like.maps.map(([there, here], i) => (
-                <tr key={there} style={order(i)}>
-                  <td>
-                    <CodeText text={there} />
-                  </td>
-                  <td>
-                    <ArrowRight size={14} aria-hidden="true" />
-                    <span>
-                      <CodeText text={here} />
-                    </span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <p className="dv-stops">
-            <strong>Where the comparison stops: </strong>
-            <CodeText text={basics.like.stops} />
-          </p>
-        </section>
+        )}
       </div>
 
-      <section className="dv-example">
-        <h3>
-          <span className="dv-tag">Example</span>
-          <CodeText text={basics.example.title} />
-        </h3>
-        <Walk steps={basics.example.steps} player={player} />
+      <section className="dv-mirror">
+        <h3>Think of it like this</h3>
+        <p>
+          <CodeText text={basics.like.picture} />
+        </p>
+        <ul className="dv-pairs" style={{ '--dv-n': basics.like.maps.length } as CSSProperties}>
+          <li className="dv-lanes" aria-hidden="true">
+            <span>In daily life</span>
+            <span />
+            <span>Here</span>
+          </li>
+          {basics.like.maps.map(([there, here], i) => (
+            <li key={there} style={order(i)}>
+              <span className="dv-there" style={order(i)}>
+                <CodeText text={there} />
+              </span>
+              <span className="dv-wire" style={order(i)}>
+                <span className="visually-hidden">stands for</span>
+              </span>
+              <span className="dv-here" style={order(i)}>
+                <CodeText text={here} />
+              </span>
+            </li>
+          ))}
+        </ul>
+        <p className="dv-stops">
+          <strong>Where the comparison stops: </strong>
+          <CodeText text={basics.like.stops} />
+        </p>
       </section>
+    </>
+  )
+}
 
+/** What people get wrong, each beside what is true, and the one line to keep. */
+function Right({ basics }: { basics: Basics }) {
+  return (
+    <>
       <section>
         <h3>What people get wrong</h3>
-        <ul className="dv-myths">
-          {basics.myths.map((m) => (
-            <li key={m.myth}>
-              <p>
-                <span className="dv-tag is-bad">People think</span>
-                <CodeText text={m.myth} />
-              </p>
-              <p>
-                <span className="dv-tag is-good">In fact</span>
-                <CodeText text={m.truth} />
-              </p>
+        <ul className="dv-myths mo-list">
+          {basics.myths.map((m, i) => (
+            <li key={m.myth} style={order(i)}>
+              <div className="is-myth">
+                <X size={18} strokeWidth={2.4} aria-hidden="true" />
+                <p>
+                  <span>People think</span>
+                  <CodeText text={m.myth} />
+                </p>
+              </div>
+              <div className="is-truth">
+                <Check size={18} strokeWidth={2.4} aria-hidden="true" />
+                <p>
+                  <span>In fact</span>
+                  <CodeText text={m.truth} />
+                </p>
+              </div>
             </li>
           ))}
         </ul>
       </section>
-
       <div className="dv-remember">
-        <Lightbulb size={20} aria-hidden="true" />
+        <Lightbulb size={24} aria-hidden="true" />
         <p>
           <span>Remember</span>
           <CodeText text={basics.remember} />
@@ -649,7 +695,69 @@ function Idea({ basics, player }: { basics: Basics; player: Player }) {
   )
 }
 
-function Tabs({ depth, picture }: { depth: Depth; picture?: ReactNode }) {
+interface IdeaProps {
+  basics: Basics
+  player: Player
+  scene: number
+  onScene: (i: number) => void
+  leads: boolean
+  /** The tab after this one, where the last screen leads. */
+  onward: ReactNode
+}
+
+/** The mental model, for a reader who has never met the topic. One short screen at a time, and only the reader turns them. */
+function Idea({ basics, player, scene, onScene, leads, onward }: IdeaProps) {
+  const last = scene === LAST
+  return (
+    <>
+      <div key={scene} className="dv-scene mo-enter">
+        {scene === 0 && <Meet basics={basics} />}
+        {scene === 1 && (
+          <section>
+            <h3 className="dv-case">
+              <span className="dv-tag">Example</span>
+              <CodeText text={basics.example.title} />
+            </h3>
+            <Walk steps={basics.example.steps} player={player} />
+          </section>
+        )}
+        {last && <Right basics={basics} />}
+      </div>
+
+      <div className="dv-turn">
+        {scene > 0 && (
+          <button type="button" className="button button-outline dv-turn-back" onClick={() => onScene(scene - 1)}>
+            <ArrowLeft aria-hidden="true" />
+            Back
+          </button>
+        )}
+        <ol aria-label="Parts of the idea">
+          {SCENES.map((name, i) => (
+            <li key={name} className={i === scene ? 'is-on' : i < scene ? 'is-past' : undefined}>
+              <button type="button" aria-current={i === scene ? 'step' : undefined} onClick={() => onScene(i)}>
+                <i aria-hidden="true" />
+                <span>{name}</span>
+              </button>
+            </li>
+          ))}
+        </ol>
+        <p className="visually-hidden" role="status">
+          Part {scene + 1} of {SCENES.length}: {SCENES[scene]}
+        </p>
+        {last ? (
+          onward
+        ) : (
+          <button type="button" className={`dv-turn-next button ${leads ? 'button-accent' : 'button-outline'}`} onClick={() => onScene(scene + 1)}>
+            Next: {SCENES[scene + 1]}
+            <ArrowRight aria-hidden="true" />
+          </button>
+        )}
+      </div>
+    </>
+  )
+}
+
+function Tabs({ depth, picture, leads = false, onView }: DepthViewProps & { depth: Depth }) {
   const uid = useId()
   const has: Record<TabId, boolean> = {
     idea: !!depth.basics,
@@ -663,9 +771,40 @@ function Tabs({ depth, picture }: { depth: Depth; picture?: ReactNode }) {
   // The beginner's view opens first. A lesson without one starts on the first tab it has.
   const [chosen, setChosen] = useSessionState<TabId>(viewKey('tab'), 'idea')
   const now = tabs.includes(chosen) ? chosen : tabs[0]
-  const player = usePlay(depth.inside, now === 'inside')
-  const example = usePlay(depth.basics?.example.steps ?? [], now === 'idea')
+  const [kept, setScene] = useSessionState(viewKey('scene'), 0)
+  const scene = Math.max(0, Math.min(kept, LAST))
+  const [drawn, setDrawn] = useSessionState(viewKey('picture'), false)
+  const example = usePlay(depth.basics?.example.steps ?? [], now === 'idea' && scene === 1)
+  const more = now === 'idea' && scene < LAST
+  const plays = (now === 'idea' && scene === 1) || (now === 'inside' && !!picture && (drawn || !depth.inside.length))
+  // Before the page is painted, so its buttons never change under the reader's eyes.
+  useLayoutEffect(() => onView?.({ more, plays }), [more, plays, onView])
+  const box = useRef<HTMLElement>(null)
+  /** A new screen starts at its top, which may have scrolled away under the site header. */
+  const fromTop = (change: () => void) => {
+    change()
+    const top = (box.current?.getBoundingClientRect().top ?? 0) - pageTop()
+    if (top < 0) window.scrollBy({ top, behavior: 'instant' })
+  }
   if (!now) return null
+
+  const next = tabs[tabs.indexOf(now) + 1]
+  const lead = TAB_LEADS[now]
+  /** No tab is a dead end. It stands back, because the lesson can go on without it. */
+  const onward = next && (
+    <button
+      type="button"
+      className="dv-turn-next button button-outline"
+      onClick={() => {
+        fromTop(() => setChosen(next))
+        // The button is gone with its tab, so the keyboard goes on from the new one.
+        document.getElementById(`${uid}-${next}`)?.focus({ preventScroll: true })
+      }}
+    >
+      Next: {TAB_NAMES[next]}
+      <ArrowRight aria-hidden="true" />
+    </button>
+  )
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     // Up and down still scroll the page.
@@ -678,28 +817,41 @@ function Tabs({ depth, picture }: { depth: Depth; picture?: ReactNode }) {
   }
 
   return (
-    <section className="dv bn-panel" aria-label="In depth">
+    <section ref={box} className="dv bn-panel" aria-label="In depth">
       <div className="sim-tabs dv-tabs" role="tablist" aria-label="In depth" onKeyDown={onKeyDown}>
-        {tabs.map((t) => (
-          <button key={t} type="button" role="tab" id={`${uid}-${t}`} aria-selected={t === now} aria-controls={t === now ? `${uid}-panel` : undefined} tabIndex={t === now ? 0 : -1} className="sim-tab" onClick={() => setChosen(t)}>
-            {TAB_NAMES[t]}
-            <ActiveMark on={t === now} group={`${uid}-mark`} className="tab-mark" />
-          </button>
+        {tabs.map((t, i) => (
+          <Fragment key={t}>
+            {i > 0 && EXTRA.includes(t) && !EXTRA.includes(tabs[i - 1]) && (
+              <span className="dv-later" role="presentation">
+                For later:
+              </span>
+            )}
+            <button type="button" role="tab" id={`${uid}-${t}`} aria-selected={t === now} aria-controls={t === now ? `${uid}-panel` : undefined} tabIndex={t === now ? 0 : -1} className="sim-tab" onClick={() => setChosen(t)}>
+              {TAB_NAMES[t]}
+              <ActiveMark on={t === now} group={`${uid}-mark`} className="tab-mark" />
+            </button>
+          </Fragment>
         ))}
       </div>
       {/* This panel stays in the page, so that the diagram is not set up again after a look elsewhere. */}
       {has.inside && (
         <div className="dv-body mo-swap" role="tabpanel" id={now === 'inside' ? `${uid}-panel` : undefined} aria-labelledby={`${uid}-inside`} hidden={now !== 'inside'}>
-          <How beats={depth.inside} player={player} picture={picture} />
+          {lead && !!depth.inside.length && <p className="dv-lead">{lead}</p>}
+          <How beats={depth.inside} picture={picture} drawn={drawn} onDrawn={setDrawn} />
+          {onward && <div className="dv-turn">{onward}</div>}
         </div>
       )}
       {now !== 'inside' && (
         <div key={now} className={`dv-body mo-swap${now === 'idea' ? ' dv-idea' : ''}`} role="tabpanel" id={`${uid}-panel`} aria-labelledby={`${uid}-${now}`} tabIndex={0}>
-          {now === 'idea' && depth.basics && <Idea basics={depth.basics} player={example} />}
+          {now === 'idea' && depth.basics && (
+            <Idea basics={depth.basics} player={example} scene={scene} onScene={(i) => fromTop(() => setScene(i))} leads={leads} onward={onward} />
+          )}
+          {lead && <p className="dv-lead">{lead}</p>}
           {now === 'numbers' && <Numbers of={depth.numbers} />}
           {now === 'breaks' && <Breaks of={depth.failures} />}
           {now === 'choose' && <Choose depth={depth} />}
           {now === 'deeper' && <Deeper depth={depth} />}
+          {now !== 'idea' && onward && <div className="dv-turn">{onward}</div>}
         </div>
       )}
     </section>
@@ -707,7 +859,7 @@ function Tabs({ depth, picture }: { depth: Depth; picture?: ReactNode }) {
 }
 
 /** What a professional knows about the lesson's subject, in a few tabs. It fits the width it is given, not the window. */
-export function DepthView({ depth, loading, picture }: DepthViewProps) {
+export function DepthView({ depth, loading, picture, leads, onView }: DepthViewProps) {
   if (loading) {
     return (
       <section className="dv bn-panel" aria-label="In depth">
@@ -717,5 +869,5 @@ export function DepthView({ depth, loading, picture }: DepthViewProps) {
   }
   // A lesson without depth keeps its diagram as it was.
   if (!depth) return picture ?? null
-  return <Tabs depth={depth} picture={picture} />
+  return <Tabs depth={depth} picture={picture} leads={leads} onView={onView} />
 }

@@ -194,7 +194,7 @@ export type EngineDocKey =
   | 'saPermissions'
 
 /** Component settings the inspector can show. */
-export type SettingKey = 'auth' | 'minInstances' | 'ha' | 'fileZones' | 'tier' | 'cache' | 'clusterType' | 'model' | 'retry' | 'locationType'
+export type SettingKey = 'auth' | 'minInstances' | 'ha' | 'fileZones' | 'tier' | 'cache' | 'clusterType' | 'model' | 'retry' | 'locationType' | 'onMatch' | 'board'
 
 export interface PlatformUi {
   /** Option lists for a setting, replacing the default wording. */

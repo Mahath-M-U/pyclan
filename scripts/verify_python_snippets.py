@@ -17,7 +17,7 @@ Three things are compared with what the page says:
 Blocks that call input() or breakpoint() are parsed but not run. So are blocks
 with a `noRun` reason in the content file, for example one that needs pytest.
 
-Needs Python 3.12+ and Node 22.18+ (which reads the TypeScript content files).
+Needs Python 3.15+ and Node 22.18+ (which reads the TypeScript content files).
 """
 
 from __future__ import annotations
@@ -194,8 +194,11 @@ def claimed_literal(comment: str) -> tuple[bool, object]:
 
 def instrument(tree: ast.Module) -> list[ast.stmt]:
     """Wrap a block so an error ends only that block, and record its bare expressions."""
-    body = []
+    body, lazy = [], []
     for node in tree.body:
+        if getattr(node, "is_lazy", 0):
+            lazy.append(node)  # Python does not allow a lazy import inside try; it loads nothing yet, so it can go first
+            continue
         if isinstance(node, ast.Expr):
             value = node.value
             if isinstance(value, ast.Call) and isinstance(value.func, ast.Name) and value.func.id == "print":
@@ -205,7 +208,7 @@ def instrument(tree: ast.Module) -> list[ast.stmt]:
         body.append(node)
     guarded = ast.parse("_begin()\ntry:\n    pass\nexcept BaseException as _err:\n    _fail(_err)\n_end()").body
     guarded[1].body = body or [ast.Pass()]
-    return guarded
+    return [*lazy, *guarded]
 
 
 def check(page: Page) -> Page:

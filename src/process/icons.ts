@@ -1,6 +1,7 @@
 import {
   BookOpenCheck,
   CircleQuestionMark,
+  Factory,
   Handshake,
   ShoppingBag,
   ShoppingCart,
@@ -13,6 +14,7 @@ export const PROCESS_ICONS: Record<string, LucideIcon> = {
   p2p: ShoppingBag,
   s2p: Handshake,
   r2r: BookOpenCheck,
+  plan: Factory,
 }
 
 /** A challenge's icon: its process, or a question mark for a question. Its id starts with either, as in "o2c-credit". */

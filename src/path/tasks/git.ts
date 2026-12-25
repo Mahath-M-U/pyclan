@@ -1,4 +1,4 @@
-import { STORIES } from '../../git/stories'
+import { LESSON_STORIES } from '../../git/stories'
 import { termsIn, termsOfArea } from '../../lesson/kit'
 import { TRIES } from './gitTries'
 import { askTask, matchTask, newTerms, orderTask } from './kit'
@@ -25,6 +25,10 @@ const MODULE_OF: Record<string, string> = {
   'main-moved': 'git-main-moved',
   conflict: 'git-conflicts',
   'merge-abort': 'git-conflicts',
+  hotfix: 'git-release',
+  'release-tag': 'git-release',
+  'cherry-pick-release': 'git-release',
+  'release-flow': 'git-release',
 }
 
 /** What goes wrong most often, one for each story. Each has one right answer in any version of Git. */
@@ -57,7 +61,7 @@ const TRAPS: Record<string, { ask: string; right: string; wrong: [string, string
 
 export const all = (): PathLesson[] => {
   const fresh = newTerms()
-  return STORIES.map((s): PathLesson => {
+  return LESSON_STORIES.map((s): PathLesson => {
     // Two commands are steps of their own; the rest of the ticket is one piece of work.
     const seen = new Set<string>()
     const asked = s.steps

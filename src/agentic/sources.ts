@@ -10,6 +10,76 @@ export interface Source {
 }
 
 export const SRC = {
+  claudeVision: {
+    label: 'Claude docs: Vision',
+    url: 'https://platform.claude.com/docs/en/build-with-claude/vision',
+    checked: '2026-12-25',
+  },
+  geminiVision: {
+    label: 'Gemini API docs: Image understanding',
+    url: 'https://ai.google.dev/gemini-api/docs/image-understanding',
+    checked: '2026-12-25',
+  },
+  spider2: {
+    label: 'Lei et al. (2024): Spider 2.0, text-to-SQL on real company databases',
+    url: 'https://arxiv.org/abs/2411.07763',
+    checked: '2026-12-25',
+  },
+  googleTextToSql: {
+    label: 'Google Cloud: Techniques for improving text-to-SQL',
+    url: 'https://cloud.google.com/blog/products/databases/techniques-for-improving-text-to-sql',
+    checked: '2026-12-25',
+  },
+  postgresRights: {
+    label: 'PostgreSQL docs: Privileges',
+    url: 'https://www.postgresql.org/docs/current/ddl-priv.html',
+    checked: '2026-12-25',
+  },
+  openaiVoice: {
+    label: 'OpenAI docs: Voice agents',
+    url: 'https://developers.openai.com/api/docs/guides/voice-agents',
+    checked: '2026-12-25',
+  },
+  geminiLive: {
+    label: 'Gemini API docs: Live API',
+    url: 'https://ai.google.dev/gemini-api/docs/live',
+    checked: '2026-12-25',
+  },
+  euAct50: {
+    label: 'EU AI Act, article 50: transparency obligations',
+    url: 'https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-50',
+    checked: '2026-12-25',
+  },
+  ragasPaper: {
+    label: 'Es et al. (2023): Ragas, automated evaluation of retrieval augmented generation',
+    url: 'https://arxiv.org/abs/2309.15217',
+    checked: '2026-12-25',
+  },
+  msRetrieval: {
+    label: 'Microsoft: The information retrieval phase of RAG',
+    url: 'https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/rag/rag-information-retrieval',
+    checked: '2026-12-25',
+  },
+  beirPaper: {
+    label: 'Thakur et al. (2021): BEIR, a benchmark for information retrieval',
+    url: 'https://arxiv.org/abs/2104.08663',
+    checked: '2026-12-25',
+  },
+  msRedTeam: {
+    label: 'Microsoft: AI red team',
+    url: 'https://learn.microsoft.com/en-us/security/ai-red-team/',
+    checked: '2026-12-25',
+  },
+  pyrit: {
+    label: 'Microsoft: PyRIT, an open-source red teaming toolkit',
+    url: 'https://github.com/microsoft/PyRIT',
+    checked: '2026-12-25',
+  },
+  garak: {
+    label: 'NVIDIA: garak, a scanner for weak points in language models',
+    url: 'https://github.com/NVIDIA/garak',
+    checked: '2026-12-25',
+  },
   anthropicAgents: {
     label: 'Anthropic: Building effective AI agents',
     url: 'https://www.anthropic.com/engineering/building-effective-agents',

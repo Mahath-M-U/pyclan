@@ -1,16 +1,17 @@
-import { Banknote, CalendarCheck, FileCheck2, FileSignature, HandCoins, Scale, ShieldAlert, Truck, Undo2, Wrench } from 'lucide-react'
+import { Banknote, CalendarCheck, Factory, FileCheck2, FileSignature, HandCoins, Scale, ShieldAlert, Truck, Undo2, Wrench } from 'lucide-react'
 import type { DesignCategoryInfo, ProcessDesign } from '../components/ProcessDesigns'
-import { DEFAULT_O2C, DEFAULT_P2P, DEFAULT_R2R, DEFAULT_S2P } from './engine'
-import type { O2CSettings, P2PSettings, R2RSettings, S2PSettings } from './engine'
+import { DEFAULT_MAKE, DEFAULT_O2C, DEFAULT_P2P, DEFAULT_R2R, DEFAULT_S2P } from './engine'
+import type { MakeSettings, O2CSettings, P2PSettings, R2RSettings, S2PSettings } from './engine'
 
 /** Starter designs for the SAP simulator, from one check on its own to a whole process. */
 
-export type SapStart = { process: 'o2c'; settings: O2CSettings } | { process: 'p2p'; settings: P2PSettings } | { process: 's2p'; settings: S2PSettings } | { process: 'r2r'; settings: R2RSettings }
+export type SapStart = { process: 'o2c'; settings: O2CSettings } | { process: 'p2p'; settings: P2PSettings } | { process: 's2p'; settings: S2PSettings } | { process: 'r2r'; settings: R2RSettings } | { process: 'plan'; settings: MakeSettings }
 export type SapDesign = ProcessDesign<SapStart>
 
 const sell = (s: Partial<O2CSettings> = {}): SapStart => ({ process: 'o2c', settings: { ...DEFAULT_O2C, ...s } })
 const buy = (s: Partial<P2PSettings> = {}): SapStart => ({ process: 'p2p', settings: { ...DEFAULT_P2P, ...s } })
 const source = (s: Partial<S2PSettings> = {}): SapStart => ({ process: 's2p', settings: { ...DEFAULT_S2P, ...s } })
+const make = (s: Partial<MakeSettings> = {}): SapStart => ({ process: 'plan', settings: { ...DEFAULT_MAKE, ...s } })
 const report = (s: Partial<R2RSettings> = {}): SapStart => ({ process: 'r2r', settings: { ...DEFAULT_R2R, ...s } })
 
 export const SAP_DESIGN_CATEGORIES: DesignCategoryInfo[] = [
@@ -23,6 +24,7 @@ export const SAP_DESIGN_CATEGORIES: DesignCategoryInfo[] = [
   { name: 'Invoice matching', icon: FileCheck2, color: 'var(--cat-functions)' },
   { name: 'Payment', icon: Banknote, color: 'var(--cat-data)' },
   { name: 'Stock valuation', icon: Scale, color: 'var(--cat-files)' },
+  { name: 'Production', icon: Factory, color: 'var(--cat-functions)' },
   { name: 'Closing the books', icon: CalendarCheck, color: 'var(--cat-projects)' },
 ]
 
@@ -539,5 +541,58 @@ export const SAP_DESIGNS: SapDesign[] = [
     practices: ['Reconcile with sister companies every month, not once a year.', 'Keep audit corrections in a special period, so that December stays as it was reported.'],
     uses: ['accrue-cost', 'open-grir'],
     start: report({ accrual: 'reversed', grir: 'open', currency: 'loss', intercompany: 'differenceFixed', yearEnd: 'audit', group: true }),
+  },
+
+  // Production
+  {
+    id: 'missing-parts',
+    title: 'Start with the parts you have',
+    category: 'Production',
+    size: 'single',
+    summary: '40 of 100 screens are missing. The order is reduced to 60, and the rest waits in a planned order.',
+    tryThis: 'Set the screens to missing without a smaller order, and see where it stops.',
+    practices: ['Check the parts when you release, not when the line stands still.', 'Tell sales at once which quantity comes later.'],
+    start: make({ screens: 'split' }),
+  },
+  {
+    id: 'scrap-variance',
+    title: 'Scrap, and what it costs',
+    category: 'Production',
+    size: 'group',
+    summary: 'Two laptops are scrapped and the work takes longer. 98 reach the stock at standard cost, and 1,940 is left as a variance.',
+    tryThis: 'Open Balances, and find the variance. Then switch the scrap off.',
+    practices: ['Report scrap with a reason, on the day it happens.', 'Split a variance into price, quantity and time before you ask anybody about it.'],
+    start: make({ work: 'scrap' }),
+  },
+  {
+    id: 'month-in-between',
+    title: 'A month ends in the middle',
+    category: 'Production',
+    size: 'group',
+    summary: 'Parts and hours are on the order, and no laptop is finished. The costs wait in the balance sheet as work in process.',
+    tryThis: 'Follow the work in process account: it is filled at month-end and empty in the end.',
+    practices: ['Complete finished orders before month-end, so that only real work in process is left.', 'Look for orders without a movement for a month.'],
+    start: make({ monthEnd: 'between' }),
+  },
+  {
+    id: 'make-to-stock',
+    title: 'Plan to produce, the clean run',
+    category: 'Production',
+    size: 'full',
+    summary: 'Planning run, production order, release, goods issue, confirmation, goods receipt and settlement, with nothing in the way.',
+    tryThis: 'Count the postings: parts, hours, receipt. The settlement has nothing left to post.',
+    practices: ['Learn this clean run first: every other design changes one part of it.', 'Release orders only when their work can begin soon.'],
+    start: make(),
+  },
+  {
+    id: 'make-hard',
+    title: 'A production order with every trouble',
+    category: 'Production',
+    size: 'full',
+    summary: 'A customer’s order with an old parts list, a full line, a failed posting, scrap, rejected goods and a month-end in between.',
+    tryThis: 'Set one trouble after the other back to normal, and watch the variance shrink.',
+    practices: ['Correct failed postings every day, not at month-end.', 'Close orders for the shop floor as soon as the last piece is in stock.'],
+    uses: ['scrap-variance', 'month-in-between'],
+    start: make({ demand: 'order', screens: 'bought', design: 'old', capacity: 'moved', issue: 'backflushFixed', work: 'scrap', quality: 'failed', monthEnd: 'between' }),
   },
 ]

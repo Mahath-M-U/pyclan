@@ -120,9 +120,26 @@
   margin-inline: auto;
 }
 
+/* As tall as the real title with its notes, and the real panel, so nothing jumps when the page arrives. */
+.page-skeleton-path-head {
+  align-content: start;
+  min-height: 105px;
+}
+
+@media (min-width: 1400px) {
+  .page-skeleton-path-head {
+    min-height: 92px;
+  }
+}
+
+.page-skeleton-path-head + .page-skeleton-path-count .page-skeleton-bar {
+  height: 28px;
+}
+
 .page-skeleton-path-hero {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 188px;
+  min-height: 280px;
+  grid-template-columns: minmax(0, 1fr) calc(var(--pyxp-orb-size) + 24px);
   align-items: center;
   gap: clamp(24px, 4vw, 40px);
   min-width: 0;
@@ -177,18 +194,22 @@
 }
 
 .page-skeleton-path-orb {
-  display: grid;
-  place-items: center;
+  position: relative;
   width: 100%;
   max-width: var(--pyxp-orb-size);
   aspect-ratio: 1;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--cat-projects) 8%, transparent);
 }
 
-.page-skeleton-orb-value {
-  width: 32px;
-  height: 20px;
+/* The meter's halo, at the size its breathing starts from. */
+.page-skeleton-path-orb::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: var(--pyxp-halo-line);
+  border-radius: var(--pyxp-halo-shape);
+  background: var(--pyxp-halo-fill);
+  box-shadow: var(--pyxp-halo-glow);
+  scale: 0.97;
 }
 
 .page-skeleton-path-track {
@@ -418,9 +439,17 @@
   }
 }
 
+@media (max-width: 720px) {
+  .page-skeleton-path-head {
+    min-height: 177px;
+  }
+}
+
 @media (max-width: 640px) {
   .page-skeleton-path-hero {
     grid-template-columns: minmax(0, 1fr);
+    align-content: space-between;
+    min-height: 657px;
     gap: 16px;
     padding-inline-end: var(--learning-panel-padding);
   }

@@ -47,7 +47,7 @@ function start() {
   return loadPyodide()
 }
 const python = (async () => start())()
-python.then(() => self.postMessage({ type: 'ready' }), failed)
+python.then((pyodide) => self.postMessage({ type: 'ready', version: pyodide.runPython('import platform; platform.python_version()') })).catch(failed)
 
 /** Drops Pyodide's own frames, so a traceback starts at the reader's code. */
 function readable(message) {

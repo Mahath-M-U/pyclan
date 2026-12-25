@@ -182,6 +182,66 @@ export const SAP_DOCS = {
     label: 'The consolidation process, step by step',
     url: 'https://learning.sap.com/courses/outlining-consolidation-with-group-reporting/explaining-the-consolidation-process-steps_a541a961-9770-4d51-8c9f-8831f2a5bd08',
   },
+  planned: {
+    label: 'Converting planned orders',
+    url: 'https://learning.sap.com/courses/manage-production-orders-in-sap-s-4hana-manufacturing/creating-production-orders-by-planned-order-conversion',
+  },
+  masterData: {
+    label: 'Master data in a production order',
+    url: 'https://learning.sap.com/courses/manage-production-orders-in-sap-s-4hana-manufacturing/analyzing-master-data-selection',
+  },
+  capacity: {
+    label: 'Capacity planning for production orders',
+    url: 'https://learning.sap.com/courses/manage-production-orders-in-sap-s-4hana-manufacturing/identifying-the-basic-principles-and-tools-of-capacity-planning',
+  },
+  missingParts: {
+    label: 'Material availability checks for production orders',
+    url: 'https://learning.sap.com/courses/manage-production-orders-in-sap-s-4hana-manufacturing/executing-material-availability-checks',
+  },
+  releaseOrder: {
+    label: 'Releasing production orders',
+    url: 'https://learning.sap.com/courses/manage-production-orders-in-sap-s-4hana-manufacturing/releasing-production-orders',
+  },
+  issueParts: {
+    label: 'Goods issues for production orders',
+    url: 'https://learning.sap.com/courses/manage-production-orders-in-sap-s-4hana-manufacturing/posting-goods-issues-for-production-orders',
+  },
+  confirm: {
+    label: 'Confirmations for production orders',
+    url: 'https://learning.sap.com/courses/manage-production-orders-in-sap-s-4hana-manufacturing/posting-confirmations-for-production-orders',
+  },
+  receiveGoods: {
+    label: 'Goods receipts for production orders',
+    url: 'https://learning.sap.com/courses/manage-production-orders-in-sap-s-4hana-manufacturing/posting-goods-receipts-for-production-orders',
+  },
+  lifecycle: {
+    label: 'The lifecycle of a production order',
+    url: 'https://learning.sap.com/courses/manage-production-orders-in-sap-s-4hana-manufacturing/describing-the-lifecycle-of-a-production-order',
+  },
+  wip: {
+    label: 'Calculating work in process',
+    url: 'https://learning.sap.com/courses/cost-object-controlling-in-sap-s-4hana/calculating-work-in-process-based-on-actual-costs',
+  },
+  settleOrder: {
+    label: 'Settling production variances',
+    url: 'https://learning.sap.com/courses/cost-object-controlling-in-sap-s-4hana/performing-settlement',
+  },
+  consignment: {
+    label: 'Supplier consignment',
+    url: 'https://learning.sap.com/courses/implementing-sap-s-4hana-cloud-public-edition-sourcing-and-procurement/carrying-out-supplier-consignment-solution-process_c554392e-3ea6-4018-8a44-fe22c83239b6',
+  },
+  settlementManagement: {
+    label: 'Settlement management and condition contracts',
+    url: 'https://learning.sap.com/courses/functions-innovations-in-sap-s-4hana-sales/working-with-settlement-management_dc9ca6aa-ad79-4047-9dae-e51c9ddfc906',
+  },
+  taxReporting: {
+    label: 'SAP Document and Reporting Compliance',
+    url: 'https://www.sap.com/products/financial-management/document-reporting-compliance.html',
+  },
+  leases: {
+    label: 'Contract and lease management',
+    url: 'https://help.sap.com/docs/SAP_S4HANA_CLOUD/70747b45a7ab457b8eafbf4474a20d0c/b7138d1ebe19469a889137bc1abd3ae5.html',
+  },
   aiSales: {
     label: 'SAP Joule and Business AI for sales',
     url: 'https://learning.sap.com/courses/implementing-sap-s-4hana-cloud-public-edition-sales-fundamental-business-processes/introducing-sap-joule-for-sales_ab63b620-c693-4bb0-9ec7-251f9f787dd2',

@@ -1,5 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { FEATURES } from '../config/features'
+import { goToPlace, keepPlace, placeOf, startScrollPlace } from './scrollPlace'
 
 export type Route =
   | 'home'
@@ -56,13 +57,32 @@ export function pathParts(): string[] {
     })
 }
 
+/** The address on screen before the latest page change. */
+let shown = { path: '', page: '' }
+
+/**
+ * Puts the scroll where it belongs after a page change. Back and Forward return
+ * to where the reader was, and so does any link to a page of the learning path.
+ * Every other new page starts at its top; moving within a page keeps its scroll.
+ */
+function placeScroll(back: boolean) {
+  const before = shown
+  const path = window.location.pathname
+  shown = { path, page: pageOf(currentRoute()) }
+  const inPath = shown.page === 'learning-path'
+  if (path === before.path || (shown.page === before.page && !inPath)) return
+  goToPlace(back || inPath ? placeOf(path) : 0)
+}
+
 /** Opens a page of the site, such as "/gcp/simulator", without reloading. */
 export function navigate(to: string, { replace = false } = {}) {
   const url = new URL(to, window.location.origin)
   if (url.href === window.location.href) return
+  keepPlace()
   if (replace) window.history.replaceState(null, '', url)
   else window.history.pushState(null, '', url)
   window.dispatchEvent(new Event(NAVIGATE))
+  placeScroll(false)
 }
 
 /** Runs the callback after every page change, including Back and Forward. Returns the clean-up. */
@@ -99,16 +119,24 @@ function onLinkClick(e: MouseEvent) {
   const first = url.pathname.split('/')[1]
   if (first !== '' && !(ROUTES as string[]).includes(first)) return
   e.preventDefault()
-  // A link to another page opens at its top, as a full page load would. Links between items of one page keep the place.
-  const newPage = first !== window.location.pathname.split('/')[1]
+  const from = { first: window.location.pathname.split('/')[1], page: pageOf(currentRoute()) }
+  // The logo or a menu link to the page that is already open goes to its top. Links inside the page keep the place.
+  const again = url.pathname === window.location.pathname && !link.closest('main')
   navigate(url.href)
-  if (newPage) window.scrollTo({ top: 0, behavior: 'instant' })
+  // The legal pages share one page but have addresses of their own, so a link to one opens at its top.
+  if (again || (first !== from.first && pageOf(currentRoute()) === from.page)) goToPlace(0)
 }
 
 /** Call once, before the first render, so that pages only ever see new-style addresses. */
 export function startRouter() {
   upgradeOldAddress()
-  window.addEventListener('popstate', upgradeOldAddress)
+  shown = { path: window.location.pathname, page: pageOf(currentRoute()) }
+  startScrollPlace()
+  window.addEventListener('popstate', () => {
+    keepPlace()
+    upgradeOldAddress()
+    placeScroll(true)
+  })
   document.addEventListener('click', onLinkClick)
 }
 
@@ -161,12 +189,7 @@ export function useRoute(): Route {
   useEffect(
     () =>
       onNavigate(() => {
-        setRoute((current) => {
-          const next = currentRoute()
-          // A new page starts at the top; moving within a page keeps its scroll.
-          if (pageOf(next) !== pageOf(current)) window.scrollTo({ top: 0 })
-          return next
-        })
+        setRoute(currentRoute())
       }),
     [],
   )

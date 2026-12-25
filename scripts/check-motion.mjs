@@ -26,7 +26,7 @@ const ALLOWED = [
   { file: 'App.css', selector: '.toggle-band', prop: 'right', why: 'the rubber band stretches' },
 ]
 /** Animations that explain something or wait for something, and the PyXP opening. They keep their own times. */
-const OWN_TIME = /^(sim-flow|flow-march|flow-cross|flow-arrive|scene-(fill|pile|cross|lost|arrive|drop)|lm-pile|lm-flash|pm-go|gd-fill|gd-pulse|target-flash|caret-blink|pyload-move|ph-shine|more-fade|travel|il-item-shimmer|page-skeleton-shimmer|tab-skeleton-breathe|pyxp-score-in)$/
+const OWN_TIME = /^(sim-flow|flow-march|flow-cross|flow-arrive|scene-(fill|pile|cross|lost|arrive|drop)|lm-pile|lm-flash|pm-go|gd-pulse|target-flash|caret-blink|pyload-move|ph-shine|more-fade|travel|il-item-shimmer|page-skeleton-shimmer|tab-skeleton-breathe|pyxp-score-in)$/
 /** One-off entrances, pops and shakes that the shared mo-* set replaced. */
 const GONE = /^(card-in|con-rise|gd-in|scene-in|pb-pop|gb-in(-\w+)?|pop|as-yes|lm-shake|scene-shake|as-no|flow-bump|node-pulse)$/
 /** Loaded with the Python runner, which is changed only with it. */

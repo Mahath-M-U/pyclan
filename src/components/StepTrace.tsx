@@ -5,6 +5,7 @@ import { ActiveMark, Reveal, TabPanel } from '../motion/Motion'
 import { endsOf, wireFacts, wiresOf } from '../lib/trace'
 import type { Payload, Tone, Trace, TraceStep, Wire } from '../lib/trace'
 import type { TracePlayer } from '../lib/useTracePlayer'
+import { CodeTip } from './CodeTip'
 import { FlowSpeed } from './FlowSpeed'
 import './steptrace.css'
 
@@ -122,10 +123,13 @@ function StepBody({ s, first, of }: { s: TraceStep; first: number; of: number })
       ))}
       {s.facts.length > 0 && (
         <dl className="st-facts">
-          {s.facts.map(([k, v]) => (
+          {s.facts.map(([k, v, note]) => (
             <div key={k}>
               <dt>{k}</dt>
-              <dd>{v}</dd>
+              <dd>
+                {v}
+                {note && <CodeTip note={note} of={v} />}
+              </dd>
             </div>
           ))}
         </dl>

@@ -86,6 +86,31 @@
   gap: 16px;
 }
 
+.gd-stage[hidden] {
+  display: none;
+}
+
+.gd-back {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  justify-self: start;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--coral-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.gd-back:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .gd-lead:empty {
   display: none;
 }
@@ -112,7 +137,7 @@
   }
 
   .lp-player > h1,
-  .gd-title > h1 {
+  .lp-player > .gd-title {
     margin-bottom: 16px;
   }
 
@@ -146,23 +171,34 @@
 
 .gd-phases {
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px 0;
+  flex: 1 1 560px;
+  align-items: center;
+  min-width: 0;
   margin: 0;
   padding: 0;
   list-style: none;
+  container: phases / inline-size;
 }
 
 .gd-phases li {
-  display: inline-flex;
+  display: flex;
+  flex: none;
   align-items: center;
 }
 
+/* The way from one phase to the next. It is green as far as the reader has finished. */
 .gd-phases li + li::before {
-  margin: 0 8px;
-  color: var(--ink-soft);
-  font-size: 14px;
-  content: '\2192' / '';
+  flex: none;
+  width: 16px;
+  height: 2px;
+  margin: 0 4px;
+  border-radius: 1px;
+  background: var(--line-strong);
+  content: '';
+}
+
+.gd-phases .is-over + li::before {
+  background: var(--green);
 }
 
 .gd-phases button,
@@ -185,16 +221,18 @@
 
 .gd-phases button {
   display: inline-flex;
-  gap: 6px;
+  gap: 8px;
   align-items: center;
   min-height: 36px;
-  padding: 0 4px;
+  padding: 0 8px 0 6px;
   border: 0;
-  border-bottom: 2px solid transparent;
+  border-radius: var(--pill);
   background: none;
   color: var(--ink-soft);
   font: inherit;
-  font-size: 15px;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -203,21 +241,89 @@
 }
 
 .gd-phases button:hover:not(:disabled) {
+  background: var(--surface-hover);
   color: var(--ink);
 }
 
-.gd-phases svg {
-  color: var(--green);
+/* The number of a phase keeps its place in every state, so no label moves when one is done. */
+.gd-phase-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
 }
 
 .gd-phases .is-over button {
   color: var(--ink);
 }
 
-.gd-phases .is-here button {
-  border-bottom-color: var(--coral);
+.gd-phases .is-over .gd-phase-mark {
+  border-color: var(--green-border);
+  background: color-mix(in srgb, var(--green) 16%, transparent);
+  color: var(--green);
+}
+
+/* Passed by, but not finished: the gap stays visible, so the reader can come back to it. */
+.gd-phases .is-left .gd-phase-mark {
+  border-color: var(--ink-soft);
+  border-style: dashed;
+}
+
+/* Where the guide leads next. It draws the eye like the ring on the bench, then stays still. */
+.gd-phases .is-next button {
+  background: var(--coral-wash);
   color: var(--coral-text);
   font-weight: 600;
+  animation: gd-pulse 1.8s ease-out 3;
+}
+
+.gd-phases .is-next:not(.is-over) .gd-phase-mark {
+  border-color: var(--coral-text-border);
+}
+
+.gd-phases .is-here button {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.gd-phases .is-here .gd-phase-mark {
+  border-color: var(--coral-border);
+  background: var(--coral);
+  color: #ffffff;
+}
+
+/* No room for five names: the numbers stay in one row, and only the phase that is open says its name. */
+@container phases (max-width: 559px) {
+  .gd-phases li:not(:first-child) {
+    flex: 1 1 auto;
+  }
+
+  .gd-phases li + li::before {
+    flex: 1 1 8px;
+    width: auto;
+    margin: 0 2px;
+  }
+
+  .gd-phases button {
+    min-width: 36px;
+    min-height: 40px;
+    padding: 0 6px;
+  }
+
+  .gd-phases li:not(.is-here) .gd-phase-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }
 
 .gd-tools {
@@ -249,7 +355,7 @@
 
 .gd-tools button[aria-pressed='true'],
 .gd-tools .is-on {
-  border-color: var(--coral);
+  border-color: var(--coral-border);
   background: var(--coral-wash);
   color: var(--ink);
 }
@@ -271,6 +377,18 @@
   background: var(--surface);
   color: var(--ink);
   font: inherit;
+}
+
+/* Nothing plays, so there is nothing to pause. */
+.gd-tools.is-idle {
+  visibility: hidden;
+}
+
+/* On a phone they would be a row of their own above the words, and what plays there has its own buttons. */
+@media (max-width: 640px) {
+  .gd-tools.is-aside {
+    display: none;
+  }
 }
 
 /* What the step is about, in words. Everything in it stands one under the other. */
@@ -471,7 +589,13 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 12px;
+  gap: 8px 16px;
+  margin-bottom: 24px;
+}
+
+/* The space under the row belongs to the row, so the button is centred on the words. */
+.lp-player > .gd-title > h1 {
+  margin: 0;
 }
 
 .gd-title .infotip-panel {
@@ -502,7 +626,7 @@
 .gd-ring {
   position: absolute;
   z-index: 6;
-  border: 2px solid var(--coral-text);
+  border: 2px solid var(--coral-text-border);
   border-radius: 10px;
   pointer-events: none;
   /* It draws the eye three times, then stays still: a ring that pulses for ever reads as noise. */
@@ -525,7 +649,7 @@
   z-index: 7;
   width: min(348px, calc(100% - 16px));
   padding: 12px 16px 16px;
-  border: 1px solid var(--coral);
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-md);
   background: var(--surface);
   box-shadow: var(--shadow-lift);
@@ -541,8 +665,14 @@
   width: min(520px, calc(100% - 16px));
 }
 
+/* Done is a light tint and a tick. The border stays as it is. */
 .gd-card.is-done {
-  border-color: var(--green);
+  background: color-mix(in srgb, var(--green) 8%, var(--surface));
+}
+
+/* The words of the card. Only above a wide bench are they a row of their own. */
+.gd-words {
+  display: contents;
 }
 
 .gd-card.is-docked {
@@ -562,10 +692,6 @@
   box-shadow: none;
 }
 
-.gd-card.is-inline :is(h2, p:not(.gd-step)) {
-  max-width: 76ch;
-}
-
 /* On a narrow screen a step that is only read stands in the page. Floating at the foot, it would lie on what it asks to be read. */
 .gd-frame.is-look .gd-card.is-docked {
   position: relative;
@@ -573,35 +699,93 @@
   order: 0;
 }
 
-.gd-card.is-inline.is-done {
-  border-color: var(--green);
-}
-
-/* Above the bench with one thing to press, the button goes beside the words to save height. */
-.gd-card.is-inline:has(> .gd-actions > .button:only-child) {
+/*
+ * Above the bench it is one slim row: the step, the task and what was said about
+ * it, then what to press. What does not fit goes to the next line.
+ */
+.gd-card.is-inline {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
-  column-gap: 12px;
+  gap: 0 8px;
+  align-items: center;
   align-content: center;
-  padding: 16px 16px 16px 20px;
+  padding: 8px 8px 8px 16px;
 }
 
-.gd-card.is-inline:has(> .gd-actions > .button:only-child) > * {
-  grid-column: 1;
+.is-inline > .gd-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: baseline;
 }
 
-.gd-card.is-inline:has(> .gd-actions > .button:only-child) > .gd-actions {
-  grid-row: 1 / span 4;
+.is-inline > .gd-words > :is(h2, p, p:not(.gd-step)) {
+  max-width: 130ch;
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.is-inline > .gd-words > h2 {
+  font-size: 16px;
+}
+
+.is-inline > .gd-words > p:not(.gd-step) {
+  font-size: 14px;
+}
+
+.gd-card.is-inline > .gd-actions {
+  flex-wrap: nowrap;
+  grid-row: 1;
   grid-column: 2;
-  align-self: center;
   margin: 0;
 }
 
-.gd-card.is-inline:has(> .gd-actions > .button:only-child) > .gd-close {
+.gd-card.is-inline > .gd-actions > button {
+  height: 34px;
+  min-height: 34px;
+  padding-block: 0;
+}
+
+.gd-card.is-inline > .gd-close {
   position: static;
-  grid-row: 1 / span 4;
+  grid-row: 1;
   grid-column: 3;
-  align-self: center;
+}
+
+.gd-card.is-inline > :is(.gd-options, .gd-said) {
+  grid-column: 1 / -1;
+  margin: 8px 8px 0 0;
+}
+
+.gd-card.is-inline > .gd-said:empty {
+  display: none;
+}
+
+.gd-card.is-inline .gd-said {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 0;
+}
+
+.gd-card.is-inline > .gd-said:not(:empty) {
+  margin-top: 8px;
+}
+
+/* Over something to read the guide is only its aim: two lines of the page, without a box or buttons. */
+.gd-card.is-plain {
+  position: relative;
+  bottom: auto;
+  z-index: auto;
+  order: 0;
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.gd-card.is-plain :is(.gd-step, h2) {
+  margin-right: 0;
 }
 
 .gd-tip {
@@ -609,13 +793,9 @@
   width: 14px;
   height: 14px;
   margin: -7px;
-  border: solid var(--coral);
+  border: solid var(--line-strong);
   border-width: 1px 0 0 1px;
-  background: var(--surface);
-}
-
-.is-done > .gd-tip {
-  border-color: var(--green);
+  background: inherit;
 }
 
 .is-bottom > .gd-tip {
@@ -659,18 +839,40 @@
   line-height: 1.5;
 }
 
-.gd-card .gd-feedback {
-  color: var(--coral-text);
+/* What the last try led to, and the hints: each on a tint of its own, so neither reads as more of the task. */
+.gd-said {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.gd-said:not(:empty) {
+  margin-top: 12px;
+}
+
+.gd-card .gd-said > p {
+  align-content: start;
+  max-width: none;
+  margin: 0;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--page);
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.gd-card .gd-said > .gd-feedback {
+  background: linear-gradient(var(--coral-wash), var(--coral-wash)) var(--page);
   animation: mo-no var(--dur-enter) ease-out;
 }
 
-.gd-card :is(.gd-hint, .gd-done) {
+.gd-card :is(.gd-feedback, .gd-hint, .gd-done) {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: 8px;
 }
 
-.gd-card :is(.gd-hint, .gd-done) svg {
+.gd-card :is(.gd-feedback, .gd-hint, .gd-done) svg {
   margin-top: 3px;
 }
 
@@ -678,7 +880,7 @@
   color: var(--ink);
 }
 
-.gd-hint svg {
+:is(.gd-feedback, .gd-hint) svg {
   color: var(--coral-text);
 }
 
@@ -730,13 +932,14 @@
 }
 
 /* Folded, the card is its title, and the way on once the step is done. */
-.gd-card.is-folded > :not(.gd-step, h2, .gd-close, .gd-fold, .gd-actions:has(> .gd-next)) {
+.gd-card.is-folded > :not(.gd-words, .gd-close, .gd-fold, .gd-actions:has(> .gd-next)),
+.gd-card.is-folded > .gd-words > :not(.gd-step, h2) {
   display: none;
 }
 
 /* Above a wide bench the answers stand side by side, so none is stretched across the screen. */
 .gd-card.is-inline .gd-options {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
 }
 
 .gd-card.is-inline .gd-options.is-code {
@@ -777,7 +980,11 @@
 }
 
 .gd-options button:hover:not(:disabled) {
-  border-color: var(--coral-text);
+  background: var(--surface-hover);
+}
+
+.gd-options.is-code button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--on-chrome) 10%, var(--chrome));
 }
 
 .gd-options .is-wrong {
@@ -786,13 +993,13 @@
 }
 
 .gd-options .is-right {
-  border-color: var(--green);
+  background: color-mix(in srgb, var(--green) 18%, var(--page));
 }
 
 .gd-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 16px;
+  gap: 8px;
   align-items: center;
   margin-top: 12px;
 }
@@ -804,47 +1011,45 @@
 .gd-help,
 .gd-there {
   display: inline-flex;
-  gap: 6px;
+  gap: 8px;
   align-items: center;
-  min-height: 32px;
-  padding: 0;
-  border: 0;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--pill);
   background: none;
-  color: var(--coral-text);
+  color: var(--ink);
   font: inherit;
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
 }
 
-.gd-there {
-  color: var(--ink-soft);
+:is(.gd-help, .gd-there) svg {
+  color: var(--coral-text);
 }
 
 :is(.gd-help, .gd-there):hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  background: var(--surface-hover);
 }
 
-/* The line under Continue fills up until the guide goes on by itself. */
-.gd-next {
-  position: relative;
-  overflow: hidden;
-}
-
-.gd-timer {
-  position: absolute;
-  inset: auto 0 0;
-  height: 3px;
-  background: #ffffff;
-  transform-origin: 0 50%;
-  animation: gd-fill linear both;
-}
-
-@keyframes gd-fill {
-  from {
-    transform: scaleX(0);
-  }
+/* An animation that waits while the reader looks at something else. */
+.gd-paused {
+  position: fixed;
+  z-index: 30;
+  inset: auto 16px 20px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  width: fit-content;
+  margin-inline: auto;
+  padding: 8px 8px 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: 0 8px 28px rgb(0 0 0 / 28%);
+  color: var(--ink);
+  font-size: 14px;
 }
 
 /* The steps of this phase, and the way on. */
@@ -906,7 +1111,7 @@ li:not(.is-over) > .gd-mark svg {
 }
 
 .is-over > .gd-mark {
-  border-color: var(--green);
+  border-color: var(--green-border);
   background: var(--green);
   color: var(--page);
 }
@@ -918,6 +1123,15 @@ li:not(.is-over) > .gd-mark svg {
   align-items: center;
 }
 
+/* Without a list beside it, the row runs from one end to the other. */
+.gd-nav.is-alone {
+  flex: 1;
+}
+
+.gd-nav.is-alone > span {
+  margin-right: auto;
+}
+
 .gd-nav > span {
   margin-right: 8px;
   color: var(--ink-soft);
@@ -926,20 +1140,23 @@ li:not(.is-over) > .gd-mark svg {
 }
 
 @media (max-width: 640px) {
-  .gd-phases button {
-    font-size: 14px;
-  }
-
-  .gd-phases li + li::before {
-    margin: 0 4px;
-  }
-
   .gd-question {
     padding: 16px;
   }
 
-  .gd-card.is-docked {
+  .gd-card.is-docked:not(.is-plain) {
     padding: 12px 14px;
+  }
+
+  /* The card lies on the bench here, so what it says takes as little height as it can. */
+  .gd-said:not(:empty),
+  .gd-card.is-docked .gd-actions {
+    margin-top: 8px;
+  }
+
+  .gd-card .gd-said > .gd-hint {
+    padding-block: 0;
+    background: none;
   }
 
   .gd-checklist {
@@ -950,19 +1167,29 @@ li:not(.is-over) > .gd-mark svg {
   .gd-foot {
     padding: 12px 14px;
   }
+
+  /* The way on is under the thumb, on a row of its own. */
+  .gd-nav {
+    flex: 1;
+  }
+
+  .gd-nav > span {
+    flex: 1 0 100%;
+  }
+
+  .gd-nav > .button {
+    flex: 1 1 auto;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .gd-ring,
+  .gd-phases .is-next button,
   .gd-card,
   .gd-card .gd-feedback,
   .gd-done svg,
   .gd-stage > :not(.ph) {
     animation: none;
-  }
-
-  .gd-timer {
-    display: none;
   }
 }
 

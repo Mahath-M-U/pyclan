@@ -103,6 +103,10 @@ export interface RunFacts {
   cacheHit: boolean
   ingested: number
   failedOver: boolean
+  /** A web firewall refused the request because a rule matched. */
+  blocked: boolean
+  /** People saw a dashboard: from the warehouse, or from the copy the tool keeps. */
+  board?: 'live' | 'copy'
   /** The direct action the user took, if not asking a question. */
   action?: ActionId
   actionOk: boolean
@@ -182,7 +186,7 @@ export function zoneOf(p: Platform, node: SimNode): string | undefined {
 
 /** Kinds that run your code: their outgoing calls use the app's identity. */
 function actsAsServiceAccount(p: Platform, kind: Kind): boolean {
-  return p.computeKinds.includes(kind) || kind === 'pubsub' || kind === 'tasks'
+  return p.computeKinds.includes(kind) || ['pubsub', 'tasks', 'scheduler', 'spark', 'bi'].includes(kind)
 }
 
 export function storageClassOf(p: Platform, id?: string): StorageClassInfo {
@@ -242,6 +246,7 @@ class Runner {
     cacheHit: false,
     ingested: 0,
     failedOver: false,
+    blocked: false,
     actionOk: false,
   }
   private nodes: Map<string, SimNode>
@@ -346,6 +351,7 @@ class Runner {
   private opOf(n: SimNode, mode: Mode): string {
     if (n.kind === 'storage') return mode === 'upload' ? 'write' : 'read'
     if (n.kind === 'gemini') return mode === 'plan' ? 'plan' : 'read'
+    if (n.kind === 'bigquery') return mode === 'upload' ? 'write' : 'read'
     if (n.kind === 'vectorsearch') return this.ingest ? 'write' : 'read'
     if (n.kind === 'memorystore') return n.config.cache === 'hit' ? 'hit' : 'read'
     return n.kind === 'pubsub' || n.kind === 'tasks' ? 'write' : 'read'
@@ -368,7 +374,8 @@ class Runner {
   hop(parentId: string | undefined, n: SimNode): { ms: number; note: string } {
     const here = this.continentOf(n.config.region)
     if (!here) return { ms: 0, note: '' }
-    if (!parentId || this.node(parentId).kind === 'client') {
+    // DNS and a web firewall answer near the user, so the way from there to a region is still the user’s.
+    if (!parentId || ['client', 'dns', 'waf'].includes(this.node(parentId).kind)) {
       if (here !== this.opts.userContinent)
         return { ms: 150, note: ` Users in ${this.opts.userContinent} reach a region in ${here}, which adds a long network round trip.` }
       return { ms: 20, note: '' }
@@ -618,7 +625,8 @@ class Runner {
       case 'client': {
         const actionId = n.config.action ?? 'ask'
         if (actionId !== 'ask') return this.clientAction(n, ctx, kids, this.p.actions[actionId])
-        this.step({ nodeId: id, status: 'info', t: ctx.t, realMs: 0, realLabel: 'start', title: `${shortWho(this.p, this.opts.runAs)} asks: “${this.opts.question}”`, why: `The request runs as ${principalLabel(this.p, this.opts.runAs)}. Services check this identity against IAM.` })
+        const opens = kids[0]?.kind === 'bi' ? 'opens the sales dashboard' : kids[0]?.kind === 'spark' ? 'submits the job “sales by region”' : `asks: “${this.opts.question}”`
+        this.step({ nodeId: id, status: 'info', t: ctx.t, realMs: 0, realLabel: 'start', title: `${shortWho(this.p, this.opts.runAs)} ${opens}`, why: `The request runs as ${principalLabel(this.p, this.opts.runAs)}. Services check this identity against IAM.` })
         if (!kids.length) {
           this.step({ nodeId: id, status: 'warning', t: ctx.t, realMs: 0, title: 'Users are not connected to anything', why: `Connect Users to an entry point such as ${this.nm('lb')} or ${this.nm('run')}.` })
           return { ok: false, ms: 0 }
@@ -629,6 +637,58 @@ class Runner {
         this.step({ nodeId: id, fromId: from, status: 'ok', t: ctx.t, realMs: 5, key: 'lb', note: hopNote, title: 'Load balancer picks a healthy backend', why: 'One global address receives the request and forwards it to a backend that passes health checks.', doc: this.p.docs.lb, simplified: 'The load balancer forwards the user’s request; requiring sign-in in front of a backend is done with Identity-Aware Proxy, which the simulator does not model.', async: a })
         this.addCost(id, 0.5, 'Data processed by the load balancer')
         return this.addMs(5, this.callChildren(n, { ...ctx, t: ctx.t + 5 }, kids))
+      }
+      case 'dns': {
+        const next = kids[0]
+        if (!next) {
+          this.step({ nodeId: id, fromId: from, status: 'failed', t: ctx.t, realMs: 20, title: 'The name leads nowhere', why: `The zone has no record for this name yet. Connect ${this.nm('dns')} to what the name should point to, such as ${this.nm('lb')}.`, doc: this.p.catalog.dns.docs[0], async: a })
+          this.failed.push(id)
+          return { ok: false, ms: 20 }
+        }
+        const known = n.config.cache === 'hit'
+        const ms = known ? 0 : 30
+        this.step({ nodeId: id, fromId: from, status: 'ok', t: ctx.t, realMs: ms, realLabel: known ? 'no delay' : undefined, key: known ? 'dns.known' : 'dns', title: known ? 'The address is still remembered' : `The name shop.example is turned into the address of ${this.nm(next.kind)}`, why: known ? 'The computer asked for this name a short while ago and keeps the answer until its lifetime (TTL) is over, so nobody has to be asked.' : 'The browser asks which address belongs to the name. The name servers of the zone answer with the address and a lifetime (TTL), here 300 seconds. Until then the answer is remembered.', doc: this.p.catalog.dns.docs[0], simplified: 'Drawn in the path to show the order. The browser then calls the address itself: the request does not travel through DNS.', async: a })
+        if (!known) this.addCost(id, 0.01, 'One DNS question')
+        return this.addMs(ms, this.callChildren(n, { ...ctx, t: ctx.t + ms }, [next]))
+      }
+      case 'waf': {
+        const next = kids[0]
+        const simplified = `Drawn as its own box to show the order. In reality it is a set of rules attached to ${next ? this.nm(next.kind) : 'the service behind it'}, which asks it about each request.`
+        this.addCost(id, 0.1, 'One request inspected')
+        if (n.config.traffic === 'attack' && n.config.onMatch !== 'count') {
+          this.facts.blocked = true
+          this.step({ nodeId: id, fromId: from, status: 'failed', t: ctx.t, realMs: 2, key: 'waf.block', title: '403 Forbidden: a rule matched the request', why: 'The search field contains a piece of SQL, which a ready-made rule knows as an attack. The firewall answers by itself, so nothing behind it does any work.' + hopNote, doc: this.p.catalog.waf.docs[0], simplified, async: a })
+          this.failed.push(id)
+          return { ok: false, ms: 2 }
+        }
+        const counted = n.config.traffic === 'attack'
+        this.step({ nodeId: id, fromId: from, status: counted ? 'warning' : 'ok', t: ctx.t, realMs: 2, key: counted ? 'waf.count' : 'waf.pass', title: counted ? 'A rule matched, but it only counts' : 'No rule matches, so the request goes on', why: (counted ? 'The search field contains a piece of SQL. In this mode the match is written to the log and the request goes on, so the attack reaches your app. Use it to test new rules, and then switch to blocking.' : 'The firewall compares the request with its rules: known attacks, blocked addresses and how many requests one address sends.') + hopNote, doc: this.p.catalog.waf.docs[0], simplified, async: a })
+        return this.addMs(2, this.callChildren(n, { ...ctx, t: ctx.t + 2 }, kids.slice(0, 1)))
+      }
+      case 'scheduler':
+        return this.scheduled(n, ctx, kids)
+      case 'spark': {
+        this.step({ nodeId: id, fromId: from, status: 'ok', t: ctx.t, realMs: 200, key: 'spark.submit', title: 'Accepts the job and gives back an ID', why: 'The caller does not wait for the result. The job runs on its own machines and as its own identity.' + hopNote, doc: this.p.catalog.spark.docs[0], async: a })
+        this.asyncEnd = Math.max(this.asyncEnd, ctx.t + 200 + this.sparkJob(n, { ...ctx, t: ctx.t + 200, async: true }, kids))
+        return { ok: true, ms: 200 }
+      }
+      case 'bi': {
+        this.addCost(id, 0.1, 'Share of licences or capacity')
+        if (n.config.cache === 'hit' || !kids.length) {
+          this.facts.board = 'copy'
+          this.step({ nodeId: id, fromId: from, status: kids.length ? 'ok' : 'warning', t: ctx.t, realMs: 300, key: 'bi.copy', title: 'Draws the charts from its own copy', why: 'The tool keeps the rows from the last refresh. That is fast and asks the warehouse nothing, but the numbers are only as new as that refresh.' + (kids.length ? '' : ` Nothing is connected, so the copy is never refreshed. Connect ${this.nm('bigquery')}.`), doc: this.p.catalog.bi.docs[0], async: a })
+          this.answer = 'Sales by region, as of the last refresh.'
+          return { ok: true, ms: 300 }
+        }
+        this.step({ nodeId: id, fromId: from, status: 'ok', t: ctx.t, realMs: 100, key: 'bi.live', title: 'Turns each chart into an SQL query', why: 'The report asks the data source each time somebody opens it. The numbers are current, and every reader causes queries.' + hopNote, doc: this.p.catalog.bi.docs[0], simplified: 'One query stands for all the charts on the page.', async: a })
+        const res = this.callChildren(n, { ...ctx, t: ctx.t + 100 }, kids)
+        if (!res.ok) {
+          this.step({ nodeId: id, status: 'failed', t: ctx.t + 100 + res.ms, realMs: 5, title: 'Returns an error: the charts stay empty', why: 'The data source refused the query or did not answer. The page opens, and shows an error where the charts should be.', async: a })
+          return { ok: false, ms: 105 + res.ms }
+        }
+        this.facts.board = 'live'
+        this.answer = 'Sales by region, as of now.'
+        return { ok: true, ms: 100 + res.ms }
       }
       case 'cdn': {
         if (n.config.cache === 'hit') {
@@ -776,6 +836,11 @@ class Runner {
       case 'bigquery': {
         this.rows = true
         this.facts.usedBigQuery = true
+        if (mode === 'upload') {
+          this.step({ nodeId: id, fromId: from, status: 'ok', t: ctx.t, realMs: 5000, realLabel: 'seconds (illustrative)', key: 'bigquery.load', title: 'Stores the result as a table', why: 'The four sums per region are written into a table that reports and dashboards can read. The table is replaced as a whole, so a second run changes nothing.' + hopNote, doc: this.p.catalog.bigquery.docs[0], async: a })
+          this.addCost(id, 0.2, 'Rows loaded')
+          return { ok: true, ms: 5000 }
+        }
         this.step({ nodeId: id, fromId: from, status: 'ok', t: ctx.t, realMs: 2000, realLabel: 'seconds (illustrative)', key: 'bigquery', note: hopNote, title: 'Runs a SQL query (scans 1.2 GB)', why: 'A query job reads only the columns it selects and returns 12 rows of sales by region. On-demand pricing charges by bytes scanned.', doc: this.p.docs.bigqueryIntro, async: a })
         this.addCost(id, 3, 'Bytes scanned (on-demand)')
         return { ok: true, ms: 2000 }
@@ -816,6 +881,69 @@ class Runner {
     else res = this.visit(target.id, sub, action.mode === 'upload' ? 'upload' : 'default')
     this.facts.actionOk = res.ok
     return res
+  }
+
+  /** The clock starts a job. Nobody is waiting for the answer, so what matters is whether it finished. */
+  scheduled(n: SimNode, ctx: Ctx, kids: SimNode[]): Res {
+    const id = n.id
+    const doc = this.p.catalog.scheduler.docs[0]
+    this.step({ nodeId: id, fromId: ctx.parentId, status: 'info', t: ctx.t, realMs: 0, realLabel: 'start', key: 'scheduler.start', title: 'It is 02:00: the schedule fires', why: 'The schedule “0 2 * * *” means 02:00 every day, in the time zone you set. It calls its target as the identity you gave it, and no person has to be signed in.', doc })
+    this.addCost(id, 0.01, 'One run of the schedule')
+    if (!kids.length) {
+      this.step({ nodeId: id, status: 'warning', t: ctx.t, realMs: 0, title: 'The schedule has nothing to start', why: `Connect ${this.nm('scheduler')} to what should run, such as ${this.nm('spark')} or ${this.nm('workflows')}.`, doc })
+      return { ok: false, ms: 0 }
+    }
+    let ms = 0
+    for (const kid of kids) {
+      // On AWS the schedule’s role starts code through its own API, not through the address that users call, so the check of that address does not apply.
+      const caller: Caller = this.p.id === 'aws' && ['run', 'functions'].includes(kid.kind) ? 'service-agent' : 'sa:app'
+      const res = this.visit(kid.id, { ...ctx, caller, parentId: id, t: ctx.t + ms, depth: ctx.depth + 1 })
+      ms += res.ms
+      if (!res.ok) {
+        this.step({ nodeId: id, status: 'failed', t: ctx.t + ms, realMs: 0, realLabel: 'until the next run', key: 'scheduler.fail', title: 'This run failed', why: 'No person saw an error. Set how often to try again, and an alarm for the run that is missing.', doc })
+        return { ok: false, ms }
+      }
+    }
+    return { ok: true, ms }
+  }
+
+  /** The work of a Spark job in the background. Returns how long it took. */
+  sparkJob(n: SimNode, ctx: Ctx, kids: SimNode[]): number {
+    const id = n.id
+    const sub: Ctx = { ...ctx, caller: 'sa:app', parentId: id, depth: ctx.depth + 1 }
+    let ms = 0
+    const step = (status: StepStatus, realMs: number, title: string, why: string, more: { key?: string; realLabel?: string } = {}) => {
+      this.step({ nodeId: id, status, t: ctx.t + ms, realMs, title, why, doc: this.p.catalog.spark.docs[0], async: true, ...more })
+      ms += realMs
+    }
+    step('ok', 60_000, 'Starts the workers', 'The job asks for machines, and gives them back when it ends. You pay while they run.', { key: 'spark.start', realLabel: 'seconds to a minute (illustrative)' })
+    const source = kids.find((k) => k.kind === 'storage')
+    const table = kids.find((k) => k.kind === 'bigquery')
+    if (!source) {
+      step('warning', 0, 'Nothing to read', `Connect ${this.nm('storage')}, where the files with the sales are.`)
+      return ms
+    }
+    const read = this.visit(source.id, { ...sub, t: ctx.t + ms })
+    ms += read.ms
+    if (!read.ok) {
+      step('failed', 0, 'The job fails: it cannot read its data', 'The job runs as its own identity. That needs access to the data, whatever the person who started it may do.')
+      return ms
+    }
+    step('ok', 180_000, 'Adds up the sales on many workers', 'Each worker takes a part of the files and adds up its own rows. Then only the small sums travel between the workers. This step is called a shuffle.', { realLabel: 'minutes (illustrative)' })
+    this.addCost(id, 12, 'Workers for 4 minutes')
+    if (table) {
+      const wrote = this.visit(table.id, { ...sub, t: ctx.t + ms }, 'upload')
+      ms += wrote.ms
+      if (!wrote.ok) step('failed', 0, 'The job fails: it cannot write its result', 'The reading and adding up is lost. Check the grants for the target table before a long job.')
+      return ms
+    }
+    if (!this.iamOk(source, 'sa:app', this.p.requiredRoles(source, true) ?? [], ctx.t + ms, sub)) {
+      step('failed', 0, 'The job fails: it cannot write its result', 'It could read the files, but writing needs a grant of its own.')
+      return ms
+    }
+    this.step({ nodeId: source.id, fromId: id, status: 'ok', t: ctx.t + ms, realMs: 2000, realLabel: 'seconds (illustrative)', title: 'Stores the result as Parquet files', why: 'The four sums per region replace the files of the last run, so a second run changes nothing. A warehouse or a dashboard can read them from here.', doc: this.p.docs.storageRoles, async: true, call: { from: id, caller: principalLabel(this.p, 'sa:app'), who: 'app', op: 'write', needs: [] } })
+    this.addCost(source.id, 0.1, 'Write operations')
+    return ms + 2000
   }
 
   addMs(ms: number, res: Res): Res {
@@ -970,6 +1098,8 @@ function spanName(p: Platform, n: SimNode, mode: string, ingest: boolean): strin
         return mode === 'upload' ? 'storage.put' : 'storage.get'
       case 'gemini':
         return mode === 'plan' ? 'model.plan' : 'model'
+      case 'bigquery':
+        return mode === 'upload' ? 'bigquery.load' : 'bigquery'
       case 'vectorsearch':
         return ingest ? 'vector.upsert' : 'vector.query'
       default:
@@ -998,6 +1128,9 @@ export function standingCosts(p: Platform, graph: Graph): StandingCost[] {
     if (n.kind === 'files') out.push({ nodeId: n.id, label: name, note: 'The capacity you set is billed for as long as the instance exists, full or empty.' })
     if (n.kind === 'vectorsearch') out.push({ nodeId: n.id, label: name, note: 'A deployed index is billed per node hour, even when idle.' })
     if (n.kind === 'gce' || n.kind === 'gke') out.push({ nodeId: n.id, label: name, note: 'Machines are billed while they run.' })
+    if (n.kind === 'dns') out.push({ nodeId: n.id, label: name, note: 'Each zone is billed every month, asked for or not.' })
+    if (n.kind === 'waf') out.push({ nodeId: n.id, label: name, note: 'The rules are billed while they exist, on top of each request.' })
+    if (n.kind === 'bi') out.push({ nodeId: n.id, label: name, note: 'People who build or read reports usually need a licence, whether they open them or not.' })
     if (n.kind === 'lb') out.push({ nodeId: n.id, label: name, note: 'Forwarding rules are billed while they exist.' })
     if (n.kind === 'storage') {
       const cls = storageClassOf(p, n.config.storageClass)
@@ -1031,6 +1164,14 @@ export function runSimulation(p: Platform, graph: Graph, opts: RunOptions): RunR
         : outcome === 'success'
           ? 'The upload finished, but nothing indexed it for search.'
           : 'The upload finished, but the background processing did not.'
+  } else if (start.kind === 'scheduler') {
+    summary = r.denied.length
+      ? `The scheduled run was refused at ${[...new Set(r.denied.map((d) => p.catalog[graph.nodes.find((n) => n.id === d.nodeId)!.kind].name))].join(', ')}.`
+      : outcome === 'success'
+        ? 'The scheduled run finished, and nobody had to be there.'
+        : 'The scheduled run did not finish.'
+  } else if (r.facts.blocked) {
+    summary = `${p.catalog.waf.name} stopped the request. Nothing behind it was touched.`
   } else if (r.facts.action) {
     const raw = p.actions[r.facts.action].title
     const title = raw[0].toLowerCase() + raw.slice(1)
@@ -1040,7 +1181,9 @@ export function runSimulation(p: Platform, graph: Graph, opts: RunOptions): RunR
       ? `${who}'s request was refused by IAM at ${r.denied.map((d) => p.catalog[graph.nodes.find((n) => n.id === d.nodeId)!.kind].name).join(', ')}.`
       : `${who}'s request failed.`
   } else {
-    summary = r.facts.cacheHit
+    summary = r.facts.board
+      ? `${who} sees the dashboard, with ${r.facts.board === 'live' ? 'numbers from this moment' : 'numbers from the last refresh'}.`
+      : r.facts.cacheHit
       ? `${who} got an answer from the cache.`
       : r.facts.grounded
         ? `${who} got an answer grounded in your data.`
@@ -1050,7 +1193,7 @@ export function runSimulation(p: Platform, graph: Graph, opts: RunOptions): RunR
     if (outcome !== 'success') summary += ' Some background work failed.'
   }
 
-  if (start.kind !== 'storage' && res.ok) {
+  if (start.kind !== 'storage' && start.kind !== 'scheduler' && res.ok) {
     r.steps.push({ id: r.steps.length, nodeId: start.id, status: 'ok', title: `${who} receives the response`, why: `Total time for the user: ${formatMs(responseMs)}.`, realMs: 0, realLabel: formatMs(responseMs), animMs: 300, t: responseMs })
   }
 
