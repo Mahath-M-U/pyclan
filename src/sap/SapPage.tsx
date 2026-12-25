@@ -6,7 +6,6 @@ import { sdkLead } from '../seo/leads'
 import { O2C_ROWS, P2P_ROWS, S2P_ROWS, MAKE_ROWS, R2R_ROWS } from './rows'
 import { useEffect, useId, useState } from 'react'
 import { tabTitle } from '../seo/text'
-import { PageLead } from '../components/PageLead'
 import { PageMeta } from '../components/PageMeta'
 import { CountChip, ItemLayout } from '../layout/ItemLayout'
 import { ItemIcon } from '../layout/ItemIcon'
@@ -433,12 +432,9 @@ export function SapPage() {
           <p className="eyebrow">SAP explorer</p>
           <h1 id="sap-title">{guide ? `${guide.title ?? guide.kind} with Python` : (tabTitle('sap', tab) ?? 'SAP S/4HANA: follow business processes')}</h1>
         </div>
-        <PageLead>
-          {guide
+        <PageMeta lead={guide
             ? sdkLead(guide, guide.title ?? guide.kind)
-            : 'SAP S/4HANA is an ERP system: one set of records for a company’s finance, sales, purchasing, production and stock. Here you follow its main processes, such as order to cash and procure to pay, see which document each step creates, and run cases in a simulator, including the ones that go wrong.'}
-        </PageLead>
-        <PageMeta>
+            : 'SAP S/4HANA is an ERP system: one set of records for a company’s finance, sales, purchasing, production and stock. Here you follow its main processes, such as order to cash and procure to pay, see which document each step creates, and run cases in a simulator, including the ones that go wrong.'}>
           A teaching simulation, not SAP itself. It follows SAP Learning and links each step to its source, but amounts are invented, taxes are left out, and configuration that varies by company is simplified (each simplification is labelled). SAP and SAP S/4HANA are trademarks or registered trademarks of SAP SE in Germany and other countries; pyclan is not affiliated with or endorsed by SAP.
         </PageMeta>
       </header>

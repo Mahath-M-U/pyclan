@@ -22,7 +22,7 @@ The build also writes every page as its own HTML file, with its title,
 description, structured data and content, so search engines can read it without
 running JavaScript (`scripts/prerender.mjs`). It makes `sitemap.xml`,
 `llms.txt` (the main pages) and `llms-topics.txt` (every topic) from the same
-list. The build stops if a page has no single h1, no 40 to 60 word lead under it
+list. The build stops if a page has no single h1, no 40 to 60 word lead in its notes
 (`src/seo/leads.ts`), or if a topic has no level (`src/catalogue/levels.ts`).
 Last, `scripts/check-seo.mjs` reads the finished HTML and stops the build if two
 pages share an h1 or a title, a canonical address is wrong, or a link leads to

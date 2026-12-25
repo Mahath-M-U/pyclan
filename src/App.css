@@ -159,26 +159,6 @@
   vertical-align: -0.06em;
 }
 
-/* The short answer: a row of its own under the title, as wide as reads well. */
-.page-lead {
-  box-sizing: border-box;
-  flex: 1 0 100%;
-  order: 1;
-  margin: 0;
-  padding-right: max(0px, calc(100% - 104ch));
-  color: var(--ink-soft);
-  font-size: 15px;
-  line-height: 1.55;
-  text-wrap: pretty;
-}
-
-/* On phones the page notes follow it, so nothing comes between the title and the answer. */
-@media (max-width: 720px) {
-  .page-lead {
-    order: 0;
-  }
-}
-
 .page-lede {
   max-width: 64ch;
   margin: 12px 0 0;
@@ -8298,8 +8278,18 @@ html:has(.kbd-dialog[open]) {
   text-align: left;
 }
 
-.infotip-panel[hidden] {
+.infotip-panel[data-closed] {
   display: none;
+}
+
+.infotip-lead {
+  display: block;
+  color: var(--ink);
+}
+
+.infotip-lead + * {
+  display: block;
+  margin-top: 10px;
 }
 
 .infotip-panel a {

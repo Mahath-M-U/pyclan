@@ -1,7 +1,6 @@
 import { idioms } from '../data/idioms'
 import type { Idiom } from '../data/idioms'
 import { MetaBar } from './MetaBar'
-import { PageLead } from './PageLead'
 import { PageTitle } from './PageTitle'
 import { PageMeta } from './PageMeta'
 import { CodeBlock } from './CodeBlock'
@@ -50,13 +49,10 @@ export function IdiomsPage({ query, onClearQuery }: IdiomsPageProps) {
             {open?.title ?? 'Idiomatic Python'}
           </PageTitle>
         </div>
-        <PageLead>
-          {open
-            ? idiomLead(open)
-            : 'Idiomatic Python, often called Pythonic code, uses the language the way experienced Python developers do, so it is shorter and easier to read. Each pattern here puts the common but clumsy version beside the Pythonic one, explains why the second is better, and links to the source it is based on.'}
-        </PageLead>
         <div className="page-side">
-          <PageMeta report={false} />
+          <PageMeta lead={open
+            ? idiomLead(open)
+            : 'Idiomatic Python, often called Pythonic code, uses the language the way experienced Python developers do, so it is shorter and easier to read. Each pattern here puts the common but clumsy version beside the Pythonic one, explains why the second is better, and links to the source it is based on.'} report={false} />
         </div>
       </header>
 {needle && (

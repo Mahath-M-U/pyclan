@@ -853,11 +853,14 @@
   letter-spacing: -0.02em;
 }
 
-.lp-unit-head .page-lede {
-  max-width: 90ch;
-  margin-top: 6px;
-  font-size: 15px;
-  text-wrap: pretty;
+.lp-unit-what > .infotip {
+  justify-self: start;
+  margin-top: 8px;
+}
+
+.lp-unit-what .infotip-panel {
+  right: auto;
+  left: 0;
 }
 
 .lp-unit-now {
@@ -2026,8 +2029,23 @@ html:has(.plan-dialog[open]) {
     margin: 0;
   }
 
-  .lp-unit-what > :is(h1, .page-lede) {
+  .lp-unit-what > :is(h1, .infotip) {
     grid-column: 1 / -1;
+  }
+
+  /* The notes are as wide as the card, so they stay on the screen. */
+  .lp-unit-what {
+    position: relative;
+  }
+
+  .lp-unit-what > .infotip {
+    position: static;
+  }
+
+  .lp-unit-what .infotip-panel {
+    top: calc(100% + 8px);
+    width: 100%;
+    box-sizing: border-box;
   }
 
   .lp-unit-head h1 {

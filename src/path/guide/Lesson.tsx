@@ -5,7 +5,7 @@ import { CodeBlock } from '../../components/CodeBlock'
 import { CodeText } from '../../components/CodeText'
 import { FlowSpeed } from '../../components/FlowSpeed'
 import { InfoTip } from '../../components/InfoTip'
-import { PageLead } from '../../components/PageLead'
+import { LeadText } from '../../components/PageLead'
 import { LessonWorkSkeleton } from '../../components/PathSkeletons'
 import { CLOUD_SPEED, COMPOSITE_SPEED, useFlowSpeed } from '../../lib/flowSpeed'
 import { useSessionState } from '../../lib/storage/session'
@@ -74,20 +74,25 @@ const NAMES: Partial<Record<TaskKind, string>> = { look: 'Get the idea', place: 
 const nameOf = (t: Task) => t.name ?? NAMES[t.kind] ?? t.ask
 
 /** Words, then terms, then code or a picture: always one under the other, so no hole opens beside a short block. */
-/** What the reader will be able to do. It stands behind an icon at the title, so the lesson itself gets the room. */
+/** The short answer and what the reader will be able to do. They stand behind an icon at the title, so the lesson itself gets the room. */
 const isGoals = (p: Teach['picture']) => p?.type === 'boxes' && !!p.goals
 
-function Goals({ lesson }: { lesson: PathLesson }) {
+function Goals({ lesson, lead }: { lesson: PathLesson; lead?: string }) {
   const goals = lesson.tasks.flatMap((t) => (t.teach?.picture?.type === 'boxes' && t.teach.picture.goals ? t.teach.picture.boxes : []))
-  if (!goals.length) return null
+  if (!goals.length && !lead) return null
   return (
-    <InfoTip label="What you will be able to do">
-      <strong>By the end you can</strong>
-      <ul>
-        {goals.map((g) => (
-          <li key={g.label}>{g.detail}</li>
-        ))}
-      </ul>
+    <InfoTip keep={!!lead} label={lead ? 'About this lesson' : 'What you will be able to do'}>
+      {lead && <LeadText>{lead}</LeadText>}
+      {goals.length > 0 && (
+        <>
+          <strong>By the end you can</strong>
+          <ul>
+            {goals.map((g) => (
+              <li key={g.label}>{g.detail}</li>
+            ))}
+          </ul>
+        </>
+      )}
     </InfoTip>
   )
 }
@@ -608,9 +613,8 @@ export function Lesson({ entry, module, cloud, erp, score }: { entry: PathEntry;
       </div>
       <div className="gd-title">
         <h1 id="lp-title">{entry.title}</h1>
-        {lesson && <Goals lesson={lesson} />}
+        {lesson && <Goals lesson={lesson} lead={entry.own ? lessonLead(lesson) : undefined} />}
       </div>
-      {entry.own && lesson && <PageLead className="gd-lede">{lessonLead(lesson)}</PageLead>}
       {lesson ? (
         <Run key={seen.round} lesson={lesson} entry={entry} module={module} cloud={cloud} erp={erp} />
       ) : failed ? (

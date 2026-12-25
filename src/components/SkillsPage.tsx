@@ -11,7 +11,6 @@ import { CountChip, ItemLayout } from '../layout/ItemLayout'
 import { ItemIcon } from '../layout/ItemIcon'
 import { SKILL_ICONS } from './topicIcons'
 import { groupBy, pickSelected } from '../layout/items'
-import { PageLead } from './PageLead'
 import { PageTitle } from './PageTitle'
 import { PageMeta } from './PageMeta'
 import { OwnCredits } from './Credits'
@@ -49,15 +48,12 @@ export function SkillsPage({ query }: { query: string }) {
             {(openSkill?.title ?? (openOfficial && officialHeading(openOfficial, AGENT_SKILLS))) ?? 'Skill files for coding agents'}
           </PageTitle>
         </div>
-        <PageLead>
-          {openSkill
+        <div className="page-side">
+        <PageMeta lead={openSkill
             ? skillLead(openSkill)
             : openOfficial
               ? officialLead(openOfficial)
-              : 'An agent skill is a folder with a SKILL.md file: instructions that a coding agent loads when a task matches. Here are skills for Python and FastAPI to download, and official ones from companies such as NVIDIA, Google and AWS, each with its licence, a security check and the steps to install it.'}
-        </PageLead>
-        <div className="page-side">
-        <PageMeta>
+              : 'An agent skill is a folder with a SKILL.md file: instructions that a coding agent loads when a task matches. Here are skills for Python and FastAPI to download, and official ones from companies such as NVIDIA, Google and AWS, each with its licence, a security check and the steps to install it.'}>
           A skill is a folder with a <code>SKILL.md</code> file. Its first lines (the front matter) give a name and a description that tells the agent when to use it; the rest is the instructions the agent follows. Each skill has the steps to add it to Claude Code, Codex or GitHub Copilot, for one project or for all of yours. The tool names inside (Ruff, mypy, uv, pytest) are examples: change them to match your project. The skills listed under a company’s name are its own: we credit and link to them, and each page shows the licence, the security check and the company’s own install guide.
         </PageMeta>
         </div>

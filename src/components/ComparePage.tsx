@@ -18,7 +18,6 @@ import { COMPARED, comparedNames, explorerPage, hasPrice, isExplored, pricedName
 import { CATALOG as AWS } from '../platforms/aws/catalog'
 import { CATALOG as AZURE } from '../platforms/azure/catalog'
 import { CATALOG as GCP, CATEGORY_ORDER } from '../platforms/gcp/catalog'
-import { PageLead } from './PageLead'
 import { PageMeta } from './PageMeta'
 import { compareSeo, costSeo } from '../seo/itemSeo'
 import { compareLead, costLead } from '../seo/leads'
@@ -777,14 +776,11 @@ export function ComparePage() {
           <p className="eyebrow">Compare</p>
           <h1 id="compare-title">{open ? `${JOB[kind]}: ${comparedNames(kind).aws}, ${comparedNames(kind).azure} and ${comparedNames(kind).gcp}` : openCost ? `${JOB[kind]}: monthly cost on AWS, Azure and Google Cloud` : (tabTitle('compare', tab) ?? 'Compare AWS, Azure and Google Cloud')}</h1>
         </div>
-        <PageLead>
-          {open
+        <PageMeta lead={open
             ? compareLead(comparedNames(kind), JOB[kind], GUIDE[kind])
             : openCost
               ? costLead(pricedNames(kind), COST_NOTES[kind])
-              : 'AWS, Azure and Google Cloud offer the same kinds of service under different names. This page matches them by job, such as Amazon Redshift, Fabric Warehouse and BigQuery for a data warehouse. Compare what each one does, when to choose it and what it costs, with a source and a date for every price.'}
-        </PageLead>
-        <PageMeta>
+              : 'AWS, Azure and Google Cloud offer the same kinds of service under different names. This page matches them by job, such as Amazon Redshift, Fabric Warehouse and BigQuery for a data warehouse. Compare what each one does, when to choose it and what it costs, with a source and a date for every price.'}>
           Facts come from the cloud explorers, which follow each provider’s documentation and link to it. Prices change and depend on region and usage. The Monthly cost tab shows only prices read from each provider’s own pages and price lists, with the date they were read; check the provider’s pricing page before deciding. Google Cloud, AWS and Azure are trademarks of their owners; pyclan is not affiliated with them.
         </PageMeta>
       </header>

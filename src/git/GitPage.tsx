@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { PageLead } from '../components/PageLead'
 import { PageTitle } from '../components/PageTitle'
 import { PageMeta } from '../components/PageMeta'
 import { CountChip, ItemLayout } from '../layout/ItemLayout'
@@ -46,12 +45,9 @@ export function GitPage() {
             {(open ? story.title : undefined) ?? 'Git practice: ship real work'}
           </PageTitle>
         </div>
-        <PageLead>
-          {open
+        <PageMeta lead={open
             ? storyLead(story)
-            : 'Git is a version control system: it records every change to your files, so a team can work side by side and undo mistakes. These stories give you real tasks, from a first commit to a broken release. Type the commands in a terminal in your browser and watch the repository graph change.'}
-        </PageLead>
-        <PageMeta>
+            : 'Git is a version control system: it records every change to your files, so a team can work side by side and undo mistakes. These stories give you real tasks, from a first commit to a broken release. Type the commands in a terminal in your browser and watch the repository graph change.'}>
           <ul>
           {SIMPLIFICATIONS.map((s) => (
             <li key={s}>{s}</li>

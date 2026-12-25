@@ -5,7 +5,6 @@ import { SALES_ROWS, PURCHASE_ROWS, SOURCING_ROWS, MAKE_ROWS, LEDGER_ROWS } from
 import { useEffect, useState } from 'react'
 import { CodeTip } from '../components/CodeTip'
 import { tabTitle } from '../seo/text'
-import { PageLead } from '../components/PageLead'
 import { PageMeta } from '../components/PageMeta'
 import { codeNote } from './codeNotes'
 import { CountChip, ItemLayout } from '../layout/ItemLayout'
@@ -401,10 +400,7 @@ export function InforPage() {
           <p className="eyebrow">Infor LN explorer</p>
           <h1 id="ln-title">{tabTitle('infor', tab) ?? 'Infor LN: follow business processes'}</h1>
         </div>
-        <PageLead>
-          Infor LN is an ERP system for manufacturers, with finance, sales, purchasing, production, service and warehousing in one set of records. Here you follow its main processes step by step, see what each step does and which records it creates, and run cases in a simulator, including the ones that go wrong.
-        </PageLead>
-        <PageMeta>
+        <PageMeta lead="Infor LN is an ERP system for manufacturers, with finance, sales, purchasing, production, service and warehousing in one set of records. Here you follow its main processes step by step, see what each step does and which records it creates, and run cases in a simulator, including the ones that go wrong.">
           A teaching simulation, not Infor LN itself. It follows Infor’s LN documentation and links each step to its source, but configuration that varies by company is simplified, and each simplification is labelled. Infor and Infor LN are trademarks or registered trademarks of Infor; pyclan is not affiliated with or endorsed by Infor.
         </PageMeta>
       </header>

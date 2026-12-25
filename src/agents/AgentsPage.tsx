@@ -1,6 +1,5 @@
 import { BadgeCheck, Bot, Download, FileInput, FileOutput, FlaskConical, ShieldCheck, TriangleAlert, Wrench } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { PageLead } from '../components/PageLead'
 import { PageTitle } from '../components/PageTitle'
 import { PageMeta } from '../components/PageMeta'
 import { CodeBlock } from '../components/CodeBlock'
@@ -166,15 +165,12 @@ export function AgentsPage({ query }: { query: string }) {
             {(openAgent?.title ?? (openOfficial && officialHeading(openOfficial, AGENTS))) ?? 'Common agents, ready to adapt'}
           </PageTitle>
         </div>
-        <PageLead>
-          {openAgent
+        <div className="page-side">
+        <PageMeta lead={openAgent
             ? agentLead(openAgent)
             : openOfficial
               ? officialLead(openOfficial)
-              : 'An AI agent is a language model with instructions, a few tools and limits on what it may do. These ready-made agents review code, write tests, investigate incidents and more. Each page lists the tools and access it needs, its guardrails, how to test it, and the instructions to copy or download.'}
-        </PageLead>
-        <div className="page-side">
-        <PageMeta>
+              : 'An AI agent is a language model with instructions, a few tools and limits on what it may do. These ready-made agents review code, write tests, investigate incidents and more. Each page lists the tools and access it needs, its guardrails, how to test it, and the instructions to copy or download.'}>
           Each agent lists what it needs, the tools it uses and how much access each one gets, its guardrails, how to test it and its instructions. They are starting points: test each one on your own work before you rely on it, and keep a person in charge of anything that changes records, spends money or reaches other people. The agents listed under a company’s name are its own Claude Code subagents: we credit and link to them, and each page shows the licence, the security check and the company’s own install guide.
         </PageMeta>
         </div>

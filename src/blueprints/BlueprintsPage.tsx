@@ -7,7 +7,6 @@ import { PlatformIcon } from '../components/PlatformIcon'
 import { DesignLibrary } from '../components/DesignLibrary'
 import type { PlatformModule } from '../components/moduleData'
 import { PageActions } from '../components/PageActions'
-import { PageLead } from '../components/PageLead'
 import { PageTitle } from '../components/PageTitle'
 import { PageMeta } from '../components/PageMeta'
 import { ToggleGroup } from '../components/ToggleGroup'
@@ -140,12 +139,9 @@ export function BlueprintsPage() {
             {chosen?.title ?? 'Enterprise architecture blueprints'}
           </PageTitle>
         </div>
-        <PageLead>
-          {chosen
+        <PageMeta lead={chosen
             ? blueprintLead(chosen)
-            : 'A blueprint is a reference design for one business problem, such as reading invoices or forecasting demand. Each one shows the problem, the outcome and every stage, with the matching services on Google Cloud, AWS and Azure and the link to SAP or Infor LN. Use it as a starting point for your own design.'}
-        </PageLead>
-        <PageMeta>
+            : 'A blueprint is a reference design for one business problem, such as reading invoices or forecasting demand. Each one shows the problem, the outcome and every stage, with the matching services on Google Cloud, AWS and Azure and the link to SAP or Infor LN. Use it as a starting point for your own design.'}>
           Each blueprint is a starting point written by pyclan for learning, built from the services and vendor-documented integration routes linked on the cloud and Integration pages. Before using one at work, have your architects, security team and, where money or personal data is involved, compliance and legal review it. The idea of task-focused reference designs comes from{' '}
         <a href="https://build.nvidia.com/blueprints" target="_blank" rel="noreferrer">
           NVIDIA’s AI Blueprints

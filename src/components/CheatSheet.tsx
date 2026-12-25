@@ -1,7 +1,6 @@
 import { cheatSections } from '../data/cheatsheet'
 import type { CheatSection } from '../data/cheatsheet'
 import { MetaBar } from './MetaBar'
-import { PageLead } from './PageLead'
 import { PageTitle } from './PageTitle'
 import { PageMeta } from './PageMeta'
 import { CodeBlock } from './CodeBlock'
@@ -65,13 +64,10 @@ export function CheatSheet({ query, onClearQuery }: CheatSheetProps) {
             {(open && cheatHeading(open)) ?? 'Python cheat sheet'}
           </PageTitle>
         </div>
-        <PageLead>
-          {open
-            ? cheatLead(open)
-            : 'Python is a programming language known for code that reads almost like English. This cheat sheet covers its syntax and standard library in short topics, from variables and loops to async code and testing. Every topic has examples to copy, with comments that show what they print, and explains the terms it uses.'}
-        </PageLead>
         <div className="page-side">
-          <PageMeta report={false} />
+          <PageMeta lead={open
+            ? cheatLead(open)
+            : 'Python is a programming language known for code that reads almost like English. This cheat sheet covers its syntax and standard library in short topics, from variables and loops to async code and testing. Every topic has examples to copy, with comments that show what they print, and explains the terms it uses.'} report={false} />
         </div>
       </header>
 {needle && (

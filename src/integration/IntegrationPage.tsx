@@ -2,7 +2,6 @@ import './integration.css'
 import './connect.css'
 import { ActiveMark, TabPanel } from '../motion/Motion'
 import { navigate, pathParts, usePath } from '../lib/router'
-import { PageLead } from '../components/PageLead'
 import { PageTitle } from '../components/PageTitle'
 import { PageMeta } from '../components/PageMeta'
 import { AGENT_PATTERNS } from './agentPatterns'
@@ -165,11 +164,8 @@ export function IntegrationPage() {
             {(open?.title ?? tabTitle('integration', tab)) ?? 'Connect any two services'}
           </PageTitle>
         </div>
-        <PageLead>
-          {open?.lead ??
-            'Integration makes two systems exchange data safely, even when one of them is slow or down. Pick any two services on Google Cloud, AWS, Azure, SAP, Infor or a SaaS product to see every layer a connection needs: identity, permission, network, format and retries. Then run it and see what breaks.'}
-        </PageLead>
-        <PageMeta>
+        <PageMeta lead={open?.lead ??
+            'Integration makes two systems exchange data safely, even when one of them is slow or down. Pick any two services on Google Cloud, AWS, Azure, SAP, Infor or a SaaS product to see every layer a connection needs: identity, permission, network, format and retries. Then run it and see what breaks.'}>
           Each layer and approach links to the vendor page it comes from; prices are given only where a vendor page states them, with the date it was read. Who looks after a layer, and how often, is pyclan’s suggestion. The simulator uses rules of thumb to teach trade-offs, not any vendor’s exact behaviour. Product names are trademarks of their owners; pyclan is not affiliated with them.
         </PageMeta>
       </header>

@@ -5,8 +5,11 @@ import { Info } from 'lucide-react'
 /**
  * A small info button that shows a page's notes on hover, focus or click,
  * so the notes stay one tap away without taking room above the content.
+ * `keep` leaves the notes in the HTML while they are closed, so search and answer
+ * engines can read them. Only the style sheet hides them, because some programs
+ * that read a page without its styles skip anything marked `hidden`.
  */
-export function InfoTip({ label = 'About this page', children }: { label?: string; children: ReactNode }) {
+export function InfoTip({ label = 'About this page', keep = false, children }: { label?: string; keep?: boolean; children: ReactNode }) {
   const [open, setOpen] = useState(false)
   const [pinned, setPinned] = useState(false)
   const id = useId()
@@ -40,7 +43,7 @@ export function InfoTip({ label = 'About this page', children }: { label?: strin
         type="button"
         className="infotip-button"
         aria-expanded={open}
-        aria-controls={open ? id : undefined}
+        aria-controls={open || keep ? id : undefined}
         onClick={() => {
           setPinned(!pinned || !open)
           setOpen(!pinned || !open)
@@ -50,8 +53,8 @@ export function InfoTip({ label = 'About this page', children }: { label?: strin
         <Info aria-hidden="true" />
         <span>{label}</span>
       </button>
-      {open && (
-        <span id={id} role="note" className="infotip-panel mo-enter">
+      {(open || keep) && (
+        <span id={id} role="note" className="infotip-panel mo-enter" data-closed={open ? undefined : ''}>
           {children}
         </span>
       )}

@@ -599,32 +599,24 @@
   margin-bottom: 24px;
 }
 
-/* The short answer stands close to its title. */
-.gd-title:has(+ .gd-lede) {
-  margin-bottom: 8px;
-}
-
-.lp-player > .gd-lede {
-  margin-bottom: 20px;
-}
-
 /* The space under the row belongs to the row, so the button is centred on the words. */
 .lp-player > .gd-title > h1 {
   margin: 0;
 }
 
-.gd-title .infotip-panel {
-  right: auto;
-  left: 0;
+/* At the right end, as on every page, so the notes open over the lesson and not past its edge. */
+.gd-title .infotip {
+  margin-left: auto;
 }
 
 .gd-title .infotip-panel strong {
   color: var(--ink);
 }
 
-@media (max-width: 640px) {
+@media (max-width: 720px) {
   .gd-title .infotip {
     position: static;
+    margin-left: 0;
   }
 
   .gd-title {

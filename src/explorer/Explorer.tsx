@@ -3,7 +3,6 @@ import { navigate, onNavigate, pathParts, usePath } from '../lib/router'
 import { useEffect, useState } from 'react'
 import { clearPattern, peekPattern } from '../lib/handoff'
 import { tabTitle } from '../seo/text'
-import { PageLead } from '../components/PageLead'
 import { PageMeta } from '../components/PageMeta'
 import { Learn } from './Learn'
 import { PlatformContext } from './platform'
@@ -106,8 +105,7 @@ export function Explorer({ platform }: { platform: Platform }) {
           <p className="eyebrow">{platform.name} explorer</p>
           <h1 id="gcp-title">{heading.title}</h1>
         </div>
-        <PageLead>{heading.lead}</PageLead>
-        <PageMeta>
+        <PageMeta lead={heading.lead}>
           {platform.disclaimer}
         </PageMeta>
       </header>

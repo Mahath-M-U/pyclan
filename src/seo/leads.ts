@@ -1,6 +1,6 @@
 /**
- * The 40 to 60 words under the heading of an item page: what the thing is, then
- * when to use it. Readers get the short answer first, and search and answer
+ * The 40 to 60 words that open the page notes beside the heading of an item
+ * page: what the thing is, then when to use it. Readers get the short answer first, and search and answer
  * engines can quote it. Each one is put together from sentences the item already
  * has, so it can't say anything the page does not. It imports no content: every
  * page passes in its own. The build checks the length (src/entry-prerender.tsx).

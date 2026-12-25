@@ -87,7 +87,7 @@ export function Unit({ module, journey }: { module: PathModule; journey: Journey
             {track.label} · {module.level}
           </p>
           <h1 id="lp-title">{module.title}</h1>
-          <PageLead className="page-lede">{moduleLead(module, lessons.length)}</PageLead>
+          <PageLead label="About this module">{moduleLead(module, lessons.length)}</PageLead>
         </div>
         <div className={`lp-unit-now${lessons.every((l) => finished(l, progress)) ? ' is-over' : ''}`}>
           <p>
