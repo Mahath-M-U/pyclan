@@ -126,7 +126,7 @@ write(
     .join('\n')}\n</urlset>\n`,
 )
 const about = [
-  '> PyClan Learn is a free, open-source site to learn Python, Git, cloud platforms, AI and ERP systems by doing. It has courses, cheat sheets, simulators and exercises that run in the browser. No account, no ads and no tracking.',
+  '> PyClan is a free, open-source site to learn Python, Git, cloud platforms, AI and ERP systems by doing. It has courses, cheat sheets, simulators and exercises that run in the browser. No account, no ads and no tracking.',
   '',
   'Most of the content was written with AI and may contain mistakes, so check it against the official documentation that the pages link to. The Python examples are run to check what they print. The source is open at https://github.com/Mahath-M-U/pyclan, where anyone can review it or report a mistake. Lessons and content are dedicated to the public domain under CC0 1.0.',
   '',
@@ -141,7 +141,7 @@ const link = (name, path) => {
 write(
   'llms.txt',
   [
-    '# PyClan Learn',
+    '# PyClan',
     '',
     ...about,
     '## Core pages',
@@ -180,7 +180,7 @@ const groups = Map.groupBy(pages, (page) => page.group)
 write(
   'llms-topics.txt',
   [
-    '# PyClan Learn: every topic',
+    '# PyClan: every topic',
     '',
     ...about,
     ...[...groups].flatMap(([group, list]) => [
