@@ -130,7 +130,16 @@
       ]
     },
     {
-      "source": "/:section(learn|cheatsheet)/:item.md",
+      "source": "/skills/:item/SKILL.md",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "<https://www.pyclan.org/skills/:item>; rel=\"canonical\""
+        }
+      ]
+    },
+    {
+      "source": "/:section(learn|cheatsheet|agents)/:item.md",
       "headers": [
         {
           "key": "Link",

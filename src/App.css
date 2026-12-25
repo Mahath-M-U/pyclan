@@ -5488,7 +5488,7 @@
   isolation: isolate;
 }
 
-.toggle-group.has-band button[aria-pressed='true'] {
+.toggle-band[data-to] ~ button[aria-pressed='true'] {
   background: transparent;
   box-shadow: none;
 }
@@ -7192,6 +7192,24 @@ html:has(.kbd-dialog[open]) {
 .skill-facts code {
   font-family: var(--mono);
   font-size: 14px;
+}
+
+/* Official skills and agents: whole sentences with links, so the text flows. */
+.official-facts dd {
+  display: block;
+}
+
+.official-after {
+  max-width: 75ch;
+  margin: 14px 0 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.official-after code {
+  font-family: var(--mono);
+  overflow-wrap: anywhere;
 }
 
 .skill-fact-icon {

@@ -6,6 +6,7 @@
  */
 import { PATH, TOPICS } from '../agentic/topics'
 import { AGENTS } from '../agents/data'
+import { OFFICIAL_AGENTS, OFFICIAL_SKILLS } from '../data/official'
 import { METHODS } from '../auth/methods'
 import { BLUEPRINTS } from '../blueprints/data'
 import { AGENT_SKILLS } from '../data/agentSkills'
@@ -173,13 +174,19 @@ export const catalogue: CatalogueGroup[] = [
     id: 'agents',
     title: 'Ready-made agents',
     href: '/agents',
-    items: AGENTS.map((a) => item('ai', 'download', `/agents/${a.id}`, a.title, a.summary, { words: `${a.group} agent` })),
+    items: [
+      ...AGENTS.map((a) => item('ai', 'download', `/agents/${a.id}`, a.title, a.summary, { words: `${a.group} agent` })),
+      ...OFFICIAL_AGENTS.map((o) => item('ai', 'download', `/agents/${o.id}`, o.title, o.summary, { words: `${o.publisher} official agent` })),
+    ],
   },
   {
     id: 'skills',
     title: 'Agent skills',
     href: '/skills',
-    items: AGENT_SKILLS.map((s) => item('ai', 'download', `/skills/${s.id}`, s.title, s.summary, { words: `${s.group} SKILL.md` })),
+    items: [
+      ...AGENT_SKILLS.map((s) => item('ai', 'download', `/skills/${s.id}`, s.title, s.summary, { words: `${s.group} SKILL.md` })),
+      ...OFFICIAL_SKILLS.map((o) => item('ai', 'download', `/skills/${o.id}`, o.title, o.summary, { words: `${o.publisher} official SKILL.md` })),
+    ],
   },
   erp('sap', 'SAP S/4HANA', SAP_PROCESSES, SAP_MODULES, [
     ...SDK_BY_PLATFORM.sap.guides.map((g) => item('erp', 'code', `/sap/sdk/${g.kind}`, `${g.title ?? g.kind} with Python`, g.summary, { words: 'SAP SDK' })),

@@ -266,6 +266,7 @@ export const legalPages: Record<LegalPageId, LegalPage> = {
           'The PyClan name, crest, Sett mark and sound logo, which identify the project.',
           'Third-party product names and logos, including Google Cloud, AWS and Azure, which belong to their respective owners (see the Trademarks and affiliations page).',
           'Third-party fonts and libraries, which keep their own licences (listed below).',
+          'Official agent skills and agents from other companies. PyClan links to them and describes them in its own words. Their files stay in their publishers’ repositories, under the licence shown on each page.',
         ],
       },
       {

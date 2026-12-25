@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import type { ReactNode } from 'react'
 import { CodeLine } from './CodeLine'
 
 interface CodeBlockProps {
@@ -7,9 +8,13 @@ interface CodeBlockProps {
   shell?: boolean
   /** Plain text with no highlighting or prompt, for Markdown and config files. */
   plain?: boolean
+  /** Controls to show in the bar in place of the label. */
+  bar?: ReactNode
+  /** What the copy button says, when "Copy" is not clear enough. */
+  copyLabel?: string
 }
 
-export function CodeBlock({ code, label, shell = false, plain = false }: CodeBlockProps) {
+export function CodeBlock({ code, label, shell = false, plain = false, bar, copyLabel = 'Copy' }: CodeBlockProps) {
   const [copied, setCopied] = useState(false)
 
   useEffect(() => {
@@ -30,9 +35,9 @@ export function CodeBlock({ code, label, shell = false, plain = false }: CodeBlo
   return (
     <figure className={plain ? 'codeblock codeblock-plain' : 'codeblock'}>
       <figcaption className="codeblock-bar">
-        <span>{label ?? (shell ? 'Terminal' : 'Python')}</span>
+        {bar ?? <span>{label ?? (shell ? 'Terminal' : 'Python')}</span>}
         <button type="button" className={`copy-button${copied ? ' is-copied' : ''}`} onClick={copy}>
-          {copied ? 'Copied' : 'Copy'}
+          {copied ? 'Copied' : copyLabel}
           <span className="visually-hidden"> code{label ? `: ${label}` : ''}</span>
         </button>
       </figcaption>
